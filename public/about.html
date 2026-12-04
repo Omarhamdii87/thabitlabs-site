@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<script>try{var s=localStorage.getItem('thabit_v5_scheme');if(s==='light'||s==='dark'){document.querySelector('meta[name="color-scheme"]').content=s;document.documentElement.setAttribute('data-theme',s);}else{document.documentElement.setAttribute('data-theme','dark');}}catch(e){}</script>
+<title>About Thabit Labs | 60-Second Brand Film &amp; Corporate Identity</title>
+<meta name="description" content="Watch the 60-second interactive Thabit Labs brand film and inspect our New Mexico LLC corporate identity, primary-source methodology, and global climate-finance infrastructure.">
+<link rel="canonical" href="https://thabitlabs.com/about.html">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://thabitlabs.com/about.html">
+<meta property="og:title" content="About Thabit Labs | Primary-Source MENA Climate Infrastructure">
+<meta property="og:description" content="60-second interactive brand film, primary-source engineering standards, and New Mexico LLC corporate registration details.">
+<meta property="og:image" content="https://thabitlabs.com/og-card.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/thabit.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Organization",
+  "name": "Thabit Labs LLC",
+  "legalName": "Thabit Labs LLC",
+  "url": "https://thabitlabs.com",
+  "logo": "https://thabitlabs.com/favicon.svg",
+  "description": "Primary-source MENA climate-finance datasets, EU CBAM CN-code analytical engines, reconciled Egypt electricity grid factors, and Cloudflare Edge REST APIs.",
+  "email": "contact@thabitlabs.com",
+  "address": {
+    "@type": "PostalAddress",
+    "streetAddress": "1209 Mountain Road Pl NE, Ste N",
+    "addressLocality": "Albuquerque",
+    "addressRegion": "NM",
+    "postalCode": "87110",
+    "addressCountry": "US"
+  },
+  "sameAs": [
+    "https://github.com/Omarhamdii87/thabitlabs-site"
+  ]
+}
+</script>
+<style>
+  .cinema-shell {
+    background: var(--surface);
+    border: 1px solid var(--line-strong);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-lg);
+  }
+  .cinema-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    min-height: 360px;
+    background: #05070A;
+    overflow: hidden;
+    color: #F3F6FA;
+  }
+  .cinema-slide {
+    position: absolute;
+    inset: 0;
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity 0.65s ease;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding: 36px;
+  }
+  .cinema-slide.is-active {
+    opacity: 1;
+    visibility: visible;
+    z-index: 2;
+  }
+  .cinema-bg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transform: scale(1.02);
+    filter: brightness(0.46) contrast(1.06);
+  }
+  .cinema-slide.is-active .cinema-bg.is-playing {
+    animation: ken-burns 15s linear forwards;
+  }
+  @keyframes ken-burns {
+    0% { transform: scale(1.02) translate3d(0, 0, 0); }
+    100% { transform: scale(1.12) translate3d(-1.5%, -1.5%, 0); }
+  }
+  .cinema-scrim {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(180deg, rgba(5, 7, 10, 0.28) 0%, rgba(5, 7, 10, 0.55) 50%, rgba(5, 7, 10, 0.94) 100%);
+    z-index: 1;
+  }
+  .cinema-content {
+    position: relative;
+    z-index: 2;
+    max-width: 760px;
+  }
+  .cinema-ch-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #E5A93C;
+    margin-bottom: 10px;
+  }
+  .cinema-headline {
+    font-family: var(--font-display);
+    font-size: clamp(1.55rem, 3.2vw, 2.65rem);
+    font-weight: 700;
+    color: #F3F6FA;
+    line-height: 1.12;
+    margin-bottom: 12px;
+  }
+  .cinema-metric-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 14px;
+  }
+  .cinema-metric {
+    background: rgba(11, 15, 22, 0.78);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-radius: var(--radius-sm);
+    padding: 10px 14px;
+  }
+  .cinema-metric-val {
+    font-family: var(--font-mono);
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #E5A93C;
+  }
+  .cinema-metric-val.is-em { color: #22C58B; }
+  .cinema-metric-lbl {
+    font-size: 11.5px;
+    color: #B4C0D0;
+  }
+  .cinema-subtitle-bar {
+    position: relative;
+    z-index: 3;
+    background: rgba(5, 7, 10, 0.88);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    padding: 12px 20px;
+    font-size: 14px;
+    color: #E6EDF5;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    min-height: 48px;
+  }
+  .cinema-controls {
+    background: var(--bg-2);
+    border-top: 1px solid var(--line);
+    padding: 16px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .cinema-scrubber-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .cinema-progress-track {
+    flex: 1 1 auto;
+    height: 8px;
+    border-radius: 999px;
+    background: var(--surface-2);
+    border: 1px solid var(--line);
+    overflow: hidden;
+    cursor: pointer;
+    position: relative;
+  }
+  .cinema-progress-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--amber), var(--emerald));
+    border-radius: 999px;
+    transition: width 0.12s linear;
+  }
+  .cinema-chapters {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .cinema-ch-btn {
+    padding: 9px 10px;
+    border-radius: var(--radius-xs);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--muted);
+    font-size: 12.5px;
+    font-weight: 600;
+    text-align: start;
+    cursor: pointer;
+    transition: border-color 0.16s ease, background-color 0.16s ease, color 0.16s ease;
+  }
+  .cinema-ch-btn:hover {
+    border-color: var(--line-strong);
+    color: var(--ink);
+  }
+  .cinema-ch-btn.is-active {
+    border-color: var(--amber-border);
+    background: var(--amber-soft);
+    color: var(--ink);
+  }
+  .cinema-ch-time {
+    display: block;
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--amber);
+    margin-bottom: 2px;
+  }
+  .cinema-finale-bg {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(680px 340px at 50% 35%, rgba(229, 169, 60, 0.20), transparent 70%),
+                radial-gradient(520px 300px at 75% 80%, rgba(34, 197, 139, 0.14), transparent 70%),
+                #06080C;
+  }
+  .identity-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    gap: 24px;
+    align-items: start;
+  }
+  @media (max-width: 900px) {
+    .cinema-chapters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .identity-grid { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (max-width: 640px) {
+    .cinema-stage { aspect-ratio: auto; min-height: 410px; }
+    .cinema-slide { padding: 20px; }
+    .cinema-chapters { grid-template-columns: minmax(0, 1fr); }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cinema-slide.is-active .cinema-bg.is-playing { animation: none; }
+    .cinema-slide { transition: none; }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <img class="brand-mark" src="favicon.svg" alt="" width="30" height="30">
+      <span>Thabit Labs</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a class="nav-link" href="index.html#platform" data-i18n="nav.platform">Platform</a>
+      <a class="nav-link" href="index.html#workbench" data-i18n="nav.workbench">Workbench</a>
+      <a class="nav-link" href="datasets.html" data-i18n="nav.datasets">Datasets</a>
+      <a class="nav-link" href="docs.html" data-i18n="nav.docs">API Docs</a>
+      <a class="nav-link is-active" href="about.html" data-i18n="nav.about">About</a>
+      <a class="nav-link" href="contact.html" data-i18n="nav.contact">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <a class="status-pill" href="docs.html#endpoint-health"><span class="status-dot" aria-hidden="true"></span><span data-i18n="nav.api_live">API v1.0 Live</span></a>
+      <button type="button" class="cmdk-trigger" data-cmdk-open aria-label="Open command search">
+        <span data-i18n="nav.search">Search 426 records...</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle colour theme"></button>
+      <button type="button" class="lang-btn" data-lang-toggle>العربية</button>
+      <button type="button" class="icon-btn mobile-menu-btn" data-mobile-menu-toggle aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="mobile-drawer" class="mobile-drawer">
+    <div class="mobile-drawer-links">
+      <a class="nav-link" href="index.html#platform" data-i18n="nav.platform">Platform</a>
+      <a class="nav-link" href="index.html#workbench" data-i18n="nav.workbench">Workbench</a>
+      <a class="nav-link" href="datasets.html" data-i18n="nav.datasets">Datasets</a>
+      <a class="nav-link" href="docs.html" data-i18n="nav.docs">API Docs</a>
+      <a class="nav-link is-active" href="about.html" data-i18n="nav.about">About</a>
+      <a class="nav-link" href="contact.html" data-i18n="nav.contact">Contact</a>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+  <section class="page-hero">
+    <div class="container">
+      <div class="eyebrow" id="ab-eyebrow">60-Second Interactive Brand Film · Corporate Identity</div>
+      <h1 class="section-title" id="ab-title">About Thabit Labs LLC</h1>
+      <p class="section-sub" id="ab-sub">Primary-source climate-finance data infrastructure engineered for emerging-market industry, exporters, and institutional ESG teams.</p>
+    </div>
+  </section>
+
+  <!-- 60-SECOND INTERACTIVE CINEMATIC BRAND FILM PLAYER -->
+  <section class="section-sm">
+    <div class="container">
+      <div class="cinema-shell reveal" id="cinema-player" aria-label="60-second Thabit Labs interactive brand film">
+        <div class="cinema-stage">
+          <!-- CHAPTER 1: 00:00 - 00:15 -->
+          <div class="cinema-slide is-active" data-chapter="0">
+            <img class="cinema-bg is-playing" src="hero-visual.webp" alt="Industrial rooftop solar array across emerging-market concrete facility" width="1200" height="896">
+            <div class="cinema-scrim" aria-hidden="true"></div>
+            <div class="cinema-content">
+              <div class="cinema-ch-tag">Chapter 01 · 00:00 - 00:15</div>
+              <h2 class="cinema-headline" id="ch0-h">The Emerging-Market Data Desert</h2>
+              <div class="cinema-metric-row">
+                <div class="cinema-metric">
+                  <div class="cinema-metric-val" id="ch0-counter">+47.9%</div>
+                  <div class="cinema-metric-lbl">Egypt grid-factor proxy spread (380.86 vs 563.23 g/kWh)</div>
+                </div>
+                <div class="cinema-metric">
+                  <div class="cinema-metric-val is-em">5+ Years</div>
+                  <div class="cinema-metric-lbl">Typical lag in recycled global ESG factor tables</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CHAPTER 2: 00:15 - 00:30 -->
+          <div class="cinema-slide" data-chapter="1">
+            <img class="cinema-bg" src="bento-grid.webp" alt="Utility-scale battery storage and substation architecture" width="1280" height="720" loading="lazy">
+            <div class="cinema-scrim" aria-hidden="true"></div>
+            <div class="cinema-content">
+              <div class="cinema-ch-tag">Chapter 02 · 00:15 - 00:30</div>
+              <h2 class="cinema-headline" id="ch1-h">Primary-Source Engineering</h2>
+              <div class="cinema-metric-row">
+                <div class="cinema-metric">
+                  <div class="cinema-metric-val is-em">380.86 gCO2/kWh</div>
+                  <div class="cinema-metric-lbl">EEHC 2024/25 official reconciled baseline</div>
+                </div>
+                <div class="cinema-metric">
+                  <div class="cinema-metric-val">260 CN Codes</div>
+                  <div class="cinema-metric-lbl">61 Egypt defaults + SHA-256 provenance stamp</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CHAPTER 3: 00:30 - 00:45 -->
+          <div class="cinema-slide" data-chapter="2">
+            <img class="cinema-bg" src="bento-industry.webp" onerror="this.onerror=null;this.src='hero-visual.webp';" alt="Low-carbon industrial steel and cement manufacturing complex" width="1280" height="720" loading="lazy">
+            <div class="cinema-scrim" aria-hidden="true"></div>
+            <div class="cinema-content">
+              <div class="cinema-ch-tag">Chapter 03 · 00:30 - 00:45</div>
+              <h2 class="cinema-headline" id="ch2-h">Industrial Decarbonisation at Scale</h2>
+              <div class="cinema-metric-row">
+                <div class="cinema-metric">
+                  <div class="cinema-metric-val">2026 - 2034</div>
+                  <div class="cinema-metric-lbl">Full EU CBAM phase-in &amp; +30% default mark-up model</div>
+                </div>
+                <div class="cinema-metric">
+                  <div class="cinema-metric-val is-em">149 PDFs</div>
+                  <div class="cinema-metric-lbl">Bilingual EgyptERA net-metering &amp; wheeling register</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CHAPTER 4: 00:45 - 01:00 -->
+          <div class="cinema-slide" data-chapter="3">
+            <div class="cinema-finale-bg" aria-hidden="true"></div>
+            <div class="cinema-content">
+              <div class="cinema-ch-tag">Chapter 04 · 00:45 - 01:00</div>
+              <h2 class="cinema-headline" id="ch3-h">Open Core. Global Edge.</h2>
+              <div class="cinema-metric-row">
+                <div class="cinema-metric">
+                  <div class="cinema-metric-val is-em">thabitlabs.com/api/v1/*</div>
+                  <div class="cinema-metric-lbl">Stateless Cloudflare Edge JSON · OpenAPI 3.1</div>
+                </div>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:8px;">
+                <a class="btn btn-primary btn-sm" href="docs.html">Explore Edge API Docs</a>
+                <a class="btn btn-ghost btn-sm" style="color:#F3F6FA;border-color:rgba(255,255,255,0.28);" href="contact.html">Request Pro Licence</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cinema-subtitle-bar" aria-live="polite">
+          <span id="cinema-subtitle">Global ESG databases routinely misprice emerging-market carbon by nearly 48%.</span>
+          <span class="mono" style="font-size:12px;color:#E5A93C;flex-shrink:0;" id="cinema-clock">00:00 / 01:00</span>
+        </div>
+
+        <div class="cinema-controls">
+          <div class="cinema-scrubber-row">
+            <button type="button" class="btn btn-primary btn-sm" id="cinema-play-btn" aria-label="Pause brand film">Pause</button>
+            <div class="cinema-progress-track" id="cinema-track" role="slider" aria-label="Film timeline" aria-valuemin="0" aria-valuemax="60" aria-valuenow="0" tabindex="0">
+              <div class="cinema-progress-fill" id="cinema-progress"></div>
+            </div>
+          </div>
+          <div class="cinema-chapters" role="tablist" aria-label="Brand film chapters">
+            <button type="button" class="cinema-ch-btn is-active" data-jump="0">
+              <span class="cinema-ch-time">00:00 - 00:15</span>
+              <span>1. Data Desert</span>
+            </button>
+            <button type="button" class="cinema-ch-btn" data-jump="1">
+              <span class="cinema-ch-time">00:15 - 00:30</span>
+              <span>2. Primary Source</span>
+            </button>
+            <button type="button" class="cinema-ch-btn" data-jump="2">
+              <span class="cinema-ch-time">00:30 - 00:45</span>
+              <span>3. Industrial Scale</span>
+            </button>
+            <button type="button" class="cinema-ch-btn" data-jump="3">
+              <span class="cinema-ch-time">00:45 - 01:00</span>
+              <span>4. Global Edge</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CORPORATE IDENTITY & REGISTERED OFFICE -->
+  <section class="section-sm">
+    <div class="container">
+      <div class="identity-grid">
+        <div class="spotlight-card reveal">
+          <span class="badge badge-amber" style="margin-bottom:12px;">Corporate Identity &amp; Location</span>
+          <h2 style="font-size:1.45rem;margin-bottom:12px;" id="ab-corp-h">Thabit Labs LLC</h2>
+          <p class="muted" style="font-size:14.5px;" id="ab-corp-p">Thabit Labs LLC is an independent software and climate-data publisher organised under the laws of the State of New Mexico, United States. We build reproducible, primary-source carbon datasets, browser-based analytical models, and low-latency Edge REST APIs for global ESG platforms, industrial exporters, and project engineers.</p>
+
+          <div class="channel-row">
+            <span class="channel-label">Legal Entity</span>
+            <span class="channel-value">Thabit Labs LLC (New Mexico Limited Liability Company, USA)</span>
+          </div>
+          <div class="channel-row">
+            <span class="channel-label">Registered Office</span>
+            <span class="channel-value mono" style="font-size:14px;">1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA</span>
+          </div>
+          <div class="channel-row">
+            <span class="channel-label">Operational Footprint</span>
+            <span class="channel-value" style="font-weight:500;">MENA &amp; Global Climate-Finance Infrastructure (Remote / Digital-First)</span>
+          </div>
+          <div class="channel-row">
+            <span class="channel-label">Commercial &amp; Compliance Desks</span>
+            <span class="channel-value mono" style="font-size:14px;">
+              <a href="mailto:contact@thabitlabs.com">contact@thabitlabs.com</a> · <a href="mailto:billing@thabitlabs.com">billing@thabitlabs.com</a>
+            </span>
+          </div>
+        </div>
+
+        <div class="spotlight-card reveal">
+          <span class="badge badge-emerald" style="margin-bottom:12px;">Verification Standard</span>
+          <h2 style="font-size:1.35rem;margin-bottom:12px;">Engineering Principles</h2>
+          <ul class="feature-list">
+            <li>Primary utility reports and statutory circulars only, never unverified secondary scrapers.</li>
+            <li>Cryptographic SHA-256 checksums published in <code>/data/manifest.json</code> on every release.</li>
+            <li>Zero advertising trackers, zero user-input telemetry, and local-first browser execution.</li>
+            <li>Transparent analytical scope: decision-support reference software, never statutory legal or tax advice.</li>
+          </ul>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:20px;">
+            <a class="btn btn-primary btn-sm" href="datasets.html">Inspect SHA-256 Datasets</a>
+            <a class="btn btn-ghost btn-sm" href="contact.html">Contact Licensing Desk</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html" style="margin-bottom:12px;">
+          <img class="brand-mark" src="favicon.svg" alt="" width="28" height="28">
+          <span>Thabit Labs</span>
+        </a>
+        <p class="muted" style="font-size:13.5px;max-width:34ch;" data-i18n="footer.tagline">Primary-source MENA climate-finance datasets, EU CBAM engines, and Cloudflare Edge REST APIs.</p>
+      </div>
+      <div>
+        <div class="footer-col-title" data-i18n="footer.platform">Platform</div>
+        <ul class="footer-links">
+          <li><a href="index.html#platform" data-i18n="nav.platform">Platform</a></li>
+          <li><a href="index.html#workbench" data-i18n="nav.workbench">Workbench</a></li>
+          <li><a href="datasets.html" data-i18n="nav.datasets">Datasets</a></li>
+          <li><a href="docs.html" data-i18n="nav.docs">API Docs</a></li>
+          <li><a href="about.html" data-i18n="nav.about">About</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title" data-i18n="footer.resources">Resources</div>
+        <ul class="footer-links">
+          <li><a href="/api/v1/openapi.json" data-i18n="footer.openapi">OpenAPI 3.1 Spec</a></li>
+          <li><a href="contact.html" data-i18n="footer.contact">Contact &amp; Licensing</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title" data-i18n="footer.legal">Legal</div>
+        <ul class="footer-links">
+          <li><a href="terms.html" data-i18n="footer.terms">Terms of Service</a></li>
+          <li><a href="privacy.html" data-i18n="footer.privacy">Privacy Policy</a></li>
+          <li><a href="refund.html" data-i18n="footer.refund">Refund Policy</a></li>
+          <li><a href="#cookies" data-cookie-settings data-i18n="footer.cookies">Cookie Settings</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span data-i18n="footer.rights">Thabit Labs LLC (New Mexico, USA). All rights reserved.</span>
+      <span class="mono">thabitlabs.com</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var TOTAL_SEC = 60;
+  var CH_LEN = 15;
+  var currentSec = 0;
+  var currentCh = 0;
+  var reducedMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var playing = !reducedMotion;
+  var lastTs = null;
+
+  var SUBTITLES = {
+    en: [
+      'Global ESG databases routinely misprice emerging-market carbon by nearly 48% using stale proxy factors.',
+      'Thabit Labs compiles EEHC utility reports, 260 EU CBAM schedules, and SHA-256 verified provenance.',
+      'Model 2026-2034 CBAM exposure, industrial solar payback, and 149 bilingual EgyptERA PDFs in real time.',
+      'Open-core browser tools and sub-25ms Cloudflare Edge REST APIs engineered for institutional teams.'
+    ],
+    ar: [
+      'تعتمد قواعد البيانات العالمية على تقديرات قديمة تؤدي إلى فجوة تقارب 48% في معاملات انبعاثات الأسواق الناشئة.',
+      'تجمع ثابت لابس التقارير الرسمية للشبكة المصرية و260 رمزاً لـ CBAM مع بصمة تحقق SHA-256.',
+      'احسب تعرض CBAM حتى 2034 وعائد الطاقة الشمسية وابحث في 149 وثيقة رسمية لجهاز تنظيم الكهرباء مباشرة.',
+      'أدوات تحليل مفتوحة وواجهات برمجة سحابية على Cloudflare Edge مصممة للفرق المؤسسية.'
+    ]
+  };
+
+  var slides = Array.from(document.querySelectorAll('.cinema-slide'));
+  var chBtns = Array.from(document.querySelectorAll('[data-jump]'));
+  var playBtn = document.getElementById('cinema-play-btn');
+  var trackEl = document.getElementById('cinema-track');
+  var fillEl = document.getElementById('cinema-progress');
+  var clockEl = document.getElementById('cinema-clock');
+  var subEl = document.getElementById('cinema-subtitle');
+
+  function fmtTime(sec) {
+    var s = Math.min(60, Math.max(0, Math.floor(sec)));
+    var mm = String(Math.floor(s / 60)).padStart(2, '0');
+    var ss = String(s % 60).padStart(2, '0');
+    return mm + ':' + ss;
+  }
+
+  function activeLang() {
+    return document.documentElement.lang === 'ar' ? 'ar' : 'en';
+  }
+
+  function renderCinema() {
+    var ch = Math.min(3, Math.floor(currentSec / CH_LEN));
+    if (ch !== currentCh || !slides[ch].classList.contains('is-active')) {
+      currentCh = ch;
+      slides.forEach(function (sl, idx) {
+        var on = idx === ch;
+        sl.classList.toggle('is-active', on);
+        var bg = sl.querySelector('.cinema-bg');
+        if (bg) {
+          bg.classList.toggle('is-playing', on && playing && !reducedMotion);
+        }
+      });
+      chBtns.forEach(function (btn, idx) {
+        btn.classList.toggle('is-active', idx === ch);
+      });
+    }
+    var pct = (currentSec / TOTAL_SEC) * 100;
+    fillEl.style.width = pct.toFixed(2) + '%';
+    trackEl.setAttribute('aria-valuenow', String(Math.floor(currentSec)));
+    clockEl.textContent = fmtTime(currentSec) + ' / 01:00';
+    var subs = SUBTITLES[activeLang()] || SUBTITLES.en;
+    subEl.textContent = subs[ch];
+    playBtn.textContent = playing ? (activeLang() === 'ar' ? 'إيقاف مؤقت' : 'Pause') : (activeLang() === 'ar' ? 'تشغيل' : 'Play');
+    playBtn.setAttribute('aria-label', playing ? 'Pause brand film' : 'Play brand film');
+  }
+
+  function step(ts) {
+    if (lastTs === null) lastTs = ts;
+    var dt = Math.min(0.25, (ts - lastTs) / 1000);
+    lastTs = ts;
+    if (playing) {
+      currentSec += dt;
+      if (currentSec >= TOTAL_SEC) currentSec = 0;
+      renderCinema();
+    }
+    window.requestAnimationFrame(step);
+  }
+
+  playBtn.addEventListener('click', function () {
+    playing = !playing;
+    slides.forEach(function (sl, idx) {
+      var bg = sl.querySelector('.cinema-bg');
+      if (bg) bg.classList.toggle('is-playing', idx === currentCh && playing && !reducedMotion);
+    });
+    renderCinema();
+  });
+
+  chBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var idx = parseInt(btn.getAttribute('data-jump'), 10) || 0;
+      currentSec = idx * CH_LEN;
+      renderCinema();
+    });
+  });
+
+  trackEl.addEventListener('click', function (e) {
+    var rect = trackEl.getBoundingClientRect();
+    var ratio = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    currentSec = ratio * TOTAL_SEC;
+    renderCinema();
+  });
+
+  trackEl.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { currentSec = Math.min(TOTAL_SEC - 0.1, currentSec + 5); renderCinema(); }
+    else if (e.key === 'ArrowLeft') { currentSec = Math.max(0, currentSec - 5); renderCinema(); }
+  });
+
+  window.THABIT_ON_LANG = function (lang) {
+    var ar = lang === 'ar';
+    document.getElementById('ab-eyebrow').textContent = ar ? 'فيلم تعريفي تفاعلي (60 ثانية) · الهوية المؤسسية' : '60-Second Interactive Brand Film · Corporate Identity';
+    document.getElementById('ab-title').textContent = ar ? 'عن شركة ثابت لابس (Thabit Labs LLC)' : 'About Thabit Labs LLC';
+    document.getElementById('ab-sub').textContent = ar ? 'بنية تحتية لبيانات التمويل المناخي من المصادر الأولية، مصممة للصناعة في الأسواق الناشئة والمصدرين والفرق المؤسسية.' : 'Primary-source climate-finance data infrastructure engineered for emerging-market industry, exporters, and institutional ESG teams.';
+    document.getElementById('ch0-h').textContent = ar ? 'فجوة البيانات في الأسواق الناشئة' : 'The Emerging-Market Data Desert';
+    document.getElementById('ch1-h').textContent = ar ? 'هندسة البيانات من المصادر الأولية' : 'Primary-Source Engineering';
+    document.getElementById('ch2-h').textContent = ar ? 'إزالة الكربون الصناعي على نطاق واسع' : 'Industrial Decarbonisation at Scale';
+    document.getElementById('ch3-h').textContent = ar ? 'نواة مفتوحة. حافة سحابية عالمية.' : 'Open Core. Global Edge.';
+    renderCinema();
+  };
+
+  renderCinema();
+  window.requestAnimationFrame(step);
+})();
+</script>
+<script src="assets/thabit.js" defer></script>
+</body>
+</html>

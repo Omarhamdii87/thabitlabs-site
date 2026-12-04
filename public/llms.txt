@@ -1,0 +1,36 @@
+# Thabit Labs LLC
+
+> Primary-source MENA climate-finance data infrastructure, EU CBAM CN-code liability engines, reconciled Egypt grid emission factors, EgyptERA regulatory intelligence, and Cloudflare Edge REST APIs.
+
+## Corporate Identity
+- Legal Entity: Thabit Labs LLC (New Mexico Limited Liability Company, USA)
+- Registered Office: 1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
+- Operational Footprint: MENA & Global Digital Operations (Remote / Digital-First)
+- Website: https://thabitlabs.com/
+- Contact: contact@thabitlabs.com | Billing: billing@thabitlabs.com | Legal: legal@thabitlabs.com
+
+## Core Pages
+- [Platform & Quant Workbench](https://thabitlabs.com/): Interactive EU CBAM calculator, Egypt grid factor reconciler, industrial solar cashflow model, and IFC EDGE simulator.
+- [About & Brand Film](https://thabitlabs.com/about.html): 60-second interactive brand film and corporate identity.
+- [Edge REST API Documentation](https://thabitlabs.com/docs.html): Live Edge Request Builder, authentication, error codes, and cURL / Python / JavaScript / Excel PowerQuery (M) snippets.
+- [Data Catalogue & Provenance](https://thabitlabs.com/datasets.html): Live SHA-256 checksums, JSON and CSV downloads, and BibTeX / APA 7th citation generator.
+- [Contact & Commercial Licensing](https://thabitlabs.com/contact.html): Pro Data & API licences, enterprise redistribution, and custom analytical packages.
+- [Legal](https://thabitlabs.com/terms.html): Terms of Service, [Privacy Policy](https://thabitlabs.com/privacy.html), and [Refund Policy](https://thabitlabs.com/refund.html).
+
+## Edge REST API v1.0 (OpenAPI 3.1)
+- OpenAPI 3.1 Specification: https://thabitlabs.com/api/v1/openapi.json
+- `GET /api/v1/health`: Edge runtime health, API version, and live dataset counts.
+- `GET /api/v1/cbam`: Query 260 EU CBAM CN codes (61 Egypt-specific defaults) by `q`, `sector`, `egypt_only`, and compute live EUR CBAM liability by `year`, `tonnes`, and `ets_eur`.
+- `GET /api/v1/grid-factor`: Query 17 reconciled Egypt electricity grid emission factor series across EEHC, UNFCCC IFI, and Ember / OWID boundaries.
+- `GET /api/v1/regulations`: Search 149 EgyptERA regulatory PDFs by keyword, year, document type, or topic tag.
+
+## Verified Primary-Source Datasets (426 Records Total)
+1. **EU CBAM Egypt Defaults (`cbam_egypt_2026.json`)**: 260 CN codes across Aluminium, Cement, Fertilisers, Hydrogen, and Iron and steel, including 61 Egypt-specific default emissions entries and 2026-2034 phase-in mark-up schedules. Primary sources: European Commission default tables (Decision 2011/833/EU) and Eurostat Comext.
+2. **Egypt Reconciled Grid Emission Factors (`egypt_grid_factors.json`)**: 17 reconciled time-series records including the official EEHC Annual Report 2024/25 printed baseline (`380.86 gCO2/kWh`), 56-plant thermal Scope 1 sum (`389.38` all-source / `449.02` thermal-only), fuel-balance checks, UNFCCC IFI Harmonized Grid v2.0 combined margins (`411.0` firm / `483.0` intermittent), and Ember / OWID lifecycle series (`563.23 gCO2e/kWh` in 2025).
+3. **EgyptERA Electricity Regulation Register (`egypt_electricity_regulations.json`)**: 149 indexed official EgyptERA PDF circulars, model contracts, net metering rules, P2P wheeling frameworks, and battery storage licensing decisions with Arabic and English metadata and direct official PDF links.
+4. **Integrity Manifest (`manifest.json`)**: SHA-256 cryptographic checksums and byte counts for all published JSON snapshots.
+
+## Licensing & Attribution
+- **Open-Core Tier (USD 0)**: Public CC BY 4.0 dataset snapshots, browser workbench, and public read-only Edge API tier with attribution to Thabit Labs LLC and primary official sources.
+- **Pro Data & API Licence**: Annual commercial USD subscription for internal corporate, DFI, advisory, and financial-institution workflows, higher Edge API rate limits, and scheduled updates.
+- **Enterprise Redistribution Licence**: Custom written agreement for third-party platform embedding, white-label redistribution, and dedicated SLAs.

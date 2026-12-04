@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="dark light">
+<script>try{var s=localStorage.getItem('thabit_v5_scheme');if(s==='light'||s==='dark'){document.querySelector('meta[name="color-scheme"]').content=s;document.documentElement.setAttribute('data-theme',s);}else{document.documentElement.setAttribute('data-theme','dark');}}catch(e){}</script>
+<title>Open-Core &amp; Pro Data Catalogue | Thabit Labs LLC</title>
+<meta name="description" content="Download primary-source MENA climate datasets with live SHA-256 checksums, direct JSON and CSV exports, BibTeX/APA citations, and live data previews.">
+<link rel="canonical" href="https://thabitlabs.com/datasets.html">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/thabit.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Dataset",
+      "name": "EU CBAM CN/TARIC Codes & Egypt Defaults (cbam_egypt_2026)",
+      "description": "260 EU Regulation 2023/956 CBAM CN/TARIC codes including 61 Egypt-specific country defaults, direct and indirect emission factors, and 2026-2034 mark-up schedules.",
+      "url": "https://thabitlabs.com/datasets.html#cbam-card",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "version": "1.0.0",
+      "creator": { "@type": "Organization", "name": "Thabit Labs LLC", "url": "https://thabitlabs.com" },
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "encodingFormat": "application/json",
+          "contentUrl": "https://thabitlabs.com/data/cbam_egypt_2026.json"
+        }
+      ]
+    },
+    {
+      "@type": "Dataset",
+      "name": "Reconciled Egypt Electricity Grid Emission Factors (egypt_grid_factors)",
+      "description": "17 reconciled Egypt electricity grid emission factor series across EEHC Annual Report 2024/25 (380.86 gCO2/kWh), 56-plant Scope 1, UNFCCC IFI Harmonised Grid v2.0, and Ember lifecycle figures.",
+      "url": "https://thabitlabs.com/datasets.html#grid-card",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "version": "1.0.0",
+      "creator": { "@type": "Organization", "name": "Thabit Labs LLC", "url": "https://thabitlabs.com" },
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "encodingFormat": "application/json",
+          "contentUrl": "https://thabitlabs.com/data/egypt_grid_factors.json"
+        }
+      ]
+    },
+    {
+      "@type": "Dataset",
+      "name": "EgyptERA Electricity Regulation Register (egypt_electricity_regulations)",
+      "description": "Bilingual Arabic and English catalogue of 149 primary EgyptERA electricity circulars, net-metering rules, wheeling contracts, and battery storage permits with direct official PDF links.",
+      "url": "https://thabitlabs.com/datasets.html#regs-card",
+      "license": "https://creativecommons.org/licenses/by/4.0/",
+      "version": "1.0.0",
+      "creator": { "@type": "Organization", "name": "Thabit Labs LLC", "url": "https://thabitlabs.com" },
+      "distribution": [
+        {
+          "@type": "DataDownload",
+          "encodingFormat": "application/json",
+          "contentUrl": "https://thabitlabs.com/data/egypt_electricity_regulations.json"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<style>
+  .hero-split-compact {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
+    gap: 28px;
+    align-items: center;
+  }
+  .cat-visual {
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--line-strong);
+    background: var(--surface);
+    aspect-ratio: 16 / 9;
+    box-shadow: var(--shadow-sm);
+  }
+  .cat-visual img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .ds-cards {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 20px;
+  }
+  .ds-card-inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    height: 100%;
+  }
+  .sha-box {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-xs);
+    padding: 10px 12px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    word-break: break-all;
+  }
+  .sha-box strong {
+    display: block;
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--emerald);
+    margin-bottom: 4px;
+  }
+  .ds-meta-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .ds-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .cite-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 18px;
+  }
+  @media (max-width: 1024px) {
+    .hero-split-compact, .ds-cards, .cite-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
+    <a class="brand" href="index.html">
+      <img class="brand-mark" src="favicon.svg" alt="" width="30" height="30">
+      <span>Thabit Labs</span>
+    </a>
+    <nav class="site-nav" aria-label="Primary">
+      <a class="nav-link" href="index.html#platform" data-i18n="nav.platform">Platform</a>
+      <a class="nav-link" href="index.html#workbench" data-i18n="nav.workbench">Workbench</a>
+      <a class="nav-link is-active" href="datasets.html" data-i18n="nav.datasets">Datasets</a>
+      <a class="nav-link" href="docs.html" data-i18n="nav.docs">API Docs</a>
+      <a class="nav-link" href="about.html" data-i18n="nav.about">About</a>
+      <a class="nav-link" href="contact.html" data-i18n="nav.contact">Contact</a>
+    </nav>
+    <div class="header-actions">
+      <a class="status-pill" href="docs.html#endpoint-health"><span class="status-dot" aria-hidden="true"></span><span data-i18n="nav.api_live">API v1.0 Live</span></a>
+      <button type="button" class="cmdk-trigger" data-cmdk-open aria-label="Open command search">
+        <span data-i18n="nav.search">Search 426 records...</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle colour theme"></button>
+      <button type="button" class="lang-btn" data-lang-toggle>العربية</button>
+      <button type="button" class="icon-btn mobile-menu-btn" data-mobile-menu-toggle aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="mobile-drawer" class="mobile-drawer">
+    <div class="mobile-drawer-links">
+      <a class="nav-link" href="index.html#platform" data-i18n="nav.platform">Platform</a>
+      <a class="nav-link" href="index.html#workbench" data-i18n="nav.workbench">Workbench</a>
+      <a class="nav-link is-active" href="datasets.html" data-i18n="nav.datasets">Datasets</a>
+      <a class="nav-link" href="docs.html" data-i18n="nav.docs">API Docs</a>
+      <a class="nav-link" href="about.html" data-i18n="nav.about">About</a>
+      <a class="nav-link" href="contact.html" data-i18n="nav.contact">Contact</a>
+    </div>
+  </div>
+</header>
+
+<main id="main-content">
+  <section class="page-hero">
+    <div class="container hero-split-compact">
+      <div>
+        <div class="eyebrow" id="ds-eyebrow">SHA-256 Verified · Primary-Source Provenance</div>
+        <h1 class="section-title" id="ds-title">Open-Core &amp; Pro Data Catalogue</h1>
+        <p class="section-sub" id="ds-sub">Inspect live SHA-256 checksums from our compiled manifest, download machine-readable JSON or on-the-fly UTF-8 CSV exports, generate BibTeX/APA citations, and preview live records directly in your browser.</p>
+        <div class="page-meta">
+          <span class="badge badge-emerald" id="manifest-built">Manifest: loading...</span>
+          <a class="btn btn-secondary btn-sm" href="/data/manifest.json" download="thabitlabs_manifest.json">Download manifest.json</a>
+        </div>
+      </div>
+      <div class="cat-visual">
+        <picture>
+          <source srcset="bento-grid.webp" type="image/webp">
+          <img src="bento-grid.jpg" alt="Industrial grid battery storage and high-voltage substation infrastructure" width="1280" height="720">
+        </picture>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3 DATASET CARDS -->
+  <section class="section-sm">
+    <div class="container">
+      <div class="ds-cards">
+        <!-- CARD 1: CBAM -->
+        <article id="cbam-card" class="spotlight-card reveal">
+          <div class="ds-card-inner">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                <span class="badge badge-amber">cbam_egypt_2026</span>
+                <span class="badge badge-emerald" id="cnt-cbam">260 records</span>
+              </div>
+              <h2 style="font-size:1.2rem;margin-bottom:8px;">EU CBAM CN/TARIC Codes &amp; Egypt Defaults</h2>
+              <p class="muted" style="font-size:14px;">Complete 260-code EU Regulation 2023/956 schedule with 61 Egypt-specific defaults, 2025 export flags, direct/indirect emissions, and 2026-2034 mark-up rules.</p>
+              <div class="ds-meta-row" style="margin:12px 0;">
+                <span id="size-cbam">-- KB</span>
+                <span>·</span>
+                <span>CC BY 4.0 / Pro</span>
+              </div>
+              <div class="sha-box">
+                <strong>SHA-256 Checksum</strong>
+                <span id="sha-cbam">Loading manifest...</span>
+              </div>
+            </div>
+            <div class="ds-actions">
+              <a class="btn btn-primary btn-sm" href="/data/cbam_egypt_2026.json" download="cbam_egypt_2026.json">JSON</a>
+              <button type="button" class="btn btn-secondary btn-sm" data-csv-export="cbam">Export CSV</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-copy-sha="cbam_egypt_2026">Copy SHA</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-preview-ds="cbam">Preview</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 2: GRID -->
+        <article id="grid-card" class="spotlight-card reveal">
+          <div class="ds-card-inner">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                <span class="badge badge-amber">egypt_grid_factors</span>
+                <span class="badge badge-emerald" id="cnt-grid">17 series</span>
+              </div>
+              <h2 style="font-size:1.2rem;margin-bottom:8px;">Reconciled Egypt Grid Emission Factors</h2>
+              <p class="muted" style="font-size:14px;">Cross-boundary reconciliation across EEHC Annual Report 2024/25 (380.86 g/kWh), 56-plant Scope 1 (389.38), thermal-only (449.02), UNFCCC IFI (483.00), and Ember lifecycle (563.23).</p>
+              <div class="ds-meta-row" style="margin:12px 0;">
+                <span id="size-grid">-- KB</span>
+                <span>·</span>
+                <span>Primary Utility + Open</span>
+              </div>
+              <div class="sha-box">
+                <strong>SHA-256 Checksum</strong>
+                <span id="sha-grid">Loading manifest...</span>
+              </div>
+            </div>
+            <div class="ds-actions">
+              <a class="btn btn-primary btn-sm" href="/data/egypt_grid_factors.json" download="egypt_grid_factors.json">JSON</a>
+              <button type="button" class="btn btn-secondary btn-sm" data-csv-export="grid">Export CSV</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-copy-sha="egypt_grid_factors">Copy SHA</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-preview-ds="grid">Preview</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- CARD 3: REGS -->
+        <article id="regs-card" class="spotlight-card reveal">
+          <div class="ds-card-inner">
+            <div>
+              <div style="display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px;">
+                <span class="badge badge-amber">egypt_electricity_regulations</span>
+                <span class="badge badge-emerald" id="cnt-regs">149 PDFs</span>
+              </div>
+              <h2 style="font-size:1.2rem;margin-bottom:8px;">EgyptERA Regulatory Register (AR / EN)</h2>
+              <p class="muted" style="font-size:14px;">Bilingual index of 149 primary EgyptERA circulars, P2P market rules, net-metering agreements, wheeling tariffs, and battery storage permits with direct official PDF URLs.</p>
+              <div class="ds-meta-row" style="margin:12px 0;">
+                <span id="size-regs">-- KB</span>
+                <span>·</span>
+                <span>Arabic + English</span>
+              </div>
+              <div class="sha-box">
+                <strong>SHA-256 Checksum</strong>
+                <span id="sha-regs">Loading manifest...</span>
+              </div>
+            </div>
+            <div class="ds-actions">
+              <a class="btn btn-primary btn-sm" href="/data/egypt_electricity_regulations.json" download="egypt_electricity_regulations.json">JSON</a>
+              <button type="button" class="btn btn-secondary btn-sm" data-csv-export="regs">Export CSV</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-copy-sha="egypt_electricity_regulations">Copy SHA</button>
+              <button type="button" class="btn btn-ghost btn-sm" data-preview-ds="regs">Preview</button>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- INTERACTIVE CITATION GENERATOR -->
+  <section id="citations" class="section-sm">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="eyebrow" id="cit-eye">Academic &amp; DFI Provenance</div>
+        <h2 class="section-title" id="cit-h2">Interactive Citation Generator</h2>
+        <p class="section-sub" id="cit-sub">Generate clean BibTeX or APA 7th edition citations for DFI credit papers, ESG verification annexes, and academic research.</p>
+      </div>
+
+      <div class="card reveal">
+        <div class="control-group" style="max-width:440px;">
+          <label class="control-label" for="cite-select">Select Dataset to Cite</label>
+          <select id="cite-select" class="select">
+            <option value="cbam_egypt_2026">EU CBAM CN/TARIC Codes &amp; Egypt Defaults (260 codes)</option>
+            <option value="egypt_grid_factors">Egypt Electricity Grid Emission Factors Reconciled (17 series)</option>
+            <option value="egypt_electricity_regulations">EgyptERA Electricity Regulation Register (149 PDFs)</option>
+          </select>
+        </div>
+
+        <div class="cite-grid">
+          <div class="code-panel">
+            <div class="code-header">
+              <span class="mono" style="font-size:12px;color:#93A1B5;">BibTeX</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="copy-bibtex" style="padding:4px 10px;font-size:12px;">Copy BibTeX</button>
+            </div>
+            <pre class="code-body" id="bibtex-out"></pre>
+          </div>
+          <div class="code-panel">
+            <div class="code-header">
+              <span class="mono" style="font-size:12px;color:#93A1B5;">APA (7th Edition)</span>
+              <button type="button" class="btn btn-secondary btn-sm" id="copy-apa" style="padding:4px 10px;font-size:12px;">Copy APA</button>
+            </div>
+            <pre class="code-body" id="apa-out" style="white-space:pre-wrap;"></pre>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- LIVE DATA PREVIEW EXPLORER -->
+  <section id="preview" class="section-sm">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="eyebrow" id="prv-eye">Live Browser Inspection</div>
+        <h2 class="section-title" id="prv-h2">Live Dataset Preview Tables</h2>
+        <p class="section-sub" id="prv-sub">Inspect real rows streamed directly from the compiled JSON files before integrating into your pipeline or spreadsheet.</p>
+      </div>
+
+      <div class="workbench-shell reveal">
+        <div class="workbench-toolbar">
+          <div class="tabs-bar" role="tablist" style="margin-bottom:0;border-bottom:0;" id="prv-tabs">
+            <button type="button" class="tab-btn is-active" role="tab" aria-selected="true" data-prv-tab="cbam">EU CBAM (260)</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-prv-tab="grid">Egypt Grid Factors (17)</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-prv-tab="regs">EgyptERA PDFs (149)</button>
+          </div>
+          <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;">
+            <input id="prv-filter" class="input" type="search" placeholder="Filter preview rows..." style="width:220px;padding:7px 10px;">
+            <span class="badge badge-amber" id="prv-count">Loading...</span>
+          </div>
+        </div>
+        <div style="border-top:1px solid var(--line);margin-bottom:18px;"></div>
+
+        <div class="table-wrap" style="max-height:460px;">
+          <table class="data-table">
+            <thead id="prv-thead"></thead>
+            <tbody id="prv-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
+      <div>
+        <a class="brand" href="index.html" style="margin-bottom:12px;">
+          <img class="brand-mark" src="favicon.svg" alt="" width="28" height="28">
+          <span>Thabit Labs</span>
+        </a>
+        <p class="muted" style="font-size:13.5px;max-width:34ch;" data-i18n="footer.tagline">Primary-source MENA climate-finance datasets, EU CBAM engines, and Cloudflare Edge REST APIs.</p>
+      </div>
+      <div>
+        <div class="footer-col-title" data-i18n="footer.platform">Platform</div>
+        <ul class="footer-links">
+          <li><a href="index.html#platform" data-i18n="nav.platform">Platform</a></li>
+          <li><a href="index.html#workbench" data-i18n="nav.workbench">Workbench</a></li>
+          <li><a href="datasets.html" data-i18n="nav.datasets">Datasets</a></li>
+          <li><a href="docs.html" data-i18n="nav.docs">API Docs</a></li>
+          <li><a href="about.html" data-i18n="nav.about">About</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title" data-i18n="footer.resources">Resources</div>
+        <ul class="footer-links">
+          <li><a href="/api/v1/openapi.json" data-i18n="footer.openapi">OpenAPI 3.1 Spec</a></li>
+          <li><a href="contact.html" data-i18n="footer.contact">Contact &amp; Licensing</a></li>
+        </ul>
+      </div>
+      <div>
+        <div class="footer-col-title" data-i18n="footer.legal">Legal</div>
+        <ul class="footer-links">
+          <li><a href="terms.html" data-i18n="footer.terms">Terms of Service</a></li>
+          <li><a href="privacy.html" data-i18n="footer.privacy">Privacy Policy</a></li>
+          <li><a href="refund.html" data-i18n="footer.refund">Refund Policy</a></li>
+          <li><a href="#cookies" data-cookie-settings data-i18n="footer.cookies">Cookie Settings</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span data-i18n="footer.rights">Thabit Labs LLC (New Mexico, USA). All rights reserved.</span>
+      <span class="mono">thabitlabs.com</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function () {
+  'use strict';
+
+  var MANIFEST = null, CBAM = null, GRID = null, REGS = null;
+  var activePrv = 'cbam';
+
+  function esc(s) {
+    return String(s === null || s === undefined ? '' : s)
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;');
+  }
+
+  function csvEsc(v) {
+    var s = String(v === null || v === undefined ? '' : v);
+    if (s.indexOf(',') !== -1 || s.indexOf('"') !== -1 || s.indexOf('\n') !== -1) {
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return s;
+  }
+
+  function downloadCsv(filename, headers, rows) {
+    var lines = [headers.map(csvEsc).join(',')];
+    rows.forEach(function (r) { lines.push(r.map(csvEsc).join(',')); });
+    var blob = new Blob(['\uFEFF' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+    if (window.Thabit) window.Thabit.toast('Exported ' + filename);
+  }
+
+  function exportDatasetCsv(kind) {
+    if (kind === 'cbam' && CBAM) {
+      var headers = ['cn_code', 'code_digits', 'sector', 'category', 'description', 'egypt_specific', 'egypt_exports_2025', 'direct', 'indirect', 'total'];
+      var rows = CBAM.codes.map(function (c) { return headers.map(function (h) { return c[h]; }); });
+      downloadCsv('thabitlabs_cbam_egypt_2026.csv', headers, rows);
+    } else if (kind === 'grid' && GRID) {
+      var gHeaders = ['series_id', 'source', 'period', 'metric_type', 'gases', 'boundary', 'g_per_kwh', 't_per_mwh', 'denominator_gwh', 'notes'];
+      var gRows = GRID.series.map(function (s) { return gHeaders.map(function (h) { return s[h]; }); });
+      downloadCsv('thabitlabs_egypt_grid_factors.csv', gHeaders, gRows);
+    } else if (kind === 'regs' && REGS) {
+      var rHeaders = ['id', 'year', 'number', 'doc_type', 'title_en', 'title_ar', 'topic_tags', 'verification', 'source_url'];
+      var rRows = REGS.documents.map(function (d) { return rHeaders.map(function (h) { return d[h]; }); });
+      downloadCsv('thabitlabs_egypt_electricity_regulations.csv', rHeaders, rRows);
+    }
+  }
+
+  function renderCitations() {
+    var key = document.getElementById('cite-select').value;
+    var built = (MANIFEST && MANIFEST.built_at) ? MANIFEST.built_at.slice(0, 10) : '2026-12-04';
+    var sha = (MANIFEST && MANIFEST.datasets && MANIFEST.datasets[key]) ? MANIFEST.datasets[key].sha256.slice(0, 16) : 'verified';
+    var meta = {
+      cbam_egypt_2026: {
+        id: 'thabitlabs2026cbam',
+        title: 'EU CBAM CN/TARIC Default Emissions Schedule for Egypt (260 Codes)',
+        url: 'https://thabitlabs.com/data/cbam_egypt_2026.json'
+      },
+      egypt_grid_factors: {
+        id: 'thabitlabs2026grid',
+        title: 'Reconciled Egypt Electricity Grid Emission Factors (EEHC, UNFCCC IFI, Ember)',
+        url: 'https://thabitlabs.com/data/egypt_grid_factors.json'
+      },
+      egypt_electricity_regulations: {
+        id: 'thabitlabs2026egyptera',
+        title: 'EgyptERA Bilingual Electricity Regulation Register (149 Primary PDFs)',
+        url: 'https://thabitlabs.com/data/egypt_electricity_regulations.json'
+      }
+    }[key];
+
+    var bib = '@dataset{' + meta.id + ',\n' +
+      '  author       = {{Thabit Labs LLC}},\n' +
+      '  title        = {' + meta.title + '},\n' +
+      '  year         = {2026},\n' +
+      '  version      = {1.0.0},\n' +
+      '  publisher    = {Thabit Labs LLC (New Mexico, USA)},\n' +
+      '  url          = {' + meta.url + '},\n' +
+      '  note         = {Built ' + built + '; SHA-256 prefix: ' + sha + '}\n' +
+      '}';
+
+    var apa = 'Thabit Labs LLC. (2026). ' + meta.title + ' (Version 1.0.0) [Dataset]. Built ' + built +
+      ' (SHA-256: ' + sha + '...). https://thabitlabs.com/datasets.html';
+
+    document.getElementById('bibtex-out').textContent = bib;
+    document.getElementById('apa-out').textContent = apa;
+  }
+
+  function renderPreview() {
+    var q = (document.getElementById('prv-filter').value || '').trim().toLowerCase();
+    var thead = document.getElementById('prv-thead');
+    var tbody = document.getElementById('prv-tbody');
+    var cnt = document.getElementById('prv-count');
+
+    if (activePrv === 'cbam' && CBAM) {
+      thead.innerHTML = '<tr><th>CN Code</th><th>Sector</th><th>Description</th><th>Scope</th><th>Total (tCO2e/t)</th></tr>';
+      var list = CBAM.codes.filter(function (c) {
+        if (!q) return true;
+        return (c.cn_code + ' ' + c.code_digits + ' ' + c.sector + ' ' + c.description).toLowerCase().indexOf(q) !== -1;
+      });
+      cnt.textContent = list.length + ' / ' + CBAM.codes.length + ' rows';
+      tbody.innerHTML = list.slice(0, 60).map(function (c) {
+        var b = c.egypt_specific ? '<span class="badge badge-emerald">Egypt</span>' : '<span class="badge">EU Default</span>';
+        return '<tr><td class="mono"><a href="index.html?cn=' + esc(c.code_digits) + '#workbench">' + esc(c.cn_code) + '</a></td><td>' + esc(c.sector) + '</td><td>' + esc((c.description || '').slice(0, 90)) + '</td><td>' + b + '</td><td class="mono">' + (typeof c.total === 'number' ? c.total.toFixed(3) : '--') + '</td></tr>';
+      }).join('') || '<tr><td colspan="5" class="muted">No matching rows.</td></tr>';
+    } else if (activePrv === 'grid' && GRID) {
+      thead.innerHTML = '<tr><th>Series ID</th><th>Period</th><th>Source</th><th>Boundary</th><th>gCO2e / kWh</th></tr>';
+      var gl = GRID.series.filter(function (s) {
+        if (!q) return true;
+        return (s.series_id + ' ' + s.source + ' ' + s.period + ' ' + s.boundary).toLowerCase().indexOf(q) !== -1;
+      });
+      cnt.textContent = gl.length + ' / ' + GRID.series.length + ' series';
+      tbody.innerHTML = gl.map(function (s) {
+        var b = s.boundary === 'generation' ? '<span class="badge badge-emerald">generation</span>' : '<span class="badge badge-amber">lifecycle</span>';
+        return '<tr><td class="mono">' + esc(s.series_id) + '</td><td class="mono">' + esc(s.period) + '</td><td>' + esc(s.source) + '</td><td>' + b + '</td><td class="mono" style="color:var(--amber);font-weight:600;">' + esc(s.g_per_kwh) + '</td></tr>';
+      }).join('') || '<tr><td colspan="5" class="muted">No matching series.</td></tr>';
+    } else if (activePrv === 'regs' && REGS) {
+      thead.innerHTML = '<tr><th>Year</th><th>Primary Title (EN / AR)</th><th>Verification</th><th>PDF</th></tr>';
+      var rl = REGS.documents.filter(function (d) {
+        if (!q) return true;
+        return ((d.title_en || '') + ' ' + (d.title_ar || '') + ' ' + (d.year || '') + ' ' + (d.topic_tags || '')).toLowerCase().indexOf(q) !== -1;
+      });
+      cnt.textContent = rl.length + ' / ' + REGS.documents.length + ' PDFs';
+      tbody.innerHTML = rl.slice(0, 60).map(function (d) {
+        var isVer = (d.verification || '').toLowerCase() !== 'catalogue only' && (d.verification || '').trim() !== '';
+        var vb = isVer ? '<span class="badge badge-emerald">Verified</span>' : '<span class="badge">Indexed</span>';
+        var title = d.title_en ? '<strong>' + esc(d.title_en) + '</strong><br><span class="muted" style="font-size:12px;">' + esc(d.title_ar || '') + '</span>' : esc(d.title_ar || d.id);
+        return '<tr><td class="mono">' + esc(d.year || '--') + '</td><td>' + title + '</td><td>' + vb + '</td><td><a href="' + esc(d.source_url) + '" target="_blank" rel="noopener">PDF &#8599;</a></td></tr>';
+      }).join('') || '<tr><td colspan="4" class="muted">No matching documents.</td></tr>';
+    }
+  }
+
+  function setPreviewTab(kind) {
+    activePrv = kind;
+    document.querySelectorAll('[data-prv-tab]').forEach(function (b) {
+      var on = b.getAttribute('data-prv-tab') === kind;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    renderPreview();
+  }
+
+  async function boot() {
+    var res = await Promise.all([
+      fetch('/data/manifest.json').then(function (r) { return r.json(); }),
+      fetch('/data/cbam_egypt_2026.json').then(function (r) { return r.json(); }),
+      fetch('/data/egypt_grid_factors.json').then(function (r) { return r.json(); }),
+      fetch('/data/egypt_electricity_regulations.json').then(function (r) { return r.json(); })
+    ]);
+    MANIFEST = res[0];
+    CBAM = res[1];
+    GRID = res[2];
+    REGS = res[3];
+
+    if (MANIFEST && MANIFEST.datasets) {
+      document.getElementById('manifest-built').textContent = 'Manifest v' + MANIFEST.api_version + ' · Built ' + MANIFEST.built_at.slice(0, 10);
+      var d = MANIFEST.datasets;
+      document.getElementById('sha-cbam').textContent = d.cbam_egypt_2026.sha256;
+      document.getElementById('size-cbam').textContent = (d.cbam_egypt_2026.bytes / 1024).toFixed(1) + ' KB';
+      document.getElementById('cnt-cbam').textContent = d.cbam_egypt_2026.records + ' records';
+
+      document.getElementById('sha-grid').textContent = d.egypt_grid_factors.sha256;
+      document.getElementById('size-grid').textContent = (d.egypt_grid_factors.bytes / 1024).toFixed(1) + ' KB';
+      document.getElementById('cnt-grid').textContent = d.egypt_grid_factors.records + ' series';
+
+      document.getElementById('sha-regs').textContent = d.egypt_electricity_regulations.sha256;
+      document.getElementById('size-regs').textContent = (d.egypt_electricity_regulations.bytes / 1024).toFixed(1) + ' KB';
+      document.getElementById('cnt-regs').textContent = d.egypt_electricity_regulations.records + ' PDFs';
+    }
+
+    renderCitations();
+    renderPreview();
+  }
+
+  document.querySelectorAll('[data-csv-export]').forEach(function (btn) {
+    btn.addEventListener('click', function () { exportDatasetCsv(btn.getAttribute('data-csv-export')); });
+  });
+  document.querySelectorAll('[data-copy-sha]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var k = btn.getAttribute('data-copy-sha');
+      if (MANIFEST && MANIFEST.datasets && MANIFEST.datasets[k] && window.Thabit) {
+        window.Thabit.copy(MANIFEST.datasets[k].sha256, 'SHA-256 checksum copied');
+      }
+    });
+  });
+  document.querySelectorAll('[data-preview-ds]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      setPreviewTab(btn.getAttribute('data-preview-ds'));
+      document.getElementById('preview').scrollIntoView({ behavior: 'smooth' });
+    });
+  });
+  document.querySelectorAll('[data-prv-tab]').forEach(function (btn) {
+    btn.addEventListener('click', function () { setPreviewTab(btn.getAttribute('data-prv-tab')); });
+  });
+  document.getElementById('prv-filter').addEventListener('input', renderPreview);
+  document.getElementById('cite-select').addEventListener('change', renderCitations);
+  document.getElementById('copy-bibtex').addEventListener('click', function () {
+    if (window.Thabit) window.Thabit.copy(document.getElementById('bibtex-out').textContent, 'BibTeX citation copied');
+  });
+  document.getElementById('copy-apa').addEventListener('click', function () {
+    if (window.Thabit) window.Thabit.copy(document.getElementById('apa-out').textContent, 'APA citation copied');
+  });
+
+  window.THABIT_ON_LANG = function (lang) {
+    var ar = lang === 'ar';
+    document.getElementById('ds-eyebrow').textContent = ar ? 'تحقق SHA-256 · مصادر أولية موثقة' : 'SHA-256 Verified · Primary-Source Provenance';
+    document.getElementById('ds-title').textContent = ar ? 'دليل قواعد البيانات المفتوحة والتجارية' : 'Open-Core & Pro Data Catalogue';
+    document.getElementById('ds-sub').textContent = ar ? 'تحقق من بصمات SHA-256 المباشرة، وحمّل ملفات JSON أو CSV فوراً، وأنشئ استشهادات BibTeX و APA، واستعرض السجلات الحقيقية في متصفحك.' : 'Inspect live SHA-256 checksums from our compiled manifest, download machine-readable JSON or on-the-fly UTF-8 CSV exports, generate BibTeX/APA citations, and preview live records directly in your browser.';
+    document.getElementById('cit-h2').textContent = ar ? 'مولّد الاستشهادات الأكاديمية' : 'Interactive Citation Generator';
+    document.getElementById('prv-h2').textContent = ar ? 'جداول معاينة البيانات المباشرة' : 'Live Dataset Preview Tables';
+  };
+
+  boot().catch(function (e) { console.error('Datasets boot error:', e); });
+})();
+</script>
+<script src="assets/thabit.js" defer></script>
+</body>
+</html>

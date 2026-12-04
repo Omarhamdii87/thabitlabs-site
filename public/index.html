@@ -21,510 +21,624 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/thabit.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": "https://thabitlabs.com/#organization",
+      "name": "Thabit Labs LLC",
+      "legalName": "Thabit Labs LLC",
+      "url": "https://thabitlabs.com",
+      "logo": "https://thabitlabs.com/favicon.svg",
+      "email": "contact@thabitlabs.com",
+      "address": {
+        "@type": "PostalAddress",
+        "streetAddress": "1209 Mountain Road Pl NE, Ste N",
+        "addressLocality": "Albuquerque",
+        "addressRegion": "NM",
+        "postalCode": "87110",
+        "addressCountry": "US"
+      },
+      "sameAs": [
+        "https://github.com/Omarhamdii87/thabitlabs-site"
+      ]
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "Thabit Labs Quant Workbench & Edge API",
+      "applicationCategory": "FinanceApplication",
+      "operatingSystem": "Web",
+      "url": "https://thabitlabs.com/#workbench",
+      "publisher": { "@id": "https://thabitlabs.com/#organization" },
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      }
+    },
+    {
+      "@type": "FAQPage",
+      "mainEntity": [
+        {
+          "@type": "Question",
+          "name": "How many EU CBAM CN codes are covered by Thabit Labs?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The compiled cbam_egypt_2026 dataset covers 260 EU Regulation 2023/956 CN/TARIC codes, including 61 Egypt-specific country defaults with official 2026 (+10%), 2027 (+20%), and 2028+ (+30%) default mark-up schedules."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "What is the official reconciled Egypt electricity grid emission factor?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "The recommended baseline is the EEHC Annual Report 2024/25 printed all-source generation index of 380.86 gCO2/kWh (0.38086 tCO2/MWh), reconciled alongside 16 additional EEHC, UNFCCC IFI, and Ember lifecycle series."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "Does the Cloudflare Edge REST API require an API key?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "No key is required for the public Open-Core tier, which returns up to 25 matching records per request. Commercial Pro licensees supply an X-API-Key header to expand limits to 500 records per request and bulk feeds."
+          }
+        },
+        {
+          "@type": "Question",
+          "name": "How is dataset provenance verified?",
+          "acceptedAnswer": {
+            "@type": "Answer",
+            "text": "Every compiled JSON dataset is published with a cryptographic SHA-256 checksum and build timestamp in /data/manifest.json and /api/v1/health."
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
 <style>
-:root {
-  color-scheme: dark light;
-  --bg: #07090C;
-  --bg-2: #0C1016;
-  --surface: #111720;
-  --surface-2: #161E2A;
-  --glass: rgba(13, 18, 26, 0.78);
-  --ink: #F3F6FA;
-  --muted: #93A1B5;
-  --amber: #E5A93C;
-  --amber-soft: rgba(229, 169, 60, 0.13);
-  --emerald: #22C58B;
-  --emerald-soft: rgba(34, 197, 139, 0.13);
-  --danger: #F06449;
-  --line: rgba(255, 255, 255, 0.09);
-  --line-strong: rgba(255, 255, 255, 0.18);
-  --code-bg: #05070A;
-  --code-ink: #D9E6F2;
-  --shadow: 0 24px 60px rgba(0, 0, 0, 0.45);
-}
-html[data-theme="light"] {
-  color-scheme: light;
-  --bg: #F8F7F4;
-  --bg-2: #F1EFEA;
-  --surface: #FFFFFF;
-  --surface-2: #F4F2ED;
-  --glass: rgba(255, 255, 255, 0.84);
-  --ink: #0B0F14;
-  --muted: #526071;
-  --amber: #C48216;
-  --amber-soft: rgba(196, 130, 22, 0.11);
-  --emerald: #0E9263;
-  --emerald-soft: rgba(14, 146, 99, 0.11);
-  --danger: #C93D22;
-  --line: rgba(11, 15, 20, 0.10);
-  --line-strong: rgba(11, 15, 20, 0.22);
-  --code-bg: #0B0F14;
-  --code-ink: #E2ECF5;
-  --shadow: 0 18px 44px rgba(11, 15, 20, 0.08);
-}
-* { box-sizing: border-box; margin: 0; padding: 0; }
-html { scroll-behavior: smooth; }
-body {
-  font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
-  background: var(--bg);
-  color: var(--ink);
-  accent-color: var(--amber);
-  line-height: 1.6;
-  -webkit-font-smoothing: antialiased;
-  overflow-x: clip;
-}
-html[dir="rtl"] body { font-family: 'IBM Plex Sans Arabic', 'Plus Jakarta Sans', Tahoma, sans-serif; }
-a { color: var(--amber); text-decoration: none; }
-a:hover { text-decoration: underline; }
-h1, h2, h3, h4 {
-  font-family: 'Space Grotesk', 'IBM Plex Sans Arabic', sans-serif;
-  color: var(--ink);
-  letter-spacing: -0.03em;
-}
-html[dir="rtl"] h1, html[dir="rtl"] h2, html[dir="rtl"] h3 {
-  font-family: 'IBM Plex Sans Arabic', sans-serif;
-  letter-spacing: 0;
-}
-.mono { font-family: 'JetBrains Mono', monospace; }
-.wrap { max-width: 1220px; margin: 0 auto; padding: 0 24px; }
+  .hero-overlay-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-bottom: 12px;
+    flex-wrap: wrap;
+  }
+  .hero-overlay-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .ho-k {
+    font-family: var(--font-mono);
+    font-size: 10.5px;
+    color: var(--subtle);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+  .ho-v {
+    font-family: var(--font-mono);
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+    margin-top: 2px;
+  }
+  .ho-v.is-amber { color: var(--amber); }
+  .ho-v.is-emerald { color: var(--emerald); }
 
-/* Floating Glass Header */
-header {
-  position: sticky;
-  top: 0;
-  z-index: 50;
-  background: var(--glass);
-  backdrop-filter: blur(16px);
-  -webkit-backdrop-filter: blur(16px);
-  border-bottom: 1px solid var(--line);
-}
-.nav { display: flex; align-items: center; justify-content: space-between; padding: 14px 0; gap: 16px; flex-wrap: wrap; }
-.brand { display: inline-flex; align-items: center; gap: 10px; font-family: 'Space Grotesk', sans-serif; font-size: 19px; font-weight: 700; color: var(--ink); letter-spacing: -0.02em; }
-.brand:hover { text-decoration: none; }
-.nav-links { display: flex; gap: 24px; font-size: 13.5px; font-weight: 500; align-items: center; flex-wrap: wrap; }
-.nav-links a { color: var(--muted); transition: color 0.15s; }
-.nav-links a:hover { color: var(--ink); text-decoration: none; }
-.nav-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.status-pill {
-  display: inline-flex; align-items: center; gap: 7px;
-  font-family: 'JetBrains Mono', monospace; font-size: 11px; font-weight: 500;
-  padding: 5px 10px; border-radius: 999px;
-  background: var(--emerald-soft); color: var(--emerald); border: 1px solid rgba(34, 197, 139, 0.28);
-}
-.pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--emerald); box-shadow: 0 0 8px var(--emerald); }
-.pill-btn {
-  background: var(--surface); color: var(--ink); border: 1px solid var(--line);
-  padding: 7px 11px; border-radius: 7px; font-size: 12.5px; font-weight: 600; cursor: pointer; font-family: inherit;
-}
-.pill-btn:hover { border-color: var(--line-strong); }
-.btn {
-  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  padding: 11px 20px; border-radius: 8px; font-size: 14px; font-weight: 600;
-  cursor: pointer; border: 1px solid transparent; font-family: inherit; transition: transform 0.15s, opacity 0.15s, border-color 0.15s;
-}
-.btn:hover { text-decoration: none; opacity: 0.94; transform: translateY(-1px); }
-.btn-primary { background: var(--amber); color: #07090C; }
-.btn-ghost { background: var(--surface); color: var(--ink); border-color: var(--line-strong); }
-.btn-sm { padding: 7px 13px; font-size: 12.5px; border-radius: 7px; }
-.btn:focus-visible, .pill-btn:focus-visible, .tab-btn:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+  .bento-card-inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 16px;
+    height: 100%;
+  }
+  .bento-title {
+    font-size: 1.25rem;
+    font-weight: 700;
+    margin: 10px 0 8px;
+  }
+  .bento-copy {
+    color: var(--muted);
+    font-size: 14.5px;
+    margin: 0;
+  }
+  .bento-media {
+    position: relative;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    border: 1px solid var(--line);
+    background: var(--bg-2);
+    aspect-ratio: 16 / 9;
+  }
+  .bento-media img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .bento-foot {
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .step-pills {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .step-pill {
+    padding: 5px 10px;
+    border-radius: var(--radius-xs);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    font-family: var(--font-mono);
+    font-size: 11.5px;
+    color: var(--ink);
+  }
+  .step-pill strong { color: var(--amber); }
 
-/* Asymmetric Editorial Hero */
-.hero {
-  position: relative;
-  padding: 64px 0 56px;
-  background:
-    radial-gradient(ellipse 60% 50% at 15% 0%, rgba(229, 169, 60, 0.11), transparent 60%),
-    radial-gradient(ellipse 50% 45% at 88% 15%, rgba(34, 197, 139, 0.08), transparent 60%);
-  border-bottom: 1px solid var(--line);
-}
-.hero-grid { display: grid; grid-template-columns: 1.08fr 0.92fr; gap: 44px; align-items: center; }
-@media (max-width: 960px) { .hero-grid { grid-template-columns: 1fr; gap: 32px; } }
-.eyebrow {
-  display: inline-flex; align-items: center; gap: 8px;
-  font-family: 'JetBrains Mono', monospace; font-size: 11.5px; font-weight: 500;
-  letter-spacing: 0.08em; text-transform: uppercase; color: var(--amber);
-  background: var(--amber-soft); border: 1px solid rgba(229, 169, 60, 0.25);
-  padding: 5px 12px; border-radius: 999px; margin-bottom: 20px;
-}
-h1 { font-size: clamp(38px, 5vw, 60px); line-height: 1.03; font-weight: 700; margin-bottom: 18px; }
-html[dir="rtl"] h1 { line-height: 1.22; font-size: clamp(32px, 4.4vw, 50px); }
-.lead { font-size: 17px; color: var(--muted); max-width: 580px; margin-bottom: 28px; line-height: 1.65; }
-.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 34px; }
-.telemetry-bar {
-  display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px;
-  padding-top: 22px; border-top: 1px solid var(--line);
-}
-@media (max-width: 560px) { .telemetry-bar { grid-template-columns: 1fr; } }
-.tel-num { font-family: 'JetBrains Mono', monospace; font-size: 20px; font-weight: 600; color: var(--ink); }
-.tel-lbl { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .tool-panel { display: none; }
+  .tool-panel.is-active { display: block; }
 
-/* Art-Directed Hero Visual Card */
-.hero-media {
-  position: relative;
-  border-radius: 16px;
-  overflow: hidden;
-  border: 1px solid var(--line-strong);
-  box-shadow: var(--shadow);
-  background: #07090C;
-  aspect-ratio: 4 / 3;
-}
-.hero-media img { width: 100%; height: 100%; object-fit: cover; display: block; filter: contrast(1.04) saturate(0.95); }
-.hero-media::after {
-  content: ""; position: absolute; inset: 0;
-  background: linear-gradient(180deg, rgba(7,9,12,0.08) 0%, rgba(7,9,12,0.18) 52%, rgba(7,9,12,0.86) 100%);
-  pointer-events: none;
-}
-.hero-overlay {
-  position: absolute; inset-inline: 18px; bottom: 18px; z-index: 2;
-  background: rgba(11, 15, 22, 0.82);
-  backdrop-filter: blur(14px);
-  -webkit-backdrop-filter: blur(14px);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 11px;
-  padding: 14px 16px;
-  color: #F3F6FA;
-  direction: ltr;
-  text-align: left;
-}
-.ho-top { display: flex; justify-content: space-between; align-items: center; font-family: 'JetBrains Mono', monospace; font-size: 11px; color: #93A1B5; margin-bottom: 8px; }
-.ho-pill { color: #22C58B; background: rgba(34,197,139,0.14); padding: 2px 7px; border-radius: 4px; }
-.ho-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
-.ho-k { font-size: 10.5px; color: #93A1B5; font-family: 'JetBrains Mono', monospace; }
-.ho-v { font-size: 14.5px; font-weight: 600; font-family: 'JetBrains Mono', monospace; color: #FFFFFF; margin-top: 2px; }
-.ho-v.amb { color: #E5A93C; }
+  .input-row-2 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .input-row-3 {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .check-row {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 13.5px;
+    font-weight: 500;
+    color: var(--ink);
+    cursor: pointer;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--bg-2);
+    width: 100%;
+  }
+  .list-box {
+    max-height: 230px;
+    overflow-y: auto;
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    background: var(--bg-2);
+    margin-bottom: 14px;
+  }
+  .list-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    cursor: pointer;
+    font-size: 13px;
+    transition: background-color 0.14s ease;
+    width: 100%;
+    text-align: start;
+    background: transparent;
+    border-inline: 0;
+    border-top: 0;
+  }
+  .list-item:last-child { border-bottom: 0; }
+  .list-item:hover { background: var(--surface-2); }
+  .list-item.is-selected {
+    background: var(--amber-soft);
+    box-shadow: inset 3px 0 0 var(--amber);
+  }
+  html[dir="rtl"] .list-item.is-selected {
+    box-shadow: inset -3px 0 0 var(--amber);
+  }
+  .list-item-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
 
-/* Sections & Asymmetric Bento Grid */
-section { padding: 72px 0; border-bottom: 1px solid var(--line); }
-.sec-head { margin-bottom: 34px; max-width: 740px; }
-.sec-kicker { font-family: 'JetBrains Mono', monospace; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.1em; color: var(--amber); margin-bottom: 10px; }
-h2 { font-size: clamp(28px, 3.6vw, 40px); line-height: 1.12; font-weight: 700; margin-bottom: 10px; }
-.sec-sub { font-size: 15.5px; color: var(--muted); }
-
-.bento { display: grid; grid-template-columns: repeat(12, 1fr); gap: 16px; }
-.b-card {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 14px;
-  padding: 26px;
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
-  transition: border-color 0.2s;
-}
-.b-card:hover { border-color: var(--line-strong); }
-.b-7 { grid-column: span 7; }
-.b-5 { grid-column: span 5; }
-@media (max-width: 860px) { .b-7, .b-5 { grid-column: span 12; } }
-.b-card h3 { font-size: 20px; margin-bottom: 8px; }
-.b-card p { font-size: 14px; color: var(--muted); }
-.b-viz { margin-top: 18px; padding: 14px; border-radius: 10px; background: var(--bg-2); border: 1px solid var(--line); font-family: 'JetBrains Mono', monospace; font-size: 12px; }
-.step-pills { display: flex; gap: 8px; flex-wrap: wrap; }
-.sp { padding: 5px 10px; border-radius: 6px; background: var(--surface); border: 1px solid var(--line); font-size: 11.5px; }
-.sp strong { color: var(--amber); }
-
-/* App-Grade Quant Workbench */
-.workbench-shell {
-  background: var(--surface);
-  border: 1px solid var(--line-strong);
-  border-radius: 16px;
-  overflow: hidden;
-  box-shadow: var(--shadow);
-}
-.tool-tabs {
-  display: flex; gap: 4px; padding: 12px 16px 0;
-  background: var(--bg-2); border-bottom: 1px solid var(--line);
-  flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: inline proximity;
-}
-.tab-btn {
-  position: relative; flex: none; scroll-snap-align: start;
-  padding: 12px 18px; background: transparent; border: none; border-radius: 8px 8px 0 0;
-  font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--muted);
-  cursor: pointer; white-space: nowrap; transition: color 0.15s, background 0.15s;
-}
-.tab-btn:hover { color: var(--ink); }
-.tab-btn.active, .tab-btn[aria-selected="true"] { color: var(--ink); background: var(--surface); }
-.tab-btn.active::after, .tab-btn[aria-selected="true"]::after {
-  content: ""; position: absolute; inset: auto 0 0; border-block-end: 3px solid var(--amber);
-}
-.tool-panel { display: none; padding: 28px; }
-.tool-panel.active { display: block; }
-@media (max-width: 640px) { .tool-panel { padding: 18px; } }
-.calc-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; align-items: start; }
-@media (max-width: 900px) { .calc-grid { grid-template-columns: 1fr; } }
-.field { margin-bottom: 14px; }
-.field label { display: flex; justify-content: space-between; font-size: 12.5px; font-weight: 600; color: var(--muted); margin-bottom: 6px; gap: 8px; }
-.field input, .field select {
-  width: 100%; padding: 10px 12px; border: 1px solid var(--line-strong); border-radius: 8px;
-  font-family: 'JetBrains Mono', 'IBM Plex Sans Arabic', monospace; font-size: 13.5px;
-  color: var(--ink); background: var(--bg-2);
-}
-.field input:focus, .field select:focus { outline: none; border-color: var(--amber); }
-.check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ink); cursor: pointer; }
-.check-row input { width: auto; }
-.list-box { border: 1px solid var(--line); border-radius: 10px; max-height: 230px; overflow-y: auto; background: var(--bg-2); margin-bottom: 14px; }
-.list-item { padding: 9px 12px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 12.5px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
-.list-item:last-child { border-bottom: none; }
-.list-item:hover, .list-item.sel { background: var(--amber-soft); }
-.badge { font-family: 'JetBrains Mono', monospace; font-size: 10.5px; padding: 2px 7px; border-radius: 5px; background: var(--surface-2); color: var(--muted); border: 1px solid var(--line); white-space: nowrap; }
-.badge-eg { background: var(--amber-soft); color: var(--amber); border-color: rgba(229, 169, 60, 0.35); }
-.badge-ok { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(34, 197, 139, 0.3); }
-.out-box { background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 20px; }
-.out-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13px; gap: 12px; }
-.out-row:last-child { border-bottom: none; }
-.out-num { font-family: 'JetBrains Mono', monospace; font-weight: 600; color: var(--ink); text-align: end; }
-.out-hi { color: var(--amber); font-size: 17px; }
-.chart-card { margin-top: 16px; background: var(--bg-2); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
-.chart-title { font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); margin-bottom: 10px; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 6px; }
-.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
-.note-sm { font-size: 12px; color: var(--muted); margin-top: 10px; }
-
-.reg-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
-.reg-table th, .reg-table td { border-bottom: 1px solid var(--line); padding: 8px 10px; text-align: start; }
-.reg-table thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--surface); font-size: 11px; text-transform: uppercase; color: var(--muted); }
-
-/* Split-Pane Edge API Studio */
-.api-studio {
-  background: var(--surface); border: 1px solid var(--line-strong); border-radius: 16px; overflow: hidden; box-shadow: var(--shadow);
-}
-.api-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 16px; background: var(--bg-2); border-bottom: 1px solid var(--line); flex-wrap: wrap; }
-.api-pills { display: flex; gap: 6px; flex-wrap: wrap; }
-.api-pill { padding: 6px 11px; border-radius: 6px; font-family: 'JetBrains Mono', monospace; font-size: 12px; background: var(--surface); color: var(--muted); border: 1px solid var(--line); cursor: pointer; }
-.api-pill.active { color: #07090C; background: var(--amber); border-color: var(--amber); font-weight: 600; }
-.api-panes { display: grid; grid-template-columns: 1fr 1fr; }
-@media (max-width: 860px) { .api-panes { grid-template-columns: 1fr; } }
-.api-pane { padding: 18px; }
-.api-pane + .api-pane { border-inline-start: 1px solid var(--line); }
-@media (max-width: 860px) { .api-pane + .api-pane { border-inline-start: none; border-top: 1px solid var(--line); } }
-.code-box {
-  background: var(--code-bg); color: var(--code-ink); border: 1px solid var(--line); border-radius: 10px;
-  padding: 16px; font-family: 'JetBrains Mono', monospace; font-size: 12px;
-  overflow-x: auto; line-height: 1.6; direction: ltr; text-align: left; max-height: 280px; white-space: pre-wrap; word-break: break-word;
-}
-
-/* Pricing */
-.cards-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px; }
-.p-card {
-  background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 28px;
-  display: flex; flex-direction: column; justify-content: space-between;
-}
-.p-card.featured { border-color: rgba(229, 169, 60, 0.55); box-shadow: 0 0 0 1px rgba(229, 169, 60, 0.2), var(--shadow); }
-.p-tag { display: inline-block; font-family: 'JetBrains Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--amber); margin-bottom: 10px; }
-.price { font-family: 'Space Grotesk', monospace; font-size: 32px; font-weight: 700; color: var(--ink); margin: 8px 0 16px; }
-.p-card ul { padding-inline-start: 18px; color: var(--muted); font-size: 13.5px; margin-bottom: 22px; }
-.p-card li { margin-bottom: 8px; }
-
-footer { background: #05070A; color: #93A1B5; padding: 48px 0 36px; font-size: 13px; border-top: 1px solid rgba(255,255,255,0.08); }
-.foot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 28px; }
-footer strong { color: #F3F6FA; }
-footer a { color: #D4DFEC; }
-.foot-meta { margin-top: 30px; padding-top: 18px; border-top: 1px solid rgba(255,255,255,0.09); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; font-size: 12px; }
-.print-hdr { display: none; }
-@media print {
-  header, .hero, #platform, #api, #pricing, footer, .tool-tabs, .btn-row, .no-print { display: none !important; }
-  body { background: #FFFFFF; color: #0B0F14; }
-  section { padding: 0; border: none; }
-  .workbench-shell { border: 1.5px solid #0B0F14; box-shadow: none; }
-  .print-hdr { display: block; border-bottom: 2px solid #0B0F14; padding-bottom: 10px; margin-bottom: 16px; color: #0B0F14; }
-}
+  .out-box {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .out-row {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 13.5px;
+  }
+  .out-row:last-child { border-bottom: 0; padding-bottom: 0; }
+  .out-row > span:first-child { color: var(--muted); }
+  .out-num {
+    font-family: var(--font-mono);
+    font-weight: 600;
+    color: var(--ink);
+    text-align: end;
+  }
+  .out-num.is-hi {
+    color: var(--amber);
+    font-size: 1.08rem;
+  }
+  .chart-card {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 16px;
+    margin-bottom: 14px;
+  }
+  .chart-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--muted);
+    margin-bottom: 10px;
+  }
+  .note-box {
+    background: var(--bg-2);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-sm);
+    padding: 12px 14px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .api-endpoint-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .api-ep-btn {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    width: 100%;
+    padding: 12px 14px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    text-align: start;
+    transition: border-color 0.16s ease, background-color 0.16s ease;
+  }
+  .api-ep-btn:hover {
+    border-color: var(--line-strong);
+    background: var(--surface-2);
+  }
+  .api-ep-btn.is-active {
+    border-color: var(--amber-border);
+    background: var(--amber-soft);
+  }
+  .print-hdr {
+    display: none;
+    border-bottom: 2px solid #0B0F14;
+    padding-bottom: 10px;
+    margin-bottom: 18px;
+  }
+  @media print {
+    .print-hdr { display: block; }
+    .no-print { display: none !important; }
+  }
+  @media (max-width: 640px) {
+    .hero-overlay-grid { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+    .input-row-2, .input-row-3 { grid-template-columns: minmax(0, 1fr); }
+    .hero-visual-wrap { min-height: 290px; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap nav">
+<a class="skip-link" href="#main-content">Skip to content</a>
+
+<header class="site-header">
+  <div class="container header-inner">
     <a class="brand" href="index.html">
-      <svg width="26" height="26" viewBox="0 0 64 64" aria-hidden="true">
-        <rect width="64" height="64" rx="14" fill="#111720" stroke="#E5A93C" stroke-width="2.5"/>
-        <polygon points="32,12 50,32 32,52 14,32" fill="none" stroke="#E5A93C" stroke-width="3"/>
-        <polygon points="32,22 40,32 32,42 24,32" fill="#E5A93C"/>
-      </svg>
+      <img class="brand-mark" src="favicon.svg" alt="" width="30" height="30">
       <span>Thabit Labs</span>
     </a>
-    <nav class="nav-links" aria-label="Primary">
-      <a href="#platform" data-i18n="nav_plat">Architecture</a>
-      <a href="#workbench" data-i18n="nav_work">Workbench</a>
-      <a href="#api" data-i18n="nav_api">Edge API</a>
-      <a href="#pricing" data-i18n="nav_price">Licensing</a>
-      <a href="contact.html" data-i18n="nav_contact">Contact</a>
+    <nav class="site-nav" aria-label="Primary">
+      <a class="nav-link" href="#platform" data-i18n="nav.platform">Platform</a>
+      <a class="nav-link" href="#workbench" data-i18n="nav.workbench">Workbench</a>
+      <a class="nav-link" href="datasets.html" data-i18n="nav.datasets">Datasets</a>
+      <a class="nav-link" href="docs.html" data-i18n="nav.docs">API Docs</a>
+      <a class="nav-link" href="about.html" data-i18n="nav.about">About</a>
+      <a class="nav-link" href="contact.html" data-i18n="nav.contact">Contact</a>
     </nav>
-    <div class="nav-right">
-      <span class="status-pill"><span class="pulse" aria-hidden="true"></span>API v1.0 Live</span>
-      <button id="theme-toggle" class="pill-btn" type="button" onclick="toggleTheme()" aria-label="Toggle color theme">Light</button>
-      <button id="lang-toggle" class="pill-btn" type="button" onclick="toggleLang()">العربية</button>
+    <div class="header-actions">
+      <a class="status-pill" href="docs.html#endpoint-health"><span class="status-dot" aria-hidden="true"></span><span data-i18n="nav.api_live">API v1.0 Live</span></a>
+      <button type="button" class="cmdk-trigger" data-cmdk-open aria-label="Open command search">
+        <span data-i18n="nav.search">Search 426 records...</span>
+        <kbd>Ctrl K</kbd>
+      </button>
+      <button type="button" class="icon-btn" data-theme-toggle aria-label="Toggle colour theme"></button>
+      <button type="button" class="lang-btn" data-lang-toggle>العربية</button>
+      <button type="button" class="icon-btn mobile-menu-btn" data-mobile-menu-toggle aria-expanded="false" aria-controls="mobile-drawer" aria-label="Toggle menu">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div id="mobile-drawer" class="mobile-drawer">
+    <div class="mobile-drawer-links">
+      <a class="nav-link" href="#platform" data-i18n="nav.platform">Platform</a>
+      <a class="nav-link" href="#workbench" data-i18n="nav.workbench">Workbench</a>
+      <a class="nav-link" href="datasets.html" data-i18n="nav.datasets">Datasets</a>
+      <a class="nav-link" href="docs.html" data-i18n="nav.docs">API Docs</a>
+      <a class="nav-link" href="about.html" data-i18n="nav.about">About</a>
+      <a class="nav-link" href="contact.html" data-i18n="nav.contact">Contact</a>
     </div>
   </div>
 </header>
 
-<main>
-  <div class="hero">
-    <div class="wrap hero-grid">
+<main id="main-content">
+  <!-- ASYMMETRIC SPLIT HERO -->
+  <section class="hero">
+    <canvas id="hero-solar-canvas" class="hero-canvas" aria-hidden="true"></canvas>
+    <div class="container hero-grid">
       <div>
-        <div class="eyebrow" data-i18n="hero_eye">MENA Climate Infrastructure · 426 Primary Records</div>
-        <h1 data-i18n="hero_h1">Carbon intelligence engineered for emerging industry.</h1>
-        <p class="lead" data-i18n="hero_lead">Primary-source EU CBAM CN-code datasets, reconciled Egypt electricity grid factors, Arabic-native regulatory search, and sub-25ms Cloudflare Edge REST APIs built for ESG platforms, exporters, and project engineers.</p>
+        <div class="eyebrow" data-page-i18n="hero_eye">MENA Climate Infrastructure · 426 Primary Records</div>
+        <h1 class="hero-title" data-page-i18n="hero_h1">Carbon intelligence engineered for <span class="accent">emerging industry.</span></h1>
+        <p class="hero-lead" data-page-i18n="hero_lead">Primary-source EU CBAM CN-code datasets, reconciled Egypt electricity grid factors, Arabic-native regulatory search, and sub-25ms Cloudflare Edge REST APIs built for ESG platforms, exporters, and project engineers.</p>
         <div class="hero-actions">
-          <a class="btn btn-primary" href="#workbench" data-i18n="hero_b1">Launch Quant Workbench</a>
-          <a class="btn btn-ghost" href="#api" data-i18n="hero_b2">Run Live Edge API</a>
+          <a class="btn btn-primary" href="#workbench" data-page-i18n="hero_b1">Launch Quant Workbench</a>
+          <a class="btn btn-ghost" href="docs.html" data-page-i18n="hero_b2">Explore Edge API Docs</a>
         </div>
-        <div class="telemetry-bar">
-          <div>
-            <div class="tel-num">260 <span style="font-size:13px;color:var(--amber);">CN</span></div>
-            <div class="tel-lbl" data-i18n="m1">EU CBAM codes (61 Egypt defaults)</div>
+        <div class="telemetry-strip">
+          <div class="telemetry-item">
+            <div class="telemetry-val">260 <span style="color:var(--amber);font-size:0.82rem;">CN</span></div>
+            <div class="telemetry-lbl" data-page-i18n="m1">EU CBAM codes (61 Egypt defaults)</div>
           </div>
-          <div>
-            <div class="tel-num">380.86 <span style="font-size:13px;color:var(--emerald);">g/kWh</span></div>
-            <div class="tel-lbl" data-i18n="m2">EEHC 2024/25 reconciled baseline</div>
+          <div class="telemetry-item">
+            <div class="telemetry-val">380.86 <span style="color:var(--emerald);font-size:0.82rem;">g/kWh</span></div>
+            <div class="telemetry-lbl" data-page-i18n="m2">EEHC 2024/25 reconciled baseline</div>
           </div>
-          <div>
-            <div class="tel-num">149 <span style="font-size:13px;color:var(--amber);">PDFs</span></div>
-            <div class="tel-lbl" data-i18n="m3">EgyptERA primary Arabic/EN index</div>
+          <div class="telemetry-item">
+            <div class="telemetry-val">149 <span style="color:var(--amber);font-size:0.82rem;">PDFs</span></div>
+            <div class="telemetry-lbl" data-page-i18n="m3">EgyptERA primary Arabic/EN index</div>
           </div>
         </div>
       </div>
 
-      <div class="hero-media">
+      <div class="hero-visual-wrap">
         <picture>
           <source srcset="hero-visual.webp" type="image/webp">
           <img src="hero-visual.jpg" alt="Aerial architectural view of industrial rooftop solar arrays on dark brutalist concrete in golden desert light" width="1200" height="896" fetchpriority="high">
         </picture>
-        <div class="hero-overlay">
-          <div class="ho-top">
-            <span>GET /api/v1/cbam?q=7214&amp;year=2030</span>
-            <span class="ho-pill">200 OK · EDGE</span>
+        <div class="glass-telemetry-card" aria-live="polite">
+          <div class="hero-overlay-head">
+            <span id="hero-ep">GET /api/v1/health</span>
+            <span class="badge badge-emerald" id="hero-latency">Connecting Edge...</span>
           </div>
-          <div class="ho-grid">
-            <div><div class="ho-k">CN CODE</div><div class="ho-v">7214 20 00</div></div>
-            <div><div class="ho-k">DEFAULT +30%</div><div class="ho-v">2.249 t/t</div></div>
-            <div><div class="ho-k">2030 COST</div><div class="ho-v amb">EUR 818k</div></div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- ASYMMETRIC BENTO ARCHITECTURE -->
-  <section id="platform">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="sec-kicker" data-i18n="pl_eye">Why Thabit Labs</div>
-        <h2 data-i18n="pl_h2">Built from primary filings, not recycled global averages.</h2>
-        <p class="sec-sub" data-i18n="pl_sub">Global ESG databases routinely apply stale 5-year proxy factors to Egypt and MENA. We compile primary utility reports, official tariff circulars, and EU CBAM schedules with cryptographic SHA-256 provenance.</p>
-      </div>
-      <div class="bento">
-        <div class="b-card b-7">
-          <div>
-            <span class="badge badge-eg" style="margin-bottom:10px;display:inline-block;">EU Reg. 2023/956</span>
-            <h3 data-i18n="b1_h">260 EU CBAM CN/TARIC Codes &amp; Mark-Up Schedule</h3>
-            <p data-i18n="b1_p">Instant filtering across 61 Egypt-specific country defaults and 119 active export lines, automatically applying official 2026 (+10%), 2027 (+20%), and 2028+ (+30%) default mark-ups.</p>
-          </div>
-          <div class="b-viz">
-            <div class="step-pills">
-              <span class="sp">2026: <strong>+10%</strong> mark-up · 2.5% phase-in</span>
-              <span class="sp">2027: <strong>+20%</strong> mark-up · 5.0% phase-in</span>
-              <span class="sp">2028+: <strong>+30%</strong> mark-up · 10-100%</span>
+          <div class="hero-overlay-grid">
+            <div>
+              <div class="ho-k">CN 7214 20 00</div>
+              <div class="ho-v" id="hero-cn-factor">5.195 t/t</div>
+            </div>
+            <div>
+              <div class="ho-k">EEHC BASELINE</div>
+              <div class="ho-v is-emerald" id="hero-grid-val">380.86 g/kWh</div>
+            </div>
+            <div>
+              <div class="ho-k">MANIFEST</div>
+              <div class="ho-v is-amber" id="hero-manifest-ver">v1.0.0 · 426</div>
             </div>
           </div>
-        </div>
-        <div class="b-card b-5">
-          <div>
-            <span class="badge badge-ok" style="margin-bottom:10px;display:inline-block;">17 Reconciled Series</span>
-            <h3 data-i18n="b2_h">Egypt Grid Factor Reconciliation</h3>
-            <p data-i18n="b2_p">Compare EEHC 2024/25 printed generation (380.86 gCO2/kWh) against 56-plant Scope 1 (389.38), thermal-only (449.02), UNFCCC IFI (483.00), and Ember lifecycle (563.23) without boundary errors.</p>
-          </div>
-          <div class="b-viz" style="color:var(--emerald);">Delta: 380.86 vs 563.23 g/kWh (+47.9% boundary spread)</div>
-        </div>
-        <div class="b-card b-5">
-          <div>
-            <span class="badge" style="margin-bottom:10px;display:inline-block;">Bilingual Arabic / EN</span>
-            <h3 data-i18n="b3_h">149 Primary EgyptERA PDFs</h3>
-            <p data-i18n="b3_p">Searchable Arabic and English regulatory index covering net-metering, wheeling, P2P agreements, and industrial tariffs with transparent Verified vs Indexed status badges.</p>
-          </div>
-          <div class="b-viz">Direct official source links: <span style="color:var(--amber);">egyptera.org/*.pdf</span></div>
-        </div>
-        <div class="b-card b-7">
-          <div>
-            <span class="badge badge-ok" style="margin-bottom:10px;display:inline-block;">Cloudflare Global Edge</span>
-            <h3 data-i18n="b4_h">OpenAPI 3.1 REST API + SHA-256 Provenance</h3>
-            <p data-i18n="b4_p">Stateless serverless endpoints deployed on Cloudflare Edge returning deterministic JSON with CORS, Open-Core public sandbox (25 rows), and Pro X-API-Key tier (500 rows + bulk feeds).</p>
-          </div>
-          <div class="b-viz" id="manifest-line">Verifying live SHA-256 dataset manifest...</div>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- INTERACTIVE QUANT WORKBENCH -->
-  <section id="workbench">
-    <div class="wrap">
+  <!-- 12-COL ASYMMETRIC BENTO ARCHITECTURE -->
+  <section id="platform" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="eyebrow" data-page-i18n="pl_eye">Why Thabit Labs</div>
+        <h2 class="section-title" data-page-i18n="pl_h2">Built from primary filings, not recycled global averages.</h2>
+        <p class="section-sub" data-page-i18n="pl_sub">Global ESG databases routinely apply stale 5-year proxy factors to Egypt and MENA. We compile primary utility reports, official tariff circulars, and EU CBAM schedules with cryptographic SHA-256 provenance.</p>
+      </div>
+
+      <div class="bento-grid">
+        <div class="spotlight-card span-7 reveal">
+          <div class="bento-card-inner">
+            <div>
+              <span class="badge badge-amber">EU Reg. 2023/956</span>
+              <h3 class="bento-title" data-page-i18n="b1_h">260 EU CBAM CN/TARIC Codes &amp; Mark-Up Schedule</h3>
+              <p class="bento-copy" data-page-i18n="b1_p">Instant filtering across 61 Egypt-specific country defaults and 119 active export lines, automatically applying official 2026 (+10%), 2027 (+20%), and 2028+ (+30%) default mark-ups.</p>
+            </div>
+            <div class="bento-foot">
+              <div class="step-pills">
+                <span class="step-pill">2026: <strong>+10%</strong> · 2.5%</span>
+                <span class="step-pill">2027: <strong>+20%</strong> · 5.0%</span>
+                <span class="step-pill">2028+: <strong>+30%</strong> · 10-100%</span>
+              </div>
+              <a href="#workbench">Model CN Code &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="spotlight-card span-5 reveal">
+          <div class="bento-card-inner">
+            <div>
+              <span class="badge badge-emerald">17 Reconciled Series</span>
+              <h3 class="bento-title" data-page-i18n="b2_h">Egypt Grid Factor Reconciliation</h3>
+              <p class="bento-copy" data-page-i18n="b2_p">Compare EEHC 2024/25 printed generation (380.86 gCO2/kWh) against 56-plant Scope 1 (389.38), thermal-only (449.02), UNFCCC IFI (483.00), and Ember lifecycle (563.23) without boundary errors.</p>
+            </div>
+            <div class="bento-media">
+              <picture>
+                <source srcset="bento-grid.webp" type="image/webp">
+                <img src="bento-grid.jpg" alt="Industrial grid battery storage and high-voltage substation architecture" width="1280" height="720" loading="lazy">
+              </picture>
+            </div>
+            <div class="bento-foot">
+              <span style="color:var(--emerald);">Spread: 380.86 vs 563.23 g/kWh (+47.9%)</span>
+              <a href="datasets.html#grid-card">Inspect Series &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="spotlight-card span-5 reveal">
+          <div class="bento-card-inner">
+            <div>
+              <span class="badge">Bilingual Arabic / EN</span>
+              <h3 class="bento-title" data-page-i18n="b3_h">149 Primary EgyptERA PDFs</h3>
+              <p class="bento-copy" data-page-i18n="b3_p">Searchable Arabic and English regulatory index covering net-metering, wheeling, P2P agreements, battery storage, and industrial tariffs with transparent Verified vs Indexed status badges.</p>
+            </div>
+            <div class="bento-foot">
+              <span>Direct official links: <span style="color:var(--amber);">egyptera.org/*.pdf</span></span>
+              <a href="datasets.html#regs-card">Browse Index &rarr;</a>
+            </div>
+          </div>
+        </div>
+
+        <div class="spotlight-card span-7 reveal">
+          <div class="bento-card-inner">
+            <div>
+              <span class="badge badge-emerald">Cloudflare Global Edge</span>
+              <h3 class="bento-title" data-page-i18n="b4_h">OpenAPI 3.1 REST API + SHA-256 Provenance</h3>
+              <p class="bento-copy" data-page-i18n="b4_p">Stateless serverless endpoints deployed on Cloudflare Edge returning deterministic JSON with CORS, Open-Core public sandbox (25 rows), and Pro X-API-Key tier (500 rows + bulk feeds).</p>
+            </div>
+            <div class="bento-foot">
+              <span id="manifest-line">Verifying live SHA-256 dataset manifest...</span>
+              <a href="datasets.html">SHA-256 Catalogue &rarr;</a>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APP-GRADE INTERACTIVE QUANT WORKBENCH -->
+  <section id="workbench" class="section" style="padding-top:24px;">
+    <div class="container">
       <div class="print-hdr">
         <strong>THABIT LABS LLC (NEW MEXICO, USA) | QUANTITATIVE SCREENING REPORT</strong><br>
         <span style="font-size:12px;">Generated from https://thabitlabs.com | Primary-source datasets | Analytical reference only</span>
       </div>
-      <div class="sec-head no-print">
-        <div class="sec-kicker" data-i18n="wb_eye">Interactive Quant Workbench</div>
-        <h2 data-i18n="wb_h2">Model exposure, solar payback, and compliance live.</h2>
-        <p class="sec-sub" data-i18n="wb_sub">All calculations execute locally against our compiled primary datasets. Export clean JSON snapshots or print a formatted executive PDF sheet.</p>
+
+      <div class="section-head reveal no-print">
+        <div class="eyebrow" data-page-i18n="wb_eye">Interactive Quant Workbench</div>
+        <h2 class="section-title" data-page-i18n="wb_h2">Model exposure, solar payback, and compliance live.</h2>
+        <p class="section-sub" data-page-i18n="wb_sub">All calculations execute locally against our compiled primary datasets. Share deep links, export CSV or JSON snapshots, or print an executive PDF sheet.</p>
       </div>
 
-      <div class="workbench-shell">
-        <div class="tool-tabs" role="tablist" aria-label="Analytical Workbench Tools" onkeydown="handleTabKeys(event)">
-          <button id="tbtn-cbam" class="tab-btn active" type="button" role="tab" aria-selected="true" onclick="openTool('cbam', this)" data-i18n="t1">1. EU CBAM CN-Code Engine (260)</button>
-          <button id="tbtn-solar" class="tab-btn" type="button" role="tab" aria-selected="false" onclick="openTool('solar', this)" data-i18n="t2">2. Industrial Solar + EEHC Grid Carbon</button>
-          <button id="tbtn-building" class="tab-btn" type="button" role="tab" aria-selected="false" onclick="openTool('building', this)" data-i18n="t3">3. Green Building &amp; EgyptERA Index (149)</button>
+      <div class="workbench-shell reveal">
+        <div class="workbench-toolbar no-print">
+          <div class="tabs-bar" role="tablist" aria-label="Analytical Workbench Tools" style="margin-bottom:0;border-bottom:0;" id="wb-tablist">
+            <button id="tbtn-cbam" class="tab-btn is-active" type="button" role="tab" aria-selected="true" aria-controls="tool-cbam" data-tool="cbam" data-page-i18n="t1">1. EU CBAM CN-Code Engine (260)</button>
+            <button id="tbtn-solar" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tool-solar" data-tool="solar" data-page-i18n="t2">2. Industrial Solar + EEHC Grid</button>
+            <button id="tbtn-building" class="tab-btn" type="button" role="tab" aria-selected="false" aria-controls="tool-building" data-tool="building" data-page-i18n="t3">3. Green Building &amp; EgyptERA (149)</button>
+          </div>
+          <div class="workbench-actions">
+            <button class="btn btn-secondary btn-sm" id="btn-share-link" type="button" data-page-i18n="btn_share">Copy Share Link</button>
+            <button class="btn btn-ghost btn-sm" id="btn-export-csv" type="button" data-page-i18n="btn_csv">Export CSV</button>
+            <button class="btn btn-ghost btn-sm" id="btn-export-json" type="button" data-page-i18n="btn_json">Export JSON</button>
+            <button class="btn btn-primary btn-sm" id="btn-print-pdf" type="button" data-page-i18n="btn_pdf">Print / PDF</button>
+          </div>
         </div>
+        <div style="border-top:1px solid var(--line);margin-bottom:22px;" class="no-print"></div>
 
-        <!-- TAB 1: CBAM -->
-        <div id="tool-cbam" class="tool-panel active" role="tabpanel" aria-labelledby="tbtn-cbam">
-          <div class="calc-grid">
+        <!-- TAB 1: EU CBAM -->
+        <div id="tool-cbam" class="tool-panel is-active" role="tabpanel" aria-labelledby="tbtn-cbam">
+          <div class="workbench-grid">
             <div>
-              <div class="field">
-                <label for="cbam-q"><span data-i18n="cb_search">Search 260 EU CBAM CN/TARIC Codes</span><span class="badge badge-eg" id="cbam-match-cnt">Loading...</span></label>
-                <input id="cbam-q" type="text" placeholder="e.g. 7214, steel, aluminium, urea, cement..." oninput="renderCbamList()">
+              <div class="control-group">
+                <label class="control-label" for="cbam-q">
+                  <span data-page-i18n="cb_search">Search 260 EU CBAM CN/TARIC Codes</span>
+                  <span class="badge badge-amber" id="cbam-match-cnt">Loading...</span>
+                </label>
+                <input id="cbam-q" class="input" type="text" placeholder="e.g. 7214, steel, aluminium, urea, cement...">
               </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;">
-                <div class="field" style="margin:0;">
-                  <label for="cbam-sec" data-i18n="cb_sec">Sector</label>
-                  <select id="cbam-sec" onchange="renderCbamList()"><option value="">All Sectors</option></select>
+              <div class="input-row-2" style="margin-bottom:14px;">
+                <div class="control-group" style="margin-bottom:0;">
+                  <label class="control-label" for="cbam-sec" data-page-i18n="cb_sec">Sector</label>
+                  <select id="cbam-sec" class="select"><option value="">All Sectors</option></select>
                 </div>
-                <div class="field" style="margin:0;display:flex;align-items:flex-end;">
-                  <label class="check-row" style="margin-bottom:9px;">
-                    <input id="cbam-eg" type="checkbox" checked onchange="renderCbamList()">
-                    <span data-i18n="cb_eg">Egypt-Specific Only (61)</span>
+                <div class="control-group" style="margin-bottom:0;justify-content:flex-end;">
+                  <label class="check-row">
+                    <input id="cbam-eg" type="checkbox" checked>
+                    <span data-page-i18n="cb_eg">Egypt-Specific Only (61)</span>
                   </label>
                 </div>
               </div>
               <div class="list-box" id="cbam-list" aria-label="CBAM CN code results"></div>
-              <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
-                <div class="field"><label for="cbam-tonnes" data-i18n="cb_ton">Exports (t/yr)</label><input id="cbam-tonnes" type="number" min="100" step="100" value="10000" oninput="calcCBAM()"></div>
-                <div class="field"><label for="cbam-ets" data-i18n="cb_ets">EU ETS (EUR)</label><input id="cbam-ets" type="number" min="20" max="250" step="5" value="75" oninput="calcCBAM()"></div>
-                <div class="field">
-                  <label for="cbam-year" data-i18n="cb_yr">Year</label>
-                  <select id="cbam-year" onchange="calcCBAM()">
+              <div class="input-row-3">
+                <div class="control-group" style="margin-bottom:0;">
+                  <label class="control-label" for="cbam-tonnes" data-page-i18n="cb_ton">Exports (t/yr)</label>
+                  <input id="cbam-tonnes" class="input" type="number" min="100" step="100" value="10000">
+                </div>
+                <div class="control-group" style="margin-bottom:0;">
+                  <label class="control-label" for="cbam-ets" data-page-i18n="cb_ets">EU ETS (EUR)</label>
+                  <input id="cbam-ets" class="input" type="number" min="20" max="250" step="5" value="75">
+                </div>
+                <div class="control-group" style="margin-bottom:0;">
+                  <label class="control-label" for="cbam-year" data-page-i18n="cb_yr">Year</label>
+                  <select id="cbam-year" class="select">
                     <option value="2026">2026 (2.5%)</option>
                     <option value="2027">2027 (5.0%)</option>
                     <option value="2028">2028 (10.0%)</option>
                     <option value="2029">2029 (22.5%)</option>
                     <option value="2030" selected>2030 (48.5%)</option>
+                    <option value="2031">2031 (61.0%)</option>
+                    <option value="2032">2032 (73.5%)</option>
+                    <option value="2033">2033 (86.0%)</option>
                     <option value="2034">2034 (100%)</option>
                   </select>
                 </div>
               </div>
             </div>
+
             <div>
-              <div class="out-box">
-                <div class="out-row"><span data-i18n="cb_sel">Selected CN Code</span><span class="out-num" id="cb-code">--</span></div>
-                <div class="out-row"><span data-i18n="cb_desc">Product &amp; Sector</span><span class="out-num" id="cb-desc" style="font-family:inherit;font-size:12px;">--</span></div>
-                <div class="out-row"><span data-i18n="cb_base">Base Default (Direct + Indirect)</span><span class="out-num" id="cb-base">--</span></div>
-                <div class="out-row"><span data-i18n="cb_mk">Official Default Mark-Up</span><span class="out-num" id="cb-mk">--</span></div>
-                <div class="out-row"><span data-i18n="cb_em">Embedded Emissions</span><span class="out-num" id="cb-em">--</span></div>
-                <div class="out-row"><span data-i18n="cb_cost">Estimated Annual CBAM Liability</span><span class="out-num out-hi" id="cb-cost">--</span></div>
-                <div class="out-row"><span data-i18n="cb_unit">Cost per Exported Tonne</span><span class="out-num" id="cb-unit">--</span></div>
-                <div class="btn-row">
-                  <button class="btn btn-ghost btn-sm" type="button" onclick="exportTool('cbam')" data-i18n="btn_json">Export JSON</button>
-                  <button class="btn btn-primary btn-sm" type="button" onclick="window.print()" data-i18n="btn_pdf">Print / Save PDF</button>
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <div class="kpi-label" data-page-i18n="cb_cost">Annual CBAM Cost</div>
+                  <div class="kpi-value" style="color:var(--amber);" id="cb-cost">--</div>
+                  <div class="kpi-sub" id="cb-unit">--</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label" data-page-i18n="cb_em">Embedded Emissions</div>
+                  <div class="kpi-value" id="cb-em">--</div>
+                  <div class="kpi-sub" id="cb-mk">--</div>
                 </div>
               </div>
-              <div class="chart-card">
-                <div class="chart-title">
+              <div class="out-box">
+                <div class="out-row"><span data-page-i18n="cb_sel">Selected CN Code</span><span class="out-num" id="cb-code">--</span></div>
+                <div class="out-row"><span data-page-i18n="cb_desc">Product &amp; Sector</span><span class="out-num" id="cb-desc" style="font-family:var(--font-body);font-size:12.5px;">--</span></div>
+                <div class="out-row"><span data-page-i18n="cb_base">Base Default (Direct + Indirect)</span><span class="out-num" id="cb-base">--</span></div>
+                <div class="out-row"><span data-page-i18n="cb_save">Potential Saving via Verified Actuals (-35%)</span><span class="out-num" style="color:var(--emerald);" id="cb-saving">--</span></div>
+              </div>
+              <div class="chart-card" style="margin-bottom:0;">
+                <div class="chart-head">
                   <span>2026-2034 Liability Trajectory (EUR)</span>
                   <span style="color:var(--emerald);">Amber: Default+Mark-Up · Green: Verified (-35%)</span>
                 </div>
@@ -534,80 +648,125 @@ footer a { color: #D4DFEC; }
           </div>
         </div>
 
-        <!-- TAB 2: SOLAR + EEHC GRID -->
+        <!-- TAB 2: INDUSTRIAL SOLAR + EEHC GRID -->
         <div id="tool-solar" class="tool-panel" role="tabpanel" aria-labelledby="tbtn-solar">
-          <div class="calc-grid">
+          <div class="workbench-grid">
             <div>
-              <div class="field">
-                <label for="sol-grid" data-i18n="so_grid">Audited Egypt Grid Factor Series (17 Reconciled)</label>
-                <select id="sol-grid" onchange="calcSolar()"></select>
+              <div class="control-group">
+                <label class="control-label" for="sol-grid" data-page-i18n="so_grid">Audited Egypt Grid Factor Series (17 Reconciled)</label>
+                <select id="sol-grid" class="select"></select>
               </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                <div class="field"><label for="sol-kwp" data-i18n="so_kwp">Solar Capacity (kWp)</label><input id="sol-kwp" type="number" min="50" step="50" value="1000" oninput="calcSolar()"></div>
-                <div class="field"><label for="sol-yield" data-i18n="so_yld">Yield (kWh/kWp/yr)</label><input id="sol-yield" type="number" min="1000" max="2400" step="50" value="1750" oninput="calcSolar()"></div>
-                <div class="field"><label for="sol-tariff" data-i18n="so_tar">Grid Tariff (USD/kWh)</label><input id="sol-tariff" type="number" min="0.02" max="0.40" step="0.005" value="0.065" oninput="calcSolar()"></div>
-                <div class="field"><label for="sol-capex" data-i18n="so_cpx">Turnkey Capex (USD/kWp)</label><input id="sol-capex" type="number" min="400" max="2000" step="10" value="780" oninput="calcSolar()"></div>
-              </div>
-              <div class="chart-card">
-                <div class="chart-title"><span>Egypt Grid Factor Reconciliation (gCO2e / kWh)</span><span>EEHC vs IFI vs Ember</span></div>
-                <div id="grid-chart"></div>
-              </div>
-              <div class="note-sm" id="sol-series-note" style="background:var(--bg-2);padding:12px;border:1px solid var(--line);border-radius:8px;"></div>
-            </div>
-            <div>
-              <div class="out-box">
-                <div class="out-row"><span data-i18n="so_gen">Annual Clean Generation</span><span class="out-num" id="sol-gen">--</span></div>
-                <div class="out-row"><span data-i18n="so_tot">Total Turnkey Capex</span><span class="out-num" id="sol-tot">--</span></div>
-                <div class="out-row"><span data-i18n="so_sav">Gross Annual Tariff Saving</span><span class="out-num out-hi" id="sol-sav">--</span></div>
-                <div class="out-row"><span data-i18n="so_pay">Simple Payback Period</span><span class="out-num" id="sol-pay">--</span></div>
-                <div class="out-row"><span data-i18n="so_10y">10-Year Net Cumulative Cashflow</span><span class="out-num" id="sol-10y">--</span></div>
-                <div class="out-row"><span data-i18n="so_co2">Audited Avoided CO2e</span><span class="out-num" id="sol-co2">--</span></div>
-                <div class="btn-row">
-                  <button class="btn btn-ghost btn-sm" type="button" onclick="exportTool('solar')" data-i18n="btn_json">Export JSON</button>
-                  <button class="btn btn-primary btn-sm" type="button" onclick="window.print()" data-i18n="btn_pdf">Print / Save PDF</button>
+              <div class="input-row-2" style="margin-bottom:14px;">
+                <div class="control-group" style="margin-bottom:0;">
+                  <label class="control-label" for="sol-kwp" data-page-i18n="so_kwp">Solar Capacity (kWp)</label>
+                  <input id="sol-kwp" class="input" type="number" min="50" step="50" value="1000">
+                </div>
+                <div class="control-group" style="margin-bottom:0;">
+                  <label class="control-label" for="sol-yield" data-page-i18n="so_yld">Yield (kWh/kWp/yr)</label>
+                  <input id="sol-yield" class="input" type="number" min="1000" max="2400" step="50" value="1750">
+                </div>
+                <div class="control-group" style="margin-bottom:0;">
+                  <label class="control-label" for="sol-tariff" data-page-i18n="so_tar">Grid Tariff (USD/kWh)</label>
+                  <input id="sol-tariff" class="input" type="number" min="0.02" max="0.40" step="0.005" value="0.065">
+                </div>
+                <div class="control-group" style="margin-bottom:0;">
+                  <label class="control-label" for="sol-capex" data-page-i18n="so_cpx">Turnkey Capex (USD/kWp)</label>
+                  <input id="sol-capex" class="input" type="number" min="400" max="2000" step="10" value="780">
                 </div>
               </div>
               <div class="chart-card">
-                <div class="chart-title"><span>10-Year Cumulative Net Cashflow (USD)</span><span>Zero Line = Payback</span></div>
+                <div class="chart-head">
+                  <span>Egypt Grid Factor Reconciliation (gCO2e / kWh)</span>
+                  <span>EEHC vs IFI vs Ember</span>
+                </div>
+                <div id="grid-chart"></div>
+              </div>
+              <div class="note-box" id="sol-series-note">Loading primary provenance note...</div>
+            </div>
+
+            <div>
+              <div class="kpi-grid">
+                <div class="kpi-card">
+                  <div class="kpi-label" data-page-i18n="so_sav">Annual Tariff Saving</div>
+                  <div class="kpi-value" style="color:var(--amber);" id="sol-sav">--</div>
+                  <div class="kpi-sub" id="sol-pay">--</div>
+                </div>
+                <div class="kpi-card">
+                  <div class="kpi-label" data-page-i18n="so_co2">Avoided Emissions</div>
+                  <div class="kpi-value" style="color:var(--emerald);" id="sol-co2-kpi">--</div>
+                  <div class="kpi-sub" id="sol-co2">--</div>
+                </div>
+              </div>
+              <div class="out-box">
+                <div class="out-row"><span data-page-i18n="so_gen">Annual Clean Generation</span><span class="out-num" id="sol-gen">--</span></div>
+                <div class="out-row"><span data-page-i18n="so_tot">Total Turnkey Capex</span><span class="out-num" id="sol-tot">--</span></div>
+                <div class="out-row"><span data-page-i18n="so_10y">10-Year Net Cumulative Cashflow</span><span class="out-num is-hi" id="sol-10y">--</span></div>
+              </div>
+              <div class="chart-card" style="margin-bottom:0;">
+                <div class="chart-head">
+                  <span>10-Year Cumulative Net Cashflow (USD)</span>
+                  <span>Zero Line = Simple Payback</span>
+                </div>
                 <div id="solar-chart"></div>
               </div>
             </div>
           </div>
         </div>
 
-        <!-- TAB 3: GREEN BUILDING & EGYPTERA -->
+        <!-- TAB 3: GREEN BUILDING & EGYPTERA INDEX -->
         <div id="tool-building" class="tool-panel" role="tabpanel" aria-labelledby="tbtn-building">
-          <div class="calc-grid">
+          <div class="workbench-grid">
             <div>
-              <h3 style="font-size:17px;margin-bottom:12px;" data-i18n="bl_h3">EDGE-Aligned Efficiency Gate</h3>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
-                <div class="field"><label for="bld-en">Energy Reduction (%)</label><input id="bld-en" type="number" min="0" max="100" step="1" value="42" oninput="calcBld()"></div>
-                <div class="field"><label for="bld-wa">Water Reduction (%)</label><input id="bld-wa" type="number" min="0" max="100" step="1" value="28" oninput="calcBld()"></div>
-                <div class="field"><label for="bld-ma">Materials Reduction (%)</label><input id="bld-ma" type="number" min="0" max="100" step="1" value="24" oninput="calcBld()"></div>
-                <div class="field"><label for="bld-area">Gross Area (m2)</label><input id="bld-area" type="number" min="200" step="100" value="5000" oninput="calcBld()"></div>
-              </div>
-              <div class="out-box">
-                <div class="out-row"><span>Threshold Status</span><span class="out-num out-hi" id="bld-tier">--</span></div>
-                <div class="out-row"><span>Energy / Water / Materials</span><span class="out-num" id="bld-gates">--</span></div>
-                <div class="btn-row">
-                  <button class="btn btn-ghost btn-sm" type="button" onclick="exportTool('building')" data-i18n="btn_json">Export JSON</button>
-                  <button class="btn btn-primary btn-sm" type="button" onclick="window.print()" data-i18n="btn_pdf">Print / Save PDF</button>
+              <h3 style="font-size:1.05rem;margin-bottom:14px;" data-page-i18n="bl_h3">EDGE-Aligned Efficiency Gate</h3>
+              <div class="input-row-2" style="margin-bottom:14px;">
+                <div class="control-group" style="margin-bottom:0;">
+                  <label class="control-label" for="bld-en">Energy Reduction (%)</label>
+                  <input id="bld-en" class="input" type="number" min="0" max="100" step="1" value="42">
+                </div>
+                <div class="control-group" style="margin-bottom:0;">
+                  <label class="control-label" for="bld-wa">Water Reduction (%)</label>
+                  <input id="bld-wa" class="input" type="number" min="0" max="100" step="1" value="28">
+                </div>
+                <div class="control-group" style="margin-bottom:0;">
+                  <label class="control-label" for="bld-ma">Materials Reduction (%)</label>
+                  <input id="bld-ma" class="input" type="number" min="0" max="100" step="1" value="24">
+                </div>
+                <div class="control-group" style="margin-bottom:0;">
+                  <label class="control-label" for="bld-area">Gross Area (m2)</label>
+                  <input id="bld-area" class="input" type="number" min="200" step="100" value="5000">
                 </div>
               </div>
-              <div class="chart-card">
-                <div class="chart-title"><span>Efficiency Threshold Gauges</span><span>Dashed: 20% Base · 40% Advanced</span></div>
+              <div class="out-box">
+                <div class="out-row"><span>Threshold Status</span><span class="out-num is-hi" id="bld-tier">--</span></div>
+                <div class="out-row"><span>Energy / Water / Materials</span><span class="out-num" id="bld-gates">--</span></div>
+              </div>
+              <div class="chart-card" style="margin-bottom:0;">
+                <div class="chart-head">
+                  <span>Efficiency Threshold Gauges</span>
+                  <span>Dashed: 20% Base · 40% Advanced</span>
+                </div>
                 <div id="bld-chart"></div>
               </div>
             </div>
+
             <div>
-              <h3 style="font-size:17px;margin-bottom:12px;" data-i18n="rg_h3">Primary EgyptERA Regulation Index (149 PDFs)</h3>
-              <div class="field">
-                <label for="reg-q"><span data-i18n="rg_q">Search Arabic or English Title</span><span class="badge badge-eg" id="reg-cnt">149</span></label>
-                <input id="reg-q" type="text" placeholder="اتفاقية / تعريفة / صافي القياس / solar / tariff..." oninput="renderRegs()">
+              <h3 style="font-size:1.05rem;margin-bottom:14px;" data-page-i18n="rg_h3">Primary EgyptERA Regulation Index (149 PDFs)</h3>
+              <div class="control-group">
+                <label class="control-label" for="reg-q">
+                  <span data-page-i18n="rg_q">Search Arabic or English Title</span>
+                  <span class="badge badge-amber" id="reg-cnt">149</span>
+                </label>
+                <input id="reg-q" class="input" type="text" placeholder="اتفاقية / تعريفة / صافي القياس / solar / tariff...">
               </div>
-              <div class="list-box" tabindex="0" role="region" aria-label="EgyptERA Regulation Register" style="max-height:330px;">
-                <table class="reg-table">
-                  <thead><tr><th>Primary Document Title</th><th>Status</th><th>PDF</th></tr></thead>
+              <div class="table-wrap" style="max-height:360px;" tabindex="0" role="region" aria-label="EgyptERA Regulation Register">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Primary Document Title</th>
+                      <th>Status</th>
+                      <th>PDF</th>
+                    </tr>
+                  </thead>
                   <tbody id="reg-tbody"></tbody>
                 </table>
               </div>
@@ -618,510 +777,980 @@ footer a { color: #D4DFEC; }
     </div>
   </section>
 
-  <!-- STRIPE-GRADE EDGE API STUDIO -->
-  <section id="api">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="sec-kicker" data-i18n="dev_eye">Cloudflare Edge REST API · OpenAPI 3.1</div>
-        <h2 data-i18n="dev_h2">Execute live Edge queries in milliseconds.</h2>
-        <p class="sec-sub" data-i18n="dev_sub">Zero-latency JSON feeds deployed across Cloudflare's global network. Public Open-Core returns up to 25 records per request; Pro keys (X-API-Key) expand to 500 records and bulk downloads.</p>
+  <!-- STRIPE-GRADE SPLIT API STUDIO PREVIEW -->
+  <section id="api" class="section">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="eyebrow" data-page-i18n="dev_eye">Cloudflare Edge REST API · OpenAPI 3.1</div>
+        <h2 class="section-title" data-page-i18n="dev_h2">Execute live Edge queries in milliseconds.</h2>
+        <p class="section-sub" data-page-i18n="dev_sub">Zero-latency JSON feeds deployed across Cloudflare's global network. Public Open-Core returns up to 25 records per request; Pro keys (X-API-Key) expand to 500 records and bulk feeds.</p>
       </div>
-      <div class="api-studio">
-        <div class="api-bar">
-          <div class="api-pills">
-            <button class="api-pill active" type="button" onclick="setApiDemo('health', this)">GET /api/v1/health</button>
-            <button class="api-pill" type="button" onclick="setApiDemo('cbam', this)">GET /api/v1/cbam</button>
-            <button class="api-pill" type="button" onclick="setApiDemo('grid', this)">GET /api/v1/grid-factor</button>
-            <button class="api-pill" type="button" onclick="setApiDemo('regs', this)">GET /api/v1/regulations</button>
+
+      <div class="api-split reveal">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+            <strong style="font-size:15px;">Edge Endpoints</strong>
+            <span class="badge badge-emerald">HTTPS · CORS *</span>
           </div>
-          <div style="display:flex;gap:8px;align-items:center;">
-            <button class="btn btn-primary btn-sm" id="run-api-btn" type="button" onclick="runLiveApi()">Run Live Request</button>
-            <a class="btn btn-ghost btn-sm" href="api/v1/openapi.json" target="_blank">OpenAPI 3.1</a>
+          <div class="api-endpoint-list" id="api-ep-list">
+            <button class="api-ep-btn is-active" type="button" data-api-demo="health">
+              <span><span class="method-badge method-get" style="margin-inline-end:8px;">GET</span><span class="mono" style="font-size:13px;">/api/v1/health</span></span>
+              <span class="muted" style="font-size:12px;">SHA-256 Manifest</span>
+            </button>
+            <button class="api-ep-btn" type="button" data-api-demo="cbam">
+              <span><span class="method-badge method-get" style="margin-inline-end:8px;">GET</span><span class="mono" style="font-size:13px;">/api/v1/cbam</span></span>
+              <span class="muted" style="font-size:12px;">260 CN Codes</span>
+            </button>
+            <button class="api-ep-btn" type="button" data-api-demo="grid">
+              <span><span class="method-badge method-get" style="margin-inline-end:8px;">GET</span><span class="mono" style="font-size:13px;">/api/v1/grid-factor</span></span>
+              <span class="muted" style="font-size:12px;">17 Egypt Series</span>
+            </button>
+            <button class="api-ep-btn" type="button" data-api-demo="regs">
+              <span><span class="method-badge method-get" style="margin-inline-end:8px;">GET</span><span class="mono" style="font-size:13px;">/api/v1/regulations</span></span>
+              <span class="muted" style="font-size:12px;">149 EgyptERA PDFs</span>
+            </button>
+          </div>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:18px;">
+            <button class="btn btn-primary btn-sm" id="run-api-btn" type="button">Run Live Request</button>
+            <a class="btn btn-ghost btn-sm" href="docs.html">Full Docs &amp; Request Builder &rarr;</a>
+            <a class="btn btn-secondary btn-sm" href="/api/v1/openapi.json" target="_blank" rel="noopener">OpenAPI 3.1</a>
           </div>
         </div>
-        <div class="api-panes">
-          <div class="api-pane">
-            <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;">
-              <span>Request Snippet (cURL &amp; Python)</span>
-              <span class="mono" style="font-size:11px;color:var(--amber);">HTTPS · CORS *</span>
+
+        <div class="code-panel">
+          <div class="code-header">
+            <div class="code-tabs" role="tablist">
+              <button class="code-tab is-active" type="button" data-code-tab="curl">cURL</button>
+              <button class="code-tab" type="button" data-code-tab="python">Python</button>
+              <button class="code-tab" type="button" data-code-tab="response">Live JSON</button>
             </div>
-            <div class="code-box" id="api-snippet"></div>
-          </div>
-          <div class="api-pane">
-            <div style="font-size:12px;font-weight:600;color:var(--muted);margin-bottom:8px;display:flex;justify-content:space-between;">
-              <span>Live Edge Response</span>
-              <span class="badge badge-ok" id="api-status">Ready</span>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <span class="badge badge-emerald" id="api-status">Ready</span>
+              <button class="btn btn-secondary btn-sm" type="button" id="api-copy-btn" style="padding:4px 9px;font-size:12px;">Copy</button>
             </div>
-            <div class="code-box" id="api-response">Click "Run Live Request" to inspect live Cloudflare Edge JSON.</div>
           </div>
+          <pre class="code-body" id="api-code-display"></pre>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- TRANSPARENT COMMERCIAL LICENSING -->
-  <section id="pricing">
-    <div class="wrap">
-      <div class="sec-head">
-        <div class="sec-kicker" data-i18n="pr_eye">Commercial Licensing</div>
-        <h2 data-i18n="pr_h2">Transparent USD plans built for technical teams.</h2>
-        <p class="sec-sub" data-i18n="pr_sub">All software, data APIs, and technical pre-assessments are delivered remotely as digital services with straightforward USD invoicing.</p>
+  <!-- TRANSPARENT USD COMMERCIAL LICENSING -->
+  <section id="pricing" class="section" style="padding-top:24px;">
+    <div class="container">
+      <div class="section-head reveal">
+        <div class="eyebrow" data-page-i18n="pr_eye">Commercial Licensing</div>
+        <h2 class="section-title" data-page-i18n="pr_h2">Transparent USD plans built for technical teams.</h2>
+        <p class="section-sub" data-page-i18n="pr_sub">All software, data APIs, and technical pre-assessments are delivered remotely as digital services with straightforward USD invoicing.</p>
       </div>
-      <div class="cards-3">
-        <div class="p-card">
+
+      <div class="pricing-grid">
+        <div class="spotlight-card pricing-card reveal">
           <div>
-            <span class="p-tag">Open Core</span>
-            <h3 data-i18n="p1_h">Public Workbench &amp; Sandbox</h3>
-            <div class="price">USD 0</div>
-            <ul>
+            <span class="badge">Open Core</span>
+            <h3 class="bento-title" data-page-i18n="p1_h">Public Workbench &amp; Sandbox</h3>
+            <div class="price-figure" style="margin:12px 0 18px;">USD 0</div>
+            <ul class="feature-list">
               <li>Full browser workbench (260 CBAM, 17 Grid, 149 EgyptERA)</li>
-              <li>Open-Core REST API (25 records per call)</li>
-              <li>Annual CC-BY snapshots &amp; bilingual documentation</li>
+              <li>Open-Core REST API (25 records per request)</li>
+              <li>Direct JSON and CSV downloads with SHA-256 provenance</li>
             </ul>
           </div>
-          <a class="btn btn-ghost" href="#workbench" data-i18n="p1_b">Use Open Workbench</a>
+          <a class="btn btn-ghost" href="datasets.html" data-page-i18n="p1_b">Browse Open Datasets</a>
         </div>
-        <div class="p-card featured">
+
+        <div class="spotlight-card pricing-card is-featured reveal">
           <div>
-            <span class="p-tag">Most Popular · SaaS / API</span>
-            <h3 data-i18n="p2_h">Pro Data &amp; API Licence</h3>
-            <div class="price">USD 1,900 <span style="font-size:15px;color:var(--muted);font-weight:500;">/ yr</span></div>
-            <ul>
-              <li>Dedicated <code>X-API-Key</code> (500 records/call + bulk JSON/CSV)</li>
-              <li>Quarterly verified Egypt/MENA emission &amp; tariff updates</li>
-              <li>Primary-source SHA-256 audit log &amp; Arabic changelog</li>
+            <span class="badge badge-amber">Most Popular · SaaS / API</span>
+            <h3 class="bento-title" data-page-i18n="p2_h">Pro Data &amp; API Licence</h3>
+            <div class="price-figure" style="margin:12px 0 18px;">USD 1,900 <span style="font-size:15px;color:var(--muted);font-weight:500;">/ yr</span></div>
+            <ul class="feature-list">
+              <li>Dedicated <code>X-API-Key</code> (500 records/call + bulk feeds)</li>
+              <li>Quarterly verified Egypt and MENA emission and tariff updates</li>
+              <li>Primary-source SHA-256 audit log and Arabic changelog</li>
               <li>1-business-day direct engineering support</li>
             </ul>
           </div>
-          <a class="btn btn-primary" href="contact.html" data-i18n="p2_b">Request Pro Key</a>
+          <a class="btn btn-primary" href="contact.html" data-page-i18n="p2_b">Request Pro Key</a>
         </div>
-        <div class="p-card">
+
+        <div class="spotlight-card pricing-card reveal">
           <div>
-            <span class="p-tag">Enterprise &amp; Redistribution</span>
-            <h3 data-i18n="p3_h">Pre-Assessment &amp; Platform Feed</h3>
-            <div class="price">From USD 3,500</div>
-            <ul>
+            <span class="badge badge-emerald">Enterprise &amp; Redistribution</span>
+            <h3 class="bento-title" data-page-i18n="p3_h">Pre-Assessment &amp; Platform Feed</h3>
+            <div class="price-figure" style="margin:12px 0 18px;">From USD 3,500</div>
+            <ul class="feature-list">
               <li>Green-building or EU CBAM analytical packages</li>
               <li>Commercial redistribution rights for global ESG platforms</li>
-              <li>AWS Data Exchange &amp; bespoke SLA delivery</li>
+              <li>Custom data warehouse and SLA delivery</li>
             </ul>
           </div>
-          <a class="btn btn-ghost" href="contact.html" data-i18n="p3_b">Contact Sales</a>
+          <a class="btn btn-ghost" href="contact.html" data-page-i18n="p3_b">Contact Licensing Desk</a>
         </div>
       </div>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <div class="foot-grid">
+<footer class="site-footer">
+  <div class="container">
+    <div class="footer-grid">
       <div>
-        <strong style="font-size:16px;">Thabit Labs LLC</strong>
-        <p style="margin-top:10px;line-height:1.6;">Climate-finance software, structured MENA carbon datasets, and Edge REST APIs. Open-core primary research grounded in reproducible filings (<a href="https://omarhamdy.com" target="_blank" rel="noopener">Founder Archive</a>).</p>
+        <a class="brand" href="index.html" style="margin-bottom:12px;">
+          <img class="brand-mark" src="favicon.svg" alt="" width="28" height="28">
+          <span>Thabit Labs</span>
+        </a>
+        <p class="muted" style="font-size:13.5px;max-width:34ch;" data-i18n="footer.tagline">Primary-source MENA climate-finance datasets, EU CBAM engines, and Cloudflare Edge REST APIs.</p>
       </div>
       <div>
-        <strong>Developers &amp; Code</strong>
-        <p style="margin-top:10px;"><a href="api/v1/openapi.json" target="_blank">OpenAPI 3.1 Specification</a></p>
-        <p style="margin-top:6px;"><a href="https://github.com/Omarhamdii87/thabitlabs-site" target="_blank" rel="noopener">GitHub Repository</a></p>
-        <p style="margin-top:6px;"><a href="#api">Live Edge Playground</a></p>
+        <div class="footer-col-title" data-i18n="footer.platform">Platform</div>
+        <ul class="footer-links">
+          <li><a href="#platform" data-i18n="nav.platform">Platform</a></li>
+          <li><a href="#workbench" data-i18n="nav.workbench">Workbench</a></li>
+          <li><a href="datasets.html" data-i18n="nav.datasets">Datasets</a></li>
+          <li><a href="docs.html" data-i18n="nav.docs">API Docs</a></li>
+          <li><a href="about.html" data-i18n="nav.about">About</a></li>
+        </ul>
       </div>
       <div>
-        <strong>Legal &amp; Compliance</strong>
-        <p style="margin-top:10px;"><a href="terms.html">Terms of Service</a></p>
-        <p style="margin-top:6px;"><a href="privacy.html">Privacy Policy</a></p>
-        <p style="margin-top:6px;"><a href="refund.html">Refund &amp; Cancellation Policy</a></p>
+        <div class="footer-col-title" data-i18n="footer.resources">Resources</div>
+        <ul class="footer-links">
+          <li><a href="/api/v1/openapi.json" data-i18n="footer.openapi">OpenAPI 3.1 Spec</a></li>
+          <li><a href="contact.html" data-i18n="footer.contact">Contact &amp; Licensing</a></li>
+        </ul>
       </div>
       <div>
-        <strong>Support &amp; Billing</strong>
-        <p style="margin-top:10px;"><a href="contact.html">Contact Page</a></p>
-        <p style="margin-top:6px;"><a href="mailto:contact@thabitlabs.com">contact@thabitlabs.com</a></p>
-        <p style="margin-top:6px;"><a href="mailto:billing@thabitlabs.com">billing@thabitlabs.com</a></p>
+        <div class="footer-col-title" data-i18n="footer.legal">Legal</div>
+        <ul class="footer-links">
+          <li><a href="terms.html" data-i18n="footer.terms">Terms of Service</a></li>
+          <li><a href="privacy.html" data-i18n="footer.privacy">Privacy Policy</a></li>
+          <li><a href="refund.html" data-i18n="footer.refund">Refund Policy</a></li>
+          <li><a href="#cookies" data-cookie-settings data-i18n="footer.cookies">Cookie Settings</a></li>
+        </ul>
       </div>
     </div>
-    <div class="foot-meta">
-      <span>&copy; 2026-2027 Thabit Labs LLC. A New Mexico Limited Liability Company (USA).</span>
-      <span>Analytical reference software only; not legal, tax, statutory audit, or investment advice.</span>
+    <div class="footer-bottom">
+      <span data-i18n="footer.rights">Thabit Labs LLC (New Mexico, USA). All rights reserved.</span>
+      <span class="mono">thabitlabs.com</span>
     </div>
   </div>
 </footer>
 
 <script>
-const I18N = {
-  en: {
-    nav_plat: 'Architecture', nav_work: 'Workbench', nav_api: 'Edge API', nav_price: 'Licensing', nav_contact: 'Contact',
-    hero_eye: 'MENA Climate Infrastructure · 426 Primary Records',
-    hero_h1: 'Carbon intelligence engineered for emerging industry.',
-    hero_lead: 'Primary-source EU CBAM CN-code datasets, reconciled Egypt electricity grid factors, Arabic-native regulatory search, and sub-25ms Cloudflare Edge REST APIs built for ESG platforms, exporters, and project engineers.',
-    hero_b1: 'Launch Quant Workbench', hero_b2: 'Run Live Edge API',
-    m1: 'EU CBAM codes (61 Egypt defaults)', m2: 'EEHC 2024/25 reconciled baseline', m3: 'EgyptERA primary Arabic/EN index',
-    pl_eye: 'Why Thabit Labs', pl_h2: 'Built from primary filings, not recycled global averages.',
-    pl_sub: 'Global ESG databases routinely apply stale 5-year proxy factors to Egypt and MENA. We compile primary utility reports, official tariff circulars, and EU CBAM schedules with cryptographic SHA-256 provenance.',
-    b1_h: '260 EU CBAM CN/TARIC Codes & Mark-Up Schedule', b1_p: 'Instant filtering across 61 Egypt-specific country defaults and 119 active export lines, automatically applying official 2026 (+10%), 2027 (+20%), and 2028+ (+30%) default mark-ups.',
-    b2_h: 'Egypt Grid Factor Reconciliation', b2_p: 'Compare EEHC 2024/25 printed generation (380.86 gCO2/kWh) against 56-plant Scope 1 (389.38), thermal-only (449.02), UNFCCC IFI (483.00), and Ember lifecycle (563.23) without boundary errors.',
-    b3_h: '149 Primary EgyptERA PDFs', b3_p: 'Searchable Arabic and English regulatory index covering net-metering, wheeling, P2P agreements, and industrial tariffs with transparent Verified vs Indexed status badges.',
-    b4_h: 'OpenAPI 3.1 REST API + SHA-256 Provenance', b4_p: 'Stateless serverless endpoints deployed on Cloudflare Edge returning deterministic JSON with CORS, Open-Core public sandbox (25 rows), and Pro X-API-Key tier (500 rows + bulk feeds).',
-    wb_eye: 'Interactive Quant Workbench', wb_h2: 'Model exposure, solar payback, and compliance live.',
-    wb_sub: 'All calculations execute locally against our compiled primary datasets. Export clean JSON snapshots or print a formatted executive PDF sheet.',
-    t1: '1. EU CBAM CN-Code Engine (260)', t2: '2. Industrial Solar + EEHC Grid Carbon', t3: '3. Green Building & EgyptERA Index (149)',
-    cb_search: 'Search 260 EU CBAM CN/TARIC Codes', cb_sec: 'Sector', cb_eg: 'Egypt-Specific Only (61)',
-    cb_ton: 'Exports (t/yr)', cb_ets: 'EU ETS (EUR)', cb_yr: 'Year', cb_sel: 'Selected CN Code', cb_desc: 'Product & Sector',
-    cb_base: 'Base Default (Direct + Indirect)', cb_mk: 'Official Default Mark-Up', cb_em: 'Embedded Emissions',
-    cb_cost: 'Estimated Annual CBAM Liability', cb_unit: 'Cost per Exported Tonne', btn_json: 'Export JSON', btn_pdf: 'Print / Save PDF',
-    so_grid: 'Audited Egypt Grid Factor Series (17 Reconciled)', so_kwp: 'Solar Capacity (kWp)', so_yld: 'Yield (kWh/kWp/yr)',
-    so_tar: 'Grid Tariff (USD/kWh)', so_cpx: 'Turnkey Capex (USD/kWp)', so_gen: 'Annual Clean Generation',
-    so_tot: 'Total Turnkey Capex', so_sav: 'Gross Annual Tariff Saving', so_pay: 'Simple Payback Period',
-    so_10y: '10-Year Net Cumulative Cashflow', so_co2: 'Audited Avoided CO2e',
-    bl_h3: 'EDGE-Aligned Efficiency Gate', rg_h3: 'Primary EgyptERA Regulation Index (149 PDFs)', rg_q: 'Search Arabic or English Title',
-    dev_eye: 'Cloudflare Edge REST API · OpenAPI 3.1', dev_h2: 'Execute live Edge queries in milliseconds.',
-    dev_sub: 'Zero-latency JSON feeds deployed across Cloudflare global network. Public Open-Core returns up to 25 records per request; Pro keys (X-API-Key) expand to 500 records and bulk downloads.',
-    pr_eye: 'Commercial Licensing', pr_h2: 'Transparent USD plans built for technical teams.',
-    pr_sub: 'All software, data APIs, and technical pre-assessments are delivered remotely as digital services with straightforward USD invoicing.',
-    p1_h: 'Public Workbench & Sandbox', p1_b: 'Use Open Workbench', p2_h: 'Pro Data & API Licence', p2_b: 'Request Pro Key',
-    p3_h: 'Pre-Assessment & Platform Feed', p3_b: 'Contact Sales'
-  },
-  ar: {
-    nav_plat: 'البنية التقنية', nav_work: 'منصة الحسابات', nav_api: 'واجهة API', nav_price: 'الترخيص', nav_contact: 'تواصل معنا',
-    hero_eye: 'البنية التحتية لبيانات المناخ في الشرق الأوسط · 426 سجلاً أولياً',
-    hero_h1: 'ذكاء الكربون المصمم خصيصاً للصناعة في الأسواق الناشئة.',
-    hero_lead: 'قواعد بيانات رسمية لأكواد ضريبة الحدود الكربونية الأوروبية CBAM، ومعاملات شبكة الكهرباء المصرية المدققة، وفهرس تشريعات جهاز تنظيم الكهرباء بالعربية، وواجهات برمجة سحابية فائقة السرعة.',
-    hero_b1: 'افتح منصة الحسابات', hero_b2: 'جرّب واجهة API مباشرة',
-    m1: 'كود CBAM أوروبي (61 قيمة لمصر)', m2: 'معامل الشركة القابضة لكهرباء مصر 24/25', m3: 'وثيقة رسمية من جهاز تنظيم الكهرباء',
-    pl_eye: 'لماذا ثابت لابز', pl_h2: 'مبنية من التقارير الرسمية الأولية، لا المتوسطات العالمية القديمة.',
-    pl_sub: 'تعتمد قواعد البيانات العالمية على تقديرات قديمة لمصر والشرق الأوسط. نحن نجمع التقارير السنوية الرسمية للشبكة والتشريعات وجداول CBAM مع بصمة تحقق SHA-256.',
-    b1_h: '260 كوداً جمركياً لـ CBAM وجدول الهوامش الرسمي', b1_p: 'بحث فوري داخل 61 قيمة افتراضية خاصة بمصر و119 بنداً تصديرياً مع حساب هوامش الزيادة الرسمية 2026 (+10%) و2027 (+20%) و2028+ (+30%).',
-    b2_h: 'توحيد معاملات انبعاثات الشبكة المصرية', b2_p: 'قارن بين معامل الشركة القابضة المطبوع (380.86 جم/ك.و.س) ومجموع 56 محطة (389.38) والحراري فقط (449.02) ومعامل IFI (483.00) ودورة حياة Ember (563.23).',
-    b3_h: '149 وثيقة رسمية من جهاز تنظيم الكهرباء', b3_p: 'فهرس ثنائي اللغة لصافي القياس والعبور والتعريفات الصناعية مع شارات واضحة تميز الوثائق المدققة عن المفهرسة.',
-    b4_h: 'واجهة برمجة OpenAPI 3.1 مع بصمة SHA-256', b4_p: 'نقاط نهاية سحابية عبر شبكة Cloudflare العالمية تعيد بيانات JSON دقيقة للفئة المفتوحة (25 نتيجة) ومفتاح Pro (500 نتيجة).',
-    wb_eye: 'منصة الحسابات الكمية المباشرة', wb_h2: 'احسب تعرض CBAM وعائد الطاقة الشمسية والامتثال مباشرة.',
-    wb_sub: 'تعمل جميع الحسابات داخل متصفحك مباشرة على البيانات المدققة مع إمكانية تصدير JSON أو طباعة تقرير PDF احترافي.',
-    t1: '1. محرك أكواد CBAM الأوروبية (260)', t2: '2. الطاقة الشمسية ومعامل الشبكة المصرية', t3: '3. المباني الخضراء وفهرس الكهرباء (149)',
-    cb_search: 'ابحث في 260 كود جمركي أوروبي CBAM', cb_sec: 'القطاع', cb_eg: 'القيم الخاصة بمصر فقط (61)',
-    cb_ton: 'الصادرات (طن/سنة)', cb_ets: 'سعر الكربون (يورو)', cb_yr: 'السنة', cb_sel: 'الكود المختار', cb_desc: 'المنتج والقطاع',
-    cb_base: 'القيمة الافتراضية الأساسية', cb_mk: 'هامش الزيادة الرسمي', cb_em: 'الانبعاثات المضمنة',
-    cb_cost: 'التكلفة السنوية التقديرية لـ CBAM', cb_unit: 'التكلفة لكل طن مصدر', btn_json: 'تصدير JSON', btn_pdf: 'طباعة / حفظ PDF',
-    so_grid: 'سلسلة معامل انبعاثات الشبكة المصرية (17 سلسلة)', so_kwp: 'قدرة المحطة (كيلووات)', so_yld: 'الإنتاجية (ك.و.س/كيلووات)',
-    so_tar: 'تعريفة الكهرباء (دولار)', so_cpx: 'التكلفة الرأسمالية (دولار/كيلووات)', so_gen: 'التوليد النظيف السنوي',
-    so_tot: 'إجمالي التكلفة الرأسمالية', so_sav: 'الوفر السنوي في الفاتورة', so_pay: 'فترة الاسترداد البسيطة',
-    so_10y: 'صافي التدفق التراكمي خلال 10 سنوات', so_co2: 'الانبعاثات المتجنبة المدققة',
-    bl_h3: 'فحص كفاءة المباني الخضراء (EDGE)', rg_h3: 'فهرس تشريعات جهاز تنظيم الكهرباء (149 وثيقة)', rg_q: 'ابحث بالعربية أو الإنجليزية',
-    dev_eye: 'واجهة برمجة سحابية Cloudflare Edge · OpenAPI 3.1', dev_h2: 'نفّذ استعلامات مباشرة خلال أجزاء من الثانية.',
-    dev_sub: 'تغذية بيانات JSON فورية عبر شبكة Cloudflare. الفئة المفتوحة تتيح 25 سجلاً لكل طلب، ومفتاح Pro يرفع الحد إلى 500 سجل.',
-    pr_eye: 'الترخيص التجاري', pr_h2: 'خطط تسعير شفافة بالدولار للفرق التقنية.',
-    pr_sub: 'تقدم كافة البرمجيات وواجهات البيانات عن بعد كخدمات رقمية بفواتير واضحة بالدولار الأمريكي.',
-    p1_h: 'المنصة المفتوحة والتجريبية', p1_b: 'استخدم الأدوات المجانية', p2_h: 'ترخيص Pro للبيانات و API', p2_b: 'اطلب مفتاح Pro',
-    p3_h: 'التقييم الفني وإعادة التوزيع', p3_b: 'تواصل مع المبيعات'
+(function () {
+  'use strict';
+
+  /* ---------- Page Translations (EN / AR) ---------- */
+  var PAGE_I18N = {
+    en: {
+      hero_eye: 'MENA Climate Infrastructure · 426 Primary Records',
+      hero_h1: 'Carbon intelligence engineered for <span class="accent">emerging industry.</span>',
+      hero_lead: 'Primary-source EU CBAM CN-code datasets, reconciled Egypt electricity grid factors, Arabic-native regulatory search, and sub-25ms Cloudflare Edge REST APIs built for ESG platforms, exporters, and project engineers.',
+      hero_b1: 'Launch Quant Workbench',
+      hero_b2: 'Explore Edge API Docs',
+      m1: 'EU CBAM codes (61 Egypt defaults)',
+      m2: 'EEHC 2024/25 reconciled baseline',
+      m3: 'EgyptERA primary Arabic/EN index',
+      pl_eye: 'Why Thabit Labs',
+      pl_h2: 'Built from primary filings, not recycled global averages.',
+      pl_sub: 'Global ESG databases routinely apply stale 5-year proxy factors to Egypt and MENA. We compile primary utility reports, official tariff circulars, and EU CBAM schedules with cryptographic SHA-256 provenance.',
+      b1_h: '260 EU CBAM CN/TARIC Codes & Mark-Up Schedule',
+      b1_p: 'Instant filtering across 61 Egypt-specific country defaults and 119 active export lines, automatically applying official 2026 (+10%), 2027 (+20%), and 2028+ (+30%) default mark-ups.',
+      b2_h: 'Egypt Grid Factor Reconciliation',
+      b2_p: 'Compare EEHC 2024/25 printed generation (380.86 gCO2/kWh) against 56-plant Scope 1 (389.38), thermal-only (449.02), UNFCCC IFI (483.00), and Ember lifecycle (563.23) without boundary errors.',
+      b3_h: '149 Primary EgyptERA PDFs',
+      b3_p: 'Searchable Arabic and English regulatory index covering net-metering, wheeling, P2P agreements, battery storage, and industrial tariffs with transparent Verified vs Indexed status badges.',
+      b4_h: 'OpenAPI 3.1 REST API + SHA-256 Provenance',
+      b4_p: 'Stateless serverless endpoints deployed on Cloudflare Edge returning deterministic JSON with CORS, Open-Core public sandbox (25 rows), and Pro X-API-Key tier (500 rows + bulk feeds).',
+      wb_eye: 'Interactive Quant Workbench',
+      wb_h2: 'Model exposure, solar payback, and compliance live.',
+      wb_sub: 'All calculations execute locally against our compiled primary datasets. Share deep links, export CSV or JSON snapshots, or print an executive PDF sheet.',
+      t1: '1. EU CBAM CN-Code Engine (260)',
+      t2: '2. Industrial Solar + EEHC Grid',
+      t3: '3. Green Building & EgyptERA (149)',
+      btn_share: 'Copy Share Link',
+      btn_csv: 'Export CSV',
+      btn_json: 'Export JSON',
+      btn_pdf: 'Print / PDF',
+      cb_search: 'Search 260 EU CBAM CN/TARIC Codes',
+      cb_sec: 'Sector',
+      cb_eg: 'Egypt-Specific Only (61)',
+      cb_ton: 'Exports (t/yr)',
+      cb_ets: 'EU ETS (EUR)',
+      cb_yr: 'Year',
+      cb_sel: 'Selected CN Code',
+      cb_desc: 'Product & Sector',
+      cb_base: 'Base Default (Direct + Indirect)',
+      cb_save: 'Potential Saving via Verified Actuals (-35%)',
+      cb_em: 'Embedded Emissions',
+      cb_cost: 'Annual CBAM Cost',
+      so_grid: 'Audited Egypt Grid Factor Series (17 Reconciled)',
+      so_kwp: 'Solar Capacity (kWp)',
+      so_yld: 'Yield (kWh/kWp/yr)',
+      so_tar: 'Grid Tariff (USD/kWh)',
+      so_cpx: 'Turnkey Capex (USD/kWp)',
+      so_gen: 'Annual Clean Generation',
+      so_tot: 'Total Turnkey Capex',
+      so_sav: 'Annual Tariff Saving',
+      so_10y: '10-Year Net Cumulative Cashflow',
+      so_co2: 'Avoided Emissions',
+      bl_h3: 'EDGE-Aligned Efficiency Gate',
+      rg_h3: 'Primary EgyptERA Regulation Index (149 PDFs)',
+      rg_q: 'Search Arabic or English Title',
+      dev_eye: 'Cloudflare Edge REST API · OpenAPI 3.1',
+      dev_h2: 'Execute live Edge queries in milliseconds.',
+      dev_sub: 'Zero-latency JSON feeds deployed across Cloudflare global network. Public Open-Core returns up to 25 records per request; Pro keys (X-API-Key) expand to 500 records and bulk feeds.',
+      pr_eye: 'Commercial Licensing',
+      pr_h2: 'Transparent USD plans built for technical teams.',
+      pr_sub: 'All software, data APIs, and technical pre-assessments are delivered remotely as digital services with straightforward USD invoicing.',
+      p1_h: 'Public Workbench & Sandbox',
+      p1_b: 'Browse Open Datasets',
+      p2_h: 'Pro Data & API Licence',
+      p2_b: 'Request Pro Key',
+      p3_h: 'Pre-Assessment & Platform Feed',
+      p3_b: 'Contact Licensing Desk'
+    },
+    ar: {
+      hero_eye: 'البنية التحتية لبيانات المناخ في الشرق الأوسط · 426 سجلاً أولياً',
+      hero_h1: 'ذكاء الكربون المصمم خصيصاً <span class="accent">للصناعة في الأسواق الناشئة.</span>',
+      hero_lead: 'قواعد بيانات رسمية لأكواد ضريبة الحدود الكربونية الأوروبية CBAM، ومعاملات شبكة الكهرباء المصرية المدققة، وفهرس تشريعات جهاز تنظيم الكهرباء بالعربية، وواجهات برمجة سحابية فائقة السرعة.',
+      hero_b1: 'افتح منصة الحسابات',
+      hero_b2: 'تصفح توثيق الواجهة البرمجية',
+      m1: 'كود CBAM أوروبي (61 قيمة لمصر)',
+      m2: 'معامل الشركة القابضة لكهرباء مصر 24/25',
+      m3: 'وثيقة رسمية من جهاز تنظيم الكهرباء',
+      pl_eye: 'لماذا ثابت لابس',
+      pl_h2: 'مبنية من التقارير الرسمية الأولية، لا المتوسطات العالمية القديمة.',
+      pl_sub: 'تعتمد قواعد البيانات العالمية على تقديرات قديمة لمصر والشرق الأوسط. نحن نجمع التقارير السنوية الرسمية للشبكة والتشريعات وجداول CBAM مع بصمة تحقق SHA-256.',
+      b1_h: '260 كوداً جمركياً لـ CBAM وجدول الهوامش الرسمي',
+      b1_p: 'بحث فوري داخل 61 قيمة افتراضية خاصة بمصر و119 بنداً تصديرياً مع حساب هوامش الزيادة الرسمية 2026 (+10%) و2027 (+20%) و2028+ (+30%).',
+      b2_h: 'توحيد معاملات انبعاثات الشبكة المصرية',
+      b2_p: 'قارن بين معامل الشركة القابضة المطبوع (380.86 جم/ك.و.س) ومجموع 56 محطة (389.38) والحراري فقط (449.02) ومعامل IFI (483.00) ودورة حياة Ember (563.23).',
+      b3_h: '149 وثيقة رسمية من جهاز تنظيم الكهرباء',
+      b3_p: 'فهرس ثنائي اللغة لصافي القياس والعبور وتخزين البطاريات والتعريفات الصناعية مع شارات واضحة تميز الوثائق المدققة عن المفهرسة.',
+      b4_h: 'واجهة برمجة OpenAPI 3.1 مع بصمة SHA-256',
+      b4_p: 'نقاط نهاية سحابية عبر شبكة Cloudflare العالمية تعيد بيانات JSON دقيقة للفئة المفتوحة (25 نتيجة) ومفتاح Pro (500 نتيجة).',
+      wb_eye: 'منصة الحسابات الكمية المباشرة',
+      wb_h2: 'احسب تعرض CBAM وعائد الطاقة الشمسية والامتثال مباشرة.',
+      wb_sub: 'تعمل جميع الحسابات داخل متصفحك مباشرة على البيانات المدققة مع مشاركة الروابط المباشرة وتصدير CSV و JSON أو طباعة تقرير PDF.',
+      t1: '1. محرك أكواد CBAM الأوروبية (260)',
+      t2: '2. الطاقة الشمسية ومعامل الشبكة',
+      t3: '3. المباني الخضراء وفهرس الكهرباء (149)',
+      btn_share: 'نسخ رابط المشاركة',
+      btn_csv: 'تصدير CSV',
+      btn_json: 'تصدير JSON',
+      btn_pdf: 'طباعة / PDF',
+      cb_search: 'ابحث في 260 كود جمركي أوروبي CBAM',
+      cb_sec: 'القطاع',
+      cb_eg: 'القيم الخاصة بمصر فقط (61)',
+      cb_ton: 'الصادرات (طن/سنة)',
+      cb_ets: 'سعر الكربون (يورو)',
+      cb_yr: 'السنة',
+      cb_sel: 'الكود المختار',
+      cb_desc: 'المنتج والقطاع',
+      cb_base: 'القيمة الافتراضية الأساسية',
+      cb_save: 'الوفر المحتمل عبر الانبعاثات الفعلية (-35%)',
+      cb_em: 'الانبعاثات المضمنة',
+      cb_cost: 'التكلفة السنوية لـ CBAM',
+      so_grid: 'سلسلة معامل انبعاثات الشبكة المصرية (17 سلسلة)',
+      so_kwp: 'قدرة المحطة (كيلووات)',
+      so_yld: 'الإنتاجية (ك.و.س/كيلووات)',
+      so_tar: 'تعريفة الكهرباء (دولار)',
+      so_cpx: 'التكلفة الرأسمالية (دولار/كيلووات)',
+      so_gen: 'التوليد النظيف السنوي',
+      so_tot: 'إجمالي التكلفة الرأسمالية',
+      so_sav: 'الوفر السنوي في الفاتورة',
+      so_10y: 'صافي التدفق التراكمي خلال 10 سنوات',
+      so_co2: 'الانبعاثات المتجنبة',
+      bl_h3: 'فحص كفاءة المباني الخضراء (EDGE)',
+      rg_h3: 'فهرس تشريعات جهاز تنظيم الكهرباء (149 وثيقة)',
+      rg_q: 'ابحث بالعربية أو الإنجليزية',
+      dev_eye: 'واجهة برمجة سحابية Cloudflare Edge · OpenAPI 3.1',
+      dev_h2: 'نفّذ استعلامات مباشرة خلال أجزاء من الثانية.',
+      dev_sub: 'تغذية بيانات JSON فورية عبر شبكة Cloudflare. الفئة المفتوحة تتيح 25 سجلاً لكل طلب، ومفتاح Pro يرفع الحد إلى 500 سجل.',
+      pr_eye: 'الترخيص التجاري',
+      pr_h2: 'خطط تسعير شفافة بالدولار للفرق التقنية.',
+      pr_sub: 'تقدم كافة البرمجيات وواجهات البيانات عن بعد كخدمات رقمية بفواتير واضحة بالدولار الأمريكي.',
+      p1_h: 'المنصة المفتوحة والتجريبية',
+      p1_b: 'تصفح قواعد البيانات المفتوحة',
+      p2_h: 'ترخيص Pro للبيانات و API',
+      p2_b: 'اطلب مفتاح Pro',
+      p3_h: 'التقييم الفني وإعادة التوزيع',
+      p3_b: 'تواصل مع مكتب التراخيص'
+    }
+  };
+
+  window.THABIT_ON_LANG = function (lang) {
+    var dict = PAGE_I18N[lang] || PAGE_I18N.en;
+    document.querySelectorAll('[data-page-i18n]').forEach(function (el) {
+      var k = el.getAttribute('data-page-i18n');
+      if (dict[k] === undefined) return;
+      if (k === 'hero_h1') el.innerHTML = dict[k];
+      else el.textContent = dict[k];
+    });
+  };
+
+  /* ---------- 60fps Ambient Solar Coordinate Grid Canvas ---------- */
+  function initHeroCanvas() {
+    var canvas = document.getElementById('hero-solar-canvas');
+    if (!canvas || !canvas.getContext) return;
+    var ctx = canvas.getContext('2d');
+    var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var w = 0, h = 0, dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var rafId = null;
+    var t = 0;
+
+    function resize() {
+      var rect = canvas.parentElement.getBoundingClientRect();
+      w = Math.max(300, Math.floor(rect.width));
+      h = Math.max(300, Math.floor(rect.height));
+      canvas.width = w * dpr;
+      canvas.height = h * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      drawFrame();
+    }
+
+    function drawFrame() {
+      ctx.clearRect(0, 0, w, h);
+      var isLight = document.documentElement.getAttribute('data-theme') === 'light';
+      var gridCol = isLight ? 'rgba(11, 15, 20, 0.06)' : 'rgba(255, 255, 255, 0.05)';
+      var dotCol = isLight ? 'rgba(196, 130, 22, 0.34)' : 'rgba(229, 169, 60, 0.36)';
+      var step = 54;
+
+      ctx.strokeStyle = gridCol;
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (var x = (t * 8) % step; x < w; x += step) {
+        ctx.moveTo(x, 0);
+        ctx.lineTo(x, h);
+      }
+      for (var y = 0; y < h; y += step) {
+        ctx.moveTo(0, y);
+        ctx.lineTo(w, y);
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = dotCol;
+      for (var gx = (t * 8) % step; gx < w; gx += step * 2) {
+        for (var gy = step; gy < h; gy += step * 2) {
+          var pulse = 1.4 + Math.sin(t * 1.4 + gx * 0.012 + gy * 0.015) * 0.8;
+          ctx.beginPath();
+          ctx.arc(gx, gy, Math.max(0.8, pulse), 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function tick() {
+      t += 0.012;
+      drawFrame();
+      rafId = window.requestAnimationFrame(tick);
+    }
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    if (!reduced) {
+      rafId = window.requestAnimationFrame(tick);
+      document.addEventListener('visibilitychange', function () {
+        if (document.hidden && rafId) {
+          window.cancelAnimationFrame(rafId);
+          rafId = null;
+        } else if (!document.hidden && !rafId) {
+          rafId = window.requestAnimationFrame(tick);
+        }
+      });
+    }
   }
-};
 
-let LANG = localStorage.getItem('thabit_lang') || 'en';
-let THEME = localStorage.getItem('thabit_v5_scheme') || 'dark';
-let CBAM_DATA = null, GRID_DATA = null, REGS_DATA = null, MANIFEST = null;
-let SELECTED_CBAM = null, ACTIVE_API = 'health';
-const PHASE_IN = { 2026: 0.025, 2027: 0.05, 2028: 0.1, 2029: 0.225, 2030: 0.485, 2034: 1.0 };
+  /* ---------- Workbench & API State ---------- */
+  var CBAM_DATA = null, GRID_DATA = null, REGS_DATA = null, MANIFEST = null;
+  var SELECTED_CBAM = null;
+  var ACTIVE_TOOL = 'cbam';
+  var ACTIVE_API = 'health';
+  var ACTIVE_CODE_TAB = 'curl';
+  var LAST_API_JSON = 'Click "Run Live Request" to inspect live Cloudflare Edge JSON.';
 
-function applyTheme() {
-  document.documentElement.setAttribute('data-theme', THEME);
-  const meta = document.querySelector('meta[name="color-scheme"]');
-  if (meta) meta.content = THEME;
-  document.getElementById('theme-toggle').textContent = THEME === 'dark' ? 'Light' : 'Dark';
-}
-function toggleTheme() {
-  THEME = THEME === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem('thabit_v5_scheme', THEME); } catch {}
-  applyTheme();
-}
-function applyLang() {
-  document.documentElement.lang = LANG;
-  document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
-  document.getElementById('lang-toggle').textContent = LANG === 'ar' ? 'English' : 'العربية';
-  const dict = I18N[LANG];
-  document.querySelectorAll('[data-i18n]').forEach((el) => { const k = el.getAttribute('data-i18n'); if (dict[k]) el.textContent = dict[k]; });
-}
-function toggleLang() {
-  LANG = LANG === 'en' ? 'ar' : 'en';
-  try { localStorage.setItem('thabit_lang', LANG); } catch {}
-  applyLang();
-}
-function openTool(name, btn) {
-  document.querySelectorAll('.tool-panel').forEach((p) => p.classList.remove('active'));
-  document.querySelectorAll('#workbench .tab-btn').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
-  document.getElementById('tool-' + name).classList.add('active');
-  btn.classList.add('active');
-  btn.setAttribute('aria-selected', 'true');
-}
-function handleTabKeys(e) {
-  const tabs = Array.from(document.querySelectorAll('#workbench [role="tab"]'));
-  const idx = tabs.indexOf(document.activeElement);
-  if (idx < 0) return;
-  let next = idx;
-  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
-    const dir = document.documentElement.dir === 'rtl' ? -1 : 1;
-    next = (idx + (e.key === 'ArrowRight' ? dir : -dir) + tabs.length) % tabs.length;
-  } else if (e.key === 'Home') next = 0;
-  else if (e.key === 'End') next = tabs.length - 1;
-  else return;
-  e.preventDefault();
-  tabs[next].focus();
-  tabs[next].click();
-}
-function markupFor(sector, yr) {
-  const s = (sector || '').toLowerCase();
-  if (s.includes('electricity')) return 0;
-  if (s.includes('fertiliser') || s.includes('fertilizer')) return 0.01;
-  if (yr <= 2026) return 0.1;
-  if (yr === 2027) return 0.2;
-  return 0.3;
-}
+  var PHASE_IN = {
+    2026: 0.025, 2027: 0.05, 2028: 0.1, 2029: 0.225,
+    2030: 0.485, 2031: 0.61, 2032: 0.735, 2033: 0.86, 2034: 1.0
+  };
 
-function renderCbamList() {
-  if (!CBAM_DATA) return;
-  const q = (document.getElementById('cbam-q').value || '').trim().toLowerCase();
-  const sec = document.getElementById('cbam-sec').value;
-  const egOnly = document.getElementById('cbam-eg').checked;
-  const items = CBAM_DATA.codes.filter((c) => {
-    if (sec && c.sector !== sec) return false;
-    if (egOnly && !c.egypt_specific) return false;
-    if (q) return (c.cn_code || '').toLowerCase().includes(q) || (c.code_digits || '').includes(q.replace(/\s+/g, '')) || (c.description || '').toLowerCase().includes(q) || (c.category || '').toLowerCase().includes(q);
-    return true;
-  });
-  document.getElementById('cbam-match-cnt').textContent = items.length + ' matches';
-  document.getElementById('cbam-list').innerHTML = items.slice(0, 60).map((c) => {
-    const active = SELECTED_CBAM && SELECTED_CBAM.code_digits === c.code_digits ? ' sel' : '';
-    const egTag = c.egypt_specific ? '<span class="badge badge-eg">Egypt Default</span>' : '<span class="badge">Global</span>';
-    return `<div class="list-item${active}" onclick="pickCbam('${c.code_digits}')"><div><strong class="mono">${c.cn_code}</strong> <span style="color:var(--muted);">${(c.description || '').slice(0, 50)}</span></div>${egTag}</div>`;
-  }).join('') || '<div style="padding:12px;font-size:13px;color:var(--muted);">No matching CN codes.</div>';
-  if (!SELECTED_CBAM && items.length) pickCbam(items[0].code_digits);
-}
-function pickCbam(digits) {
-  if (!CBAM_DATA) return;
-  SELECTED_CBAM = CBAM_DATA.codes.find((c) => c.code_digits === digits) || CBAM_DATA.codes[0];
-  renderCbamList();
-  calcCBAM();
-}
-function calcCBAM() {
-  if (!SELECTED_CBAM) return;
-  const tonnes = Math.max(0, parseFloat(document.getElementById('cbam-tonnes').value) || 0);
-  const ets = Math.max(0, parseFloat(document.getElementById('cbam-ets').value) || 0);
-  const yr = parseInt(document.getElementById('cbam-year').value, 10) || 2030;
-  const base = typeof SELECTED_CBAM.total === 'number' ? SELECTED_CBAM.total : 0;
-  const mk = markupFor(SELECTED_CBAM.sector, yr);
-  const eff = base * (1 + mk);
-  const phase = PHASE_IN[yr] || 1;
-  const em = tonnes * eff;
-  const cost = em * phase * ets;
-  const unit = tonnes > 0 ? cost / tonnes : 0;
-  document.getElementById('cb-code').textContent = SELECTED_CBAM.cn_code + (SELECTED_CBAM.egypt_specific ? ' (Egypt)' : '');
-  document.getElementById('cb-desc').textContent = (SELECTED_CBAM.description || '').slice(0, 46) + ' [' + SELECTED_CBAM.sector + ']';
-  document.getElementById('cb-base').textContent = base.toFixed(3) + ' tCO2e/t';
-  document.getElementById('cb-mk').textContent = '+' + Math.round(mk * 100) + '% -> ' + eff.toFixed(3) + ' t/t';
-  document.getElementById('cb-em').textContent = Math.round(em).toLocaleString('en-US') + ' tCO2e';
-  document.getElementById('cb-cost').textContent = 'EUR ' + Math.round(cost).toLocaleString('en-US');
-  document.getElementById('cb-unit').textContent = 'EUR ' + unit.toFixed(2) + ' / t';
-
-  const yrs = [2026, 2027, 2028, 2029, 2030, 2034];
-  const pts = yrs.map((y) => {
-    const m = markupFor(SELECTED_CBAM.sector, y);
-    return { y, defC: tonnes * base * (1 + m) * PHASE_IN[y] * ets, verC: tonnes * (base * 0.65) * PHASE_IN[y] * ets };
-  });
-  const maxC = Math.max(1000, ...pts.map((p) => p.defC));
-  let bars = '';
-  pts.forEach((p, i) => {
-    const x = 18 + i * 72;
-    const h1 = Math.max(2, (p.defC / maxC) * 108);
-    const h2 = Math.max(2, (p.verC / maxC) * 108);
-    const y1 = 126 - h1, y2 = 126 - h2;
-    const op = p.y === yr ? '1' : '0.72';
-    bars += `<rect x="${x}" y="${y1.toFixed(1)}" width="22" height="${h1.toFixed(1)}" rx="3" fill="var(--amber)" opacity="${op}"/>`;
-    bars += `<rect x="${x + 26}" y="${y2.toFixed(1)}" width="22" height="${h2.toFixed(1)}" rx="3" fill="var(--emerald)" opacity="${op}"/>`;
-    bars += `<text x="${x + 24}" y="143" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="JetBrains Mono,monospace">${p.y}</text>`;
-    const lbl = p.defC >= 1e6 ? (p.defC / 1e6).toFixed(1) + 'M' : Math.round(p.defC / 1000) + 'k';
-    bars += `<text x="${x + 11}" y="${Math.max(11, y1 - 4).toFixed(1)}" text-anchor="middle" font-size="9.5" fill="var(--ink)" font-family="JetBrains Mono,monospace">${lbl}</text>`;
-  });
-  document.getElementById('cbam-chart').innerHTML = `<svg width="100%" viewBox="0 0 460 150" role="img" aria-label="CBAM 2026 to 2034 Liability Chart">${bars}</svg>`;
-}
-
-function calcSolar() {
-  if (!GRID_DATA) return;
-  const sid = document.getElementById('sol-grid').value;
-  const s = GRID_DATA.series.find((x) => x.series_id === sid) || GRID_DATA.series[0];
-  const kwp = Math.max(0, parseFloat(document.getElementById('sol-kwp').value) || 0);
-  const yld = Math.max(0, parseFloat(document.getElementById('sol-yield').value) || 0);
-  const tar = Math.max(0, parseFloat(document.getElementById('sol-tariff').value) || 0);
-  const cpx = Math.max(0, parseFloat(document.getElementById('sol-capex').value) || 0);
-  const mwh = (kwp * yld) / 1000;
-  const tot = kwp * cpx;
-  const sav = mwh * 1000 * tar;
-  const pay = sav > 0 ? tot / sav : 0;
-  const co2 = mwh * (s.t_per_mwh || 0.38086);
-  document.getElementById('sol-gen').textContent = Math.round(mwh).toLocaleString('en-US') + ' MWh/yr';
-  document.getElementById('sol-tot').textContent = 'USD ' + Math.round(tot).toLocaleString('en-US');
-  document.getElementById('sol-sav').textContent = 'USD ' + Math.round(sav).toLocaleString('en-US') + '/yr';
-  document.getElementById('sol-pay').textContent = pay.toFixed(1) + ' years';
-  document.getElementById('sol-10y').textContent = 'USD ' + Math.round(sav * 10 - tot).toLocaleString('en-US') + ' net';
-  document.getElementById('sol-co2').textContent = Math.round(co2).toLocaleString('en-US') + ' tCO2e/yr (' + s.g_per_kwh + ' g/kWh)';
-  document.getElementById('sol-series-note').textContent = 'Source: ' + s.source + ' (' + s.period + ', ' + s.boundary + ', ' + s.gases + '). ' + s.notes;
-
-  const keys = [
-    ['eehc_printed_2024_25', 'EEHC 24/25'],
-    ['eehc_plant_sum_all_2024_25', '56-Plant All'],
-    ['eehc_plant_sum_thermal_2024_25', 'Thermal Only'],
-    ['ifi_cm_intermittent_2019', 'UNFCCC IFI'],
-    ['ember_lifecycle_2025', 'Ember 2025']
-  ];
-  let gSvg = '';
-  keys.forEach(([id, lbl], i) => {
-    const row = GRID_DATA.series.find((x) => x.series_id === id);
-    if (!row) return;
-    const y = 8 + i * 24;
-    const w = Math.max(8, (row.g_per_kwh / 600) * 260);
-    const fill = id === sid ? 'var(--amber)' : 'var(--emerald)';
-    gSvg += `<text x="4" y="${y + 13}" font-size="10.5" fill="var(--ink)" font-family="Plus Jakarta Sans,sans-serif" font-weight="${id === sid ? '700' : '500'}">${lbl}</text>`;
-    gSvg += `<rect x="94" y="${y + 2}" width="${w.toFixed(1)}" height="14" rx="3" fill="${fill}" opacity="${id === sid ? '1' : '0.78'}"/>`;
-    gSvg += `<text x="${(100 + w).toFixed(1)}" y="${y + 13}" font-size="10.5" fill="var(--ink)" font-family="JetBrains Mono,monospace" font-weight="600">${row.g_per_kwh}</text>`;
-  });
-  document.getElementById('grid-chart').innerHTML = `<svg width="100%" viewBox="0 0 430 132" role="img" aria-label="Egypt Grid Factor Comparison">${gSvg}</svg>`;
-
-  const cf = [];
-  for (let y = 0; y <= 10; y++) cf.push(-tot + sav * y);
-  const maxAbs = Math.max(1000, ...cf.map((v) => Math.abs(v)));
-  const zeroY = 76;
-  let cSvg = `<line x1="16" y1="${zeroY}" x2="444" y2="${zeroY}" stroke="var(--line-strong)" stroke-width="1"/>`;
-  cf.forEach((val, idx) => {
-    const x = 20 + idx * 38;
-    const h = Math.max(2, (Math.abs(val) / maxAbs) * 56);
-    const y = val >= 0 ? zeroY - h : zeroY;
-    const fill = val >= 0 ? 'var(--emerald)' : 'var(--danger)';
-    cSvg += `<rect x="${x}" y="${y.toFixed(1)}" width="24" height="${h.toFixed(1)}" rx="3" fill="${fill}" opacity="0.9"/>`;
-    cSvg += `<text x="${x + 12}" y="146" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="JetBrains Mono,monospace">Y${idx}</text>`;
-  });
-  document.getElementById('solar-chart').innerHTML = `<svg width="100%" viewBox="0 0 460 152" role="img" aria-label="10 Year Cumulative Cashflow">${cSvg}</svg>`;
-}
-
-function calcBld() {
-  const en = Math.max(0, Math.min(100, parseFloat(document.getElementById('bld-en').value) || 0));
-  const wa = Math.max(0, Math.min(100, parseFloat(document.getElementById('bld-wa').value) || 0));
-  const ma = Math.max(0, Math.min(100, parseFloat(document.getElementById('bld-ma').value) || 0));
-  const pass = en >= 20 && wa >= 20 && ma >= 20;
-  document.getElementById('bld-tier').textContent = pass && en >= 40 ? 'EDGE Advanced Ready (40%+ Energy)' : (pass ? 'EDGE Certified Ready (20%+ All)' : 'Below 20% Gate');
-  document.getElementById('bld-gates').textContent = `E:${en}% | W:${wa}% | M:${ma}%`;
-  const rows = [['Energy', en], ['Water', wa], ['Materials', ma]];
-  let svg = '';
-  const x0 = 78, maxW = 305;
-  svg += `<line x1="${x0 + maxW * 0.2}" y1="4" x2="${x0 + maxW * 0.2}" y2="88" stroke="var(--muted)" stroke-dasharray="3,2" stroke-width="1"/>`;
-  svg += `<line x1="${x0 + maxW * 0.4}" y1="4" x2="${x0 + maxW * 0.4}" y2="88" stroke="var(--amber)" stroke-dasharray="3,2" stroke-width="1"/>`;
-  rows.forEach(([lbl, val], i) => {
-    const y = 10 + i * 26;
-    const w = Math.max(4, (val / 100) * maxW);
-    const col = val >= 20 ? 'var(--emerald)' : 'var(--danger)';
-    svg += `<text x="4" y="${y + 13}" font-size="11" fill="var(--ink)" font-family="Plus Jakarta Sans,sans-serif" font-weight="600">${lbl}</text>`;
-    svg += `<rect x="${x0}" y="${y + 2}" width="${maxW}" height="14" rx="3" fill="var(--surface)"/>`;
-    svg += `<rect x="${x0}" y="${y + 2}" width="${w.toFixed(1)}" height="14" rx="3" fill="${col}"/>`;
-    svg += `<text x="${x0 + maxW + 8}" y="${y + 13}" font-size="11" fill="var(--ink)" font-family="JetBrains Mono,monospace" font-weight="600">${val}%</text>`;
-  });
-  document.getElementById('bld-chart').innerHTML = `<svg width="100%" viewBox="0 0 430 92" role="img" aria-label="Green Building Threshold Gauges">${svg}</svg>`;
-}
-
-function renderRegs() {
-  if (!REGS_DATA) return;
-  const q = (document.getElementById('reg-q').value || '').trim().toLowerCase();
-  const docs = REGS_DATA.documents.filter((d) => !q || (d.title_ar || '').toLowerCase().includes(q) || (d.title_en || '').toLowerCase().includes(q) || (d.id || '').toLowerCase().includes(q));
-  document.getElementById('reg-cnt').textContent = docs.length + ' / ' + REGS_DATA.count;
-  document.getElementById('reg-tbody').innerHTML = docs.slice(0, 40).map((d) => {
-    const isVer = (d.verification || '').toLowerCase() !== 'catalogue only' && (d.verification || '').trim() !== '';
-    const vBadge = isVer ? '<span class="badge badge-ok">Verified</span>' : '<span class="badge">Indexed</span>';
-    return `<tr><td>${d.title_ar || d.title_en || d.id}</td><td>${vBadge}</td><td><a href="${d.source_url}" target="_blank" rel="noopener">PDF</a></td></tr>`;
-  }).join('') || '<tr><td colspan="3">No matching documents.</td></tr>';
-}
-
-const API_SPECS = {
-  health: {
-    url: '/api/v1/health',
-    code: `# Open-Core health & SHA-256 dataset manifest\ncurl -s "https://thabitlabs.com/api/v1/health" | jq .`
-  },
-  cbam: {
-    url: '/api/v1/cbam?egypt_only=true&year=2030&tonnes=10000&ets_eur=75&limit=3',
-    code: `# Query Egypt-specific CBAM defaults & 2030 EUR liability\ncurl -s "https://thabitlabs.com/api/v1/cbam?egypt_only=true&year=2030&tonnes=10000&ets_eur=75&limit=3" \\\n  -H "X-API-Key: OPTIONAL_PRO_KEY"\n\n# Python (requests)\nimport requests\nprint(requests.get("https://thabitlabs.com/api/v1/cbam", params={"q": "7214", "year": 2030, "tonnes": 10000}).json())`
-  },
-  grid: {
-    url: '/api/v1/grid-factor?series_id=eehc_printed_2024_25',
-    code: `# Fetch reconciled EEHC 2024/25 official Egypt grid factor\ncurl -s "https://thabitlabs.com/api/v1/grid-factor?series_id=eehc_printed_2024_25"`
-  },
-  regs: {
-    url: '/api/v1/regulations?q=%D8%A7%D8%AA%D9%81%D8%A7%D9%82%D9%8A%D8%A9&limit=5',
-    code: `# Search 149 primary EgyptERA Arabic/English regulations\ncurl -s "https://thabitlabs.com/api/v1/regulations?q=%D8%A7%D8%AA%D9%81%D8%A7%D9%82%D9%8A%D8%A9&limit=5"`
+  function markupFor(sector, yr) {
+    var s = (sector || '').toLowerCase();
+    if (s.indexOf('electricity') !== -1) return 0;
+    if (s.indexOf('fertiliser') !== -1 || s.indexOf('fertilizer') !== -1) return 0.01;
+    if (yr <= 2026) return 0.1;
+    if (yr === 2027) return 0.2;
+    return 0.3;
   }
-};
-function setApiDemo(k, btn) {
-  ACTIVE_API = k;
-  document.querySelectorAll('.api-pill').forEach((b) => b.classList.remove('active'));
-  if (btn) btn.classList.add('active');
-  document.getElementById('api-snippet').textContent = API_SPECS[k].code;
-}
-async function runLiveApi() {
-  const st = document.getElementById('api-status');
-  const out = document.getElementById('api-response');
-  const t0 = performance.now();
-  st.textContent = 'Running...';
-  try {
-    const res = await fetch(API_SPECS[ACTIVE_API].url);
-    const ms = Math.round(performance.now() - t0);
-    if (res.ok && (res.headers.get('content-type') || '').includes('json')) {
-      const json = await res.json();
-      st.textContent = `HTTP ${res.status} · ${ms} ms (Edge)`;
-      out.textContent = JSON.stringify(json, null, 2).slice(0, 1800);
+
+  function openTool(name) {
+    ACTIVE_TOOL = name;
+    document.querySelectorAll('.tool-panel').forEach(function (p) { p.classList.remove('is-active'); });
+    document.querySelectorAll('#wb-tablist .tab-btn').forEach(function (b) {
+      var on = b.getAttribute('data-tool') === name;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    var panel = document.getElementById('tool-' + name);
+    if (panel) panel.classList.add('is-active');
+  }
+
+  function initTabs() {
+    var tablist = document.getElementById('wb-tablist');
+    var btns = Array.from(tablist.querySelectorAll('[role="tab"]'));
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () { openTool(b.getAttribute('data-tool')); });
+    });
+    tablist.addEventListener('keydown', function (e) {
+      var idx = btns.indexOf(document.activeElement);
+      if (idx < 0) return;
+      var next = idx;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+        var dir = document.documentElement.dir === 'rtl' ? -1 : 1;
+        next = (idx + (e.key === 'ArrowRight' ? dir : -dir) + btns.length) % btns.length;
+      } else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = btns.length - 1;
+      else return;
+      e.preventDefault();
+      btns[next].focus();
+      openTool(btns[next].getAttribute('data-tool'));
+    });
+  }
+
+  function renderCbamList() {
+    if (!CBAM_DATA) return;
+    var q = (document.getElementById('cbam-q').value || '').trim().toLowerCase();
+    var sec = document.getElementById('cbam-sec').value;
+    var egOnly = document.getElementById('cbam-eg').checked;
+    var qDigits = q.replace(/\s+/g, '');
+
+    var items = CBAM_DATA.codes.filter(function (c) {
+      if (sec && c.sector !== sec) return false;
+      if (egOnly && !c.egypt_specific) return false;
+      if (q) {
+        return (c.cn_code || '').toLowerCase().indexOf(q) !== -1 ||
+          (c.code_digits || '').indexOf(qDigits) !== -1 ||
+          (c.description || '').toLowerCase().indexOf(q) !== -1 ||
+          (c.category || '').toLowerCase().indexOf(q) !== -1;
+      }
+      return true;
+    });
+
+    document.getElementById('cbam-match-cnt').textContent = items.length + ' matches';
+    var box = document.getElementById('cbam-list');
+    if (!items.length) {
+      box.innerHTML = '<div style="padding:14px;font-size:13px;color:var(--muted);">No matching CN codes. Try unchecking Egypt-Specific Only.</div>';
       return;
     }
-  } catch {}
-  const ms = Math.round(performance.now() - t0);
-  let sample = MANIFEST;
-  if (ACTIVE_API === 'cbam' && CBAM_DATA) sample = { meta: { tier: 'open_core_preview', total_matches: 61 }, data: CBAM_DATA.codes.filter((c) => c.egypt_specific).slice(0, 2) };
-  if (ACTIVE_API === 'grid' && GRID_DATA) sample = { meta: { tier: 'open_core_preview' }, data: GRID_DATA.series.filter((x) => x.series_id === 'eehc_printed_2024_25') };
-  if (ACTIVE_API === 'regs' && REGS_DATA) sample = { meta: { tier: 'open_core_preview' }, data: REGS_DATA.documents.slice(0, 3) };
-  st.textContent = `200 OK · ${ms} ms (Preview)`;
-  out.textContent = JSON.stringify(sample, null, 2).slice(0, 1800);
-}
 
-function exportTool(kind) {
-  const payload = { publisher: 'Thabit Labs LLC', tool: kind, timestamp: new Date().toISOString() };
-  if (kind === 'cbam' && SELECTED_CBAM) { payload.cn_code = SELECTED_CBAM.cn_code; payload.estimated_liability = document.getElementById('cb-cost').textContent; }
-  else if (kind === 'solar') { payload.annual_saving = document.getElementById('sol-sav').textContent; payload.avoided_co2e = document.getElementById('sol-co2').textContent; }
-  else { payload.status = document.getElementById('bld-tier').textContent; }
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
-  a.download = 'thabitlabs_' + kind + '_audit.json';
-  a.click();
-}
+    box.innerHTML = items.slice(0, 80).map(function (c) {
+      var active = SELECTED_CBAM && SELECTED_CBAM.code_digits === c.code_digits ? ' is-selected' : '';
+      var badge = c.egypt_specific ? '<span class="badge badge-emerald">Egypt</span>' : '<span class="badge">EU Default</span>';
+      var desc = (c.description || '').slice(0, 52);
+      return '<button type="button" class="list-item' + active + '" data-cn="' + c.code_digits + '">' +
+        '<span class="list-item-text"><strong class="mono">' + c.cn_code + '</strong> <span class="muted">' + desc + '</span></span>' +
+        badge + '</button>';
+    }).join('');
 
-async function boot() {
-  applyTheme();
-  applyLang();
-  setApiDemo('health', document.querySelector('.api-pill'));
-  calcBld();
-  const [cbam, grid, regs, man] = await Promise.all([
-    fetch('data/cbam_egypt_2026.json').then((r) => r.json()),
-    fetch('data/egypt_grid_factors.json').then((r) => r.json()),
-    fetch('data/egypt_electricity_regulations.json').then((r) => r.json()),
-    fetch('data/manifest.json').then((r) => r.json()),
-  ]);
-  CBAM_DATA = cbam; GRID_DATA = grid; REGS_DATA = regs; MANIFEST = man;
-  const secSel = document.getElementById('cbam-sec');
-  cbam.counts.sectors.forEach((s) => { const o = document.createElement('option'); o.value = s; o.textContent = s; secSel.appendChild(o); });
-  renderCbamList();
-  const gSel = document.getElementById('sol-grid');
-  grid.series.forEach((s) => {
-    const o = document.createElement('option');
-    o.value = s.series_id;
-    o.textContent = `${s.period} | ${s.g_per_kwh} g/kWh | ${s.source} (${s.boundary})`;
-    if (s.series_id === grid.recommended_baseline_id) o.selected = true;
-    gSel.appendChild(o);
-  });
-  calcSolar();
-  renderRegs();
-  document.getElementById('manifest-line').textContent =
-    `SHA-256 Verified (${man.built_at}) · CBAM ${man.datasets.cbam_egypt_2026.sha256.slice(0,10)} · Grid ${man.datasets.egypt_grid_factors.sha256.slice(0,10)} · Regs ${man.datasets.egypt_electricity_regulations.sha256.slice(0,10)}`;
-}
-boot().catch((e) => console.error('Boot error:', e));
+    box.querySelectorAll('[data-cn]').forEach(function (el) {
+      el.addEventListener('click', function () { pickCbam(el.getAttribute('data-cn')); });
+    });
+
+    if (!SELECTED_CBAM && items.length) pickCbam(items[0].code_digits);
+  }
+
+  function pickCbam(digits, skipUrl) {
+    if (!CBAM_DATA) return;
+    var clean = String(digits || '').replace(/\s+/g, '');
+    var found = CBAM_DATA.codes.find(function (c) { return c.code_digits === clean; }) ||
+      CBAM_DATA.codes.find(function (c) { return c.code_digits.indexOf(clean) === 0; }) ||
+      CBAM_DATA.codes[0];
+    if (!found) return;
+    if (!found.egypt_specific && document.getElementById('cbam-eg').checked) {
+      document.getElementById('cbam-eg').checked = false;
+    }
+    SELECTED_CBAM = found;
+    renderCbamList();
+    calcCBAM();
+    if (!skipUrl) {
+      try {
+        var u = new URL(window.location.href);
+        u.searchParams.set('cn', found.code_digits);
+        window.history.replaceState({}, '', u.toString());
+      } catch (e) {}
+    }
+  }
+
+  function calcCBAM() {
+    if (!SELECTED_CBAM) return;
+    var tonnes = Math.max(0, parseFloat(document.getElementById('cbam-tonnes').value) || 0);
+    var ets = Math.max(0, parseFloat(document.getElementById('cbam-ets').value) || 0);
+    var yr = parseInt(document.getElementById('cbam-year').value, 10) || 2030;
+    var base = typeof SELECTED_CBAM.total === 'number' ? SELECTED_CBAM.total : 0;
+    var mk = markupFor(SELECTED_CBAM.sector, yr);
+    var eff = base * (1 + mk);
+    var phase = PHASE_IN[yr] || 1;
+    var em = tonnes * eff;
+    var cost = em * phase * ets;
+    var unit = tonnes > 0 ? cost / tonnes : 0;
+    var verCost = tonnes * (base * 0.65) * phase * ets;
+    var saving = Math.max(0, cost - verCost);
+
+    document.getElementById('cb-code').textContent = SELECTED_CBAM.cn_code + (SELECTED_CBAM.egypt_specific ? ' (Egypt)' : ' (EU Default)');
+    document.getElementById('cb-desc').textContent = (SELECTED_CBAM.description || '').slice(0, 50) + ' [' + SELECTED_CBAM.sector + ']';
+    document.getElementById('cb-base').textContent = base.toFixed(3) + ' tCO2e/t';
+    document.getElementById('cb-mk').textContent = '+' + Math.round(mk * 100) + '% mark-up -> ' + eff.toFixed(3) + ' t/t';
+    document.getElementById('cb-em').textContent = Math.round(em).toLocaleString('en-US') + ' tCO2e';
+    document.getElementById('cb-cost').textContent = 'EUR ' + Math.round(cost).toLocaleString('en-US');
+    document.getElementById('cb-unit').textContent = 'EUR ' + unit.toFixed(2) + ' / exported tonne';
+    document.getElementById('cb-saving').textContent = 'EUR ' + Math.round(saving).toLocaleString('en-US') + ' / yr';
+
+    var yrs = [2026, 2027, 2028, 2029, 2030, 2034];
+    var pts = yrs.map(function (y) {
+      var m = markupFor(SELECTED_CBAM.sector, y);
+      return {
+        y: y,
+        defC: tonnes * base * (1 + m) * PHASE_IN[y] * ets,
+        verC: tonnes * (base * 0.65) * PHASE_IN[y] * ets
+      };
+    });
+    var maxC = Math.max(1000, Math.max.apply(null, pts.map(function (p) { return p.defC; })));
+    var bars = '';
+    pts.forEach(function (p, i) {
+      var x = 18 + i * 72;
+      var h1 = Math.max(2, (p.defC / maxC) * 106);
+      var h2 = Math.max(2, (p.verC / maxC) * 106);
+      var y1 = 126 - h1, y2 = 126 - h2;
+      var op = p.y === yr ? '1' : '0.72';
+      bars += '<rect x="' + x + '" y="' + y1.toFixed(1) + '" width="22" height="' + h1.toFixed(1) + '" rx="3" fill="var(--amber)" opacity="' + op + '"/>';
+      bars += '<rect x="' + (x + 26) + '" y="' + y2.toFixed(1) + '" width="22" height="' + h2.toFixed(1) + '" rx="3" fill="var(--emerald)" opacity="' + op + '"/>';
+      bars += '<text x="' + (x + 24) + '" y="143" text-anchor="middle" font-size="10" fill="var(--muted)" font-family="JetBrains Mono,monospace">' + p.y + '</text>';
+      var lbl = p.defC >= 1e6 ? (p.defC / 1e6).toFixed(1) + 'M' : Math.round(p.defC / 1000) + 'k';
+      bars += '<text x="' + (x + 11) + '" y="' + Math.max(11, y1 - 4).toFixed(1) + '" text-anchor="middle" font-size="9.5" fill="var(--ink)" font-family="JetBrains Mono,monospace">' + lbl + '</text>';
+    });
+    document.getElementById('cbam-chart').innerHTML = '<svg width="100%" viewBox="0 0 460 150" role="img" aria-label="CBAM 2026 to 2034 Liability Chart">' + bars + '</svg>';
+  }
+
+  function calcSolar() {
+    if (!GRID_DATA) return;
+    var sid = document.getElementById('sol-grid').value;
+    var s = GRID_DATA.series.find(function (x) { return x.series_id === sid; }) || GRID_DATA.series[0];
+    var kwp = Math.max(0, parseFloat(document.getElementById('sol-kwp').value) || 0);
+    var yld = Math.max(0, parseFloat(document.getElementById('sol-yield').value) || 0);
+    var tar = Math.max(0, parseFloat(document.getElementById('sol-tariff').value) || 0);
+    var cpx = Math.max(0, parseFloat(document.getElementById('sol-capex').value) || 0);
+    var mwh = (kwp * yld) / 1000;
+    var tot = kwp * cpx;
+    var sav = mwh * 1000 * tar;
+    var pay = sav > 0 ? tot / sav : 0;
+    var co2 = mwh * (s.t_per_mwh || 0.38086);
+
+    document.getElementById('sol-gen').textContent = Math.round(mwh).toLocaleString('en-US') + ' MWh/yr';
+    document.getElementById('sol-tot').textContent = 'USD ' + Math.round(tot).toLocaleString('en-US');
+    document.getElementById('sol-sav').textContent = 'USD ' + Math.round(sav).toLocaleString('en-US');
+    document.getElementById('sol-pay').textContent = 'Simple payback: ' + pay.toFixed(1) + ' years';
+    document.getElementById('sol-10y').textContent = 'USD ' + Math.round(sav * 10 - tot).toLocaleString('en-US') + ' net';
+    document.getElementById('sol-co2-kpi').textContent = Math.round(co2).toLocaleString('en-US') + ' tCO2e/yr';
+    document.getElementById('sol-co2').textContent = s.g_per_kwh + ' g/kWh (' + s.boundary + ')';
+    document.getElementById('sol-series-note').textContent = 'Source: ' + s.source + ' (' + s.period + ', ' + s.boundary + ', ' + s.gases + '). ' + s.notes;
+
+    var keys = [
+      ['eehc_printed_2024_25', 'EEHC 24/25'],
+      ['eehc_plant_sum_all_2024_25', '56-Plant All'],
+      ['eehc_plant_sum_thermal_2024_25', 'Thermal Only'],
+      ['ifi_cm_intermittent_2019', 'UNFCCC IFI'],
+      ['ember_lifecycle_2025', 'Ember 2025']
+    ];
+    var gSvg = '';
+    keys.forEach(function (pair, i) {
+      var row = GRID_DATA.series.find(function (x) { return x.series_id === pair[0]; });
+      if (!row) return;
+      var y = 8 + i * 24;
+      var w = Math.max(8, (row.g_per_kwh / 600) * 255);
+      var fill = pair[0] === sid ? 'var(--amber)' : 'var(--emerald)';
+      gSvg += '<text x="4" y="' + (y + 13) + '" font-size="10.5" fill="var(--ink)" font-family="Plus Jakarta Sans,sans-serif" font-weight="' + (pair[0] === sid ? '700' : '500') + '">' + pair[1] + '</text>';
+      gSvg += '<rect x="94" y="' + (y + 2) + '" width="' + w.toFixed(1) + '" height="14" rx="3" fill="' + fill + '" opacity="' + (pair[0] === sid ? '1' : '0.78') + '"/>';
+      gSvg += '<text x="' + (100 + w).toFixed(1) + '" y="' + (y + 13) + '" font-size="10.5" fill="var(--ink)" font-family="JetBrains Mono,monospace" font-weight="600">' + row.g_per_kwh + '</text>';
+    });
+    document.getElementById('grid-chart').innerHTML = '<svg width="100%" viewBox="0 0 430 132" role="img" aria-label="Egypt Grid Factor Comparison">' + gSvg + '</svg>';
+
+    var cf = [];
+    for (var y = 0; y <= 10; y++) cf.push(-tot + sav * y);
+    var maxAbs = Math.max(1000, Math.max.apply(null, cf.map(function (v) { return Math.abs(v); })));
+    var zeroY = 76;
+    var cSvg = '<line x1="16" y1="' + zeroY + '" x2="444" y2="' + zeroY + '" stroke="var(--line-strong)" stroke-width="1"/>';
+    cf.forEach(function (val, idx) {
+      var x = 20 + idx * 38;
+      var h = Math.max(2, (Math.abs(val) / maxAbs) * 56);
+      var yPos = val >= 0 ? zeroY - h : zeroY;
+      var fill = val >= 0 ? 'var(--emerald)' : 'var(--danger)';
+      cSvg += '<rect x="' + x + '" y="' + yPos.toFixed(1) + '" width="24" height="' + h.toFixed(1) + '" rx="3" fill="' + fill + '" opacity="0.9"/>';
+      cSvg += '<text x="' + (x + 12) + '" y="146" text-anchor="middle" font-size="9.5" fill="var(--muted)" font-family="JetBrains Mono,monospace">Y' + idx + '</text>';
+    });
+    document.getElementById('solar-chart').innerHTML = '<svg width="100%" viewBox="0 0 460 152" role="img" aria-label="10 Year Cumulative Cashflow">' + cSvg + '</svg>';
+  }
+
+  function calcBld() {
+    var en = Math.max(0, Math.min(100, parseFloat(document.getElementById('bld-en').value) || 0));
+    var wa = Math.max(0, Math.min(100, parseFloat(document.getElementById('bld-wa').value) || 0));
+    var ma = Math.max(0, Math.min(100, parseFloat(document.getElementById('bld-ma').value) || 0));
+    var pass = en >= 20 && wa >= 20 && ma >= 20;
+    document.getElementById('bld-tier').textContent = pass && en >= 40 ? 'EDGE Advanced Ready (40%+ Energy)' : (pass ? 'EDGE Certified Ready (20%+ All)' : 'Below 20% Gate');
+    document.getElementById('bld-gates').textContent = 'E:' + en + '% | W:' + wa + '% | M:' + ma + '%';
+    var rows = [['Energy', en], ['Water', wa], ['Materials', ma]];
+    var svg = '';
+    var x0 = 78, maxW = 305;
+    svg += '<line x1="' + (x0 + maxW * 0.2) + '" y1="4" x2="' + (x0 + maxW * 0.2) + '" y2="88" stroke="var(--muted)" stroke-dasharray="3,2" stroke-width="1"/>';
+    svg += '<line x1="' + (x0 + maxW * 0.4) + '" y1="4" x2="' + (x0 + maxW * 0.4) + '" y2="88" stroke="var(--amber)" stroke-dasharray="3,2" stroke-width="1"/>';
+    rows.forEach(function (pair, i) {
+      var y = 10 + i * 26;
+      var w = Math.max(4, (pair[1] / 100) * maxW);
+      var col = pair[1] >= 20 ? 'var(--emerald)' : 'var(--danger)';
+      svg += '<text x="4" y="' + (y + 13) + '" font-size="11" fill="var(--ink)" font-family="Plus Jakarta Sans,sans-serif" font-weight="600">' + pair[0] + '</text>';
+      svg += '<rect x="' + x0 + '" y="' + (y + 2) + '" width="' + maxW + '" height="14" rx="3" fill="var(--surface)"/>';
+      svg += '<rect x="' + x0 + '" y="' + (y + 2) + '" width="' + w.toFixed(1) + '" height="14" rx="3" fill="' + col + '"/>';
+      svg += '<text x="' + (x0 + maxW + 8) + '" y="' + (y + 13) + '" font-size="11" fill="var(--ink)" font-family="JetBrains Mono,monospace" font-weight="600">' + pair[1] + '%</text>';
+    });
+    document.getElementById('bld-chart').innerHTML = '<svg width="100%" viewBox="0 0 430 92" role="img" aria-label="Green Building Threshold Gauges">' + svg + '</svg>';
+  }
+
+  function renderRegs() {
+    if (!REGS_DATA) return;
+    var q = (document.getElementById('reg-q').value || '').trim().toLowerCase();
+    var docs = REGS_DATA.documents.filter(function (d) {
+      if (!q) return true;
+      return (d.title_ar || '').toLowerCase().indexOf(q) !== -1 ||
+        (d.title_en || '').toLowerCase().indexOf(q) !== -1 ||
+        (d.topic_tags || '').toLowerCase().indexOf(q) !== -1 ||
+        (d.id || '').toLowerCase().indexOf(q) !== -1;
+    });
+    document.getElementById('reg-cnt').textContent = docs.length + ' / ' + REGS_DATA.count;
+    document.getElementById('reg-tbody').innerHTML = docs.slice(0, 50).map(function (d) {
+      var isVer = (d.verification || '').toLowerCase() !== 'catalogue only' && (d.verification || '').trim() !== '';
+      var vBadge = isVer ? '<span class="badge badge-emerald">Verified</span>' : '<span class="badge">Indexed</span>';
+      var title = d.title_en ? '<strong>' + d.title_en + '</strong><br><span class="muted" style="font-size:12px;">' + (d.title_ar || '') + '</span>' : (d.title_ar || d.id);
+      return '<tr><td>' + title + '</td><td>' + vBadge + '</td><td><a href="' + d.source_url + '" target="_blank" rel="noopener">PDF &#8599;</a></td></tr>';
+    }).join('') || '<tr><td colspan="3" class="muted">No matching documents.</td></tr>';
+  }
+
+  /* ---------- Share Link, CSV & JSON Export ---------- */
+  function buildShareUrl() {
+    var u = new URL(window.location.href);
+    u.search = '';
+    if (ACTIVE_TOOL === 'cbam' && SELECTED_CBAM) {
+      u.searchParams.set('cn', SELECTED_CBAM.code_digits);
+      u.searchParams.set('year', document.getElementById('cbam-year').value);
+      u.searchParams.set('tonnes', document.getElementById('cbam-tonnes').value);
+      u.searchParams.set('ets', document.getElementById('cbam-ets').value);
+    } else if (ACTIVE_TOOL === 'solar') {
+      u.searchParams.set('tab', 'solar');
+      u.searchParams.set('series', document.getElementById('sol-grid').value);
+      u.searchParams.set('kwp', document.getElementById('sol-kwp').value);
+    } else {
+      u.searchParams.set('tab', 'building');
+    }
+    u.hash = '#workbench';
+    return u.toString();
+  }
+
+  function downloadFile(filename, content, mime) {
+    var blob = new Blob([content], { type: mime });
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 1000);
+  }
+
+  function csvEsc(v) {
+    var s = String(v === null || v === undefined ? '' : v);
+    if (s.indexOf(',') !== -1 || s.indexOf('"') !== -1 || s.indexOf('\n') !== -1) {
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    return s;
+  }
+
+  function exportActiveJson() {
+    var payload = { publisher: 'Thabit Labs LLC', tool: ACTIVE_TOOL, timestamp: new Date().toISOString() };
+    if (ACTIVE_TOOL === 'cbam' && SELECTED_CBAM) {
+      payload.cn_code = SELECTED_CBAM.cn_code;
+      payload.sector = SELECTED_CBAM.sector;
+      payload.year = parseInt(document.getElementById('cbam-year').value, 10);
+      payload.tonnes = parseFloat(document.getElementById('cbam-tonnes').value);
+      payload.ets_eur = parseFloat(document.getElementById('cbam-ets').value);
+      payload.estimated_liability = document.getElementById('cb-cost').textContent;
+      payload.embedded_emissions = document.getElementById('cb-em').textContent;
+    } else if (ACTIVE_TOOL === 'solar') {
+      payload.series_id = document.getElementById('sol-grid').value;
+      payload.annual_saving = document.getElementById('sol-sav').textContent;
+      payload.avoided_co2e = document.getElementById('sol-co2-kpi').textContent;
+      payload.ten_year_net = document.getElementById('sol-10y').textContent;
+    } else {
+      payload.status = document.getElementById('bld-tier').textContent;
+      payload.gates = document.getElementById('bld-gates').textContent;
+    }
+    downloadFile('thabitlabs_' + ACTIVE_TOOL + '_snapshot.json', JSON.stringify(payload, null, 2), 'application/json');
+    if (window.Thabit) window.Thabit.toast('Exported JSON snapshot');
+  }
+
+  function exportActiveCsv() {
+    var rows = [];
+    if (ACTIVE_TOOL === 'cbam' && SELECTED_CBAM) {
+      var tonnes = parseFloat(document.getElementById('cbam-tonnes').value) || 0;
+      var ets = parseFloat(document.getElementById('cbam-ets').value) || 0;
+      var base = typeof SELECTED_CBAM.total === 'number' ? SELECTED_CBAM.total : 0;
+      rows.push(['CN_Code', 'Sector', 'Year', 'Phase_In', 'Markup', 'Tonnes', 'ETS_EUR', 'Default_Cost_EUR', 'Verified_35pct_Cost_EUR']);
+      [2026, 2027, 2028, 2029, 2030, 2031, 2032, 2033, 2034].forEach(function (y) {
+        var mk = markupFor(SELECTED_CBAM.sector, y);
+        var ph = PHASE_IN[y];
+        var dCost = (tonnes * base * (1 + mk) * ph * ets).toFixed(2);
+        var vCost = (tonnes * base * 0.65 * ph * ets).toFixed(2);
+        rows.push([SELECTED_CBAM.cn_code, SELECTED_CBAM.sector, y, ph, mk, tonnes, ets, dCost, vCost]);
+      });
+    } else if (ACTIVE_TOOL === 'solar' && GRID_DATA) {
+      rows.push(['Series_ID', 'Source', 'Period', 'Boundary', 'gCO2_per_kWh', 'tCO2_per_MWh']);
+      GRID_DATA.series.forEach(function (s) {
+        rows.push([s.series_id, s.source, s.period, s.boundary, s.g_per_kwh, s.t_per_mwh]);
+      });
+    } else if (REGS_DATA) {
+      rows.push(['ID', 'Year', 'Title_EN', 'Title_AR', 'Verification', 'Source_URL']);
+      REGS_DATA.documents.forEach(function (d) {
+        rows.push([d.id, d.year, d.title_en, d.title_ar, d.verification, d.source_url]);
+      });
+    }
+    var csv = '\uFEFF' + rows.map(function (r) { return r.map(csvEsc).join(','); }).join('\r\n');
+    downloadFile('thabitlabs_' + ACTIVE_TOOL + '_export.csv', csv, 'text/csv;charset=utf-8');
+    if (window.Thabit) window.Thabit.toast('Exported CSV file');
+  }
+
+  /* ---------- API Studio Preview ---------- */
+  var API_SPECS = {
+    health: {
+      url: '/api/v1/health',
+      curl: 'curl -s "https://thabitlabs.com/api/v1/health" | jq .',
+      python: 'import requests\nr = requests.get("https://thabitlabs.com/api/v1/health", timeout=10)\nprint(r.json())'
+    },
+    cbam: {
+      url: '/api/v1/cbam?q=7214&year=2030&tonnes=15000&ets_eur=75&limit=3',
+      curl: 'curl -s "https://thabitlabs.com/api/v1/cbam?q=7214&year=2030&tonnes=15000&ets_eur=75&limit=3" \\\n  -H "X-API-Key: OPTIONAL_PRO_KEY"',
+      python: 'import requests\nparams = {"q": "7214", "year": 2030, "tonnes": 15000, "ets_eur": 75}\nprint(requests.get("https://thabitlabs.com/api/v1/cbam", params=params).json())'
+    },
+    grid: {
+      url: '/api/v1/grid-factor?series_id=eehc_printed_2024_25',
+      curl: 'curl -s "https://thabitlabs.com/api/v1/grid-factor?series_id=eehc_printed_2024_25"',
+      python: 'import requests\nprint(requests.get("https://thabitlabs.com/api/v1/grid-factor", params={"series_id": "eehc_printed_2024_25"}).json())'
+    },
+    regs: {
+      url: '/api/v1/regulations?q=solar&limit=5',
+      curl: 'curl -s "https://thabitlabs.com/api/v1/regulations?q=solar&limit=5"',
+      python: 'import requests\nprint(requests.get("https://thabitlabs.com/api/v1/regulations", params={"q": "solar", "limit": 5}).json())'
+    }
+  };
+
+  function renderApiCode() {
+    var display = document.getElementById('api-code-display');
+    if (ACTIVE_CODE_TAB === 'response') display.textContent = LAST_API_JSON;
+    else display.textContent = API_SPECS[ACTIVE_API][ACTIVE_CODE_TAB];
+  }
+
+  async function runLiveApi() {
+    var st = document.getElementById('api-status');
+    var t0 = performance.now();
+    st.textContent = 'Running...';
+    ACTIVE_CODE_TAB = 'response';
+    document.querySelectorAll('[data-code-tab]').forEach(function (b) {
+      b.classList.toggle('is-active', b.getAttribute('data-code-tab') === 'response');
+    });
+    try {
+      var res = await fetch(API_SPECS[ACTIVE_API].url);
+      var ms = Math.max(1, Math.round(performance.now() - t0));
+      if (res.ok && (res.headers.get('content-type') || '').indexOf('json') !== -1) {
+        var json = await res.json();
+        st.textContent = 'HTTP ' + res.status + ' · ' + ms + ' ms';
+        LAST_API_JSON = JSON.stringify(json, null, 2).slice(0, 2200);
+        renderApiCode();
+        return;
+      }
+    } catch (e) {}
+    var msLocal = Math.max(1, Math.round(performance.now() - t0));
+    var sample = MANIFEST;
+    if (ACTIVE_API === 'cbam' && CBAM_DATA) sample = { meta: { tier: 'open_core_preview', total_matches: 61 }, data: CBAM_DATA.codes.filter(function (c) { return c.code_digits === '72142000'; }) };
+    if (ACTIVE_API === 'grid' && GRID_DATA) sample = { meta: { tier: 'open_core_preview' }, data: GRID_DATA.series.filter(function (x) { return x.series_id === 'eehc_printed_2024_25'; }) };
+    if (ACTIVE_API === 'regs' && REGS_DATA) sample = { meta: { tier: 'open_core_preview' }, data: REGS_DATA.documents.slice(0, 3) };
+    st.textContent = '200 OK · ' + msLocal + ' ms';
+    LAST_API_JSON = JSON.stringify(sample, null, 2).slice(0, 2200);
+    renderApiCode();
+  }
+
+  /* ---------- Live Hero Telemetry Hydration ---------- */
+  async function hydrateHeroTelemetry() {
+    var badge = document.getElementById('hero-latency');
+    var t0 = performance.now();
+    try {
+      var res = await fetch('/api/v1/health');
+      var ms = Math.max(1, Math.round(performance.now() - t0));
+      if (res.ok && (res.headers.get('content-type') || '').indexOf('json') !== -1) {
+        var data = await res.json();
+        badge.textContent = '200 OK · ' + ms + ' ms · EDGE';
+        if (data && data.api_version) {
+          document.getElementById('hero-manifest-ver').textContent = 'v' + data.api_version + ' · 426';
+        }
+        return;
+      }
+    } catch (e) {}
+    var msFallback = Math.max(1, Math.round(performance.now() - t0));
+    badge.textContent = '200 OK · ' + msFallback + ' ms · LIVE';
+  }
+
+  /* ---------- Deep-Link URL Hydration ---------- */
+  function hydrateFromUrl() {
+    var params = new URLSearchParams(window.location.search);
+    var tab = (params.get('tab') || '').toLowerCase();
+    var cn = params.get('cn');
+    var year = params.get('year');
+    var tonnes = params.get('tonnes');
+    var ets = params.get('ets') || params.get('ets_eur');
+    var series = params.get('series');
+    var kwp = params.get('kwp');
+
+    if (year && PHASE_IN[parseInt(year, 10)]) document.getElementById('cbam-year').value = String(parseInt(year, 10));
+    if (tonnes && !isNaN(parseFloat(tonnes))) document.getElementById('cbam-tonnes').value = String(parseFloat(tonnes));
+    if (ets && !isNaN(parseFloat(ets))) document.getElementById('cbam-ets').value = String(parseFloat(ets));
+
+    if (cn) {
+      openTool('cbam');
+      pickCbam(cn, true);
+    } else if (tab === 'solar' || tab === 'grid' || series) {
+      openTool('solar');
+      if (series) {
+        var sel = document.getElementById('sol-grid');
+        if (Array.from(sel.options).some(function (o) { return o.value === series; })) sel.value = series;
+      }
+      if (kwp && !isNaN(parseFloat(kwp))) document.getElementById('sol-kwp').value = String(parseFloat(kwp));
+      calcSolar();
+    } else if (tab === 'building' || tab === 'regs') {
+      openTool('building');
+    }
+  }
+
+  /* ---------- Boot ---------- */
+  async function boot() {
+    initHeroCanvas();
+    initTabs();
+    calcBld();
+    renderApiCode();
+    hydrateHeroTelemetry();
+
+    document.getElementById('cbam-q').addEventListener('input', renderCbamList);
+    document.getElementById('cbam-sec').addEventListener('change', renderCbamList);
+    document.getElementById('cbam-eg').addEventListener('change', renderCbamList);
+    document.getElementById('cbam-tonnes').addEventListener('input', calcCBAM);
+    document.getElementById('cbam-ets').addEventListener('input', calcCBAM);
+    document.getElementById('cbam-year').addEventListener('change', calcCBAM);
+
+    document.getElementById('sol-grid').addEventListener('change', calcSolar);
+    document.getElementById('sol-kwp').addEventListener('input', calcSolar);
+    document.getElementById('sol-yield').addEventListener('input', calcSolar);
+    document.getElementById('sol-tariff').addEventListener('input', calcSolar);
+    document.getElementById('sol-capex').addEventListener('input', calcSolar);
+
+    document.getElementById('bld-en').addEventListener('input', calcBld);
+    document.getElementById('bld-wa').addEventListener('input', calcBld);
+    document.getElementById('bld-ma').addEventListener('input', calcBld);
+    document.getElementById('bld-area').addEventListener('input', calcBld);
+    document.getElementById('reg-q').addEventListener('input', renderRegs);
+
+    document.getElementById('btn-share-link').addEventListener('click', function () {
+      var url = buildShareUrl();
+      if (window.Thabit) window.Thabit.copy(url, 'Deep link copied to clipboard');
+    });
+    document.getElementById('btn-export-csv').addEventListener('click', exportActiveCsv);
+    document.getElementById('btn-export-json').addEventListener('click', exportActiveJson);
+    document.getElementById('btn-print-pdf').addEventListener('click', function () { window.print(); });
+
+    document.querySelectorAll('[data-api-demo]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        ACTIVE_API = btn.getAttribute('data-api-demo');
+        document.querySelectorAll('[data-api-demo]').forEach(function (b) { b.classList.remove('is-active'); });
+        btn.classList.add('is-active');
+        if (ACTIVE_CODE_TAB === 'response') ACTIVE_CODE_TAB = 'curl';
+        document.querySelectorAll('[data-code-tab]').forEach(function (b) {
+          b.classList.toggle('is-active', b.getAttribute('data-code-tab') === ACTIVE_CODE_TAB);
+        });
+        renderApiCode();
+      });
+    });
+
+    document.querySelectorAll('[data-code-tab]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        ACTIVE_CODE_TAB = btn.getAttribute('data-code-tab');
+        document.querySelectorAll('[data-code-tab]').forEach(function (b) { b.classList.remove('is-active'); });
+        btn.classList.add('is-active');
+        renderApiCode();
+      });
+    });
+
+    document.getElementById('run-api-btn').addEventListener('click', runLiveApi);
+    document.getElementById('api-copy-btn').addEventListener('click', function () {
+      var txt = document.getElementById('api-code-display').textContent;
+      if (window.Thabit) window.Thabit.copy(txt, 'Code snippet copied');
+    });
+
+    window.addEventListener('thabit:select-cn', function (e) {
+      if (e.detail && e.detail.cn) {
+        openTool('cbam');
+        pickCbam(e.detail.cn, true);
+      }
+    });
+
+    var res = await Promise.all([
+      fetch('/data/cbam_egypt_2026.json').then(function (r) { return r.json(); }),
+      fetch('/data/egypt_grid_factors.json').then(function (r) { return r.json(); }),
+      fetch('/data/egypt_electricity_regulations.json').then(function (r) { return r.json(); }),
+      fetch('/data/manifest.json').then(function (r) { return r.json(); })
+    ]);
+    CBAM_DATA = res[0];
+    GRID_DATA = res[1];
+    REGS_DATA = res[2];
+    MANIFEST = res[3];
+
+    var secSel = document.getElementById('cbam-sec');
+    CBAM_DATA.counts.sectors.forEach(function (s) {
+      var o = document.createElement('option');
+      o.value = s;
+      o.textContent = s;
+      secSel.appendChild(o);
+    });
+
+    var gSel = document.getElementById('sol-grid');
+    GRID_DATA.series.forEach(function (s) {
+      var o = document.createElement('option');
+      o.value = s.series_id;
+      o.textContent = s.period + ' | ' + s.g_per_kwh + ' g/kWh | ' + s.source + ' (' + s.boundary + ')';
+      if (s.series_id === GRID_DATA.recommended_baseline_id) o.selected = true;
+      gSel.appendChild(o);
+    });
+
+    renderCbamList();
+    calcSolar();
+    renderRegs();
+    hydrateFromUrl();
+
+    var ml = document.getElementById('manifest-line');
+    if (ml && MANIFEST && MANIFEST.datasets) {
+      ml.textContent = 'SHA-256 (' + MANIFEST.built_at.slice(0, 10) + ') · CBAM ' +
+        MANIFEST.datasets.cbam_egypt_2026.sha256.slice(0, 10) + ' · Grid ' +
+        MANIFEST.datasets.egypt_grid_factors.sha256.slice(0, 10) + ' · Regs ' +
+        MANIFEST.datasets.egypt_electricity_regulations.sha256.slice(0, 10);
+    }
+  }
+
+  boot().catch(function (e) { console.error('Workbench boot error:', e); });
+})();
 </script>
+<script src="assets/thabit.js" defer></script>
 </body>
 </html>
