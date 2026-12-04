@@ -1,10 +1,17 @@
 import React, { useState } from 'react';
-import { Check, Copy, Mail } from 'lucide-react';
+import { ArrowDown, Check, Copy, Mail } from 'lucide-react';
 import { AstryxBreadcrumbs } from '../components/AstryxPrimitives.jsx';
 import { ROUTES, localizeRoute, useApp } from '../context/AppContext.jsx';
 import { getCopy } from '../data/i18n.js';
 
 const TOPICS = [
+  {
+    id: 'open',
+    to: 'contact@thabitlabs.com',
+    labelEn: 'Open Core (USD 0) Attribution & Datasets',
+    labelAr: 'النواة المفتوحة (0 دولار) ومجموعات البيانات',
+    subject: 'Open Core Datasets & Attribution Enquiry',
+  },
   {
     id: 'pro',
     to: 'contact@thabitlabs.com',
@@ -42,17 +49,154 @@ const TOPICS = [
   },
 ];
 
+function getLicensingTiers(isAr) {
+  if (isAr) {
+    return [
+      {
+        id: 'open',
+        topicId: 'open',
+        featured: false,
+        badge: <bdi dir="ltr">CC BY 4.0</bdi>,
+        name: 'النواة المفتوحة',
+        price: <bdi dir="ltr">USD 0</bdi>,
+        priceSub: 'وصول مفتوح للجمهور والباحثين',
+        quota: (
+          <>
+            <bdi dir="ltr">25</bdi> صفاً / طلب
+          </>
+        ),
+        features: [
+          <>
+            حد <bdi dir="ltr">25</bdi> صفاً لكل طلب عبر الواجهة البرمجية العامة
+          </>,
+          <>
+            ملفات <bdi dir="ltr">JSON</bdi> مفتوحة تحت رخصة <bdi dir="ltr">CC BY 4.0</bdi>
+          </>,
+          'منصة التحليل الكمي الكاملة في المتصفح',
+          <>
+            لا يتطلب مفتاح <bdi dir="ltr">API</bdi> (مع الإشارة للمصدر)
+          </>,
+        ],
+      },
+      {
+        id: 'pro',
+        topicId: 'pro',
+        featured: true,
+        badge: 'الأكثر طلباً',
+        name: (
+          <>
+            ترخيص <bdi dir="ltr">Pro</bdi> للبيانات والواجهة
+          </>
+        ),
+        price: 'ترخيص سنوي',
+        priceSub: 'عرض سعر تجاري بالدولار',
+        quota: (
+          <>
+            <bdi dir="ltr">500</bdi> صف / طلب
+          </>
+        ),
+        features: [
+          <>
+            حد <bdi dir="ltr">500</bdi> صف لكل طلب عبر ترويسة <bdi dir="ltr">X-API-Key</bdi>
+          </>,
+          'إشعارات ربع سنوية بتحديثات المصادر الأولية',
+          'استخدام تجاري داخلي للبنوك والمصدرين والمستشارين',
+          <>
+            استجابة ضمن اتفاقية <bdi dir="ltr">SLA</bdi> خلال يوم عمل واحد
+          </>,
+        ],
+      },
+      {
+        id: 'enterprise',
+        topicId: 'enterprise',
+        featured: false,
+        badge: 'إعادة التوزيع',
+        name: 'إعادة التوزيع المؤسسي',
+        price: (
+          <>
+            نطاق عمل مخصص (<bdi dir="ltr">SOW</bdi>)
+          </>
+        ),
+        priceSub: 'اتفاقية تجارية سنوية',
+        quota: 'حصص مخصصة',
+        features: [
+          <>
+            الدمج داخل منصات <bdi dir="ltr">SaaS</bdi> الخارجية
+          </>,
+          'حقوق العلامة البيضاء وإعادة التوزيع التجاري',
+          <>
+            وحدات مخصصة لأسواق <bdi dir="ltr">MENA</bdi> والخليج والمشرق
+          </>,
+          'دعم هندسي مخصص وفوترة مؤسسية مباشرة',
+        ],
+      },
+    ];
+  }
+
+  return [
+    {
+      id: 'open',
+      topicId: 'open',
+      featured: false,
+      badge: 'CC BY 4.0',
+      name: 'Open Core',
+      price: 'USD 0',
+      priceSub: 'Public open-core access',
+      quota: '25 rows/req',
+      features: [
+        '25 rows/req public read-only Edge API tier',
+        'CC BY 4.0 JSON snapshots with SHA-256 verification',
+        'Public browser Quant Workbench and CSV/JSON export',
+        'No API key required (attribution required)',
+      ],
+    },
+    {
+      id: 'pro',
+      topicId: 'pro',
+      featured: true,
+      badge: 'Commercial Tier',
+      name: 'Pro Data & API',
+      price: 'Annual Licence',
+      priceSub: 'Commercial USD quote',
+      quota: '500 rows/req',
+      features: [
+        '500 rows/req via authenticated X-API-Key header',
+        'Quarterly primary-source refresh notifications',
+        'Internal bank, exporter, and advisory team use',
+        'Commercial SLA response within 1 business day',
+      ],
+    },
+    {
+      id: 'enterprise',
+      topicId: 'enterprise',
+      featured: false,
+      badge: 'Redistribution',
+      name: 'Enterprise Redistribution',
+      price: 'Custom SOW',
+      priceSub: 'Bespoke commercial scope',
+      quota: 'Custom Quotas',
+      features: [
+        'Third-party SaaS embedding and API syndication',
+        'White-label rights and commercial redistribution',
+        'Custom MENA jurisdictions and grid datasets',
+        'Dedicated engineering support and wire invoicing',
+      ],
+    },
+  ];
+}
+
 export default function ContactPage() {
   const { lang } = useApp();
   const isAr = lang === 'ar';
   const t = getCopy(lang).contact;
+  const tiers = getLicensingTiers(isAr);
 
   const [topicId, setTopicId] = useState('pro');
   const [org, setOrg] = useState('');
   const [scope, setScope] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const topic = TOPICS.find((item) => item.id === topicId) || TOPICS[0];
+  const topic = TOPICS.find((item) => item.id === topicId) || TOPICS[1];
   const fullSubject = org.trim() ? `${topic.subject}: ${org.trim()}` : topic.subject;
   const bodyLines = [
     `Organisation: ${org.trim() || '(not specified)'}`,
@@ -65,6 +209,20 @@ export default function ContactPage() {
   const mailtoHref = `mailto:${topic.to}?subject=${encodeURIComponent(
     fullSubject
   )}&body=${encodeURIComponent(bodyLines)}`;
+
+  const handleSelectTier = (nextTopicId) => {
+    setTopicId(nextTopicId);
+    if (typeof document !== 'undefined') {
+      const builderEl = document.getElementById('enquiry-builder');
+      if (builderEl && typeof builderEl.scrollIntoView === 'function') {
+        builderEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+      const selectEl = document.getElementById('inq-topic');
+      if (selectEl && typeof selectEl.focus === 'function') {
+        selectEl.focus({ preventScroll: true });
+      }
+    }
+  };
 
   const copyBrief = () => {
     const text = `To: ${topic.to}\nSubject: ${fullSubject}\n\n${bodyLines}`;
@@ -93,7 +251,88 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="tl-section">
+      <section className="tl-section-tight" aria-labelledby="licensing-tiers-heading">
+        <div className="tl-container">
+          <div className="tl-section-head">
+            <div>
+              <h2 id="licensing-tiers-heading">
+                {isAr ? 'مصفوفة التراخيص التجارية' : 'Commercial Licensing Tiers'}
+              </h2>
+              <p>
+                {isAr
+                  ? 'قارن بين النواة المفتوحة والتراخيص التجارية، ثم اختر الباقة لتجهيز مسودة الاستفسار أدناه.'
+                  : 'Compare Open Core, Pro Data & API, and Enterprise Redistribution, then select a tier to pre-fill the enquiry builder below.'}
+              </p>
+            </div>
+            <span className="tl-pill tl-pill-amber">
+              {isAr ? 'تراخيص مفتوحة وتجارية' : 'Open Core & Commercial'}
+            </span>
+          </div>
+
+          <div className="tier-matrix-grid">
+            {tiers.map((tier) => {
+              const isSelected = topicId === tier.topicId;
+              return (
+                <article
+                  key={tier.id}
+                  className={`tier-card${tier.featured ? ' tier-card--featured' : ''}${
+                    isSelected ? ' is-selected' : ''
+                  }`}
+                  data-tier={tier.id}
+                >
+                  <div className="tier-card-top">
+                    <div className="tier-card-head">
+                      <span
+                        className={`tl-pill ${
+                          tier.featured ? 'tl-pill-amber' : 'tl-pill-emerald'
+                        }`}
+                      >
+                        {tier.badge}
+                      </span>
+                      <span className="tier-card-quota mono">{tier.quota}</span>
+                    </div>
+
+                    <h3>{tier.name}</h3>
+
+                    <div className="tier-card-pricing">
+                      <div className="tier-card-price">{tier.price}</div>
+                      <div className="tier-card-price-sub">{tier.priceSub}</div>
+                    </div>
+
+                    <ul className="tl-check-list tier-card-features">
+                      {tier.features.map((feat, idx) => (
+                        <li key={idx}>
+                          <Check size={16} aria-hidden="true" />
+                          <span>{feat}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+
+                  <button
+                    type="button"
+                    className={`tl-btn tier-card-cta ${
+                      tier.featured ? 'tl-btn-primary' : 'tl-btn-secondary'
+                    }`}
+                    aria-pressed={isSelected}
+                    data-select-tier={tier.id}
+                    onClick={() => handleSelectTier(tier.topicId)}
+                  >
+                    {isSelected ? (
+                      <Check size={16} aria-hidden="true" />
+                    ) : (
+                      <ArrowDown size={16} aria-hidden="true" />
+                    )}
+                    <span>{isAr ? 'اختر الباقة' : 'Select Tier'}</span>
+                  </button>
+                </article>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className="tl-section" id="enquiry-builder">
         <div className="tl-container">
           <div className="tl-grid-2">
             <div className="tl-card">

@@ -1,0 +1,134 @@
+name: Weekly Live Integrity Monitor
+
+on:
+  schedule:
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  monitor:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Setup Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Verify Live API Security Headers, SHA-256 Dataset Manifest & Core Routes
+        run: |
+          node --input-type=module -e '
+            import { createHash } from "node:crypto";
+
+            const BASE = "https://thabitlabs.com";
+            const TIMEOUT_MS = 20000;
+            const failures = [];
+
+            async function fetchWithTimeout(path) {
+              const url = BASE + path;
+              const res = await fetch(url, {
+                redirect: "follow",
+                signal: AbortSignal.timeout(TIMEOUT_MS),
+                headers: { "User-Agent": "ThabitLabs-Weekly-Monitor/1.0" },
+              });
+              return { url, res };
+            }
+
+            console.log("=== 1. API Endpoints & Security Headers ===");
+            const apiEndpoints = [
+              "/api/v1/health",
+              "/api/v1/cbam-calc?cn=72142000&tonnes=10000&ets_eur=75",
+            ];
+            for (const path of apiEndpoints) {
+              try {
+                const { url, res } = await fetchWithTimeout(path);
+                const hsts = res.headers.get("strict-transport-security") || "";
+                const nosniff = (res.headers.get("x-content-type-options") || "").toLowerCase();
+                const json = await res.json();
+                const okStatus = res.status === 200;
+                const okHsts = hsts.length > 0;
+                const okNosniff = nosniff === "nosniff";
+                const okJson = json && typeof json === "object";
+                if (!okStatus || !okHsts || !okNosniff || !okJson) {
+                  failures.push(
+                    `API ${url}: status=${res.status}, HSTS=${Boolean(hsts)}, nosniff=${nosniff}`
+                  );
+                } else {
+                  console.log(`PASS API ${path} (200, HSTS, nosniff)`);
+                }
+              } catch (err) {
+                failures.push(`API ${path}: ${err.message}`);
+              }
+            }
+
+            console.log("\n=== 2. Manifest & Dataset SHA-256 Verification ===");
+            try {
+              const { res: manifestRes } = await fetchWithTimeout("/data/manifest.json");
+              if (manifestRes.status !== 200) {
+                throw new Error(`manifest.json HTTP ${manifestRes.status}`);
+              }
+              const manifest = await manifestRes.json();
+              const entries = Object.entries(manifest.datasets || {});
+              if (entries.length < 3) {
+                throw new Error(`Expected at least 3 datasets in manifest.json, got ${entries.length}`);
+              }
+              for (const [key, meta] of entries) {
+                const staticUrl = meta.static_url;
+                if (!staticUrl || !meta.sha256) {
+                  failures.push(`Dataset ${key}: missing static_url or sha256 in manifest`);
+                  continue;
+                }
+                const { res: dsRes } = await fetchWithTimeout(staticUrl);
+                if (dsRes.status !== 200) {
+                  failures.push(`Dataset ${key} (${staticUrl}): HTTP ${dsRes.status}`);
+                  continue;
+                }
+                const buf = Buffer.from(await dsRes.arrayBuffer());
+                const actualHash = createHash("sha256").update(buf).digest("hex");
+                if (actualHash !== meta.sha256) {
+                  failures.push(
+                    `Dataset ${key} SHA-256 MISMATCH: expected ${meta.sha256}, got ${actualHash}`
+                  );
+                } else {
+                  console.log(`PASS SHA-256 ${key} (${buf.length} B, ${actualHash.slice(0, 12)}...)`);
+                }
+              }
+            } catch (err) {
+              failures.push(`Manifest verification failed: ${err.message}`);
+            }
+
+            console.log("\n=== 3. Core Bilingual Pages & AI Discovery Routes ===");
+            const routes = [
+              "/",
+              "/ar/",
+              "/about",
+              "/docs",
+              "/datasets",
+              "/cbam-egypt-steel/",
+              "/egypt-grid-emission-factor/",
+              "/sitemap.xml",
+              "/llms-full.txt",
+              "/.well-known/ai-plugin.json",
+            ];
+            for (const path of routes) {
+              try {
+                const { res } = await fetchWithTimeout(path);
+                if (res.status !== 200) {
+                  failures.push(`Route ${path}: HTTP ${res.status}`);
+                } else {
+                  console.log(`PASS ROUTE ${path} (200)`);
+                }
+              } catch (err) {
+                failures.push(`Route ${path}: ${err.message}`);
+              }
+            }
+
+            if (failures.length > 0) {
+              console.error("\nWEEKLY MONITOR FAILED:");
+              for (const f of failures) console.error(" - " + f);
+              process.exit(1);
+            }
+            console.log("\nALL LIVE INTEGRITY CHECKS PASSED");
+          '

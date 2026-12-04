@@ -1147,3 +1147,111 @@ html[dir="rtl"] .tl-scrubber-fill {
     bottom: var(--space-3);
   }
 }
+
+/* ---------- v14 Contact Commercial Licensing Tiers Matrix ---------- */
+
+.tier-matrix-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-6);
+  align-items: stretch;
+}
+
+.tier-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--space-6);
+  background-color: var(--bg-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-lg);
+  padding: var(--space-6);
+  min-width: 0;
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.tier-card:hover {
+  border-color: var(--line-strong);
+  transform: translateY(-2px);
+}
+
+.tier-card--featured {
+  background-color: var(--surface-elevated);
+  border-color: var(--amber-border);
+}
+
+.tier-card--featured:hover {
+  border-color: var(--amber);
+}
+
+.tier-card.is-selected {
+  border-color: var(--amber);
+}
+
+.tier-card-top {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.tier-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.tier-card-quota {
+  font-size: 0.8125rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-card-pricing {
+  padding-block: var(--space-3);
+  border-block: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.tier-card-price {
+  font-family: var(--font-display);
+  font-size: clamp(1.375rem, 2.1vw, 1.75rem);
+  font-weight: 700;
+  color: var(--ink);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+}
+
+.tier-card--featured .tier-card-price {
+  color: var(--amber);
+}
+
+.tier-card-price-sub {
+  font-size: 0.8125rem;
+  color: var(--muted);
+}
+
+.tier-card-features {
+  margin-block: 0;
+}
+
+.tier-card-cta {
+  width: 100%;
+}
+
+@media (max-width: 960px) {
+  .tier-matrix-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-4);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tier-card:hover {
+    transform: none;
+  }
+}

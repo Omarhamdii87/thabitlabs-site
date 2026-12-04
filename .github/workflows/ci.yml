@@ -18,6 +18,8 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test
+      - run: node --test sdks/js/sdk.test.mjs
+      - run: python3 -m unittest sdks/python/test_sdk.py
       - name: Validate 26 JSON-LD blocks & XML feeds
         run: |
           node -e '

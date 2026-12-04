@@ -248,6 +248,94 @@ export default function DocsPage() {
         </div>
       </section>
 
+      <section id="sdks" className="tl-section-tight">
+        <div className="tl-container">
+          <div className="tl-section-head">
+            <div>
+              <h2>
+                {isAr
+                  ? 'حزم التطوير الرسمية بدون تبعيات خارجية (Python وJavaScript)'
+                  : 'Official Zero-Dependency SDKs (Python & JavaScript)'}
+              </h2>
+              <p>
+                {isAr
+                  ? 'أضف ملفاً واحداً يعتمد على المكتبات القياسية في Python 3.9+ أو Node.js 18+ أو Cloudflare Workers أو المتصفح للاستعلام عن جميع نقاط النهاية الخمس مع دعم مفتاح X-API-Key الاختياري.'
+                  : 'Drop a single standard-library file into Python 3.9+, Node.js 18+, Cloudflare Workers, or browsers to query all five Edge API endpoints with optional X-API-Key authentication.'}
+              </p>
+            </div>
+            <span className="tl-pill tl-pill-emerald mono">
+              {isAr ? 'بدون تبعيات خارجية' : 'Zero Dependencies'}
+            </span>
+          </div>
+
+          <div className="tl-grid-2">
+            <div className="tl-card">
+              <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-3)' }}>
+                <h3>{isAr ? 'حزمة Python 3.9+' : 'Python 3.9+ SDK'}</h3>
+                <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--muted)' }}>
+                  <bdi dir="ltr">sdks/python/thabitlabs.py</bdi>
+                </span>
+              </div>
+              <p style={{ marginBlockStart: 0, marginBlockEnd: 'var(--space-4)' }}>
+                {isAr
+                  ? 'تعتمد على المكتبة القياسية فقط (urllib.request وjson). توفر الفئة ThabitClient لجميع نقاط النهاية الخمس.'
+                  : 'Uses urllib.request and json from the Python standard library only. Exposes ThabitClient with health, cbam, cbam_calc, grid_factor, and regulations.'}
+              </p>
+              <pre className="tl-code-block" dir="ltr" style={{ marginBlockEnd: 'var(--space-4)' }}>
+{`from thabitlabs import ThabitClient
+client = ThabitClient()
+res = client.cbam_calc(cn="72142000", tonnes=10000, ets_eur=75)
+print("9-year default EUR:", res["meta"]["cumulative_2026_2034_default_eur"])
+print("Avoidable mark-up EUR:", res["meta"]["cumulative_avoidable_markup_eur"])`}
+              </pre>
+              <div className="tl-actions">
+                <a
+                  className="tl-btn tl-btn-secondary"
+                  href="https://github.com/Omarhamdii87/thabitlabs-site/blob/main/sdks/python/thabitlabs.py"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{isAr ? 'عرض حزمة Python على GitHub' : 'View Python SDK on GitHub'}</span>
+                  <ExternalLink size={16} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            <div className="tl-card">
+              <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-3)' }}>
+                <h3>{isAr ? 'حزمة JavaScript ESM' : 'JavaScript ESM SDK'}</h3>
+                <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--muted)' }}>
+                  <bdi dir="ltr">sdks/js/thabitlabs.mjs</bdi>
+                </span>
+              </div>
+              <p style={{ marginBlockStart: 0, marginBlockEnd: 'var(--space-4)' }}>
+                {isAr
+                  ? 'تعتمد على fetch الأصلية في Node.js 18+ وCloudflare Workers والمتصفح. تصدر الدالة createThabitClient لجميع نقاط النهاية الخمس.'
+                  : 'Uses native fetch in Node.js 18+, Cloudflare Workers, and browsers. Exports createThabitClient with health, cbam, cbamCalc, gridFactor, and regulations.'}
+              </p>
+              <pre className="tl-code-block" dir="ltr" style={{ marginBlockEnd: 'var(--space-4)' }}>
+{`import { createThabitClient } from "./sdks/js/thabitlabs.mjs";
+const client = createThabitClient();
+const res = await client.cbamCalc({ cn: "72142000", tonnes: 10000, etsEur: 75 });
+console.log("9-year default EUR:", res.meta.cumulative_2026_2034_default_eur);
+console.log("Avoidable mark-up EUR:", res.meta.cumulative_avoidable_markup_eur);`}
+              </pre>
+              <div className="tl-actions">
+                <a
+                  className="tl-btn tl-btn-secondary"
+                  href="https://github.com/Omarhamdii87/thabitlabs-site/blob/main/sdks/js/thabitlabs.mjs"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{isAr ? 'عرض حزمة JavaScript على GitHub' : 'View JavaScript SDK on GitHub'}</span>
+                  <ExternalLink size={16} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="tl-section-tight">
         <div className="tl-container">
           <div className="tl-card">

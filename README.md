@@ -1,5 +1,6 @@
 # Thabit Labs Platform
 
+[![CI](https://github.com/Omarhamdii87/thabitlabs-site/actions/workflows/ci.yml/badge.svg)](https://github.com/Omarhamdii87/thabitlabs-site/actions/workflows/ci.yml)
 [![Live Platform](https://img.shields.io/badge/Live-thabitlabs.com-D98A12?style=flat-square)](https://thabitlabs.com/)
 [![Arabic RTL](https://img.shields.io/badge/Arabic%20RTL-thabitlabs.com%2Far%2F-10B981?style=flat-square)](https://thabitlabs.com/ar/)
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-0B0F19?style=flat-square)](https://thabitlabs.com/api/v1/openapi.json)
@@ -10,7 +11,9 @@ Production repository for **[Thabit Labs LLC](https://thabitlabs.com/)** (New Me
 ## Key Live Links
 
 - **Quant Workbench (EN / AR):** [thabitlabs.com](https://thabitlabs.com/) | [thabitlabs.com/ar/](https://thabitlabs.com/ar/)
-- **Edge REST API v1.0 Reference:** [thabitlabs.com/docs.html](https://thabitlabs.com/docs.html) | [OpenAPI 3.1 JSON](https://thabitlabs.com/api/v1/openapi.json)
+- **Edge REST API v1.1 Reference:** [thabitlabs.com/docs.html](https://thabitlabs.com/docs.html) | [OpenAPI 3.1 JSON](https://thabitlabs.com/api/v1/openapi.json)
+- **Live 9-Year CBAM Liability Schedule:** [`GET /api/v1/cbam-calc`](https://thabitlabs.com/api/v1/cbam-calc?cn=72142000&tonnes=10000&ets_eur=75)
+- **Official Zero-Dependency SDKs:** [Python 3.9+ (`sdks/python/thabitlabs.py`)](https://github.com/Omarhamdii87/thabitlabs-site/blob/main/sdks/python/thabitlabs.py) | [JavaScript ESM (`sdks/js/thabitlabs.mjs`)](https://github.com/Omarhamdii87/thabitlabs-site/blob/main/sdks/js/thabitlabs.mjs)
 - **Open Data Catalogue & SHA-256 Manifest:** [thabitlabs.com/datasets.html](https://thabitlabs.com/datasets.html) | [manifest.json](https://thabitlabs.com/data/manifest.json)
 - **AI Discovery & Feeds:** [llms.txt](https://thabitlabs.com/llms.txt) | [llms-full.txt](https://thabitlabs.com/llms-full.txt) | [rss.xml](https://thabitlabs.com/rss.xml) | [sitemap.xml](https://thabitlabs.com/sitemap.xml)
 
@@ -18,7 +21,7 @@ Production repository for **[Thabit Labs LLC](https://thabitlabs.com/)** (New Me
 
 | Dataset | Records | Primary Sources | Static Snapshot | API Endpoint |
 |---|---:|---|---|---|
-| **EU CBAM Egypt Defaults 2026** | 260 CN codes (61 Egypt-specific) | European Commission default tables (Decision 2011/833/EU), Eurostat Comext | [`cbam_egypt_2026.json`](https://thabitlabs.com/data/cbam_egypt_2026.json) | `GET /api/v1/cbam` |
+| **EU CBAM Egypt Defaults 2026** | 260 CN codes (61 Egypt-specific) | European Commission default tables (Decision 2011/833/EU), Eurostat Comext | [`cbam_egypt_2026.json`](https://thabitlabs.com/data/cbam_egypt_2026.json) | `GET /api/v1/cbam`, `GET /api/v1/cbam-calc` |
 | **Egypt Reconciled Grid Emission Factors** | 17 series (`380.86 gCO2/kWh` EEHC 2024/25 official baseline vs `563.23 gCO2e/kWh` Ember) | EEHC Annual Report 2024/25, UNFCCC IFI Harmonised Grid v2.0, Ember / OWID | [`egypt_grid_factors.json`](https://thabitlabs.com/data/egypt_grid_factors.json) | `GET /api/v1/grid-factor` |
 | **EgyptERA Electricity Regulation Register** | 149 PDFs (46 OCR/image verified, 103 catalogue indexed) | EgyptERA (`egyptera.org`) official circulars, P2P contracts, net metering rules | [`egypt_electricity_regulations.json`](https://thabitlabs.com/data/egypt_electricity_regulations.json) | `GET /api/v1/regulations` |
 
@@ -30,9 +33,37 @@ Production repository for **[Thabit Labs LLC](https://thabitlabs.com/)** (New Me
 - **Egypt Fertilisers Defaults (27 Egypt-specific CN codes):** [/cbam-egypt-fertilisers/](https://thabitlabs.com/cbam-egypt-fertilisers/) | [/ar/cbam-egypt-fertilisers/](https://thabitlabs.com/ar/cbam-egypt-fertilisers/)
 - **Egypt Grid Emission Factor (17 Reconciled Series):** [/egypt-grid-emission-factor/](https://thabitlabs.com/egypt-grid-emission-factor/) | [/ar/egypt-grid-emission-factor/](https://thabitlabs.com/ar/egypt-grid-emission-factor/)
 
+## Official Zero-Dependency SDKs (Python & JavaScript)
+
+Both official SDKs wrap all five Edge REST API v1.1 endpoints (`health`, `cbam`, `cbam-calc`, `grid-factor`, and `regulations`) with optional `X-API-Key` commercial Pro authentication and zero external packages.
+
+### Python 3.9+ (`sdks/python/thabitlabs.py`)
+```python
+from thabitlabs import ThabitClient
+client = ThabitClient()
+res = client.cbam_calc(cn="72142000", tonnes=10000, ets_eur=75)
+print("9-year default EUR:", res["meta"]["cumulative_2026_2034_default_eur"])
+print("Avoidable mark-up EUR:", res["meta"]["cumulative_avoidable_markup_eur"])
+```
+
+### JavaScript ESM (`sdks/js/thabitlabs.mjs`)
+```js
+import { createThabitClient } from "./sdks/js/thabitlabs.mjs";
+const client = createThabitClient();
+const res = await client.cbamCalc({ cn: "72142000", tonnes: 10000, etsEur: 75 });
+console.log("9-year default EUR:", res.meta.cumulative_2026_2034_default_eur);
+console.log("Avoidable mark-up EUR:", res.meta.cumulative_avoidable_markup_eur);
+```
+
 ## Edge REST API Quickstart
 
-### cURL
+### cURL (Live 9-Year CBAM Schedule)
+```bash
+curl -s "https://thabitlabs.com/api/v1/cbam-calc?cn=72142000&tonnes=10000&ets_eur=75" \
+  -H "Accept: application/json"
+```
+
+### cURL (CN Code Search & Single-Year Estimate)
 ```bash
 curl -s "https://thabitlabs.com/api/v1/cbam?q=7214&year=2030&tonnes=10000&ets_eur=75" \
   -H "Accept: application/json"
@@ -64,8 +95,10 @@ Optional commercial Pro header `X-API-Key` is validated at the edge against Clou
 
 ```bash
 npm install
-npm run build      # Builds Vite client bundle, SSR bundle, and pre-renders all 26 EN/AR static HTML files
-npm run test       # Runs Edge API unit tests (node --test tests/api.test.mjs)
+npm run build                               # Builds Vite client bundle, SSR bundle, and pre-renders all 26 EN/AR static HTML files
+npm run test                                # Runs Edge API unit tests (node --test tests/api.test.mjs)
+node --test sdks/js/sdk.test.mjs            # Runs zero-dependency JavaScript ESM SDK unit tests
+python -m unittest sdks/python/test_sdk.py  # Runs zero-dependency Python 3.9+ SDK unit tests
 ```
 
 ## Architecture & Deployment
