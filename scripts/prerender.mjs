@@ -55,13 +55,13 @@ const FOUC_SCRIPT = `<script>(function(){try{var t=localStorage.getItem('thabit_
 
 function pickOgImage(route) {
   const p = route.enPath;
-  if (p === '/cbam-egypt-steel/') return `${SITE_URL}/og/steel.png`;
-  if (p === '/cbam-egypt-cement/') return `${SITE_URL}/og/cement.png`;
-  if (p === '/cbam-egypt-aluminium/') return `${SITE_URL}/og/aluminium.png`;
-  if (p === '/cbam-egypt-fertilisers/') return `${SITE_URL}/og/fertilisers.png`;
-  if (p === '/egypt-grid-emission-factor/') return `${SITE_URL}/og/grid.png`;
-  if (route.lang === 'ar') return `${SITE_URL}/og/home-ar.png`;
-  return `${SITE_URL}/og/home-en.png`;
+  if (p === '/cbam-egypt-steel/') return `${SITE_URL}/og/steel.png?v=11`;
+  if (p === '/cbam-egypt-cement/') return `${SITE_URL}/og/cement.png?v=11`;
+  if (p === '/cbam-egypt-aluminium/') return `${SITE_URL}/og/aluminium.png?v=11`;
+  if (p === '/cbam-egypt-fertilisers/') return `${SITE_URL}/og/fertilisers.png?v=11`;
+  if (p === '/egypt-grid-emission-factor/') return `${SITE_URL}/og/grid.png?v=11`;
+  if (route.lang === 'ar') return `${SITE_URL}/og/home-ar.png?v=11`;
+  return `${SITE_URL}/og/home-en.png?v=11`;
 }
 
 for (const route of SEO_ROUTES) {
