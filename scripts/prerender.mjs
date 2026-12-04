@@ -105,8 +105,8 @@ for (const route of SEO_ROUTES) {
   <meta name="twitter:title" content="${escapeAttr(route.title)}">
   <meta name="twitter:description" content="${escapeAttr(route.description)}">
   <meta name="twitter:image" content="${ogImg}">
-  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
-  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=16">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=16">
   ${route.enPath === '/' ? '<link rel="preload" as="image" href="/hero-visual.webp" fetchpriority="high">' : ''}
   ${route.enPath === '/about' ? '<link rel="preload" as="image" href="/about-observatory.webp" fetchpriority="high">' : ''}
   <link rel="preconnect" href="https://fonts.googleapis.com">
