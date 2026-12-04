@@ -401,12 +401,12 @@ const EN_ROUTE_DEFS = [
   {
     path: '/about',
     outFile: 'about.html',
-    title: 'About Thabit Labs | MENA Climate Data Infrastructure',
+    title: 'About Thabit Labs | Fixed Truth for Emerging Industry',
     description:
-      'Interactive 60-second brand film and corporate identity for Thabit Labs LLC, registered in Albuquerque, New Mexico, building MENA climate data infrastructure.',
-    titleAr: 'عن ثابت لابز | البنية التحتية لبيانات التمويل المناخي',
+      'Architectural monograph, primary-source provenance ledger, operational entry index, and corporate governance for Thabit Labs LLC in Albuquerque, New Mexico.',
+    titleAr: 'عن ثابت لابز | الحقيقة الثابتة للصناعة الصاعدة',
     descriptionAr:
-      'فيلم تعريفي تفاعلي مدته 60 ثانية والهوية المؤسسية لشركة Thabit Labs LLC المسجلة في ألبوكيرك بنيو مكسيكو لبناء بنية بيانات التمويل المناخي.',
+      'منهجية التوثيق الأولي وسجل المراجع الرسمية والهوية المؤسسية لشركة Thabit Labs LLC المسجلة في ألبوكيرك بنيو مكسيكو لبناء بنية بيانات التمويل المناخي.',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
       return {
@@ -415,7 +415,39 @@ const EN_ROUTE_DEFS = [
           ORG_LD,
           makeBreadcrumb([
             { name: isAr ? 'المنصة' : 'Platform', path: isAr ? '/ar/' : '/' },
-            { name: isAr ? 'عن الشركة' : 'About', path: isAr ? '/ar/about' : '/about' },
+            { name: isAr ? 'عن ثابت لابز' : 'About', path: isAr ? '/ar/about' : '/about' },
+          ]),
+        ],
+      };
+    },
+  },
+  {
+    path: '/brand',
+    outFile: 'brand.html',
+    title: 'Brand Identity & Design System | Thabit Labs',
+    description:
+      'The Fixed Meridian: official Split-Meridian Monolith mark, press SVG downloads, Obsidian Void and Calibrated Brass colour tokens, and bilingual typography.',
+    titleAr: 'الهوية البصرية ونظام التصميم | ثابت لابز',
+    descriptionAr:
+      'خط الزوال الثابت: الشعار الرسمي لثابت لابز، ملفات SVG الصحفية للتحميل، نظام الألوان المعاير، ونماذج الطباعة ثنائية اللغة للعربية والإنجليزية.',
+    jsonLd: (lang) => {
+      const isAr = lang === 'ar';
+      const brandPath = isAr ? '/ar/brand' : '/brand';
+      return {
+        '@context': 'https://schema.org',
+        '@graph': [
+          ORG_LD,
+          {
+            '@type': 'WebPage',
+            name: isAr ? 'الهوية البصرية ونظام التصميم | ثابت لابز' : 'Thabit Labs Brand Identity & Design System',
+            inLanguage: lang,
+            url: `${SITE_URL}${brandPath}`,
+            publisher: { '@id': `${SITE_URL}/#organization` },
+          },
+          makeBreadcrumb([
+            { name: isAr ? 'المنصة' : 'Platform', path: isAr ? '/ar/' : '/' },
+            { name: isAr ? 'عن ثابت لابز' : 'About', path: isAr ? '/ar/about' : '/about' },
+            { name: isAr ? 'الهوية البصرية' : 'Brand', path: brandPath },
           ]),
         ],
       };
@@ -845,6 +877,7 @@ export const SEO_ROUTES = [
 
 const HTML_PRETTY_SLUGS = new Set([
   '/about',
+  '/brand',
   '/docs',
   '/datasets',
   '/contact',

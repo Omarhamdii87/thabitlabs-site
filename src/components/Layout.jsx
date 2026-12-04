@@ -75,6 +75,8 @@ const COPY = {
     footerPlatformHeading: 'Platform',
     footerLegalHeading: 'Legal and Trust',
     footerConnectHeading: 'Resources',
+    footerBrand: 'Brand System',
+    footerMasthead: 'THABIT LABS',
     footerPrivacy: 'Privacy Policy',
     footerTerms: 'Terms of Service',
     footerRefund: 'Refund Policy',
@@ -137,6 +139,8 @@ const COPY = {
     footerPlatformHeading: 'المنصة',
     footerLegalHeading: 'السياسات والثقة',
     footerConnectHeading: 'الموارد',
+    footerBrand: 'الهوية البصرية',
+    footerMasthead: 'ثابت لابز',
     footerPrivacy: 'سياسة الخصوصية',
     footerTerms: 'شروط الاستخدام',
     footerRefund: 'سياسة الاسترداد',
@@ -156,27 +160,28 @@ export function ThabitMark({ className = 'tl-mark' }) {
       viewBox="0 0 64 64"
       width="28"
       height="28"
+      fill="none"
       aria-hidden="true"
       focusable="false"
     >
       <rect
-        x="2"
-        y="2"
-        width="60"
-        height="60"
-        rx="12"
-        fill="var(--surface)"
+        width="64"
+        height="64"
+        rx="14"
+        fill="var(--bg)"
         stroke="var(--amber-border)"
         strokeWidth="2"
       />
-      <polygon
-        points="32,12 50,32 32,52 14,32"
-        fill="none"
-        stroke="var(--amber)"
-        strokeWidth="2.6"
+      <rect x="13" y="13" width="38" height="8" rx="1.5" fill="var(--amber)" />
+      <path
+        d="M13 25 H26 V51 H15 C13.9 51 13 50.1 13 49 Z"
+        fill="var(--monolith-flank)"
       />
-      <polygon points="32,21 41,32 32,43 23,32" fill="var(--amber)" />
-      <circle cx="32" cy="32" r="3.5" fill="var(--bg)" />
+      <path
+        d="M38 25 H51 V49 C51 50.1 50.1 51 49 51 H38 Z"
+        fill="var(--monolith-flank)"
+      />
+      <rect x="29.5" y="21" width="5" height="30" rx="1.2" fill="var(--amber)" />
     </svg>
   );
 }
@@ -705,6 +710,14 @@ export function Layout({ children, currentPath = '/' }) {
                       </a>
                     </li>
                   ))}
+                  <li>
+                    <a
+                      href={localizeRoute(ROUTES.brand, lang)}
+                      className="tl-footer-link"
+                    >
+                      {t.footerBrand}
+                    </a>
+                  </li>
                 </ul>
               </div>
 
@@ -780,6 +793,10 @@ export function Layout({ children, currentPath = '/' }) {
                   </li>
                 </ul>
               </div>
+            </div>
+
+            <div className="tl-footer-masthead" aria-hidden="true">
+              {t.footerMasthead}
             </div>
 
             <div className="tl-footer-bottom">

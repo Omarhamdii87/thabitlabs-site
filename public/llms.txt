@@ -4,7 +4,7 @@
 
 ## Machine-Readable Discovery
 - Full AI Retrieval Corpus: https://thabitlabs.com/llms-full.txt
-- XML Sitemap (26 EN/AR URLs): https://thabitlabs.com/sitemap.xml
+- XML Sitemap (28 EN/AR URLs): https://thabitlabs.com/sitemap.xml
 - RSS 2.0 Syndication Feed: https://thabitlabs.com/rss.xml
 - OpenAPI 3.1 Specification (v1.1.0): https://thabitlabs.com/api/v1/openapi.json
 - AI Agent Discovery Manifest: https://thabitlabs.com/.well-known/ai-plugin.json
@@ -18,9 +18,10 @@
 - Operational Footprint: MENA & Global Climate-Finance Infrastructure (Remote / Digital-First)
 - Contact: contact@thabitlabs.com | Billing: billing@thabitlabs.com | Legal: legal@thabitlabs.com
 
-## English Routes (13 Pre-Rendered Pages)
+## English Routes (14 Pre-Rendered Pages)
 - [Platform & Quant Workbench](https://thabitlabs.com/): Interactive EU CBAM liability calculator, 2026 to 2034 cost curve, Egypt grid waterfall reconciler, EgyptERA register, and CSV/JSON export.
-- [About & Brand Film](https://thabitlabs.com/about): 60-second interactive brand film, provenance methodology, and corporate identity.
+- [About Thabit Labs](https://thabitlabs.com/about): Architectural observatory monograph, primary-source provenance ledger, operational entry index, and corporate governance.
+- [Brand Identity & Design System](https://thabitlabs.com/brand): The Fixed Meridian symbol construction grid, downloadable press SVGs, colour architecture tokens, bilingual typography specimen, and editorial guardrails.
 - [Edge REST API Documentation](https://thabitlabs.com/docs): Interactive Live Edge Request Builder, official zero-dependency Python & JavaScript SDKs, Model Context Protocol (MCP) server for AI agents, OpenAPI 3.1 reference, and cURL snippets.
 - [Open Data Catalogue](https://thabitlabs.com/datasets): Live SHA-256 checksums, CC BY 4.0 JSON downloads, and 5-layer grid boundary stack.
 - [Contact & Commercial Licensing](https://thabitlabs.com/contact): Pro Data & API commercial licences, enterprise redistribution, and billing desks.
@@ -31,9 +32,10 @@
 - [EU CBAM Egypt Fertilisers Defaults](https://thabitlabs.com/cbam-egypt-fertilisers/): 27 Egypt-specific fertiliser CN codes (CN 3102 10 19 urea 1.39 tCO2e/t, CN 2814 10 00 ammonia 2.05 tCO2e/t).
 - [Egypt Grid Emission Factor](https://thabitlabs.com/egypt-grid-emission-factor/): 17 reconciled series comparing EEHC 2024/25 official 380.86 gCO2/kWh against UNFCCC IFI and Ember 563.23 gCO2e/kWh (+47.9% spread).
 
-## Arabic RTL Routes (13 Pre-Rendered Pages)
+## Arabic RTL Routes (14 Pre-Rendered Pages)
 - [المنصة ومنصة التحليل الكمي](https://thabitlabs.com/ar/)
 - [عن ثابت لابز](https://thabitlabs.com/ar/about)
+- [الهوية البصرية ونظام التصميم](https://thabitlabs.com/ar/brand)
 - [توثيق الواجهة البرمجية](https://thabitlabs.com/ar/docs)
 - [كتالوج البيانات المفتوحة](https://thabitlabs.com/ar/datasets)
 - [التواصل والتراخيص التجارية](https://thabitlabs.com/ar/contact)

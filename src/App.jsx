@@ -10,6 +10,7 @@ import { Layout } from './components/Layout.jsx';
 import { SECTOR_CONFIGS, normalizePath } from './data/seoRoutes.js';
 import HomePage from './pages/HomePage.jsx';
 import AboutPage from './pages/AboutPage.jsx';
+import BrandPage from './pages/BrandPage.jsx';
 import DocsPage from './pages/DocsPage.jsx';
 import DatasetsPage from './pages/DatasetsPage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
@@ -18,6 +19,7 @@ import SectorSeoPage from './pages/SectorSeoPage.jsx';
 
 function resolvePage(basePath) {
   if (basePath === '/about' || basePath === '/about.html') return <AboutPage />;
+  if (basePath === '/brand' || basePath === '/brand.html') return <BrandPage />;
   if (basePath === '/docs' || basePath === '/docs.html') return <DocsPage />;
   if (basePath === '/datasets' || basePath === '/datasets.html') return <DatasetsPage />;
   if (basePath === '/contact' || basePath === '/contact.html') return <ContactPage />;

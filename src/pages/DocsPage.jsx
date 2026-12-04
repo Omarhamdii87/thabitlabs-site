@@ -175,7 +175,11 @@ export default function DocsPage() {
           <div className="tl-hero-grid">
             <div className="tl-hero-copy">
               <h1>{t.h1}</h1>
-              <p className="tl-hero-lead">{t.lead}</p>
+              <p className="tl-editorial-lead">
+                {isAr
+                  ? 'خمس نقاط نهاية JSON للقراءة فقط تعمل على حافة Cloudflare مع مواصفات OpenAPI 3.1 وحزم Python وJavaScript وخادم MCP بدون تبعيات.'
+                  : 'Five read-only JSON endpoints deployed on Cloudflare Edge with OpenAPI 3.1 schema, zero-dependency SDKs, and an MCP server for AI agents.'}
+              </p>
               <div className="tl-actions">
                 <AstryxButton variant="primary" href="#builder" label={t.ctaBuilder} />
                 <a
@@ -457,7 +461,7 @@ console.log("Avoidable mark-up EUR:", res.meta.cumulative_avoidable_markup_eur);
                     key={tool.name}
                     style={{
                       paddingBlockEnd: 'var(--space-3)',
-                      borderBlockEnd: '1px solid var(--border)',
+                      borderBlockEnd: '1px solid var(--line)',
                     }}
                   >
                     <div

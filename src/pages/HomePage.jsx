@@ -644,6 +644,36 @@ export default function HomePage() {
               </div>
             </div>
           </div>
+
+          <div
+            className="tl-telemetry-strip"
+            aria-label={isAr ? 'مؤشرات المصادر الأولية المباشرة' : 'Primary-source live telemetry'}
+          >
+            <span className="tl-telemetry-item">
+              <span>{isAr ? 'الشبكة الرسمية' : 'EEHC'}</span>
+              <span className="tl-telemetry-val--amber">
+                <bdi dir="ltr">380.86 gCO2/kWh</bdi>
+              </span>
+            </span>
+            <span className="tl-telemetry-item">
+              <span>{isAr ? 'حديد التسليح' : 'CN 7214'}</span>
+              <span className="tl-telemetry-val">
+                <bdi dir="ltr">3.996 tCO2e/t</bdi>
+              </span>
+            </span>
+            <span className="tl-telemetry-item">
+              <span className="tl-telemetry-val--emerald">
+                <bdi dir="ltr">149</bdi>
+              </span>
+              <span>{isAr ? 'وثيقة رسمية من EgyptERA' : 'EgyptERA PDFs'}</span>
+            </span>
+            <span className="tl-telemetry-item">
+              <span className="tl-telemetry-val">
+                <bdi dir="ltr">5</bdi>
+              </span>
+              <span>{isAr ? 'واجهات برمجية طرفية' : 'Edge APIs'}</span>
+            </span>
+          </div>
         </div>
       </section>
 
@@ -689,83 +719,135 @@ export default function HomePage() {
 
       <section className="tl-section-tight" aria-labelledby="proof-gallery-heading">
         <div className="tl-container">
-          <div className="tl-section-head">
-            <div>
-              <h2 id="proof-gallery-heading">{t.proofTitle}</h2>
-              <p>{t.proofLead}</p>
-            </div>
-          </div>
+          <div className="tl-thesis-spread">
+            <div className="tl-thesis-copy">
+              <div>
+                <h2 id="proof-gallery-heading">{t.proofTitle}</h2>
+                <p className="tl-editorial-lead">{t.proofLead}</p>
+              </div>
 
-          <div className="proof-gallery-grid">
-            <a
-              href={localizeRoute(ROUTES.sectorGrid, lang)}
-              className="proof-editorial-card"
-            >
-              <div className="proof-editorial-media">
-                <img
-                  src="/bento-grid.webp"
-                  alt={t.proofGridTitle}
-                  width="1280"
-                  height="720"
-                  loading="lazy"
-                />
-                <div className="proof-editorial-overlay">
-                  <AstryxBadge tone="emerald" label={t.proofGridBadge} />
-                  <span className="proof-editorial-stat">
+              <div className="tl-thesis-stats">
+                <div className="tl-thesis-stat-block">
+                  <span className="tl-thesis-stat-giant">
                     <bdi dir="ltr">+47.9%</bdi>
                   </span>
-                </div>
-              </div>
-              <div className="proof-editorial-body">
-                <div>
-                  <h3>{t.proofGridTitle}</h3>
-                  <p style={{ marginBlockStart: 'var(--space-2)' }}>{t.proofGridDesc}</p>
-                </div>
-                <div className="proof-editorial-meta">
-                  <span className="proof-editorial-stat proof-editorial-stat--emerald">
-                    <bdi dir="ltr">380.86 gCO2/kWh</bdi>
-                  </span>
-                  <span style={{ fontWeight: 600, color: 'var(--amber)' }}>
-                    {t.proofGridCta}
+                  <span className="tl-thesis-stat-caption">
+                    {isAr
+                      ? 'فارق المبالغة بين تقدير Ember لدورة الحياة (563.23) وتقرير EEHC الرسمي (380.86 جم/ك.و.س).'
+                      : 'Scope 2 proxy overstatement between Ember lifecycle (563.23) and EEHC official (380.86 gCO2/kWh).'}
                   </span>
                 </div>
+                <div className="tl-thesis-stat-block">
+                  <span className="tl-thesis-stat-giant tl-thesis-stat-giant--emerald">
+                    <bdi dir="ltr">EUR 3.65M</bdi>
+                  </span>
+                  <span className="tl-thesis-stat-caption">
+                    {isAr
+                      ? 'غرامة الزيادة الافتراضية القابلة للتجنب (2026 إلى 2034) لصادرات 10,000 طن سنوياً من حديد CN 7214 بسعر 75 يورو.'
+                      : 'Avoidable 2026 to 2034 default mark-up penalty on 10,000 t/yr Egypt CN 7214 rebar at EUR 75/t ETS.'}
+                  </span>
+                </div>
               </div>
-            </a>
 
-            <a
-              href={localizeRoute(ROUTES.sectorSteel, lang)}
-              className="proof-editorial-card"
-            >
-              <div className="proof-editorial-media">
+              <blockquote className="tl-editorial-quote">
+                {isAr
+                  ? 'عندما تبالغ التقديرات العالمية في كثافة الشبكة الوطنية بنحو النصف وتضيف آلية CBAM زيادة 30% على المعاملات الافتراضية، تدفع الصناعة الصاعدة ثمن غياب السجلات الأولية لا ثمن الكربون الفعلي.'
+                  : 'When secondary proxies overstate a national grid by nearly half and statutory CBAM mark-ups add 30% to default intensities, emerging industry pays for missing primary records rather than actual carbon.'}
+                <cite className="tl-editorial-quote-cite">
+                  {isAr
+                    ? 'مرجعية ثابت لابز | تقرير الشركة القابضة 2024/25 وجداول المفوضية الأوروبية'
+                    : 'Thabit Labs Fixed Meridian Thesis | EEHC 2024/25 & EU Commission Default Tables'}
+                </cite>
+              </blockquote>
+
+              <div className="tl-actions">
+                <AstryxButton
+                  variant="secondary"
+                  href={localizeRoute(ROUTES.about, lang)}
+                  label={isAr ? 'اقرأ دراسة المرصد الكاملة' : 'Read the Observatory Monograph'}
+                />
+                <AstryxButton
+                  variant="ghost"
+                  href={localizeRoute(ROUTES.brand, lang)}
+                  label={isAr ? 'نظام الهوية البصرية' : 'Brand Design System'}
+                />
+              </div>
+            </div>
+
+            <div className="tl-thesis-media">
+              <div className="tl-thesis-plate">
                 <img
-                  src="/bento-industry.webp"
-                  alt={t.proofIndustryTitle}
+                  src="/about-heliostat.webp"
+                  alt={
+                    isAr
+                      ? 'دراسة معمارية لهليوستات معايرة الإشعاع الشمسي في ثابت لابز'
+                      : 'Architectural heliostat solar calibration study for Thabit Labs'
+                  }
                   width="1280"
-                  height="720"
+                  height="800"
                   loading="lazy"
                 />
-                <div className="proof-editorial-overlay">
-                  <AstryxBadge tone="amber" label={t.proofIndustryBadge} />
-                  <span className="proof-editorial-stat">
-                    <bdi dir="ltr">260 CN</bdi>
+                <div className="tl-thesis-plate-overlay">
+                  <AstryxBadge
+                    tone="amber"
+                    label={isAr ? 'مرجعية المعايرة الثابتة' : 'Fixed Meridian Study'}
+                  />
+                  <span className="mono">
+                    <bdi dir="ltr">EEHC 380.86 vs Ember 563.23</bdi>
                   </span>
                 </div>
               </div>
-              <div className="proof-editorial-body">
-                <div>
-                  <h3>{t.proofIndustryTitle}</h3>
-                  <p style={{ marginBlockStart: 'var(--space-2)' }}>{t.proofIndustryDesc}</p>
-                </div>
-                <div className="proof-editorial-meta">
-                  <span className="proof-editorial-stat">
-                    <bdi dir="ltr">CN 7214: 3.996 tCO2e/t</bdi>
-                  </span>
-                  <span style={{ fontWeight: 600, color: 'var(--amber)' }}>
-                    {t.proofIndustryCta}
-                  </span>
-                </div>
+
+              <div className="tl-thesis-subplates">
+                <a
+                  href={localizeRoute(ROUTES.sectorGrid, lang)}
+                  className="tl-thesis-subcard"
+                >
+                  <div className="tl-thesis-subcard-media">
+                    <img
+                      src="/bento-grid.webp"
+                      alt={t.proofGridTitle}
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="tl-thesis-subcard-body">
+                    <h3>{t.proofGridTitle}</h3>
+                    <div className="tl-thesis-subcard-meta">
+                      <span className="proof-editorial-stat--emerald">
+                        <bdi dir="ltr">380.86 gCO2/kWh</bdi>
+                      </span>
+                      <span>{t.proofGridCta}</span>
+                    </div>
+                  </div>
+                </a>
+
+                <a
+                  href={localizeRoute(ROUTES.sectorSteel, lang)}
+                  className="tl-thesis-subcard"
+                >
+                  <div className="tl-thesis-subcard-media">
+                    <img
+                      src="/bento-industry.webp"
+                      alt={t.proofIndustryTitle}
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="tl-thesis-subcard-body">
+                    <h3>{t.proofIndustryTitle}</h3>
+                    <div className="tl-thesis-subcard-meta">
+                      <span>
+                        <bdi dir="ltr">CN 7214: 3.996</bdi>
+                      </span>
+                      <span>{t.proofIndustryCta}</span>
+                    </div>
+                  </div>
+                </a>
               </div>
-            </a>
+            </div>
           </div>
         </div>
       </section>

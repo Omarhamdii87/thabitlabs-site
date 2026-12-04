@@ -55,13 +55,14 @@ const FOUC_SCRIPT = `<script>(function(){try{var t=localStorage.getItem('thabit_
 
 function pickOgImage(route) {
   const p = route.enPath;
-  if (p === '/cbam-egypt-steel/') return `${SITE_URL}/og/steel.png?v=11`;
-  if (p === '/cbam-egypt-cement/') return `${SITE_URL}/og/cement.png?v=11`;
-  if (p === '/cbam-egypt-aluminium/') return `${SITE_URL}/og/aluminium.png?v=11`;
-  if (p === '/cbam-egypt-fertilisers/') return `${SITE_URL}/og/fertilisers.png?v=11`;
-  if (p === '/egypt-grid-emission-factor/') return `${SITE_URL}/og/grid.png?v=11`;
-  if (route.lang === 'ar') return `${SITE_URL}/og/home-ar.png?v=11`;
-  return `${SITE_URL}/og/home-en.png?v=11`;
+  if (p === '/brand') return `${SITE_URL}/og/brand.png?v=16`;
+  if (p === '/cbam-egypt-steel/') return `${SITE_URL}/og/steel.png?v=16`;
+  if (p === '/cbam-egypt-cement/') return `${SITE_URL}/og/cement.png?v=16`;
+  if (p === '/cbam-egypt-aluminium/') return `${SITE_URL}/og/aluminium.png?v=16`;
+  if (p === '/cbam-egypt-fertilisers/') return `${SITE_URL}/og/fertilisers.png?v=16`;
+  if (p === '/egypt-grid-emission-factor/') return `${SITE_URL}/og/grid.png?v=16`;
+  if (route.lang === 'ar') return `${SITE_URL}/og/home-ar.png?v=16`;
+  return `${SITE_URL}/og/home-en.png?v=16`;
 }
 
 for (const route of SEO_ROUTES) {
@@ -80,7 +81,7 @@ for (const route of SEO_ROUTES) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">
-  <meta name="theme-color" content="#07090C">
+  <meta name="theme-color" content="#05070A">
   ${FOUC_SCRIPT}
   <title>${escapeHtml(route.title)}</title>
   <meta name="description" content="${escapeAttr(route.description)}">
@@ -105,10 +106,12 @@ for (const route of SEO_ROUTES) {
   <meta name="twitter:description" content="${escapeAttr(route.description)}">
   <meta name="twitter:image" content="${ogImg}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   ${route.enPath === '/' ? '<link rel="preload" as="image" href="/hero-visual.webp" fetchpriority="high">' : ''}
+  ${route.enPath === '/about' ? '<link rel="preload" as="image" href="/about-observatory.webp" fetchpriority="high">' : ''}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   ${cssTags}
   ${CRITICAL_CSS}
   <script type="application/ld+json">${ldJson}</script>

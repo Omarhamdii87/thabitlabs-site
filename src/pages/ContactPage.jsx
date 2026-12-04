@@ -247,7 +247,7 @@ export default function ContactPage() {
             />
           </div>
           <h1>{t.h1}</h1>
-          <p>{t.lead}</p>
+          <p className="tl-editorial-lead">{t.lead}</p>
         </div>
       </section>
 

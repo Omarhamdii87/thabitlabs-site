@@ -84,7 +84,7 @@ export default function DatasetsPage() {
           <div className="tl-hero-grid">
             <div className="tl-hero-copy">
               <h1>{t.h1}</h1>
-              <p className="tl-hero-lead">{t.lead}</p>
+              <p className="tl-editorial-lead">{t.lead}</p>
               <div className="tl-actions">
                 <a className="tl-btn tl-btn-primary" href="/data/manifest.json" download>
                   <Download size={16} aria-hidden="true" />

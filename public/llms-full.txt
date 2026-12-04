@@ -20,11 +20,12 @@
 | `egypt_grid_factors` | 17 | 5,834 | https://thabitlabs.com/data/egypt_grid_factors.json | /api/v1/grid-factor | `70ae1dbbdb9cd241d5c5143018862172ba716f98abf6a3cbc65e7d59c33865fd` |
 | `egypt_electricity_regulations` | 149 (46 verified OCR/image, 103 indexed) | 71,454 | https://thabitlabs.com/data/egypt_electricity_regulations.json | /api/v1/regulations | `8c60779748aa45ce59249ec50f0ac2b114e73c5db916f94cddd4d16ac4f2bb0a` |
 
-## 2. Complete Bilingual Route Directory (26 Pre-Rendered Static URLs)
+## 2. Complete Bilingual Route Directory (28 Pre-Rendered Static URLs)
 | Page | English Canonical URL (`lang="en" dir="ltr"`) | Arabic Canonical URL (`lang="ar" dir="rtl"`) |
 |---|---|---|
 | Platform & Quant Workbench | https://thabitlabs.com/ | https://thabitlabs.com/ar/ |
-| About & Brand Film | https://thabitlabs.com/about | https://thabitlabs.com/ar/about |
+| About Thabit Labs | https://thabitlabs.com/about | https://thabitlabs.com/ar/about |
+| Brand Identity & Design System | https://thabitlabs.com/brand | https://thabitlabs.com/ar/brand |
 | Edge REST API Reference | https://thabitlabs.com/docs | https://thabitlabs.com/ar/docs |
 | Open Data Catalogue | https://thabitlabs.com/datasets | https://thabitlabs.com/ar/datasets |
 | Contact & Commercial Licensing | https://thabitlabs.com/contact | https://thabitlabs.com/ar/contact |
@@ -108,12 +109,13 @@ Proxy boundary spread: Ember / OWID calendar-year 2025 lifecycle series prints *
 - Scope: 149 indexed official Arabic and English PDF circulars, board decrees, model contracts, net metering controls, Private-to-Private (P2P) bilateral wheeling agreements (Use of System Agreement, Connection Agreements, Residual Sale & Supply Agreements), tariff schedules, and battery storage licensing controls.
 - Verification Split: 46 documents verified by direct page-image reading or OCR extraction; 103 documents indexed directly from the official EgyptERA PDF catalogue with verifiable source URLs.
 
-## 6. Edge REST API v1.0 Specification (Cloudflare Pages Functions)
+## 6. Edge REST API v1.1 Specification (Cloudflare Pages Functions)
 - Base URL: `https://thabitlabs.com`
 - OpenAPI 3.1 Schema: `https://thabitlabs.com/api/v1/openapi.json`
 - Endpoints:
-  1. `GET /api/v1/health`: Returns Edge runtime status, API version (`1.0.0`), and live compiled record counts with SHA-256 dataset metadata.
+  1. `GET /api/v1/health`: Returns Edge runtime status, API version (`1.1.0`), and live compiled record counts with SHA-256 dataset metadata.
   2. `GET /api/v1/cbam`: Query params `q` (CN code or text), `sector` (`Iron and steel`, `Cement`, `Aluminium`, `Fertilisers`, `Hydrogen`), `egypt_only` (`true`/`false`), `year` (`2026` to `2034`), `tonnes`, `ets_eur`. Example: `https://thabitlabs.com/api/v1/cbam?q=7214&year=2030&tonnes=10000&ets_eur=75`.
-  3. `GET /api/v1/grid-factor`: Query params `series_id`, `source` (`eehc`, `ifi`, `ember`). Example: `https://thabitlabs.com/api/v1/grid-factor?source=eehc`.
-  4. `GET /api/v1/regulations`: Query params `q`, `year`, `doc_type`, `limit`. Example: `https://thabitlabs.com/api/v1/regulations?q=net_metering&limit=5`.
+  3. `GET /api/v1/cbam-calc`: Computes a deterministic 9-year (2026 to 2034) EU CBAM liability schedule and avoidable default mark-up penalty (`cn`, `tonnes`, `ets_eur`).
+  4. `GET /api/v1/grid-factor`: Query params `series_id`, `source` (`eehc`, `ifi`, `ember`). Example: `https://thabitlabs.com/api/v1/grid-factor?source=eehc`.
+  5. `GET /api/v1/regulations`: Query params `q`, `year`, `doc_type`, `limit`. Example: `https://thabitlabs.com/api/v1/regulations?q=net_metering&limit=5`.
 - Authentication: Public read-only open-core tier requires no key. Commercial Pro Data & API subscribers pass `X-API-Key` header for higher quotas and SLA support.

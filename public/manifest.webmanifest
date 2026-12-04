@@ -5,14 +5,26 @@
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#07090C",
-  "theme_color": "#07090C",
+  "background_color": "#05070A",
+  "theme_color": "#05070A",
   "lang": "en",
   "icons": [
     {
       "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ],
@@ -26,6 +38,11 @@
       "name": "Edge REST API Docs",
       "short_name": "API Docs",
       "url": "/docs"
+    },
+    {
+      "name": "Brand Identity System",
+      "short_name": "Brand",
+      "url": "/brand"
     },
     {
       "name": "Arabic Portal",

@@ -19,6 +19,7 @@ export const ROUTES = {
   datasets: '/datasets',
   docs: '/docs',
   about: '/about',
+  brand: '/brand',
   contact: '/contact',
   privacy: '/privacy',
   terms: '/terms',

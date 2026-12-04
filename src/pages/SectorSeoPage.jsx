@@ -144,7 +144,7 @@ export default function SectorSeoPage({ path }) {
           <div className="tl-hero-grid">
             <div className="tl-hero-copy">
               <h1>{isAr ? cfg.h1Ar : cfg.h1En}</h1>
-              <p className="tl-hero-lead">{isAr ? cfg.leadAr : cfg.leadEn}</p>
+              <p className="tl-editorial-lead">{isAr ? cfg.leadAr : cfg.leadEn}</p>
               <div className="tl-actions">
                 <AstryxButton variant="primary" href="#calculator" label={t.ctaCalc} />
                 <AstryxButton

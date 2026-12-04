@@ -64,11 +64,18 @@
       <description>All 27 Egypt-specific fertiliser CN codes including CN 3102 10 19 solid urea (1.39 tCO2e/t) and CN 2814 10 00 anhydrous ammonia (2.05 tCO2e/t) modelled under the 1% statutory fertiliser mark-up.</description>
     </item>
     <item>
-      <title>Thabit Labs Bilingual Arabic Edition (13 Pre-Rendered RTL Routes)</title>
+      <title>Thabit Labs Bilingual Arabic Edition (14 Pre-Rendered RTL Routes)</title>
       <link>https://thabitlabs.com/ar/</link>
       <guid isPermaLink="false">thabitlabs-arabic-portal-v10</guid>
       <pubDate>Fri, 04 Dec 2026 18:00:00 GMT</pubDate>
-      <description>Complete Modern Standard Arabic RTL edition of the Thabit Labs platform, interactive CBAM and grid charts, sector hubs, and documentation with reciprocal EN/AR hreflang links.</description>
+      <description>Complete Modern Standard Arabic RTL edition of the Thabit Labs platform, interactive CBAM and grid charts, sector hubs, architectural monograph, and brand design system with reciprocal EN/AR hreflang links.</description>
+    </item>
+    <item>
+      <title>Thabit Labs Brand Identity &amp; Design System (The Fixed Meridian)</title>
+      <link>https://thabitlabs.com/brand</link>
+      <guid isPermaLink="false">thabitlabs-brand-identity-v16</guid>
+      <pubDate>Fri, 04 Dec 2026 20:30:00 GMT</pubDate>
+      <description>Public interactive design system and media press kit featuring the Split-Meridian Monolith mark, downloadable press SVGs, Obsidian Void and Calibrated Brass tokens, and bilingual EN/AR typography specimens.</description>
     </item>
   </channel>
 </rss>
