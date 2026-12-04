@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="color-scheme" content="light dark">
+<script>try{var s=localStorage.getItem('color-scheme');if(s==='light'||s==='dark'){document.querySelector('meta[name="color-scheme"]').content=s;document.documentElement.setAttribute('data-theme',s);}else if(matchMedia('(prefers-color-scheme:dark)').matches){document.documentElement.setAttribute('data-theme','dark');}}catch(e){}</script>
 <title>Thabit Labs LLC | MENA Climate Finance Software, Carbon Data &amp; Edge API</title>
 <meta name="description" content="Audited MENA carbon data, EU CBAM CN-code liability software (260 codes, 61 Egypt defaults), reconciled EEHC grid emission factors, 149 EgyptERA regulations, and Cloudflare Edge REST APIs.">
 <link rel="canonical" href="https://thabitlabs.com/">
@@ -21,7 +23,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root {
-  color-scheme: light;
+  color-scheme: light dark;
   --bg: #F7F9F6;
   --paper: #FFFFFF;
   --ink: #0F251E;
@@ -35,6 +37,8 @@
   --code-ink: #E4EFE9;
   --grid-dot: rgba(15, 37, 30, 0.045);
 }
+:root:has(> head > meta[name="color-scheme"][content="light"]) { color-scheme: light; }
+:root:has(> head > meta[name="color-scheme"][content="dark"]) { color-scheme: dark; }
 html[data-theme="dark"] {
   color-scheme: dark;
   --bg: #091511;
@@ -50,6 +54,14 @@ html[data-theme="dark"] {
   --code-ink: #DDF0E6;
   --grid-dot: rgba(77, 182, 147, 0.07);
 }
+@media (prefers-color-scheme: dark) {
+  html:not([data-theme="light"]) {
+    --bg: #091511; --paper: #10221C; --ink: #EBF3EE; --muted: #9EB5AB;
+    --accent: #4DB693; --accent-soft: #163329; --seal: #E05A3F;
+    --line: #213D33; --soft: #0D1D17; --code-bg: #060E0B; --code-ink: #DDF0E6;
+    --grid-dot: rgba(77, 182, 147, 0.07);
+  }
+}
 * { box-sizing: border-box; margin: 0; padding: 0; }
 body {
   font-family: 'IBM Plex Sans', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -57,6 +69,7 @@ body {
   background-image: radial-gradient(var(--grid-dot) 1px, transparent 1px);
   background-size: 22px 22px;
   color: var(--ink);
+  accent-color: var(--accent);
   line-height: 1.6;
   -webkit-font-smoothing: antialiased;
 }
@@ -111,9 +124,11 @@ html[dir="rtl"] h1, html[dir="rtl"] h2 { font-family: 'IBM Plex Sans Arabic', sa
 section { padding: 48px 0; border-bottom: 1px solid var(--line); }
 h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 33px; font-weight: 700; margin-bottom: 8px; }
 .sec-sub { color: var(--muted); max-width: 760px; margin-bottom: 24px; font-size: 14.5px; }
-.tool-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
-.tab-btn { padding: 10px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
-.tab-btn.active { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.tool-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: nowrap; overflow-x: auto; scroll-snap-type: inline proximity; padding-bottom: 4px; }
+.tab-btn { position: relative; flex: none; scroll-snap-align: start; padding: 10px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer; white-space: nowrap; }
+.tab-btn.active, .tab-btn[aria-selected="true"] { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+.tab-btn.active::after, .tab-btn[aria-selected="true"]::after { content: ""; position: absolute; inset: auto 0 0; border-block-end: 3px solid var(--seal); }
+.tab-btn:focus-visible, .btn:focus-visible, .pill-btn:focus-visible { outline: 2px solid var(--seal); outline-offset: 2px; }
 .tool-panel { display: none; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 24px; }
 .tool-panel.active { display: block; }
 .calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; align-items: start; }
@@ -146,9 +161,9 @@ h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 33px; font-we
 .card ul { padding-inline-start: 18px; color: var(--muted); font-size: 13.5px; margin-bottom: 16px; }
 .card li { margin-bottom: 6px; }
 .tag { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; background: var(--accent-soft); color: var(--accent); padding: 3px 8px; border-radius: 3px; margin-bottom: 8px; }
-.reg-table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-.reg-table th, .reg-table td { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align: start; }
-.reg-table th { font-size: 11px; text-transform: uppercase; color: var(--muted); }
+.reg-table { width: 100%; border-collapse: separate; border-spacing: 0; font-size: 12.5px; }
+.reg-table th, .reg-table td { border-bottom: 1px solid var(--line); padding: 7px 8px; text-align: start; }
+.reg-table thead th { position: sticky; inset-block-start: 0; z-index: 1; background: var(--paper); font-size: 11px; text-transform: uppercase; color: var(--muted); }
 footer { background: #0B1B16; color: #D9E4DF; padding: 40px 0; font-size: 13px; }
 .foot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
 footer a { color: #FFFFFF; }
@@ -230,14 +245,14 @@ footer a { color: #FFFFFF; }
       <h2 class="no-print" data-i18n="wb_h2">Live Analytical Workbench</h2>
       <p class="sec-sub no-print" data-i18n="wb_sub">Explore 426 audited records in real time, visualise multi-year CBAM exposure and Egypt grid reconciliation curves, or export clean JSON and printable PDF audit sheets.</p>
 
-      <div class="tool-tabs" role="tablist">
-        <button class="tab-btn active" role="tab" aria-selected="true" onclick="openTool('cbam', this)" data-i18n="t1">1. EU CBAM CN-Code Engine (260)</button>
-        <button class="tab-btn" role="tab" aria-selected="false" onclick="openTool('solar', this)" data-i18n="t2">2. Industrial Solar + EEHC Grid Carbon</button>
-        <button class="tab-btn" role="tab" aria-selected="false" onclick="openTool('building', this)" data-i18n="t3">3. Green Building &amp; EgyptERA Lookup (149)</button>
+      <div class="tool-tabs" role="tablist" aria-label="Analytical Workbench Tools" onkeydown="handleTabKeys(event)">
+        <button id="tbtn-cbam" class="tab-btn active" type="button" role="tab" aria-selected="true" onclick="openTool('cbam', this)" data-i18n="t1">1. EU CBAM CN-Code Engine (260)</button>
+        <button id="tbtn-solar" class="tab-btn" type="button" role="tab" aria-selected="false" onclick="openTool('solar', this)" data-i18n="t2">2. Industrial Solar + EEHC Grid Carbon</button>
+        <button id="tbtn-building" class="tab-btn" type="button" role="tab" aria-selected="false" onclick="openTool('building', this)" data-i18n="t3">3. Green Building &amp; EgyptERA Index (149)</button>
       </div>
 
       <!-- TOOL 1: CBAM + LIVE 2026-2034 ESCALATION CHART -->
-      <div id="tool-cbam" class="tool-panel active">
+      <div id="tool-cbam" class="tool-panel active" role="tabpanel" aria-labelledby="tbtn-cbam">
         <div class="calc-grid">
           <div>
             <div class="field">
@@ -299,7 +314,7 @@ footer a { color: #FFFFFF; }
       </div>
 
       <!-- TOOL 2: SOLAR + RECONCILED EEHC GRID CHART -->
-      <div id="tool-solar" class="tool-panel">
+      <div id="tool-solar" class="tool-panel" role="tabpanel" aria-labelledby="tbtn-solar">
         <div class="calc-grid">
           <div>
             <div class="field">
@@ -340,7 +355,7 @@ footer a { color: #FFFFFF; }
       </div>
 
       <!-- TOOL 3: GREEN BUILDING GAUGE + 149 EGYPTERA DOCS -->
-      <div id="tool-building" class="tool-panel">
+      <div id="tool-building" class="tool-panel" role="tabpanel" aria-labelledby="tbtn-building">
         <div class="calc-grid">
           <div>
             <h3 style="font-size:16px;margin-bottom:10px;" data-i18n="bl_h3">EDGE-Aligned Efficiency Gate</h3>
@@ -369,9 +384,9 @@ footer a { color: #FFFFFF; }
               <label for="reg-q"><span data-i18n="rg_q">Search Arabic or English Title</span><span class="badge" id="reg-cnt">149</span></label>
               <input id="reg-q" type="text" placeholder="اتفاقية / تعريفة / صافي القياس / solar / tariff..." oninput="renderRegs()">
             </div>
-            <div class="list-box" style="max-height:310px;">
+            <div class="list-box" tabindex="0" role="region" aria-label="EgyptERA Regulation Register" style="max-height:310px;">
               <table class="reg-table">
-                <thead><tr><th>Primary Document Title</th><th>Source PDF</th></tr></thead>
+                <thead><tr><th>Primary Document Title</th><th>Status</th><th>PDF</th></tr></thead>
                 <tbody id="reg-tbody"></tbody>
               </table>
             </div>
@@ -570,19 +585,47 @@ const I18N = {
 };
 
 let LANG = localStorage.getItem('thabit_lang') || 'en';
-let THEME = localStorage.getItem('thabit_theme') || 'light';
+let THEME = localStorage.getItem('color-scheme') || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
 let CBAM_DATA = null, GRID_DATA = null, REGS_DATA = null, MANIFEST = null;
 let SELECTED_CBAM = null, ACTIVE_API = 'health';
 const PHASE_IN = { 2026: 0.025, 2027: 0.05, 2028: 0.1, 2029: 0.225, 2030: 0.485, 2034: 1.0 };
 
 function applyTheme() {
   document.documentElement.setAttribute('data-theme', THEME);
+  const meta = document.querySelector('meta[name="color-scheme"]');
+  if (meta) meta.content = localStorage.getItem('color-scheme') || 'light dark';
   document.getElementById('theme-toggle').textContent = THEME === 'dark' ? 'Light' : 'Dark';
 }
 function toggleTheme() {
-  THEME = THEME === 'dark' ? 'light' : 'dark';
-  try { localStorage.setItem('thabit_theme', THEME); } catch {}
+  const sysDark = matchMedia('(prefers-color-scheme: dark)').matches;
+  const target = THEME === 'dark' ? 'light' : 'dark';
+  THEME = target;
+  try {
+    if ((target === 'dark') === sysDark) localStorage.removeItem('color-scheme');
+    else localStorage.setItem('color-scheme', target);
+  } catch {}
   applyTheme();
+}
+window.addEventListener('storage', (e) => {
+  if (e.key === 'color-scheme') {
+    THEME = e.newValue || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    applyTheme();
+  }
+});
+function handleTabKeys(e) {
+  const tabs = Array.from(document.querySelectorAll('#workbench [role="tab"]'));
+  const idx = tabs.indexOf(document.activeElement);
+  if (idx < 0) return;
+  let next = idx;
+  if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+    const dir = document.documentElement.dir === 'rtl' ? -1 : 1;
+    next = (idx + (e.key === 'ArrowRight' ? dir : -dir) + tabs.length) % tabs.length;
+  } else if (e.key === 'Home') next = 0;
+  else if (e.key === 'End') next = tabs.length - 1;
+  else return;
+  e.preventDefault();
+  tabs[next].focus();
+  tabs[next].click();
 }
 function applyLang() {
   document.documentElement.lang = LANG;
@@ -772,7 +815,11 @@ function renderRegs() {
   const q = (document.getElementById('reg-q').value || '').trim().toLowerCase();
   const docs = REGS_DATA.documents.filter((d) => !q || (d.title_ar || '').toLowerCase().includes(q) || (d.title_en || '').toLowerCase().includes(q) || (d.id || '').toLowerCase().includes(q));
   document.getElementById('reg-cnt').textContent = docs.length + ' / ' + REGS_DATA.count;
-  document.getElementById('reg-tbody').innerHTML = docs.slice(0, 40).map((d) => `<tr><td>${d.title_ar || d.title_en || d.id}</td><td><a href="${d.source_url}" target="_blank" rel="noopener">PDF</a></td></tr>`).join('') || '<tr><td colspan="2">No matching documents.</td></tr>';
+  document.getElementById('reg-tbody').innerHTML = docs.slice(0, 40).map((d) => {
+    const isVer = (d.verification || '').toLowerCase() !== 'catalogue only' && (d.verification || '').trim() !== '';
+    const vBadge = isVer ? '<span class="badge">Verified</span>' : '<span class="badge">Indexed</span>';
+    return `<tr><td>${d.title_ar || d.title_en || d.id}</td><td>${vBadge}</td><td><a href="${d.source_url}" target="_blank" rel="noopener">PDF</a></td></tr>`;
+  }).join('') || '<tr><td colspan="3">No matching documents.</td></tr>';
 }
 
 const API_SPECS = {
