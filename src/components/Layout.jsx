@@ -1,0 +1,752 @@
+import React, { useEffect, useMemo, useRef, useState } from 'react';
+import {
+  Database,
+  ExternalLink,
+  FileText,
+  Globe,
+  Menu,
+  Moon,
+  Search,
+  ShieldCheck,
+  Sun,
+  X,
+  Zap,
+} from 'lucide-react';
+import { ROUTES, useApp } from '../context/AppContext.jsx';
+
+export { ROUTES };
+
+const COPY = {
+  en: {
+    skip: 'Skip to main content',
+    brand: 'Thabit Labs',
+    navLabel: 'Primary navigation',
+    nav: [
+      { key: 'home', label: 'Platform', href: ROUTES.home },
+      { key: 'datasets', label: 'Datasets', href: ROUTES.datasets },
+      { key: 'docs', label: 'API Docs', href: ROUTES.docs },
+      { key: 'about', label: 'About', href: ROUTES.about },
+      { key: 'contact', label: 'Contact', href: ROUTES.contact },
+    ],
+    searchBtn: 'Search',
+    searchAria: 'Open command palette (Ctrl+K)',
+    themeToLight: 'Switch to light theme',
+    themeToDark: 'Switch to dark theme',
+    langToggle: 'العربية',
+    langAria: 'Switch language to Arabic',
+    menuAria: 'Toggle navigation menu',
+    cmdkPlaceholder: 'Search 426 records: CN codes, grid factors, EgyptERA circulars...',
+    cmdkLoading: 'Loading 426 primary-source records...',
+    cmdkEmpty: 'No matching records found.',
+    cmdkError: 'Unable to load search index. Try again shortly.',
+    cmdkCount: (shown, total) => `${shown} shown of ${total} indexed records`,
+    cmdkHint: 'Enter to open, Esc to close',
+    cmdkGroups: {
+      cbam: 'CBAM CN Code',
+      grid: 'Grid Factor',
+      reg: 'EgyptERA',
+    },
+    cookieTitle: 'Cookie Preferences',
+    cookieDesc:
+      'Thabit Labs defaults to essential storage only. No third-party advertising trackers run on this platform.',
+    cookieEssentialTitle: 'Essential storage',
+    cookieEssentialDesc:
+      'Stores your theme, language, and consent choice locally in your browser. Always active.',
+    cookieAnalyticsTitle: 'Aggregate performance analytics',
+    cookieAnalyticsDesc:
+      'Optional cookieless page performance measurements to improve API documentation and datasets.',
+    cookieEssentialOnly: 'Essential Only',
+    cookieSave: 'Save Preferences',
+    cookieBarText:
+      'We use essential local storage for theme and language preferences. Optional analytics are off by default.',
+    cookieManage: 'Cookie Settings',
+    footerTagline:
+      'Primary-source MENA climate finance datasets, CBAM CN-code engines, and Cloudflare Edge REST APIs.',
+    footerOfficeHeading: 'Registered Office',
+    footerPlatformHeading: 'Platform',
+    footerLegalHeading: 'Legal and Trust',
+    footerConnectHeading: 'Resources',
+    footerPrivacy: 'Privacy Policy',
+    footerTerms: 'Terms of Service',
+    footerRefund: 'Refund Policy',
+    footerLlms: 'llms.txt',
+    footerApi: 'API Manifest',
+    footerNote: 'Thabit Labs LLC, registered in New Mexico, USA. Open datasets published under CC BY 4.0.',
+  },
+  ar: {
+    skip: 'الانتقال إلى المحتوى الرئيسي',
+    brand: 'ثابت لابز',
+    navLabel: 'التنقل الرئيسي',
+    nav: [
+      { key: 'home', label: 'المنصة', href: ROUTES.home },
+      { key: 'datasets', label: 'البيانات', href: ROUTES.datasets },
+      { key: 'docs', label: 'توثيق الواجهة', href: ROUTES.docs },
+      { key: 'about', label: 'عن الشركة', href: ROUTES.about },
+      { key: 'contact', label: 'تواصل معنا', href: ROUTES.contact },
+    ],
+    searchBtn: 'بحث',
+    searchAria: 'فتح لوحة البحث السريع',
+    themeToLight: 'التبديل إلى الوضع الفاتح',
+    themeToDark: 'التبديل إلى الوضع الداكن',
+    langToggle: 'English',
+    langAria: 'التبديل إلى اللغة الإنجليزية',
+    menuAria: 'فتح قائمة التنقل',
+    cmdkPlaceholder: 'ابحث في 426 سجلاً: أكواد CBAM، معاملات الشبكة، الكتب الدورية...',
+    cmdkLoading: 'جارٍ تحميل 426 سجلاً من المصادر الأولية...',
+    cmdkEmpty: 'لا توجد نتائج مطابقة.',
+    cmdkError: 'تعذر تحميل فهرس البحث حالياً.',
+    cmdkCount: (shown, total) => `عرض ${shown} من أصل ${total} سجلاً مفهرساً`,
+    cmdkHint: 'Enter للفتح، Esc للإغلاق',
+    cmdkGroups: {
+      cbam: 'كود CBAM',
+      grid: 'معامل الشبكة',
+      reg: 'جهاز تنظيم الكهرباء',
+    },
+    cookieTitle: 'تفضيلات ملفات الارتباط',
+    cookieDesc:
+      'تعتمد منصة ثابت لابز التخزين الأساسي فقط بشكل افتراضي، دون أي أدوات تتبع إعلانية.',
+    cookieEssentialTitle: 'التخزين الأساسي',
+    cookieEssentialDesc:
+      'يحفظ اختيار المظهر واللغة وتفضيل الموافقة محلياً في المتصفح. مفعّل دائماً.',
+    cookieAnalyticsTitle: 'قياسات الأداء المجمعة',
+    cookieAnalyticsDesc:
+      'قياسات اختيارية لأداء الصفحات لتحسين توثيق الواجهة البرمجية ومجموعات البيانات.',
+    cookieEssentialOnly: 'الأساسي فقط',
+    cookieSave: 'حفظ التفضيلات',
+    cookieBarText:
+      'نستخدم التخزين المحلي الأساسي لحفظ اللغة والمظهر. التحليلات الاختيارية متوقفة افتراضياً.',
+    cookieManage: 'إعدادات ملفات الارتباط',
+    footerTagline:
+      'بيانات تمويل مناخي من المصادر الأولية لمنطقة الشرق الأوسط وشمال أفريقيا وواجهات برمجية سريعة.',
+    footerOfficeHeading: 'المقر المسجل',
+    footerPlatformHeading: 'المنصة',
+    footerLegalHeading: 'السياسات والثقة',
+    footerConnectHeading: 'الموارد',
+    footerPrivacy: 'سياسة الخصوصية',
+    footerTerms: 'شروط الاستخدام',
+    footerRefund: 'سياسة الاسترداد',
+    footerLlms: 'llms.txt',
+    footerApi: 'بيان البيانات',
+    footerNote: 'شركة ثابت لابز المسجلة في نيو مكسيكو، الولايات المتحدة. البيانات المفتوحة برخصة CC BY 4.0.',
+  },
+};
+
+export function ThabitMark({ className = 'tl-mark' }) {
+  return (
+    <svg
+      className={className}
+      viewBox="0 0 64 64"
+      width="28"
+      height="28"
+      aria-hidden="true"
+      focusable="false"
+    >
+      <rect
+        x="2"
+        y="2"
+        width="60"
+        height="60"
+        rx="12"
+        fill="var(--surface)"
+        stroke="var(--amber-border)"
+        strokeWidth="2"
+      />
+      <polygon
+        points="32,12 50,32 32,52 14,32"
+        fill="none"
+        stroke="var(--amber)"
+        strokeWidth="2.6"
+      />
+      <polygon points="32,21 41,32 32,43 23,32" fill="var(--amber)" />
+      <circle cx="32" cy="32" r="3.5" fill="var(--bg)" />
+    </svg>
+  );
+}
+
+let cachedIndexPromise = null;
+
+function loadSearchIndex() {
+  if (cachedIndexPromise) return cachedIndexPromise;
+  cachedIndexPromise = Promise.all([
+    fetch('/data/cbam_egypt_2026.json').then((r) => r.json()),
+    fetch('/data/egypt_grid_factors.json').then((r) => r.json()),
+    fetch('/data/egypt_electricity_regulations.json').then((r) => r.json()),
+  ])
+    .then(([cbam, grid, regs]) => {
+      const items = [];
+
+      if (cbam && Array.isArray(cbam.codes)) {
+        for (const row of cbam.codes) {
+          items.push({
+            id: `cbam-${row.code_digits || row.cn_code}`,
+            kind: 'cbam',
+            title: `${row.cn_code}: ${row.category || row.sector}`,
+            subtitle: `${row.sector} | Total ${row.total} tCO2e/t (${row.table_used})`,
+            searchText: `${row.cn_code} ${row.code_digits} ${row.sector} ${row.category} ${row.description} ${row.table_used}`.toLowerCase(),
+            href: `${ROUTES.datasets}?tab=cbam&q=${encodeURIComponent(row.cn_code)}`,
+            external: false,
+          });
+        }
+      }
+
+      if (grid && Array.isArray(grid.series)) {
+        for (const s of grid.series) {
+          items.push({
+            id: `grid-${s.series_id}`,
+            kind: 'grid',
+            title: `${s.series_id} (${s.period})`,
+            subtitle: `${s.g_per_kwh} gCO2/kWh | ${s.source}`,
+            searchText: `${s.series_id} ${s.source} ${s.period} ${s.metric_type} ${s.notes} ${s.g_per_kwh}`.toLowerCase(),
+            href: `${ROUTES.datasets}?tab=grid&q=${encodeURIComponent(s.series_id)}`,
+            external: false,
+          });
+        }
+      }
+
+      if (regs && Array.isArray(regs.documents)) {
+        for (const doc of regs.documents) {
+          const title = doc.title_en || doc.title_ar || doc.id;
+          const subtitle = [
+            doc.year || '',
+            doc.doc_type || 'EgyptERA',
+            doc.topic_tags ? doc.topic_tags.split(';').slice(0, 3).join(', ') : '',
+          ]
+            .filter(Boolean)
+            .join(' | ');
+          items.push({
+            id: `reg-${doc.id}`,
+            kind: 'reg',
+            title,
+            subtitle: subtitle || doc.title_ar || '',
+            searchText: `${doc.id} ${doc.title_en || ''} ${doc.title_ar || ''} ${doc.year || ''} ${doc.number || ''} ${doc.topic_tags || ''}`.toLowerCase(),
+            href: doc.source_url || `${ROUTES.datasets}?tab=regulations&q=${encodeURIComponent(doc.id)}`,
+            external: Boolean(doc.source_url),
+          });
+        }
+      }
+
+      return items;
+    })
+    .catch((err) => {
+      cachedIndexPromise = null;
+      throw err;
+    });
+
+  return cachedIndexPromise;
+}
+
+function CommandPalette() {
+  const { cmdkOpen, closeCmdk, lang } = useApp();
+  const t = COPY[lang] || COPY.en;
+  const inputRef = useRef(null);
+  const [query, setQuery] = useState('');
+  const [records, setRecords] = useState([]);
+  const [status, setStatus] = useState('idle');
+  const [activeIndex, setActiveIndex] = useState(0);
+
+  useEffect(() => {
+    if (!cmdkOpen) return;
+    setQuery('');
+    setActiveIndex(0);
+    if (inputRef.current) {
+      inputRef.current.focus();
+    }
+    if (status === 'idle') {
+      setStatus('loading');
+      loadSearchIndex()
+        .then((items) => {
+          setRecords(items);
+          setStatus('ready');
+        })
+        .catch(() => {
+          setStatus('error');
+        });
+    }
+  }, [cmdkOpen, status]);
+
+  const filtered = useMemo(() => {
+    if (!records.length) return [];
+    const q = query.trim().toLowerCase();
+    if (!q) return records.slice(0, 24);
+    const terms = q.split(/\s+/).filter(Boolean);
+    const out = [];
+    for (let i = 0; i < records.length; i += 1) {
+      const hay = records[i].searchText;
+      let match = true;
+      for (let j = 0; j < terms.length; j += 1) {
+        if (!hay.includes(terms[j])) {
+          match = false;
+          break;
+        }
+      }
+      if (match) {
+        out.push(records[i]);
+        if (out.length >= 40) break;
+      }
+    }
+    return out;
+  }, [records, query]);
+
+  useEffect(() => {
+    setActiveIndex(0);
+  }, [query]);
+
+  if (!cmdkOpen) return null;
+
+  function handleKeyDown(e) {
+    if (e.key === 'ArrowDown') {
+      e.preventDefault();
+      setActiveIndex((prev) => (filtered.length ? (prev + 1) % filtered.length : 0));
+    } else if (e.key === 'ArrowUp') {
+      e.preventDefault();
+      setActiveIndex((prev) =>
+        filtered.length ? (prev - 1 + filtered.length) % filtered.length : 0
+      );
+    } else if (e.key === 'Enter' && filtered[activeIndex]) {
+      const item = filtered[activeIndex];
+      closeCmdk();
+      if (item.external) {
+        window.open(item.href, '_blank', 'noopener,noreferrer');
+      } else {
+        window.location.assign(item.href);
+      }
+    }
+  }
+
+  return (
+    <div
+      className="tl-modal-backdrop"
+      role="dialog"
+      aria-modal="true"
+      aria-label={t.searchBtn}
+      onClick={(e) => {
+        if (e.target === e.currentTarget) closeCmdk();
+      }}
+    >
+      <div className="tl-modal" onKeyDown={handleKeyDown}>
+        <div className="tl-cmdk-search">
+          <Search size={18} aria-hidden="true" />
+          <input
+            ref={inputRef}
+            type="search"
+            className="tl-cmdk-input"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder={t.cmdkPlaceholder}
+            aria-label={t.cmdkPlaceholder}
+          />
+          <button
+            type="button"
+            className="tl-icon-btn"
+            onClick={closeCmdk}
+            aria-label="Close"
+          >
+            <X size={16} aria-hidden="true" />
+          </button>
+        </div>
+
+        <ul className="tl-cmdk-list" role="listbox">
+          {status === 'loading' && (
+            <li className="tl-cmdk-item">
+              <span className="tl-cmdk-sub">{t.cmdkLoading}</span>
+            </li>
+          )}
+          {status === 'error' && (
+            <li className="tl-cmdk-item">
+              <span className="tl-cmdk-sub">{t.cmdkError}</span>
+            </li>
+          )}
+          {status === 'ready' && filtered.length === 0 && (
+            <li className="tl-cmdk-item">
+              <span className="tl-cmdk-sub">{t.cmdkEmpty}</span>
+            </li>
+          )}
+          {status === 'ready' &&
+            filtered.map((item, idx) => {
+              const Icon =
+                item.kind === 'cbam'
+                  ? Database
+                  : item.kind === 'grid'
+                  ? Zap
+                  : FileText;
+              return (
+                <li key={item.id} role="option" aria-selected={idx === activeIndex}>
+                  <a
+                    href={item.href}
+                    target={item.external ? '_blank' : undefined}
+                    rel={item.external ? 'noopener noreferrer' : undefined}
+                    className="tl-cmdk-item"
+                    data-active={idx === activeIndex ? 'true' : 'false'}
+                    onMouseEnter={() => setActiveIndex(idx)}
+                    onClick={() => closeCmdk()}
+                  >
+                    <div style={{ minWidth: 0 }}>
+                      <div className="tl-cmdk-title">
+                        <bdi>{item.title}</bdi>
+                      </div>
+                      <div className="tl-cmdk-sub">
+                        <bdi>{item.subtitle}</bdi>
+                      </div>
+                    </div>
+                    <span className="tl-pill" style={{ flexShrink: 0 }}>
+                      <Icon size={13} aria-hidden="true" />
+                      <span>{t.cmdkGroups[item.kind]}</span>
+                      {item.external && <ExternalLink size={12} aria-hidden="true" />}
+                    </span>
+                  </a>
+                </li>
+              );
+            })}
+        </ul>
+
+        <div className="tl-cmdk-meta tabular">
+          <span>
+            {status === 'ready'
+              ? t.cmdkCount(filtered.length, records.length)
+              : t.cmdkLoading}
+          </span>
+          <span>{t.cmdkHint}</span>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function CookieManager() {
+  const {
+    lang,
+    consent,
+    saveConsent,
+    hydrated,
+    cookiesOpen,
+    openCookies,
+    closeCookies,
+  } = useApp();
+  const t = COPY[lang] || COPY.en;
+  const [analytics, setAnalytics] = useState(Boolean(consent.analytics));
+
+  useEffect(() => {
+    setAnalytics(Boolean(consent.analytics));
+  }, [consent.analytics, cookiesOpen]);
+
+  const showBanner = hydrated && !consent.saved && !cookiesOpen;
+
+  return (
+    <>
+      {showBanner && (
+        <aside className="tl-cookie-bar" aria-label={t.cookieTitle}>
+          <p style={{ margin: 0, fontSize: '0.875rem', flex: '1 1 280px' }}>
+            {t.cookieBarText}
+          </p>
+          <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
+            <button
+              type="button"
+              className="tl-btn tl-btn-ghost"
+              onClick={openCookies}
+            >
+              {t.cookieManage}
+            </button>
+            <button
+              type="button"
+              className="tl-btn tl-btn-primary"
+              onClick={() => saveConsent({ analytics: false })}
+            >
+              {t.cookieEssentialOnly}
+            </button>
+          </div>
+        </aside>
+      )}
+
+      {cookiesOpen && (
+        <div
+          className="tl-modal-backdrop"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="tl-cookie-heading"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) closeCookies();
+          }}
+        >
+          <div className="tl-modal">
+            <div className="tl-modal-header">
+              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+                <ShieldCheck size={18} aria-hidden="true" />
+                <h3 id="tl-cookie-heading">{t.cookieTitle}</h3>
+              </div>
+              <button
+                type="button"
+                className="tl-icon-btn"
+                onClick={closeCookies}
+                aria-label="Close"
+              >
+                <X size={16} aria-hidden="true" />
+              </button>
+            </div>
+
+            <div className="tl-modal-body">
+              <p style={{ fontSize: '0.9375rem' }}>{t.cookieDesc}</p>
+
+              <div className="tl-cookie-row">
+                <div>
+                  <h4>{t.cookieEssentialTitle}</h4>
+                  <p style={{ margin: 'var(--space-1) 0 0', fontSize: '0.875rem' }}>
+                    {t.cookieEssentialDesc}
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked
+                  disabled
+                  aria-label={t.cookieEssentialTitle}
+                />
+              </div>
+
+              <div className="tl-cookie-row">
+                <div>
+                  <h4>{t.cookieAnalyticsTitle}</h4>
+                  <p style={{ margin: 'var(--space-1) 0 0', fontSize: '0.875rem' }}>
+                    {t.cookieAnalyticsDesc}
+                  </p>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={analytics}
+                  onChange={(e) => setAnalytics(e.target.checked)}
+                  aria-label={t.cookieAnalyticsTitle}
+                />
+              </div>
+            </div>
+
+            <div className="tl-modal-footer">
+              <button
+                type="button"
+                className="tl-btn tl-btn-secondary"
+                onClick={() => saveConsent({ analytics: false })}
+              >
+                {t.cookieEssentialOnly}
+              </button>
+              <button
+                type="button"
+                className="tl-btn tl-btn-primary"
+                onClick={() => saveConsent({ analytics })}
+              >
+                {t.cookieSave}
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
+  );
+}
+
+export function Layout({ children, currentPath = '/' }) {
+  const { lang, theme, toggleTheme, toggleLang, openCmdk, openCookies } = useApp();
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const t = COPY[lang] || COPY.en;
+
+  function isCurrent(href) {
+    if (href === '/') {
+      return currentPath === '/' || currentPath === '/index.html';
+    }
+    return currentPath === href || currentPath === `${href}.html`;
+  }
+
+  return (
+    <div className="tl-shell">
+      <a href="#main-content" className="tl-skip-link">
+        {t.skip}
+      </a>
+
+      <header className="tl-header">
+        <div className="tl-container tl-header-inner">
+          <a href={ROUTES.home} className="tl-brand">
+            <ThabitMark />
+            <span>{t.brand}</span>
+          </a>
+
+          <nav className="tl-nav" aria-label={t.navLabel}>
+            {t.nav.map((item) => (
+              <a
+                key={item.key}
+                href={item.href}
+                className="tl-nav-link"
+                aria-current={isCurrent(item.href) ? 'page' : undefined}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <div className="tl-header-actions">
+            <button
+              type="button"
+              className="tl-icon-btn"
+              onClick={openCmdk}
+              aria-label={t.searchAria}
+            >
+              <Search size={15} aria-hidden="true" />
+              <span className="tl-cmdk-label">{t.searchBtn}</span>
+              <kbd className="tl-kbd">Ctrl K</kbd>
+            </button>
+
+            <button
+              type="button"
+              className="tl-icon-btn"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? t.themeToLight : t.themeToDark}
+            >
+              {theme === 'dark' ? (
+                <Sun size={16} aria-hidden="true" />
+              ) : (
+                <Moon size={16} aria-hidden="true" />
+              )}
+            </button>
+
+            <button
+              type="button"
+              className="tl-icon-btn"
+              onClick={toggleLang}
+              aria-label={t.langAria}
+            >
+              <Globe size={15} aria-hidden="true" />
+              <span>{t.langToggle}</span>
+            </button>
+
+            <button
+              type="button"
+              className="tl-icon-btn tl-mobile-toggle"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-expanded={mobileOpen}
+              aria-label={t.menuAria}
+            >
+              {mobileOpen ? (
+                <X size={18} aria-hidden="true" />
+              ) : (
+                <Menu size={18} aria-hidden="true" />
+              )}
+            </button>
+          </div>
+        </div>
+
+        {mobileOpen && (
+          <div className="tl-mobile-drawer">
+            <nav className="tl-container tl-mobile-nav" aria-label={t.navLabel}>
+              {t.nav.map((item) => (
+                <a
+                  key={item.key}
+                  href={item.href}
+                  className="tl-nav-link"
+                  aria-current={isCurrent(item.href) ? 'page' : undefined}
+                  onClick={() => setMobileOpen(false)}
+                >
+                  {item.label}
+                </a>
+              ))}
+            </nav>
+          </div>
+        )}
+      </header>
+
+      <main id="main-content" className="tl-main">
+        {children}
+      </main>
+
+      <footer className="tl-footer">
+        <div className="tl-container">
+          <div className="tl-footer-grid">
+            <div>
+              <a href={ROUTES.home} className="tl-brand">
+                <ThabitMark />
+                <span>{t.brand}</span>
+              </a>
+              <p style={{ marginBlockStart: 'var(--space-3)', fontSize: '0.875rem', maxWidth: '38ch' }}>
+                {t.footerTagline}
+              </p>
+              <h4 className="tl-footer-heading" style={{ marginBlockStart: 'var(--space-4)' }}>
+                {t.footerOfficeHeading}
+              </h4>
+              <address className="tl-footer-address">
+                <bdi dir="ltr">
+                  1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
+                </bdi>
+              </address>
+            </div>
+
+            <div>
+              <h4 className="tl-footer-heading">{t.footerPlatformHeading}</h4>
+              <ul className="tl-footer-list">
+                {t.nav.map((item) => (
+                  <li key={item.key}>
+                    <a href={item.href} className="tl-footer-link">
+                      {item.label}
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="tl-footer-heading">{t.footerLegalHeading}</h4>
+              <ul className="tl-footer-list">
+                <li>
+                  <a href={ROUTES.privacy} className="tl-footer-link">
+                    {t.footerPrivacy}
+                  </a>
+                </li>
+                <li>
+                  <a href={ROUTES.terms} className="tl-footer-link">
+                    {t.footerTerms}
+                  </a>
+                </li>
+                <li>
+                  <a href={ROUTES.refund} className="tl-footer-link">
+                    {t.footerRefund}
+                  </a>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    className="tl-footer-link"
+                    onClick={openCookies}
+                  >
+                    {t.cookieManage}
+                  </button>
+                </li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 className="tl-footer-heading">{t.footerConnectHeading}</h4>
+              <ul className="tl-footer-list">
+                <li>
+                  <a href="/llms.txt" className="tl-footer-link">
+                    {t.footerLlms}
+                  </a>
+                </li>
+                <li>
+                  <a href="/data/manifest.json" className="tl-footer-link">
+                    {t.footerApi}
+                  </a>
+                </li>
+                <li>
+                  <a href="mailto:contact@thabitlabs.com" className="tl-footer-link">
+                    <bdi dir="ltr">contact@thabitlabs.com</bdi>
+                  </a>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div className="tl-footer-bottom">
+            <span>{t.footerNote}</span>
+            <span className="mono">thabitlabs.com</span>
+          </div>
+        </div>
+      </footer>
+
+      <CommandPalette />
+      <CookieManager />
+    </div>
+  );
+}

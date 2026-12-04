@@ -1,0 +1,104 @@
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { dirname, resolve } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+
+const __dirname = dirname(fileURLToPath(import.meta.url));
+const rootDir = resolve(__dirname, '..');
+const publicDir = resolve(rootDir, 'public');
+const ssrEntryUrl = pathToFileURL(resolve(rootDir, '.ssr-dist/entry-server.js')).href;
+
+const manifestPath = resolve(publicDir, '.vite/manifest.json');
+const manifest = JSON.parse(readFileSync(manifestPath, 'utf8'));
+const entryChunk = manifest['index.html'] || Object.values(manifest).find((m) => m.isEntry);
+
+if (!entryChunk) {
+  throw new Error('Could not locate Vite client entry in public/.vite/manifest.json');
+}
+
+const HALLMARK_STAMP =
+  '/* Hallmark v2.0.0 | theme: obsidian-solar (custom) | genre: modern-minimal | signature: inline hairline carbon terrain */\n';
+
+for (const cssRel of entryChunk.css || []) {
+  const cssAbs = resolve(publicDir, cssRel);
+  const rawCss = readFileSync(cssAbs, 'utf8');
+  if (!rawCss.startsWith('/* Hallmark ')) {
+    writeFileSync(cssAbs, HALLMARK_STAMP + rawCss, 'utf8');
+  }
+}
+
+const jsTag = `<script type="module" src="/${entryChunk.file}"></script>`;
+const cssTags = (entryChunk.css || [])
+  .map((href) => `<link rel="stylesheet" href="/${href}">`)
+  .join('\n  ');
+const CRITICAL_CSS =
+  '<style>/* Hallmark v2.0.0 | theme: obsidian-solar | genre: modern-minimal */\nhtml,body{overflow-x:clip}:focus-visible{outline:2px solid var(--amber);outline-offset:2px}button:active,a:active{transform:translateY(1px)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}</style>';
+
+const { render, SEO_ROUTES, SITE_URL } = await import(ssrEntryUrl);
+
+function escapeAttr(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/"/g, '&quot;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;');
+}
+
+const FOUC_SCRIPT = `<script>(function(){try{var t=localStorage.getItem('thabit_v9_theme')||localStorage.getItem('thabit_v5_scheme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute('content',t);}var l=localStorage.getItem('thabit_v9_lang');if(l==='ar'||l==='en'){document.documentElement.setAttribute('lang',l);document.documentElement.setAttribute('dir',l==='ar'?'rtl':'ltr');}}catch(e){}})();</script>`;
+
+for (const route of SEO_ROUTES) {
+  const appHtml = render(route.path);
+  const canonical = `${SITE_URL}${route.path}`;
+  const ldJson = JSON.stringify(route.jsonLd()).replace(/</g, '\\u003c');
+
+  const html = `<!DOCTYPE html>
+<html lang="en" dir="ltr" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark light">
+  ${FOUC_SCRIPT}
+  <title>${escapeHtml(route.title)}</title>
+  <meta name="description" content="${escapeAttr(route.description)}">
+  <link rel="canonical" href="${escapeAttr(canonical)}">
+  <link rel="alternate" hreflang="en" href="${escapeAttr(canonical)}">
+  <link rel="alternate" hreflang="ar" href="${escapeAttr(canonical)}">
+  <link rel="alternate" hreflang="x-default" href="${escapeAttr(canonical)}">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Thabit Labs">
+  <meta property="og:title" content="${escapeAttr(route.title)}">
+  <meta property="og:description" content="${escapeAttr(route.description)}">
+  <meta property="og:url" content="${escapeAttr(canonical)}">
+  <meta property="og:image" content="${SITE_URL}/og-card.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="${escapeAttr(route.title)}">
+  <meta name="twitter:description" content="${escapeAttr(route.description)}">
+  <meta name="twitter:image" content="${SITE_URL}/og-card.png">
+  <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  ${cssTags}
+  ${CRITICAL_CSS}
+  <script type="application/ld+json">${ldJson}</script>
+</head>
+<body>
+  <div id="root">${appHtml}</div>
+  ${jsTag}
+</body>
+</html>
+`;
+
+  const outPath = resolve(publicDir, route.outFile);
+  mkdirSync(dirname(outPath), { recursive: true });
+  writeFileSync(outPath, html, 'utf8');
+  console.log(`[prerender] ${route.path} -> public/${route.outFile} (${html.length} B)`);
+}
+
+console.log(`[prerender] Successfully generated ${SEO_ROUTES.length} static HTML routes.`);

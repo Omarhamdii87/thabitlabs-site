@@ -2,12 +2,16 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://thabitlabs.com/</loc></url>
   <url><loc>https://thabitlabs.com/about.html</loc></url>
-  <url><loc>https://thabitlabs.com/figure.html</loc></url>
   <url><loc>https://thabitlabs.com/docs.html</loc></url>
   <url><loc>https://thabitlabs.com/datasets.html</loc></url>
   <url><loc>https://thabitlabs.com/contact.html</loc></url>
   <url><loc>https://thabitlabs.com/terms.html</loc></url>
   <url><loc>https://thabitlabs.com/privacy.html</loc></url>
   <url><loc>https://thabitlabs.com/refund.html</loc></url>
+  <url><loc>https://thabitlabs.com/cbam-egypt-steel/</loc></url>
+  <url><loc>https://thabitlabs.com/cbam-egypt-cement/</loc></url>
+  <url><loc>https://thabitlabs.com/cbam-egypt-aluminium/</loc></url>
+  <url><loc>https://thabitlabs.com/cbam-egypt-fertilisers/</loc></url>
+  <url><loc>https://thabitlabs.com/egypt-grid-emission-factor/</loc></url>
   <url><loc>https://thabitlabs.com/llms.txt</loc></url>
 </urlset>

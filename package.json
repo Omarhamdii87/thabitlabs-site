@@ -5,7 +5,21 @@
   "type": "module",
   "description": "Thabit Labs LLC bilingual climate-finance software platform and Cloudflare Pages Functions REST API",
   "scripts": {
+    "dev": "vite",
+    "build": "vite build && vite build --ssr src/entry-server.jsx --outDir .ssr-dist && node scripts/prerender.mjs",
     "build:data": "python scripts/compile_datasets.py",
     "test": "node --test tests/api.test.mjs"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "^0.7.18",
+    "@astryxdesign/theme-neutral": "^0.7.18",
+    "@stylexjs/stylex": "^0.19.2",
+    "lucide-react": "^1.87.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.1"
   }
 }

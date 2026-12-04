@@ -5,17 +5,24 @@
 ## Corporate Identity
 - Legal Entity: Thabit Labs LLC (New Mexico Limited Liability Company, USA)
 - Registered Office: 1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
-- Operational Footprint: MENA & Global Digital Operations (Remote / Digital-First)
+- Operational Footprint: MENA & Global Climate-Finance Infrastructure (Remote / Digital-First)
 - Website: https://thabitlabs.com/
 - Contact: contact@thabitlabs.com | Billing: billing@thabitlabs.com | Legal: legal@thabitlabs.com
 
 ## Core Pages
-- [Platform & Quant Workbench](https://thabitlabs.com/): Interactive EU CBAM calculator, Egypt grid factor reconciler, industrial solar cashflow model, and IFC EDGE simulator.
+- [Platform & Quant Workbench](https://thabitlabs.com/): Interactive EU CBAM calculator, Egypt grid factor reconciler, EgyptERA regulatory register, and inline isometric carbon terrain visualisation.
 - [About & Brand Film](https://thabitlabs.com/about.html): 60-second interactive brand film and corporate identity.
-- [Edge REST API Documentation](https://thabitlabs.com/docs.html): Live Edge Request Builder, authentication, error codes, and cURL / Python / JavaScript / Excel PowerQuery (M) snippets.
-- [Data Catalogue & Provenance](https://thabitlabs.com/datasets.html): Live SHA-256 checksums, JSON and CSV downloads, and BibTeX / APA 7th citation generator.
+- [Edge REST API Documentation](https://thabitlabs.com/docs.html): Interactive Live Edge Request Builder, authentication, error codes, and cURL / Python / JavaScript snippets.
+- [Data Catalogue & Provenance](https://thabitlabs.com/datasets.html): Live SHA-256 checksums, JSON and CSV downloads, CC BY 4.0 datasets, and inline grid factor stack figure.
 - [Contact & Commercial Licensing](https://thabitlabs.com/contact.html): Pro Data & API licences, enterprise redistribution, and custom analytical packages.
 - [Legal](https://thabitlabs.com/terms.html): Terms of Service, [Privacy Policy](https://thabitlabs.com/privacy.html), and [Refund Policy](https://thabitlabs.com/refund.html).
+
+## Programmatic Sector & Benchmark Pages
+- [EU CBAM Egypt Steel Defaults](https://thabitlabs.com/cbam-egypt-steel/): 200 Iron and steel CN codes (including CN 7214 rebar, CN 7208 hot-rolled flat, and CN 7213 wire rod), 2026-2034 EU ETS liability calculator, and primary-source default tables.
+- [EU CBAM Egypt Cement Defaults](https://thabitlabs.com/cbam-egypt-cement/): 8 Cement CN codes (6 Egypt-specific defaults including CN 2523 clinker and Portland cement), phase-in mark-up schedules, and live cost estimator.
+- [EU CBAM Egypt Aluminium Defaults](https://thabitlabs.com/cbam-egypt-aluminium/): 24 Egypt-specific Aluminium CN codes (CN 7601 unwrought, CN 7604 bars and profiles, CN 7606 plates and sheets) with 2026-2034 liability modelling.
+- [EU CBAM Egypt Fertilisers Defaults](https://thabitlabs.com/cbam-egypt-fertilisers/): 27 Egypt-specific Fertiliser CN codes (CN 3102 urea and ammonium nitrate, CN 2814 anhydrous ammonia) with 1% fertiliser mark-up schedule.
+- [Egypt Grid Emission Factor Reconciled Series](https://thabitlabs.com/egypt-grid-emission-factor/): 17 reconciled electricity grid emission factor series comparing EEHC 2024/25 official baseline (380.86 gCO2/kWh), 56-plant thermal Scope 1 sum, UNFCCC IFI Harmonized Grid v2.0, and Ember / OWID lifecycle figures.
 
 ## Edge REST API v1.0 (OpenAPI 3.1)
 - OpenAPI 3.1 Specification: https://thabitlabs.com/api/v1/openapi.json

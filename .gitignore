@@ -1,4 +1,5 @@
 node_modules/
+.ssr-dist/
 .wrangler/
 .DS_Store
 *.log
