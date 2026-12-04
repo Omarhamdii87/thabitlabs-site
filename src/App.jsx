@@ -1,7 +1,11 @@
 import React from 'react';
 import './styles/tokens.css';
 import './pages/pages.css';
-import { AppProvider } from './context/AppContext.jsx';
+import {
+  AppProvider,
+  detectLangFromPath,
+  toEnglishPath,
+} from './context/AppContext.jsx';
 import { Layout } from './components/Layout.jsx';
 import { SECTOR_CONFIGS, normalizePath } from './data/seoRoutes.js';
 import HomePage from './pages/HomePage.jsx';
@@ -12,23 +16,26 @@ import ContactPage from './pages/ContactPage.jsx';
 import LegalPage from './pages/LegalPage.jsx';
 import SectorSeoPage from './pages/SectorSeoPage.jsx';
 
-function resolvePage(currentPath) {
-  if (currentPath === '/about.html') return <AboutPage />;
-  if (currentPath === '/docs.html') return <DocsPage />;
-  if (currentPath === '/datasets.html') return <DatasetsPage />;
-  if (currentPath === '/contact.html') return <ContactPage />;
-  if (currentPath === '/terms.html') return <LegalPage doc="terms" />;
-  if (currentPath === '/privacy.html') return <LegalPage doc="privacy" />;
-  if (currentPath === '/refund.html') return <LegalPage doc="refund" />;
-  if (SECTOR_CONFIGS[currentPath]) return <SectorSeoPage path={currentPath} />;
+function resolvePage(basePath) {
+  if (basePath === '/about.html') return <AboutPage />;
+  if (basePath === '/docs.html') return <DocsPage />;
+  if (basePath === '/datasets.html') return <DatasetsPage />;
+  if (basePath === '/contact.html') return <ContactPage />;
+  if (basePath === '/terms.html') return <LegalPage doc="terms" />;
+  if (basePath === '/privacy.html') return <LegalPage doc="privacy" />;
+  if (basePath === '/refund.html') return <LegalPage doc="refund" />;
+  if (SECTOR_CONFIGS[basePath]) return <SectorSeoPage path={basePath} />;
   return <HomePage />;
 }
 
 export default function App({ pathname = '/' }) {
   const currentPath = normalizePath(pathname);
+  const initialLang = detectLangFromPath(currentPath);
+  const basePath = normalizePath(toEnglishPath(currentPath));
+
   return (
-    <AppProvider>
-      <Layout currentPath={currentPath}>{resolvePage(currentPath)}</Layout>
+    <AppProvider initialLang={initialLang}>
+      <Layout currentPath={currentPath}>{resolvePage(basePath)}</Layout>
     </AppProvider>
   );
 }

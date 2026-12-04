@@ -2,42 +2,53 @@
 
 > Primary-source MENA climate-finance data infrastructure, EU CBAM CN-code liability engines, reconciled Egypt grid emission factors, EgyptERA regulatory intelligence, and Cloudflare Edge REST APIs.
 
+## Machine-Readable Discovery
+- Full AI Retrieval Corpus: https://thabitlabs.com/llms-full.txt
+- XML Sitemap (26 EN/AR URLs): https://thabitlabs.com/sitemap.xml
+- RSS 2.0 Syndication Feed: https://thabitlabs.com/rss.xml
+- OpenAPI 3.1 Specification: https://thabitlabs.com/api/v1/openapi.json
+- SHA-256 Dataset Manifest: https://thabitlabs.com/data/manifest.json
+- Security Disclosure (RFC 9116): https://thabitlabs.com/.well-known/security.txt
+
 ## Corporate Identity
 - Legal Entity: Thabit Labs LLC (New Mexico Limited Liability Company, USA)
 - Registered Office: 1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
 - Operational Footprint: MENA & Global Climate-Finance Infrastructure (Remote / Digital-First)
-- Website: https://thabitlabs.com/
 - Contact: contact@thabitlabs.com | Billing: billing@thabitlabs.com | Legal: legal@thabitlabs.com
 
-## Core Pages
-- [Platform & Quant Workbench](https://thabitlabs.com/): Interactive EU CBAM calculator, Egypt grid factor reconciler, EgyptERA regulatory register, and inline isometric carbon terrain visualisation.
-- [About & Brand Film](https://thabitlabs.com/about.html): 60-second interactive brand film and corporate identity.
-- [Edge REST API Documentation](https://thabitlabs.com/docs.html): Interactive Live Edge Request Builder, authentication, error codes, and cURL / Python / JavaScript snippets.
-- [Data Catalogue & Provenance](https://thabitlabs.com/datasets.html): Live SHA-256 checksums, JSON and CSV downloads, CC BY 4.0 datasets, and inline grid factor stack figure.
-- [Contact & Commercial Licensing](https://thabitlabs.com/contact.html): Pro Data & API licences, enterprise redistribution, and custom analytical packages.
-- [Legal](https://thabitlabs.com/terms.html): Terms of Service, [Privacy Policy](https://thabitlabs.com/privacy.html), and [Refund Policy](https://thabitlabs.com/refund.html).
+## English Routes (13 Pre-Rendered Pages)
+- [Platform & Quant Workbench](https://thabitlabs.com/): Interactive EU CBAM liability calculator, 2026 to 2034 cost curve, Egypt grid waterfall reconciler, EgyptERA register, and CSV/JSON export.
+- [About & Brand Film](https://thabitlabs.com/about.html): 60-second interactive brand film, provenance methodology, and corporate identity.
+- [Edge REST API Documentation](https://thabitlabs.com/docs.html): Interactive Live Edge Request Builder, OpenAPI 3.1 reference, and cURL / Python / JavaScript snippets.
+- [Open Data Catalogue](https://thabitlabs.com/datasets.html): Live SHA-256 checksums, CC BY 4.0 JSON downloads, and 5-layer grid boundary stack.
+- [Contact & Commercial Licensing](https://thabitlabs.com/contact.html): Pro Data & API commercial licences, enterprise redistribution, and billing desks.
+- [Terms of Service](https://thabitlabs.com/terms.html) | [Privacy Policy](https://thabitlabs.com/privacy.html) | [Refund Policy](https://thabitlabs.com/refund.html)
+- [EU CBAM Egypt Steel Defaults](https://thabitlabs.com/cbam-egypt-steel/): 200 iron and steel CN codes (CN 7214 rebar 3.996 tCO2e/t, CN 7208 coil 4.049 tCO2e/t, 3 Egypt ferro-alloys).
+- [EU CBAM Egypt Cement Defaults](https://thabitlabs.com/cbam-egypt-cement/): 8 cement CN codes (6 Egypt-specific including CN 2523 29 00 grey Portland 1.29 tCO2e/t and clinker).
+- [EU CBAM Egypt Aluminium Defaults](https://thabitlabs.com/cbam-egypt-aluminium/): 24 Egypt-specific aluminium CN codes (CN 7601 unwrought 1.87 tCO2e/t, CN 7604 profiles, CN 7606 sheets).
+- [EU CBAM Egypt Fertilisers Defaults](https://thabitlabs.com/cbam-egypt-fertilisers/): 27 Egypt-specific fertiliser CN codes (CN 3102 10 19 urea 1.39 tCO2e/t, CN 2814 10 00 ammonia 2.05 tCO2e/t).
+- [Egypt Grid Emission Factor](https://thabitlabs.com/egypt-grid-emission-factor/): 17 reconciled series comparing EEHC 2024/25 official 380.86 gCO2/kWh against UNFCCC IFI and Ember 563.23 gCO2e/kWh (+47.9% spread).
 
-## Programmatic Sector & Benchmark Pages
-- [EU CBAM Egypt Steel Defaults](https://thabitlabs.com/cbam-egypt-steel/): 200 Iron and steel CN codes (including CN 7214 rebar, CN 7208 hot-rolled flat, and CN 7213 wire rod), 2026-2034 EU ETS liability calculator, and primary-source default tables.
-- [EU CBAM Egypt Cement Defaults](https://thabitlabs.com/cbam-egypt-cement/): 8 Cement CN codes (6 Egypt-specific defaults including CN 2523 clinker and Portland cement), phase-in mark-up schedules, and live cost estimator.
-- [EU CBAM Egypt Aluminium Defaults](https://thabitlabs.com/cbam-egypt-aluminium/): 24 Egypt-specific Aluminium CN codes (CN 7601 unwrought, CN 7604 bars and profiles, CN 7606 plates and sheets) with 2026-2034 liability modelling.
-- [EU CBAM Egypt Fertilisers Defaults](https://thabitlabs.com/cbam-egypt-fertilisers/): 27 Egypt-specific Fertiliser CN codes (CN 3102 urea and ammonium nitrate, CN 2814 anhydrous ammonia) with 1% fertiliser mark-up schedule.
-- [Egypt Grid Emission Factor Reconciled Series](https://thabitlabs.com/egypt-grid-emission-factor/): 17 reconciled electricity grid emission factor series comparing EEHC 2024/25 official baseline (380.86 gCO2/kWh), 56-plant thermal Scope 1 sum, UNFCCC IFI Harmonized Grid v2.0, and Ember / OWID lifecycle figures.
+## Arabic RTL Routes (13 Pre-Rendered Pages)
+- [المنصة ومنصة التحليل الكمي](https://thabitlabs.com/ar/)
+- [عن ثابت لابز](https://thabitlabs.com/ar/about.html)
+- [توثيق الواجهة البرمجية](https://thabitlabs.com/ar/docs.html)
+- [كتالوج البيانات المفتوحة](https://thabitlabs.com/ar/datasets.html)
+- [التواصل والتراخيص التجارية](https://thabitlabs.com/ar/contact.html)
+- [شروط الخدمة](https://thabitlabs.com/ar/terms.html) | [سياسة الخصوصية](https://thabitlabs.com/ar/privacy.html) | [سياسة الاسترداد](https://thabitlabs.com/ar/refund.html)
+- [معاملات CBAM للصلب المصري](https://thabitlabs.com/ar/cbam-egypt-steel/)
+- [معاملات CBAM للأسمنت المصري](https://thabitlabs.com/ar/cbam-egypt-cement/)
+- [معاملات CBAM للألمنيوم المصري](https://thabitlabs.com/ar/cbam-egypt-aluminium/)
+- [معاملات CBAM للأسمدة المصرية](https://thabitlabs.com/ar/cbam-egypt-fertilisers/)
+- [معامل انبعاثات شبكة الكهرباء المصرية](https://thabitlabs.com/ar/egypt-grid-emission-factor/)
 
-## Edge REST API v1.0 (OpenAPI 3.1)
-- OpenAPI 3.1 Specification: https://thabitlabs.com/api/v1/openapi.json
-- `GET /api/v1/health`: Edge runtime health, API version, and live dataset counts.
-- `GET /api/v1/cbam`: Query 260 EU CBAM CN codes (61 Egypt-specific defaults) by `q`, `sector`, `egypt_only`, and compute live EUR CBAM liability by `year`, `tonnes`, and `ets_eur`.
-- `GET /api/v1/grid-factor`: Query 17 reconciled Egypt electricity grid emission factor series across EEHC, UNFCCC IFI, and Ember / OWID boundaries.
-- `GET /api/v1/regulations`: Search 149 EgyptERA regulatory PDFs by keyword, year, document type, or topic tag.
+## Edge REST API v1.0 Endpoints
+- `GET https://thabitlabs.com/api/v1/health`: Edge runtime status, API version, and live record counts.
+- `GET https://thabitlabs.com/api/v1/cbam`: Query 260 EU CBAM CN codes and calculate EUR liability (`q`, `sector`, `egypt_only`, `year`, `tonnes`, `ets_eur`).
+- `GET https://thabitlabs.com/api/v1/grid-factor`: Query 17 reconciled Egypt electricity grid emission factor series (`series_id`, `source`).
+- `GET https://thabitlabs.com/api/v1/regulations`: Search 149 EgyptERA official PDFs (`q`, `year`, `doc_type`, `limit`).
 
-## Verified Primary-Source Datasets (426 Records Total)
-1. **EU CBAM Egypt Defaults (`cbam_egypt_2026.json`)**: 260 CN codes across Aluminium, Cement, Fertilisers, Hydrogen, and Iron and steel, including 61 Egypt-specific default emissions entries and 2026-2034 phase-in mark-up schedules. Primary sources: European Commission default tables (Decision 2011/833/EU) and Eurostat Comext.
-2. **Egypt Reconciled Grid Emission Factors (`egypt_grid_factors.json`)**: 17 reconciled time-series records including the official EEHC Annual Report 2024/25 printed baseline (`380.86 gCO2/kWh`), 56-plant thermal Scope 1 sum (`389.38` all-source / `449.02` thermal-only), fuel-balance checks, UNFCCC IFI Harmonized Grid v2.0 combined margins (`411.0` firm / `483.0` intermittent), and Ember / OWID lifecycle series (`563.23 gCO2e/kWh` in 2025).
-3. **EgyptERA Electricity Regulation Register (`egypt_electricity_regulations.json`)**: 149 indexed official EgyptERA PDF circulars, model contracts, net metering rules, P2P wheeling frameworks, and battery storage licensing decisions with Arabic and English metadata and direct official PDF links.
-4. **Integrity Manifest (`manifest.json`)**: SHA-256 cryptographic checksums and byte counts for all published JSON snapshots.
-
-## Licensing & Attribution
-- **Open-Core Tier (USD 0)**: Public CC BY 4.0 dataset snapshots, browser workbench, and public read-only Edge API tier with attribution to Thabit Labs LLC and primary official sources.
-- **Pro Data & API Licence**: Annual commercial USD subscription for internal corporate, DFI, advisory, and financial-institution workflows, higher Edge API rate limits, and scheduled updates.
-- **Enterprise Redistribution Licence**: Custom written agreement for third-party platform embedding, white-label redistribution, and dedicated SLAs.
+## Licensing
+- **Open-Core (USD 0)**: Public CC BY 4.0 JSON snapshots, browser workbench, and public read-only Edge API tier with attribution to Thabit Labs LLC and primary official sources.
+- **Pro Data & API Licence (Annual USD)**: Internal commercial licence for banks, DFIs, exporters, and advisory teams.
+- **Enterprise Redistribution (Custom SOW)**: Third-party SaaS embedding, white-label rights, and dedicated SLAs.

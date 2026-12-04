@@ -1,5 +1,5 @@
-/* hallmark v2.0.0 | theme: obsidian-solar (custom) | genre: modern-minimal | signature: inline hairline carbon terrain */
-/* critique: obsidian dark ground with solar amber accent, sandstone light theme, 4px rhythm, logical RTL properties, GPU-only transitions, zero literal colours past token blocks */
+/* Hallmark v2.0.0 | theme: obsidian-solar (custom) | genre: modern-minimal | signature: architectural twilight editorial + inline hairline terrain */
+/* critique: obsidian twilight architectural ground with solar amber accent, sandstone light theme, 4px rhythm, logical RTL properties, GPU-only transitions, zero literal colours past token blocks */
 
 :root {
   color-scheme: dark light;
@@ -9,6 +9,7 @@
   --bg-2: #0C1016;
   --surface: #111720;
   --surface-2: #161E2A;
+  --surface-elevated: #1A2331;
   --glass: rgba(11, 15, 22, 0.86);
   --backdrop: rgba(4, 6, 9, 0.72);
   --ink: #F3F6FA;
@@ -27,9 +28,20 @@
 
   --danger: #F06449;
   --danger-soft: rgba(240, 100, 73, 0.14);
+  --danger-border: rgba(240, 100, 73, 0.36);
 
   --line: rgba(255, 255, 255, 0.09);
   --line-strong: rgba(255, 255, 255, 0.18);
+  --card-hover-border: rgba(229, 169, 60, 0.44);
+
+  /* Architectural twilight editorial & chart surface tokens */
+  --hero-scrim-start: rgba(7, 9, 12, 0.94);
+  --hero-scrim-mid: rgba(7, 9, 12, 0.84);
+  --hero-scrim-end: rgba(7, 9, 12, 0.74);
+  --proof-scrim: rgba(7, 9, 12, 0.62);
+  --chart-grid: rgba(255, 255, 255, 0.08);
+  --chart-area-top: rgba(229, 169, 60, 0.22);
+  --chart-area-bottom: rgba(229, 169, 60, 0.02);
 
   --code-bg: #05070A;
   --code-ink: #D9E6F2;
@@ -85,6 +97,7 @@ html[data-theme="light"] {
   --bg-2: #F0EDE6;
   --surface: #FFFFFF;
   --surface-2: #F4F1EA;
+  --surface-elevated: #FDFCFA;
   --glass: rgba(248, 247, 244, 0.90);
   --backdrop: rgba(11, 15, 20, 0.48);
   --ink: #0B0F14;
@@ -103,9 +116,19 @@ html[data-theme="light"] {
 
   --danger: #C93D26;
   --danger-soft: rgba(201, 61, 38, 0.10);
+  --danger-border: rgba(201, 61, 38, 0.32);
 
   --line: rgba(11, 15, 20, 0.10);
   --line-strong: rgba(11, 15, 20, 0.22);
+  --card-hover-border: rgba(158, 99, 7, 0.42);
+
+  --hero-scrim-start: rgba(248, 247, 244, 0.95);
+  --hero-scrim-mid: rgba(248, 247, 244, 0.88);
+  --hero-scrim-end: rgba(248, 247, 244, 0.80);
+  --proof-scrim: rgba(11, 15, 20, 0.42);
+  --chart-grid: rgba(11, 15, 20, 0.09);
+  --chart-area-top: rgba(158, 99, 7, 0.18);
+  --chart-area-bottom: rgba(158, 99, 7, 0.02);
 
   --code-bg: #0D1117;
   --code-ink: #E6EDF3;
@@ -255,6 +278,10 @@ html[dir="rtl"] .icon-directional {
 
 /* ---------- Layout & Containers ---------- */
 
+[data-astryx-theme] {
+  min-height: 100svh;
+}
+
 .tl-shell {
   min-height: 100svh;
   display: flex;
@@ -263,6 +290,14 @@ html[dir="rtl"] .icon-directional {
 
 .tl-main {
   flex: 1 0 auto;
+}
+
+.tl-min-w-0 {
+  min-width: 0;
+}
+
+.tl-shrink-0 {
+  flex-shrink: 0;
 }
 
 .tl-container {
@@ -486,9 +521,10 @@ html[dir="rtl"] .icon-directional {
   }
 }
 
-/* ---------- Buttons ---------- */
+/* ---------- Buttons & Astryx Button Integration ---------- */
 
 .tl-btn {
+  position: relative;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -499,9 +535,22 @@ html[dir="rtl"] .icon-directional {
   border: 1px solid transparent;
   font-weight: 600;
   font-size: 0.9375rem;
+  line-height: 1.2;
   cursor: pointer;
   text-decoration: none;
   transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+
+.tl-btn-sm {
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  font-size: 0.8125rem;
+}
+
+.tl-btn-lg {
+  min-height: 48px;
+  padding: 0 var(--space-6);
+  font-size: 1rem;
 }
 
 .tl-btn:hover {
@@ -542,7 +591,30 @@ html[dir="rtl"] .icon-directional {
   background-color: var(--surface);
 }
 
-/* ---------- Surfaces, Cards & Hairline Stage ---------- */
+.tl-btn-danger {
+  background-color: var(--danger);
+  color: var(--amber-ink);
+}
+
+.astryx-button > span:not([role="status"]) {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.astryx-button > [role="status"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------- Surfaces, Cards, Badges, Banners, Citations & Hairline Stage ---------- */
 
 .tl-card {
   background-color: var(--surface);
@@ -563,6 +635,7 @@ html[dir="rtl"] .icon-directional {
   color: var(--muted);
   font-size: 0.8125rem;
   font-weight: 500;
+  line-height: 1.3;
 }
 
 .tl-pill-amber {
@@ -575,6 +648,125 @@ html[dir="rtl"] .icon-directional {
   border-color: var(--emerald-border);
   background-color: var(--emerald-soft);
   color: var(--emerald);
+}
+
+.tl-pill-danger {
+  border-color: var(--danger-border);
+  background-color: var(--danger-soft);
+  color: var(--danger);
+}
+
+.astryx-banner-frame,
+.tl-astryx-banner {
+  border-radius: var(--radius-md);
+  border: 1px solid var(--line-strong);
+  background-color: var(--surface);
+  overflow: hidden;
+}
+
+.astryx-banner {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-3);
+  padding: var(--space-4) var(--space-5);
+  color: var(--ink);
+}
+
+.astryx-banner[data-status="warning"] {
+  background-color: var(--amber-soft);
+}
+
+.astryx-banner[data-status="success"] {
+  background-color: var(--emerald-soft);
+}
+
+.astryx-banner[data-status="error"] {
+  background-color: var(--danger-soft);
+}
+
+.astryx-banner-icon {
+  flex-shrink: 0;
+  margin-block-start: 2px;
+  color: var(--amber);
+}
+
+.astryx-banner[data-status="success"] .astryx-banner-icon {
+  color: var(--emerald);
+}
+
+.astryx-banner[data-status="error"] .astryx-banner-icon {
+  color: var(--danger);
+}
+
+.astryx-banner-message {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  min-width: 0;
+  flex: 1 1 auto;
+}
+
+.astryx-banner-title {
+  font-family: var(--font-display);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.astryx-banner-description {
+  font-size: 0.875rem;
+  color: var(--muted);
+}
+
+.astryx-breadcrumbs ol {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.astryx-breadcrumb-item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--muted);
+}
+
+.astryx-breadcrumb-item:first-child > span[aria-hidden="true"] {
+  display: none;
+}
+
+.astryx-breadcrumb-item [aria-current="page"] {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+.astryx-citation,
+.tl-astryx-citation {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: 2px var(--space-2);
+  border-radius: var(--radius-xs);
+  border: 1px solid var(--line-strong);
+  background-color: var(--surface);
+  color: var(--amber);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  line-height: 1.4;
+  text-decoration: none;
+  transition: opacity var(--dur-fast) var(--ease-out);
+}
+
+.astryx-citation:hover,
+.tl-astryx-citation:hover {
+  border-color: var(--amber-border);
+  background-color: var(--amber-soft);
+  text-decoration: none;
 }
 
 /* Inline theme-synced Hairline SVG stage */
@@ -620,12 +812,23 @@ html[dir="rtl"] .icon-directional {
   gap: var(--space-8);
 }
 
+.tl-footer-tagline {
+  margin-block-start: var(--space-3);
+  margin-block-end: 0;
+  font-size: 0.875rem;
+  max-width: 38ch;
+}
+
 .tl-footer-heading {
   margin-block: 0 var(--space-3);
   font-family: var(--font-body);
   font-size: 0.875rem;
   font-weight: 600;
   color: var(--ink);
+}
+
+.tl-footer-office-heading {
+  margin-block-start: var(--space-4);
 }
 
 .tl-footer-list {
@@ -655,7 +858,7 @@ html[dir="rtl"] .icon-directional {
 }
 
 .tl-footer-address {
-  margin-block: var(--space-3) 0;
+  margin-block: var(--space-2) 0;
   font-style: normal;
   font-size: 0.875rem;
   color: var(--muted);
@@ -687,12 +890,12 @@ html[dir="rtl"] .icon-directional {
   }
 }
 
-/* ---------- Modal / Command Palette / Cookie Manager ---------- */
+/* ---------- Modal / Command Palette / Corner GDPR Cookie Banner ---------- */
 
 .tl-modal-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 120;
+  z-index: 980;
   background-color: var(--backdrop);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -721,6 +924,12 @@ html[dir="rtl"] .icon-directional {
   gap: var(--space-3);
   padding: var(--space-4) var(--space-5);
   border-block-end: 1px solid var(--line);
+}
+
+.tl-modal-title-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
 }
 
 .tl-modal-body {
@@ -811,6 +1020,10 @@ html[dir="rtl"] .icon-directional {
   color: var(--muted);
 }
 
+.tl-cookie-desc {
+  font-size: 0.9375rem;
+}
+
 .tl-cookie-row {
   display: flex;
   align-items: flex-start;
@@ -823,22 +1036,59 @@ html[dir="rtl"] .icon-directional {
   margin-block-end: var(--space-3);
 }
 
+.tl-cookie-row-desc {
+  margin-block: var(--space-1) 0;
+  font-size: 0.875rem;
+}
+
+/* Compact corner GDPR notice: never overlaps centre Quant Workbench tabs */
+.cookie-banner,
 .tl-cookie-bar {
   position: fixed;
-  inset-inline: var(--space-4);
-  inset-block-end: var(--space-4);
-  z-index: 90;
-  max-width: 720px;
-  margin-inline: auto;
-  padding: var(--space-4) var(--space-5);
+  bottom: 16px;
+  inset-inline-end: 16px;
+  inset-inline-start: auto;
+  transform: none;
+  max-width: 368px;
+  width: calc(100% - 32px);
+  z-index: 950;
+  margin: 0;
+  padding: var(--space-4);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   background-color: var(--surface);
   display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.tl-cookie-bar-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink);
+}
+
+.tl-cookie-bar-title {
+  font-family: var(--font-display);
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--ink);
+}
+
+.tl-cookie-bar-text {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.tl-cookie-bar-actions {
+  display: flex;
   flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
+  justify-content: flex-end;
+  gap: var(--space-2);
 }
 
 /* ---------- Reduced Motion ---------- */

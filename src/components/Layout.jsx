@@ -12,7 +12,13 @@ import {
   X,
   Zap,
 } from 'lucide-react';
-import { ROUTES, useApp } from '../context/AppContext.jsx';
+import {
+  ROUTES,
+  localizeRoute,
+  toEnglishPath,
+  useApp,
+} from '../context/AppContext.jsx';
+import { AstryxButton, AstryxThemeProvider } from './AstryxPrimitives.jsx';
 
 export { ROUTES };
 
@@ -30,6 +36,7 @@ const COPY = {
     ],
     searchBtn: 'Search',
     searchAria: 'Open command palette (Ctrl+K)',
+    closeAria: 'Close',
     themeToLight: 'Switch to light theme',
     themeToDark: 'Switch to dark theme',
     langToggle: 'العربية',
@@ -57,9 +64,11 @@ const COPY = {
       'Optional cookieless page performance measurements to improve API documentation and datasets.',
     cookieEssentialOnly: 'Essential Only',
     cookieSave: 'Save Preferences',
+    cookieBarTitle: 'Local storage notice',
     cookieBarText:
-      'We use essential local storage for theme and language preferences. Optional analytics are off by default.',
-    cookieManage: 'Cookie Settings',
+      'Essential storage saves your theme and language. Optional analytics remain off by default.',
+    cookieManage: 'Settings',
+    footerCookieManage: 'Cookie Settings',
     footerTagline:
       'Primary-source MENA climate finance datasets, CBAM CN-code engines, and Cloudflare Edge REST APIs.',
     footerOfficeHeading: 'Registered Office',
@@ -70,8 +79,11 @@ const COPY = {
     footerTerms: 'Terms of Service',
     footerRefund: 'Refund Policy',
     footerLlms: 'llms.txt',
+    footerLlmsFull: 'llms-full.txt',
+    footerRss: 'RSS Feed',
     footerApi: 'API Manifest',
-    footerNote: 'Thabit Labs LLC, registered in New Mexico, USA. Open datasets published under CC BY 4.0.',
+    footerNote:
+      'Thabit Labs LLC, registered in New Mexico, USA. Open datasets published under CC BY 4.0.',
   },
   ar: {
     skip: 'الانتقال إلى المحتوى الرئيسي',
@@ -86,6 +98,7 @@ const COPY = {
     ],
     searchBtn: 'بحث',
     searchAria: 'فتح لوحة البحث السريع',
+    closeAria: 'إغلاق',
     themeToLight: 'التبديل إلى الوضع الفاتح',
     themeToDark: 'التبديل إلى الوضع الداكن',
     langToggle: 'English',
@@ -113,9 +126,11 @@ const COPY = {
       'قياسات اختيارية لأداء الصفحات لتحسين توثيق الواجهة البرمجية ومجموعات البيانات.',
     cookieEssentialOnly: 'الأساسي فقط',
     cookieSave: 'حفظ التفضيلات',
+    cookieBarTitle: 'إشعار التخزين المحلي',
     cookieBarText:
-      'نستخدم التخزين المحلي الأساسي لحفظ اللغة والمظهر. التحليلات الاختيارية متوقفة افتراضياً.',
-    cookieManage: 'إعدادات ملفات الارتباط',
+      'يحفظ التخزين الأساسي اختيار اللغة والمظهر فقط. التحليلات الاختيارية متوقفة افتراضياً.',
+    cookieManage: 'الإعدادات',
+    footerCookieManage: 'إعدادات ملفات الارتباط',
     footerTagline:
       'بيانات تمويل مناخي من المصادر الأولية لمنطقة الشرق الأوسط وشمال أفريقيا وواجهات برمجية سريعة.',
     footerOfficeHeading: 'المقر المسجل',
@@ -126,8 +141,11 @@ const COPY = {
     footerTerms: 'شروط الاستخدام',
     footerRefund: 'سياسة الاسترداد',
     footerLlms: 'llms.txt',
+    footerLlmsFull: 'llms-full.txt',
+    footerRss: 'خلاصة RSS',
     footerApi: 'بيان البيانات',
-    footerNote: 'شركة ثابت لابز المسجلة في نيو مكسيكو، الولايات المتحدة. البيانات المفتوحة برخصة CC BY 4.0.',
+    footerNote:
+      'شركة ثابت لابز المسجلة في نيو مكسيكو، الولايات المتحدة. البيانات المفتوحة برخصة CC BY 4.0.',
   },
 };
 
@@ -293,6 +311,10 @@ function CommandPalette() {
 
   if (!cmdkOpen) return null;
 
+  function resolveItemHref(item) {
+    return item.external ? item.href : localizeRoute(item.href, lang);
+  }
+
   function handleKeyDown(e) {
     if (e.key === 'ArrowDown') {
       e.preventDefault();
@@ -304,11 +326,12 @@ function CommandPalette() {
       );
     } else if (e.key === 'Enter' && filtered[activeIndex]) {
       const item = filtered[activeIndex];
+      const targetHref = resolveItemHref(item);
       closeCmdk();
       if (item.external) {
-        window.open(item.href, '_blank', 'noopener,noreferrer');
+        window.open(targetHref, '_blank', 'noopener,noreferrer');
       } else {
-        window.location.assign(item.href);
+        window.location.assign(targetHref);
       }
     }
   }
@@ -339,7 +362,7 @@ function CommandPalette() {
             type="button"
             className="tl-icon-btn"
             onClick={closeCmdk}
-            aria-label="Close"
+            aria-label={t.closeAria}
           >
             <X size={16} aria-hidden="true" />
           </button>
@@ -369,10 +392,11 @@ function CommandPalette() {
                   : item.kind === 'grid'
                   ? Zap
                   : FileText;
+              const targetHref = resolveItemHref(item);
               return (
                 <li key={item.id} role="option" aria-selected={idx === activeIndex}>
                   <a
-                    href={item.href}
+                    href={targetHref}
                     target={item.external ? '_blank' : undefined}
                     rel={item.external ? 'noopener noreferrer' : undefined}
                     className="tl-cmdk-item"
@@ -380,7 +404,7 @@ function CommandPalette() {
                     onMouseEnter={() => setActiveIndex(idx)}
                     onClick={() => closeCmdk()}
                   >
-                    <div style={{ minWidth: 0 }}>
+                    <div className="tl-min-w-0">
                       <div className="tl-cmdk-title">
                         <bdi>{item.title}</bdi>
                       </div>
@@ -388,7 +412,7 @@ function CommandPalette() {
                         <bdi>{item.subtitle}</bdi>
                       </div>
                     </div>
-                    <span className="tl-pill" style={{ flexShrink: 0 }}>
+                    <span className="tl-pill tl-shrink-0">
                       <Icon size={13} aria-hidden="true" />
                       <span>{t.cmdkGroups[item.kind]}</span>
                       {item.external && <ExternalLink size={12} aria-hidden="true" />}
@@ -434,25 +458,25 @@ function CookieManager() {
   return (
     <>
       {showBanner && (
-        <aside className="tl-cookie-bar" aria-label={t.cookieTitle}>
-          <p style={{ margin: 0, fontSize: '0.875rem', flex: '1 1 280px' }}>
-            {t.cookieBarText}
-          </p>
-          <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-            <button
-              type="button"
-              className="tl-btn tl-btn-ghost"
+        <aside className="cookie-banner tl-cookie-bar" aria-label={t.cookieTitle}>
+          <div className="tl-cookie-bar-head">
+            <ShieldCheck size={15} aria-hidden="true" />
+            <span className="tl-cookie-bar-title">{t.cookieBarTitle}</span>
+          </div>
+          <p className="tl-cookie-bar-text">{t.cookieBarText}</p>
+          <div className="tl-cookie-bar-actions">
+            <AstryxButton
+              variant="ghost"
+              size="sm"
+              label={t.cookieManage}
               onClick={openCookies}
-            >
-              {t.cookieManage}
-            </button>
-            <button
-              type="button"
-              className="tl-btn tl-btn-primary"
+            />
+            <AstryxButton
+              variant="primary"
+              size="sm"
+              label={t.cookieEssentialOnly}
               onClick={() => saveConsent({ analytics: false })}
-            >
-              {t.cookieEssentialOnly}
-            </button>
+            />
           </div>
         </aside>
       )}
@@ -469,7 +493,7 @@ function CookieManager() {
         >
           <div className="tl-modal">
             <div className="tl-modal-header">
-              <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+              <div className="tl-modal-title-row">
                 <ShieldCheck size={18} aria-hidden="true" />
                 <h3 id="tl-cookie-heading">{t.cookieTitle}</h3>
               </div>
@@ -477,21 +501,19 @@ function CookieManager() {
                 type="button"
                 className="tl-icon-btn"
                 onClick={closeCookies}
-                aria-label="Close"
+                aria-label={t.closeAria}
               >
                 <X size={16} aria-hidden="true" />
               </button>
             </div>
 
             <div className="tl-modal-body">
-              <p style={{ fontSize: '0.9375rem' }}>{t.cookieDesc}</p>
+              <p className="tl-cookie-desc">{t.cookieDesc}</p>
 
               <div className="tl-cookie-row">
                 <div>
                   <h4>{t.cookieEssentialTitle}</h4>
-                  <p style={{ margin: 'var(--space-1) 0 0', fontSize: '0.875rem' }}>
-                    {t.cookieEssentialDesc}
-                  </p>
+                  <p className="tl-cookie-row-desc">{t.cookieEssentialDesc}</p>
                 </div>
                 <input
                   type="checkbox"
@@ -504,9 +526,7 @@ function CookieManager() {
               <div className="tl-cookie-row">
                 <div>
                   <h4>{t.cookieAnalyticsTitle}</h4>
-                  <p style={{ margin: 'var(--space-1) 0 0', fontSize: '0.875rem' }}>
-                    {t.cookieAnalyticsDesc}
-                  </p>
+                  <p className="tl-cookie-row-desc">{t.cookieAnalyticsDesc}</p>
                 </div>
                 <input
                   type="checkbox"
@@ -518,20 +538,16 @@ function CookieManager() {
             </div>
 
             <div className="tl-modal-footer">
-              <button
-                type="button"
-                className="tl-btn tl-btn-secondary"
+              <AstryxButton
+                variant="secondary"
+                label={t.cookieEssentialOnly}
                 onClick={() => saveConsent({ analytics: false })}
-              >
-                {t.cookieEssentialOnly}
-              </button>
-              <button
-                type="button"
-                className="tl-btn tl-btn-primary"
+              />
+              <AstryxButton
+                variant="primary"
+                label={t.cookieSave}
                 onClick={() => saveConsent({ analytics })}
-              >
-                {t.cookieSave}
-              </button>
+              />
             </div>
           </div>
         </div>
@@ -544,209 +560,240 @@ export function Layout({ children, currentPath = '/' }) {
   const { lang, theme, toggleTheme, toggleLang, openCmdk, openCookies } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const t = COPY[lang] || COPY.en;
+  const canonicalCurrent = toEnglishPath(currentPath);
 
   function isCurrent(href) {
-    if (href === '/') {
-      return currentPath === '/' || currentPath === '/index.html';
+    const normalizedHref = toEnglishPath(href);
+    if (normalizedHref === '/') {
+      return canonicalCurrent === '/' || canonicalCurrent === '/index.html';
     }
-    return currentPath === href || currentPath === `${href}.html`;
+    return canonicalCurrent === normalizedHref || canonicalCurrent === `${normalizedHref}.html`;
   }
 
   return (
-    <div className="tl-shell">
-      <a href="#main-content" className="tl-skip-link">
-        {t.skip}
-      </a>
+    <AstryxThemeProvider mode={theme}>
+      <div className="tl-shell">
+        <a href="#main-content" className="tl-skip-link">
+          {t.skip}
+        </a>
 
-      <header className="tl-header">
-        <div className="tl-container tl-header-inner">
-          <a href={ROUTES.home} className="tl-brand">
-            <ThabitMark />
-            <span>{t.brand}</span>
-          </a>
+        <header className="tl-header">
+          <div className="tl-container tl-header-inner">
+            <a href={localizeRoute(ROUTES.home, lang)} className="tl-brand">
+              <ThabitMark />
+              <span>{t.brand}</span>
+            </a>
 
-          <nav className="tl-nav" aria-label={t.navLabel}>
-            {t.nav.map((item) => (
-              <a
-                key={item.key}
-                href={item.href}
-                className="tl-nav-link"
-                aria-current={isCurrent(item.href) ? 'page' : undefined}
-              >
-                {item.label}
-              </a>
-            ))}
-          </nav>
-
-          <div className="tl-header-actions">
-            <button
-              type="button"
-              className="tl-icon-btn"
-              onClick={openCmdk}
-              aria-label={t.searchAria}
-            >
-              <Search size={15} aria-hidden="true" />
-              <span className="tl-cmdk-label">{t.searchBtn}</span>
-              <kbd className="tl-kbd">Ctrl K</kbd>
-            </button>
-
-            <button
-              type="button"
-              className="tl-icon-btn"
-              onClick={toggleTheme}
-              aria-label={theme === 'dark' ? t.themeToLight : t.themeToDark}
-            >
-              {theme === 'dark' ? (
-                <Sun size={16} aria-hidden="true" />
-              ) : (
-                <Moon size={16} aria-hidden="true" />
-              )}
-            </button>
-
-            <button
-              type="button"
-              className="tl-icon-btn"
-              onClick={toggleLang}
-              aria-label={t.langAria}
-            >
-              <Globe size={15} aria-hidden="true" />
-              <span>{t.langToggle}</span>
-            </button>
-
-            <button
-              type="button"
-              className="tl-icon-btn tl-mobile-toggle"
-              onClick={() => setMobileOpen((prev) => !prev)}
-              aria-expanded={mobileOpen}
-              aria-label={t.menuAria}
-            >
-              {mobileOpen ? (
-                <X size={18} aria-hidden="true" />
-              ) : (
-                <Menu size={18} aria-hidden="true" />
-              )}
-            </button>
-          </div>
-        </div>
-
-        {mobileOpen && (
-          <div className="tl-mobile-drawer">
-            <nav className="tl-container tl-mobile-nav" aria-label={t.navLabel}>
+            <nav className="tl-nav" aria-label={t.navLabel}>
               {t.nav.map((item) => (
                 <a
                   key={item.key}
-                  href={item.href}
+                  href={localizeRoute(item.href, lang)}
                   className="tl-nav-link"
                   aria-current={isCurrent(item.href) ? 'page' : undefined}
-                  onClick={() => setMobileOpen(false)}
                 >
                   {item.label}
                 </a>
               ))}
             </nav>
-          </div>
-        )}
-      </header>
 
-      <main id="main-content" className="tl-main">
-        {children}
-      </main>
+            <div className="tl-header-actions">
+              <button
+                type="button"
+                className="tl-icon-btn"
+                onClick={openCmdk}
+                aria-label={t.searchAria}
+              >
+                <Search size={15} aria-hidden="true" />
+                <span className="tl-cmdk-label">{t.searchBtn}</span>
+                <kbd className="tl-kbd">
+                  <bdi dir="ltr">Ctrl K</bdi>
+                </kbd>
+              </button>
 
-      <footer className="tl-footer">
-        <div className="tl-container">
-          <div className="tl-footer-grid">
-            <div>
-              <a href={ROUTES.home} className="tl-brand">
-                <ThabitMark />
-                <span>{t.brand}</span>
-              </a>
-              <p style={{ marginBlockStart: 'var(--space-3)', fontSize: '0.875rem', maxWidth: '38ch' }}>
-                {t.footerTagline}
-              </p>
-              <h4 className="tl-footer-heading" style={{ marginBlockStart: 'var(--space-4)' }}>
-                {t.footerOfficeHeading}
-              </h4>
-              <address className="tl-footer-address">
-                <bdi dir="ltr">
-                  1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
-                </bdi>
-              </address>
+              <button
+                type="button"
+                className="tl-icon-btn"
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? t.themeToLight : t.themeToDark}
+              >
+                {theme === 'dark' ? (
+                  <Sun size={16} aria-hidden="true" />
+                ) : (
+                  <Moon size={16} aria-hidden="true" />
+                )}
+              </button>
+
+              <button
+                type="button"
+                className="tl-icon-btn"
+                onClick={toggleLang}
+                aria-label={t.langAria}
+              >
+                <Globe size={15} aria-hidden="true" />
+                <span>{t.langToggle}</span>
+              </button>
+
+              <button
+                type="button"
+                className="tl-icon-btn tl-mobile-toggle"
+                onClick={() => setMobileOpen((prev) => !prev)}
+                aria-expanded={mobileOpen}
+                aria-label={t.menuAria}
+              >
+                {mobileOpen ? (
+                  <X size={18} aria-hidden="true" />
+                ) : (
+                  <Menu size={18} aria-hidden="true" />
+                )}
+              </button>
             </div>
+          </div>
 
-            <div>
-              <h4 className="tl-footer-heading">{t.footerPlatformHeading}</h4>
-              <ul className="tl-footer-list">
+          {mobileOpen && (
+            <div className="tl-mobile-drawer">
+              <nav className="tl-container tl-mobile-nav" aria-label={t.navLabel}>
                 {t.nav.map((item) => (
-                  <li key={item.key}>
-                    <a href={item.href} className="tl-footer-link">
-                      {item.label}
+                  <a
+                    key={item.key}
+                    href={localizeRoute(item.href, lang)}
+                    className="tl-nav-link"
+                    aria-current={isCurrent(item.href) ? 'page' : undefined}
+                    onClick={() => setMobileOpen(false)}
+                  >
+                    {item.label}
+                  </a>
+                ))}
+              </nav>
+            </div>
+          )}
+        </header>
+
+        <main id="main-content" className="tl-main">
+          {children}
+        </main>
+
+        <footer className="tl-footer">
+          <div className="tl-container">
+            <div className="tl-footer-grid">
+              <div>
+                <a href={localizeRoute(ROUTES.home, lang)} className="tl-brand">
+                  <ThabitMark />
+                  <span>{t.brand}</span>
+                </a>
+                <p className="tl-footer-tagline">{t.footerTagline}</p>
+                <h4 className="tl-footer-heading tl-footer-office-heading">
+                  {t.footerOfficeHeading}
+                </h4>
+                <address className="tl-footer-address">
+                  <bdi dir="ltr">
+                    1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
+                  </bdi>
+                </address>
+              </div>
+
+              <div>
+                <h4 className="tl-footer-heading">{t.footerPlatformHeading}</h4>
+                <ul className="tl-footer-list">
+                  {t.nav.map((item) => (
+                    <li key={item.key}>
+                      <a
+                        href={localizeRoute(item.href, lang)}
+                        className="tl-footer-link"
+                      >
+                        {item.label}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+
+              <div>
+                <h4 className="tl-footer-heading">{t.footerLegalHeading}</h4>
+                <ul className="tl-footer-list">
+                  <li>
+                    <a
+                      href={localizeRoute(ROUTES.privacy, lang)}
+                      className="tl-footer-link"
+                    >
+                      {t.footerPrivacy}
                     </a>
                   </li>
-                ))}
-              </ul>
+                  <li>
+                    <a
+                      href={localizeRoute(ROUTES.terms, lang)}
+                      className="tl-footer-link"
+                    >
+                      {t.footerTerms}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={localizeRoute(ROUTES.refund, lang)}
+                      className="tl-footer-link"
+                    >
+                      {t.footerRefund}
+                    </a>
+                  </li>
+                  <li>
+                    <button
+                      type="button"
+                      className="tl-footer-link"
+                      onClick={openCookies}
+                    >
+                      {t.footerCookieManage}
+                    </button>
+                  </li>
+                </ul>
+              </div>
+
+              <div>
+                <h4 className="tl-footer-heading">{t.footerConnectHeading}</h4>
+                <ul className="tl-footer-list">
+                  <li>
+                    <a href="/llms.txt" className="tl-footer-link">
+                      <bdi dir="ltr">{t.footerLlms}</bdi>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="/llms-full.txt" className="tl-footer-link">
+                      <bdi dir="ltr">{t.footerLlmsFull}</bdi>
+                    </a>
+                  </li>
+                  <li>
+                    <a href="/rss.xml" className="tl-footer-link">
+                      {t.footerRss}
+                    </a>
+                  </li>
+                  <li>
+                    <a href="/data/manifest.json" className="tl-footer-link">
+                      {t.footerApi}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href="mailto:contact@thabitlabs.com"
+                      className="tl-footer-link"
+                    >
+                      <bdi dir="ltr">contact@thabitlabs.com</bdi>
+                    </a>
+                  </li>
+                </ul>
+              </div>
             </div>
 
-            <div>
-              <h4 className="tl-footer-heading">{t.footerLegalHeading}</h4>
-              <ul className="tl-footer-list">
-                <li>
-                  <a href={ROUTES.privacy} className="tl-footer-link">
-                    {t.footerPrivacy}
-                  </a>
-                </li>
-                <li>
-                  <a href={ROUTES.terms} className="tl-footer-link">
-                    {t.footerTerms}
-                  </a>
-                </li>
-                <li>
-                  <a href={ROUTES.refund} className="tl-footer-link">
-                    {t.footerRefund}
-                  </a>
-                </li>
-                <li>
-                  <button
-                    type="button"
-                    className="tl-footer-link"
-                    onClick={openCookies}
-                  >
-                    {t.cookieManage}
-                  </button>
-                </li>
-              </ul>
-            </div>
-
-            <div>
-              <h4 className="tl-footer-heading">{t.footerConnectHeading}</h4>
-              <ul className="tl-footer-list">
-                <li>
-                  <a href="/llms.txt" className="tl-footer-link">
-                    {t.footerLlms}
-                  </a>
-                </li>
-                <li>
-                  <a href="/data/manifest.json" className="tl-footer-link">
-                    {t.footerApi}
-                  </a>
-                </li>
-                <li>
-                  <a href="mailto:contact@thabitlabs.com" className="tl-footer-link">
-                    <bdi dir="ltr">contact@thabitlabs.com</bdi>
-                  </a>
-                </li>
-              </ul>
+            <div className="tl-footer-bottom">
+              <span>{t.footerNote}</span>
+              <span className="mono">
+                <bdi dir="ltr">thabitlabs.com</bdi>
+              </span>
             </div>
           </div>
+        </footer>
 
-          <div className="tl-footer-bottom">
-            <span>{t.footerNote}</span>
-            <span className="mono">thabitlabs.com</span>
-          </div>
-        </div>
-      </footer>
-
-      <CommandPalette />
-      <CookieManager />
-    </div>
+        <CommandPalette />
+        <CookieManager />
+      </div>
+    </AstryxThemeProvider>
   );
 }

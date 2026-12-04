@@ -1,36 +1,43 @@
 import React, { useState } from 'react';
 import { Check, Copy, Mail } from 'lucide-react';
-import { useApp } from '../context/AppContext.jsx';
+import { AstryxBreadcrumbs } from '../components/AstryxPrimitives.jsx';
+import { ROUTES, localizeRoute, useApp } from '../context/AppContext.jsx';
+import { getCopy } from '../data/i18n.js';
 
 const TOPICS = [
   {
     id: 'pro',
     to: 'contact@thabitlabs.com',
-    label: 'Pro Data & API Commercial Licence',
+    labelEn: 'Pro Data & API Commercial Licence',
+    labelAr: 'ترخيص Pro التجاري للبيانات والواجهة البرمجية',
     subject: 'Pro Data & API Commercial Licence Enquiry',
   },
   {
     id: 'enterprise',
     to: 'contact@thabitlabs.com',
-    label: 'Enterprise Redistribution Licence',
+    labelEn: 'Enterprise Redistribution Licence',
+    labelAr: 'ترخيص إعادة التوزيع المؤسسي',
     subject: 'Enterprise Redistribution Licence Enquiry',
   },
   {
     id: 'custom',
     to: 'contact@thabitlabs.com',
-    label: 'Custom CBAM / Grid Analytical Package',
+    labelEn: 'Custom CBAM / Grid Analytical Package',
+    labelAr: 'حزمة تحليلية مخصصة لآلية CBAM أو الشبكة',
     subject: 'Custom Analytical Package Enquiry',
   },
   {
     id: 'billing',
     to: 'billing@thabitlabs.com',
-    label: 'Billing, Invoice, or Renewal Request',
+    labelEn: 'Billing, Invoice, or Renewal Request',
+    labelAr: 'طلب فاتورة أو تجديد اشتراك أو فوترة',
     subject: 'Billing & Invoice Request',
   },
   {
     id: 'legal',
     to: 'legal@thabitlabs.com',
-    label: 'Legal & Data Provenance Notice',
+    labelEn: 'Legal & Data Provenance Notice',
+    labelAr: 'إشعار قانوني أو توثيق مصادر البيانات',
     subject: 'Legal & Compliance Notice',
   },
 ];
@@ -38,17 +45,18 @@ const TOPICS = [
 export default function ContactPage() {
   const { lang } = useApp();
   const isAr = lang === 'ar';
+  const t = getCopy(lang).contact;
 
   const [topicId, setTopicId] = useState('pro');
   const [org, setOrg] = useState('');
   const [scope, setScope] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const topic = TOPICS.find((t) => t.id === topicId) || TOPICS[0];
+  const topic = TOPICS.find((item) => item.id === topicId) || TOPICS[0];
   const fullSubject = org.trim() ? `${topic.subject}: ${org.trim()}` : topic.subject;
   const bodyLines = [
     `Organisation: ${org.trim() || '(not specified)'}`,
-    `Enquiry Type: ${topic.label}`,
+    `Enquiry Type: ${topic.labelEn}`,
     '',
     'Scope / Notes:',
     scope.trim() || '(please outline target CN sectors, seat count, or API call volume)',
@@ -71,12 +79,17 @@ export default function ContactPage() {
     <>
       <section className="tl-page-head">
         <div className="tl-container">
-          <h1>{isAr ? 'التواصل والتراخيص التجارية' : 'Contact Thabit Labs LLC'}</h1>
-          <p>
-            {isAr
-              ? 'الرد خلال يوم عمل واحد للاستفسارات التجارية والفوترة والامتثال القانوني.'
-              : 'Response target: within 1 business day for commercial licensing, billing, and legal enquiries.'}
-          </p>
+          <div style={{ marginBlockEnd: 'var(--space-4)' }}>
+            <AstryxBreadcrumbs
+              label={isAr ? 'مسار التنقل' : 'Breadcrumb'}
+              items={[
+                { label: isAr ? 'المنصة' : 'Platform', href: localizeRoute(ROUTES.home, lang) },
+                { label: isAr ? 'التواصل' : 'Contact', current: true },
+              ]}
+            />
+          </div>
+          <h1>{t.h1}</h1>
+          <p>{t.lead}</p>
         </div>
       </section>
 
@@ -84,48 +97,46 @@ export default function ContactPage() {
         <div className="tl-container">
           <div className="tl-grid-2">
             <div className="tl-card">
-              <h2>{isAr ? 'القنوات الرسمية' : 'Official Desks'}</h2>
-              <p style={{ marginBlockStart: 'var(--space-2)' }}>
-                {isAr
-                  ? 'تواصل مباشرة مع القسم المختص للتراخيص أو الفواتير أو الإشعارات القانونية.'
-                  : 'Reach the right desk directly for commercial licences, Stripe invoices, or compliance notices.'}
-              </p>
+              <h2>{t.desksTitle}</h2>
+              <p style={{ marginBlockStart: 'var(--space-2)' }}>{t.desksLead}</p>
 
               <dl style={{ margin: 0, display: 'grid', gap: 'var(--space-4)' }}>
                 <div>
-                  <dt className="tl-stat-label">General &amp; Commercial Licensing</dt>
+                  <dt className="tl-stat-label">{t.deskGeneral}</dt>
                   <dd style={{ margin: 0 }}>
                     <a className="mono" href="mailto:contact@thabitlabs.com">
-                      contact@thabitlabs.com
+                      <bdi dir="ltr">contact@thabitlabs.com</bdi>
                     </a>
                   </dd>
                 </div>
                 <div>
-                  <dt className="tl-stat-label">Billing, Invoices &amp; Refunds</dt>
+                  <dt className="tl-stat-label">{t.deskBilling}</dt>
                   <dd style={{ margin: 0 }}>
                     <a className="mono" href="mailto:billing@thabitlabs.com">
-                      billing@thabitlabs.com
+                      <bdi dir="ltr">billing@thabitlabs.com</bdi>
                     </a>
                   </dd>
                 </div>
                 <div>
-                  <dt className="tl-stat-label">Legal &amp; Data Compliance</dt>
+                  <dt className="tl-stat-label">{t.deskLegal}</dt>
                   <dd style={{ margin: 0 }}>
                     <a className="mono" href="mailto:legal@thabitlabs.com">
-                      legal@thabitlabs.com
+                      <bdi dir="ltr">legal@thabitlabs.com</bdi>
                     </a>
                   </dd>
                 </div>
                 <div>
-                  <dt className="tl-stat-label">Registered Office</dt>
+                  <dt className="tl-stat-label">{t.deskOffice}</dt>
                   <dd style={{ margin: 0 }}>
-                    1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
+                    <bdi dir="ltr">
+                      1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
+                    </bdi>
                   </dd>
                 </div>
                 <div>
-                  <dt className="tl-stat-label">Operational Footprint</dt>
+                  <dt className="tl-stat-label">{t.deskFootprint}</dt>
                   <dd style={{ margin: 0, color: 'var(--muted)' }}>
-                    MENA &amp; Global Climate-Finance Infrastructure
+                    {t.deskFootprintVal}
                   </dd>
                 </div>
               </dl>
@@ -133,14 +144,14 @@ export default function ContactPage() {
 
             <div className="tl-card">
               <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-4)' }}>
-                <h2>{isAr ? 'إعداد رسالة الترخيص' : 'Licensing Enquiry Builder'}</h2>
-                <span className="tl-pill tl-pill-emerald">Local Draft Only</span>
+                <h2>{t.builderTitle}</h2>
+                <span className="tl-pill tl-pill-emerald">{t.localDraftBadge}</span>
               </div>
 
               <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="inq-topic">
-                    Enquiry Type
+                    {t.topicLabel}
                   </label>
                   <select
                     id="inq-topic"
@@ -148,9 +159,9 @@ export default function ContactPage() {
                     value={topicId}
                     onChange={(e) => setTopicId(e.target.value)}
                   >
-                    {TOPICS.map((t) => (
-                      <option key={t.id} value={t.id}>
-                        {t.label}
+                    {TOPICS.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {isAr ? item.labelAr : item.labelEn}
                       </option>
                     ))}
                   </select>
@@ -158,13 +169,13 @@ export default function ContactPage() {
 
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="inq-org">
-                    Organisation Name
+                    {t.orgLabel}
                   </label>
                   <input
                     id="inq-org"
                     className="tl-input"
                     type="text"
-                    placeholder="e.g. Mediterranean Industrial Exports SAE"
+                    placeholder={t.orgPlaceholder}
                     value={org}
                     onChange={(e) => setOrg(e.target.value)}
                   />
@@ -172,12 +183,12 @@ export default function ContactPage() {
 
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="inq-scope">
-                    Datasets or Scope Notes
+                    {t.scopeLabel}
                   </label>
                   <textarea
                     id="inq-scope"
                     className="tl-textarea"
-                    placeholder="Optional: CN sectors, monthly API volume, seat count, or target start date"
+                    placeholder={t.scopePlaceholder}
                     value={scope}
                     onChange={(e) => setScope(e.target.value)}
                   />
@@ -186,11 +197,11 @@ export default function ContactPage() {
                 <div className="tl-actions">
                   <a className="tl-btn tl-btn-primary" href={mailtoHref}>
                     <Mail size={16} aria-hidden="true" />
-                    <span>Open Draft in Mail Client</span>
+                    <span>{t.openMail}</span>
                   </a>
                   <button type="button" className="tl-btn tl-btn-secondary" onClick={copyBrief}>
                     {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                    <span>{copied ? 'Copied Brief' : 'Copy Subject & Brief'}</span>
+                    <span>{copied ? t.copiedBrief : t.copyBrief}</span>
                   </button>
                 </div>
               </div>

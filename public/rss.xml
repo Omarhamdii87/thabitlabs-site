@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <title>Thabit Labs | MENA Climate Finance Data &amp; EU CBAM Feed</title>
+    <link>https://thabitlabs.com/</link>
+    <description>Primary-source EU CBAM Egypt default emission tables, reconciled EEHC Egypt grid emission factors, EgyptERA regulatory PDFs, and Cloudflare Edge REST API releases.</description>
+    <language>en-gb</language>
+    <lastBuildDate>Fri, 04 Dec 2026 18:00:00 GMT</lastBuildDate>
+    <atom:link href="https://thabitlabs.com/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>EU CBAM Egypt Defaults 2026 Dataset (260 CN Codes, 61 Egypt-Specific)</title>
+      <link>https://thabitlabs.com/datasets.html</link>
+      <guid isPermaLink="false">thabitlabs-dataset-cbam-egypt-2026</guid>
+      <pubDate>Fri, 04 Dec 2026 13:07:22 GMT</pubDate>
+      <description>Compiled European Commission default emission intensities for 260 CN codes across steel, cement, aluminium, fertilisers, and hydrogen with 2026 to 2034 phase-in mark-up schedules and SHA-256 verification under CC BY 4.0.</description>
+    </item>
+    <item>
+      <title>Egypt Reconciled Grid Emission Factors (EEHC 380.86 gCO2/kWh vs IFI &amp; Ember)</title>
+      <link>https://thabitlabs.com/egypt-grid-emission-factor/</link>
+      <guid isPermaLink="false">thabitlabs-hub-egypt-grid-emission-factor</guid>
+      <pubDate>Fri, 04 Dec 2026 13:07:22 GMT</pubDate>
+      <description>17 reconciled Egypt electricity grid emission factor series comparing EEHC Annual Report 2024/25 official 380.86 gCO2/kWh baseline against 56-plant thermal Scope 1 sums, UNFCCC IFI combined margins, and Ember 563.23 gCO2e/kWh lifecycle figures (+47.9% boundary spread).</description>
+    </item>
+    <item>
+      <title>EgyptERA Electricity Regulation Register (149 Official Arabic &amp; English PDFs)</title>
+      <link>https://thabitlabs.com/datasets.html</link>
+      <guid isPermaLink="false">thabitlabs-dataset-egyptera-register</guid>
+      <pubDate>Fri, 04 Dec 2026 13:07:22 GMT</pubDate>
+      <description>149 indexed official EgyptERA PDF circulars, P2P wheeling model contracts, net metering controls, and battery storage permits (46 OCR/image verified, 103 catalogue indexed) with direct source links.</description>
+    </item>
+    <item>
+      <title>Thabit Labs Edge REST API v1.0 (OpenAPI 3.1 on Cloudflare Pages Functions)</title>
+      <link>https://thabitlabs.com/docs.html</link>
+      <guid isPermaLink="false">thabitlabs-edge-api-v1</guid>
+      <pubDate>Fri, 04 Dec 2026 13:07:22 GMT</pubDate>
+      <description>Four read-only JSON Edge endpoints (/api/v1/health, /api/v1/cbam, /api/v1/grid-factor, /api/v1/regulations) with live OpenAPI 3.1 schema and interactive browser request builder.</description>
+    </item>
+    <item>
+      <title>EU CBAM Egypt Steel Defaults Hub (CN 7214, CN 7208, CN 7213)</title>
+      <link>https://thabitlabs.com/cbam-egypt-steel/</link>
+      <guid isPermaLink="false">thabitlabs-hub-cbam-egypt-steel</guid>
+      <pubDate>Fri, 04 Dec 2026 13:07:22 GMT</pubDate>
+      <description>200 iron and steel CN codes including CN 7214 20 00 rebar (3.996 tCO2e/t), CN 7208 hot-rolled coil (4.049 tCO2e/t), and Egypt-specific ferro-alloy defaults with interactive 2026 to 2034 EU ETS cost curve.</description>
+    </item>
+    <item>
+      <title>EU CBAM Egypt Cement Defaults Hub (CN 2523 Clinker &amp; Portland Cement)</title>
+      <link>https://thabitlabs.com/cbam-egypt-cement/</link>
+      <guid isPermaLink="false">thabitlabs-hub-cbam-egypt-cement</guid>
+      <pubDate>Fri, 04 Dec 2026 13:07:22 GMT</pubDate>
+      <description>8 cement CN codes (6 Egypt-specific) including CN 2523 29 00 grey Portland cement (1.29 tCO2e/t) and CN 2523 10 00 90 grey clinker (1.27 tCO2e/t) covering direct and indirect electricity scope.</description>
+    </item>
+    <item>
+      <title>EU CBAM Egypt Aluminium Defaults Hub (CN 7601, CN 7604, CN 7606)</title>
+      <link>https://thabitlabs.com/cbam-egypt-aluminium/</link>
+      <guid isPermaLink="false">thabitlabs-hub-cbam-egypt-aluminium</guid>
+      <pubDate>Fri, 04 Dec 2026 13:07:22 GMT</pubDate>
+      <description>All 24 Egypt-specific aluminium CN codes covering CN 7601 unwrought aluminium (1.87 tCO2e/t), CN 7604 bars and profiles (2.997 tCO2e/t), and CN 7606 rolled plates and sheets (3.624 tCO2e/t).</description>
+    </item>
+    <item>
+      <title>EU CBAM Egypt Fertilisers Defaults Hub (CN 3102 Urea &amp; CN 2814 Ammonia)</title>
+      <link>https://thabitlabs.com/cbam-egypt-fertilisers/</link>
+      <guid isPermaLink="false">thabitlabs-hub-cbam-egypt-fertilisers</guid>
+      <pubDate>Fri, 04 Dec 2026 13:07:22 GMT</pubDate>
+      <description>All 27 Egypt-specific fertiliser CN codes including CN 3102 10 19 solid urea (1.39 tCO2e/t) and CN 2814 10 00 anhydrous ammonia (2.05 tCO2e/t) modelled under the 1% statutory fertiliser mark-up.</description>
+    </item>
+    <item>
+      <title>Thabit Labs Bilingual Arabic Edition (13 Pre-Rendered RTL Routes)</title>
+      <link>https://thabitlabs.com/ar/</link>
+      <guid isPermaLink="false">thabitlabs-arabic-portal-v10</guid>
+      <pubDate>Fri, 04 Dec 2026 18:00:00 GMT</pubDate>
+      <description>Complete Modern Standard Arabic RTL edition of the Thabit Labs platform, interactive CBAM and grid charts, sector hubs, and documentation with reciprocal EN/AR hreflang links.</description>
+    </item>
+  </channel>
+</rss>

@@ -4,16 +4,27 @@ import {
   Copy,
   Download,
   ExternalLink,
+  FileSpreadsheet,
   Printer,
-  Search,
 } from 'lucide-react';
+import { AstryxBadge, AstryxButton } from '../components/AstryxPrimitives.jsx';
+import {
+  CbamCostCurveChart,
+  GridSpreadWaterfallChart,
+} from '../components/charts/index.js';
 import { CbamTerrainFigure } from '../components/hairline/index.js';
-import { ROUTES, useApp } from '../context/AppContext.jsx';
+import { ROUTES, localizeRoute, useApp } from '../context/AppContext.jsx';
+import { getCopy } from '../data/i18n.js';
 import {
   CBAM_PHASE_IN,
   DATASETS,
   computeCbamLiability,
 } from '../data/seoRoutes.js';
+import {
+  downloadCsv,
+  downloadJson,
+  triggerAuditPrint,
+} from '../utils/exportData.js';
 
 const SECTOR_TO_HAIRLINE = {
   'Iron and steel': 'steel',
@@ -36,7 +47,8 @@ const SECTOR_HUBS = [
     href: ROUTES.sectorSteel,
     titleEn: 'Egypt Steel Defaults',
     titleAr: 'معاملات الصلب المصري',
-    stat: '200 CN codes',
+    statEn: '200 CN codes',
+    statAr: '200 كود جمركي',
     descEn: 'CN 7214 rebar, CN 7208 hot-rolled coil, and CN 7213 wire rod.',
     descAr: 'أكواد حديد التسليح واللفائف المدرفلة على الساخن.',
   },
@@ -44,7 +56,8 @@ const SECTOR_HUBS = [
     href: ROUTES.sectorCement,
     titleEn: 'Egypt Cement Defaults',
     titleAr: 'معاملات الأسمنت المصري',
-    stat: '6 Egypt defaults',
+    statEn: '6 Egypt defaults',
+    statAr: '6 معاملات لمصر',
     descEn: 'CN 2523 clinker, white and grey Portland cement with indirect scope.',
     descAr: 'الكلنكر والأسمنت البورتلاندي الأبيض والرمادي.',
   },
@@ -52,7 +65,8 @@ const SECTOR_HUBS = [
     href: ROUTES.sectorAluminium,
     titleEn: 'Egypt Aluminium Defaults',
     titleAr: 'معاملات الألمنيوم المصري',
-    stat: '24 Egypt defaults',
+    statEn: '24 Egypt defaults',
+    statAr: '24 معاملاً لمصر',
     descEn: 'CN 7601 unwrought aluminium, CN 7604 profiles, and CN 7606 sheets.',
     descAr: 'الألمنيوم الخام والقضبان والقطاعات والألواح المدرفلة.',
   },
@@ -60,7 +74,8 @@ const SECTOR_HUBS = [
     href: ROUTES.sectorFertilisers,
     titleEn: 'Egypt Fertilisers Defaults',
     titleAr: 'معاملات الأسمدة المصرية',
-    stat: '27 Egypt defaults',
+    statEn: '27 Egypt defaults',
+    statAr: '27 معاملاً لمصر',
     descEn: 'CN 3102 urea, CN 2814 anhydrous ammonia, and 1% mark-up schedule.',
     descAr: 'اليوريا والأمونيا اللامائية ونترات الأمونيوم بنسبة إضافة 1%.',
   },
@@ -68,7 +83,8 @@ const SECTOR_HUBS = [
     href: ROUTES.sectorGrid,
     titleEn: 'Egypt Grid Emission Factor',
     titleAr: 'معامل انبعاثات الشبكة المصرية',
-    stat: '380.86 gCO2/kWh',
+    statEn: '380.86 gCO2/kWh',
+    statAr: '380.86 جم/ك.و.س',
     descEn: 'Reconciled EEHC 2024/25 official baseline vs UNFCCC IFI and Ember.',
     descAr: 'مقارنة التقرير الرسمي للشركة القابضة مع معاملات IFI وEmber.',
   },
@@ -81,6 +97,7 @@ function isVerifiedDoc(verification) {
 export default function HomePage() {
   const { lang } = useApp();
   const isAr = lang === 'ar';
+  const t = getCopy(lang).home;
 
   const [activeTab, setActiveTab] = useState('cbam');
   const [sector, setSector] = useState('Iron and steel');
@@ -91,6 +108,7 @@ export default function HomePage() {
   const [copiedLink, setCopiedLink] = useState(false);
 
   const [gridMwh, setGridMwh] = useState(10000);
+  const [activeGridKey, setActiveGridKey] = useState('eehc');
   const [regQuery, setRegQuery] = useState('');
   const [regFilter, setRegFilter] = useState('all');
 
@@ -168,9 +186,83 @@ export default function HomePage() {
     setTimeout(() => setCopiedLink(false), 1800);
   };
 
-  const exportAuditJson = () => {
-    if (typeof window === 'undefined') return;
-    const payload = {
+  const handleExportCsv = () => {
+    if (activeTab === 'grid') {
+      downloadCsv(
+        `thabit-egypt-grid-factors-${gridMwh}mwh.csv`,
+        ['Series ID', 'Source', 'Period', 'Boundary', 'gCO2/kWh', 'tCO2/MWh', `Scope 2 (${gridMwh} MWh)`],
+        DATASETS.grid.series.map((row) => [
+          row.series_id,
+          row.source,
+          row.period,
+          row.boundary,
+          row.g_per_kwh.toFixed(2),
+          row.t_per_mwh.toFixed(5),
+          Math.round(row.t_per_mwh * gridMwh),
+        ])
+      );
+      return;
+    }
+
+    if (activeTab === 'regs') {
+      downloadCsv(
+        'thabit-egyptera-regulations.csv',
+        ['ID', 'Status', 'Year', 'English Title', 'Arabic Title', 'Source URL'],
+        filteredRegs.map((doc) => [
+          doc.id,
+          isVerifiedDoc(doc.verification) ? 'Verified' : 'Indexed',
+          doc.year || 'N/A',
+          doc.title_en || '',
+          doc.title_ar || '',
+          doc.source_url,
+        ])
+      );
+      return;
+    }
+
+    const years = Object.keys(CBAM_PHASE_IN).map(Number);
+    downloadCsv(
+      `thabit-cbam-${currentCode.code_digits}-2026-2034.csv`,
+      [
+        'CN Code',
+        'Sector',
+        'Year',
+        'Phase-In %',
+        'Mark-Up %',
+        'Base Intensity (tCO2e/t)',
+        'Effective Intensity (tCO2e/t)',
+        'Tonnes',
+        'Chargeable tCO2e',
+        'EU ETS (EUR/t)',
+        'Estimated CBAM Cost (EUR)',
+      ],
+      years.map((y) => {
+        const res = computeCbamLiability({
+          totalIntensity: currentCode.total || 0,
+          sector: currentCode.sector,
+          year: y,
+          tonnes,
+          etsEur,
+        });
+        return [
+          currentCode.cn_code,
+          currentCode.sector,
+          y,
+          (res.phaseIn * 100).toFixed(1),
+          Math.round(res.markup * 100),
+          currentCode.total,
+          res.effectiveIntensity.toFixed(3),
+          tonnes,
+          res.chargeableEmissions.toFixed(2),
+          etsEur,
+          res.liabilityEur.toFixed(2),
+        ];
+      })
+    );
+  };
+
+  const handleExportJson = () => {
+    downloadJson(`thabit-cbam-${currentCode.code_digits}-${year}.json`, {
       publisher: 'Thabit Labs LLC',
       generated_at: new Date().toISOString(),
       cn_code: currentCode.cn_code,
@@ -187,15 +279,7 @@ export default function HomePage() {
       embedded_emissions_tco2e: Number(calc.embeddedEmissions.toFixed(2)),
       chargeable_emissions_tco2e: Number(calc.chargeableEmissions.toFixed(2)),
       estimated_cbam_eur: Number(calc.liabilityEur.toFixed(2)),
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], {
-      type: 'application/json',
     });
-    const link = document.createElement('a');
-    link.href = URL.createObjectURL(blob);
-    link.download = `thabit-cbam-${currentCode.code_digits}-${year}.json`;
-    link.click();
-    URL.revokeObjectURL(link.href);
   };
 
   const verifiedCount = useMemo(
@@ -222,74 +306,147 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="tl-hero">
+      <section className="tl-hero hero-editorial-backdrop">
         <div className="tl-container">
           <div className="tl-hero-grid">
             <div className="tl-hero-copy">
-              <h1>
-                {isAr
-                  ? 'بيانات التمويل المناخي لمنطقة الشرق الأوسط'
-                  : 'Primary-Source MENA Climate Data Infrastructure'}
-              </h1>
-              <p className="tl-hero-lead">
-                {isAr
-                  ? 'معاملات CBAM الأوروبية، ومعاملات شبكة الكهرباء المصرية، وسجل اللوائح التنظيمية.'
-                  : 'Verified EU CBAM defaults, grid factors, and regulatory registers.'}
-              </p>
+              <h1>{t.h1}</h1>
+              <p className="tl-hero-lead">{t.lead}</p>
               <div className="tl-actions">
-                <a className="tl-btn tl-btn-primary" href="#workbench">
-                  {isAr ? 'افتح منصة الحساب' : 'Open Quant Workbench'}
-                </a>
-                <a className="tl-btn tl-btn-secondary" href={ROUTES.docs}>
-                  {isAr ? 'توثيق الواجهة البرمجية' : 'Explore Edge API'}
-                </a>
+                <AstryxButton variant="primary" href="#workbench" label={t.ctaPrimary} />
+                <AstryxButton
+                  variant="secondary"
+                  href={localizeRoute(ROUTES.docs, lang)}
+                  label={t.ctaSecondary}
+                />
               </div>
               <div className="tl-grid-3" style={{ marginBlockStart: 'var(--space-2)' }}>
                 <div className="tl-stat-card">
-                  <span className="tl-stat-label">
-                    {isAr ? 'أكواد CBAM' : 'EU CBAM CN Codes'}
+                  <span className="tl-stat-label">{t.statCbamLabel}</span>
+                  <span className="tl-stat-num">
+                    <bdi dir="ltr">260</bdi>
                   </span>
-                  <span className="tl-stat-num">260</span>
-                  <span className="tl-stat-sub">
-                    {isAr ? '61 معاملاً خاصاً بمصر' : '61 Egypt-specific defaults'}
-                  </span>
+                  <span className="tl-stat-sub">{t.statCbamSub}</span>
                 </div>
                 <div className="tl-stat-card">
-                  <span className="tl-stat-label">
-                    {isAr ? 'معامل الشبكة الرسمي' : 'EEHC 2024/25 Baseline'}
+                  <span className="tl-stat-label">{t.statGridLabel}</span>
+                  <span className="tl-stat-num tl-stat-num--amber">
+                    <bdi dir="ltr">380.86</bdi>
                   </span>
-                  <span className="tl-stat-num tl-stat-num--amber">380.86</span>
-                  <span className="tl-stat-sub">gCO2/kWh (17 series)</span>
+                  <span className="tl-stat-sub">{t.statGridSub}</span>
                 </div>
                 <div className="tl-stat-card">
-                  <span className="tl-stat-label">
-                    {isAr ? 'لوائح الكهرباء' : 'EgyptERA PDFs'}
+                  <span className="tl-stat-label">{t.statRegsLabel}</span>
+                  <span className="tl-stat-num tl-stat-num--emerald">
+                    <bdi dir="ltr">149</bdi>
                   </span>
-                  <span className="tl-stat-num tl-stat-num--emerald">149</span>
                   <span className="tl-stat-sub">
-                    {verifiedCount} verified, {149 - verifiedCount} indexed
+                    {t.statRegsSub(verifiedCount, 149 - verifiedCount)}
                   </span>
                 </div>
               </div>
             </div>
 
             <div className="tl-hero-visual">
-              <CbamTerrainFigure
-                activeSector={SECTOR_TO_HAIRLINE[sector] || 'steel'}
-                intensity={currentCode.total || 2.6}
-                onSelectSector={handleHairlineSelect}
-              />
+              <div className="hero-editorial-frame">
+                <CbamTerrainFigure
+                  activeSector={SECTOR_TO_HAIRLINE[sector] || 'steel'}
+                  intensity={currentCode.total || 2.6}
+                  onSelectSector={handleHairlineSelect}
+                />
+              </div>
               <div className="tl-hero-caption">
-                <span>
-                  {isAr
-                    ? 'حرك المؤشر فوق الأعمدة أو اختر قطاعاً أدناه'
-                    : 'Interactive isometric intensity profile synced to the workbench'}
-                </span>
+                <span>{t.heroCaption}</span>
                 <span className="mono">
-                  CN {currentCode.cn_code} ({currentCode.total} tCO2e/t)
+                  <bdi dir="ltr">
+                    CN {currentCode.cn_code} ({currentCode.total} tCO2e/t)
+                  </bdi>
                 </span>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="tl-section-tight" aria-labelledby="proof-gallery-heading">
+        <div className="tl-container">
+          <div className="tl-section-head">
+            <div>
+              <h2 id="proof-gallery-heading">{t.proofTitle}</h2>
+              <p>{t.proofLead}</p>
+            </div>
+          </div>
+
+          <div className="proof-gallery-grid">
+            <a
+              href={localizeRoute(ROUTES.sectorGrid, lang)}
+              className="proof-editorial-card"
+            >
+              <div className="proof-editorial-media">
+                <img
+                  src="/bento-grid.webp"
+                  alt={t.proofGridTitle}
+                  width="1280"
+                  height="720"
+                  loading="lazy"
+                />
+                <div className="proof-editorial-overlay">
+                  <AstryxBadge tone="emerald" label={t.proofGridBadge} />
+                  <span className="proof-editorial-stat">
+                    <bdi dir="ltr">+47.9%</bdi>
+                  </span>
+                </div>
+              </div>
+              <div className="proof-editorial-body">
+                <div>
+                  <h3>{t.proofGridTitle}</h3>
+                  <p style={{ marginBlockStart: 'var(--space-2)' }}>{t.proofGridDesc}</p>
+                </div>
+                <div className="proof-editorial-meta">
+                  <span className="proof-editorial-stat proof-editorial-stat--emerald">
+                    <bdi dir="ltr">380.86 gCO2/kWh</bdi>
+                  </span>
+                  <span style={{ fontWeight: 600, color: 'var(--amber)' }}>
+                    {t.proofGridCta}
+                  </span>
+                </div>
+              </div>
+            </a>
+
+            <a
+              href={localizeRoute(ROUTES.sectorSteel, lang)}
+              className="proof-editorial-card"
+            >
+              <div className="proof-editorial-media">
+                <img
+                  src="/bento-industry.webp"
+                  alt={t.proofIndustryTitle}
+                  width="1280"
+                  height="720"
+                  loading="lazy"
+                />
+                <div className="proof-editorial-overlay">
+                  <AstryxBadge tone="amber" label={t.proofIndustryBadge} />
+                  <span className="proof-editorial-stat">
+                    <bdi dir="ltr">260 CN</bdi>
+                  </span>
+                </div>
+              </div>
+              <div className="proof-editorial-body">
+                <div>
+                  <h3>{t.proofIndustryTitle}</h3>
+                  <p style={{ marginBlockStart: 'var(--space-2)' }}>{t.proofIndustryDesc}</p>
+                </div>
+                <div className="proof-editorial-meta">
+                  <span className="proof-editorial-stat">
+                    <bdi dir="ltr">CN 7214: 3.996 tCO2e/t</bdi>
+                  </span>
+                  <span style={{ fontWeight: 600, color: 'var(--amber)' }}>
+                    {t.proofIndustryCta}
+                  </span>
+                </div>
+              </div>
+            </a>
           </div>
         </div>
       </section>
@@ -298,29 +455,29 @@ export default function HomePage() {
         <div className="tl-container">
           <div className="tl-section-head">
             <div>
-              <h2>{isAr ? 'منصة التحليل الكمي المباشر' : 'Live Quant Workbench'}</h2>
-              <p>
-                {isAr
-                  ? 'حساب فوري لالتزامات CBAM ومقارنة معاملات الشبكة والبحث في سجل جهاز تنظيم الكهرباء محلياً في المتصفح.'
-                  : 'Run local browser calculations across compiled EU CBAM tables, Egypt grid series, and 149 EgyptERA circulars.'}
-              </p>
+              <h2>{t.wbTitle}</h2>
+              <p>{t.wbLead}</p>
             </div>
             <div className="tl-actions tl-no-print">
               <button type="button" className="tl-btn tl-btn-ghost" onClick={copyDeepLink}>
-                {copiedLink ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                <span>{copiedLink ? (isAr ? 'تم النسخ' : 'Link Copied') : isAr ? 'نسخ الرابط' : 'Share Deep Link'}</span>
+                {copiedLink ? (
+                  <Check size={16} aria-hidden="true" />
+                ) : (
+                  <Copy size={16} aria-hidden="true" />
+                )}
+                <span>{copiedLink ? t.linkCopied : t.shareLink}</span>
               </button>
-              <button type="button" className="tl-btn tl-btn-ghost" onClick={exportAuditJson}>
+              <button type="button" className="tl-btn tl-btn-ghost" onClick={handleExportCsv}>
+                <FileSpreadsheet size={16} aria-hidden="true" />
+                <span>{t.exportCsv}</span>
+              </button>
+              <button type="button" className="tl-btn tl-btn-ghost" onClick={handleExportJson}>
                 <Download size={16} aria-hidden="true" />
-                <span>{isAr ? 'تصدير JSON' : 'Export JSON'}</span>
+                <span>{t.exportJson}</span>
               </button>
-              <button
-                type="button"
-                className="tl-btn tl-btn-ghost"
-                onClick={() => typeof window !== 'undefined' && window.print()}
-              >
+              <button type="button" className="tl-btn tl-btn-ghost" onClick={triggerAuditPrint}>
                 <Printer size={16} aria-hidden="true" />
-                <span>{isAr ? 'طباعة التقرير' : 'Print Audit Sheet'}</span>
+                <span>{t.printAudit}</span>
               </button>
             </div>
           </div>
@@ -333,7 +490,7 @@ export default function HomePage() {
               className="tl-tab"
               onClick={() => setActiveTab('cbam')}
             >
-              {isAr ? 'حاسبة CBAM الأوروبية' : 'EU CBAM Liability'}
+              {t.tabCbam}
             </button>
             <button
               type="button"
@@ -342,7 +499,7 @@ export default function HomePage() {
               className="tl-tab"
               onClick={() => setActiveTab('grid')}
             >
-              {isAr ? 'معاملات الشبكة المصرية' : 'Egypt Grid Reconciler'}
+              {t.tabGrid}
             </button>
             <button
               type="button"
@@ -351,7 +508,7 @@ export default function HomePage() {
               className="tl-tab"
               onClick={() => setActiveTab('regs')}
             >
-              {isAr ? 'سجل لوائح الكهرباء (149)' : 'EgyptERA Register (149)'}
+              {t.tabRegs}
             </button>
           </div>
 
@@ -360,7 +517,7 @@ export default function HomePage() {
               <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="wb-sector">
-                    {isAr ? 'القطاع' : 'CBAM Sector'}
+                    {t.sectorLabel}
                   </label>
                   <select
                     id="wb-sector"
@@ -378,7 +535,7 @@ export default function HomePage() {
 
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="wb-cn">
-                    {isAr ? 'الكود الجمركي (CN)' : 'Combined Nomenclature (CN)'}
+                    {t.cnLabel}
                   </label>
                   <select
                     id="wb-cn"
@@ -396,7 +553,7 @@ export default function HomePage() {
 
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="wb-year">
-                    {isAr ? 'سنة الامتثال' : 'Compliance Year'}
+                    {t.yearLabel}
                   </label>
                   <select
                     id="wb-year"
@@ -406,7 +563,7 @@ export default function HomePage() {
                   >
                     {Object.keys(CBAM_PHASE_IN).map((y) => (
                       <option key={y} value={y}>
-                        {y} ({Math.round(CBAM_PHASE_IN[y] * 1000) / 10}% phase-in)
+                        {y} ({Math.round(CBAM_PHASE_IN[y] * 1000) / 10}%)
                       </option>
                     ))}
                   </select>
@@ -414,7 +571,7 @@ export default function HomePage() {
 
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="wb-tonnes">
-                    {isAr ? 'الكمية المصدرة (طن)' : 'Export Volume (tonnes)'}
+                    {t.tonnesLabel}
                   </label>
                   <input
                     id="wb-tonnes"
@@ -430,62 +587,69 @@ export default function HomePage() {
 
               <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
                 <div className="tl-kpi-cell">
-                  <span className="tl-stat-label">
-                    {isAr ? 'الالتزام المقدر باليورو' : 'Estimated CBAM Cost'}
-                  </span>
+                  <span className="tl-stat-label">{t.kpiCostLabel}</span>
                   <span className="tl-stat-num tl-stat-num--amber">
-                    EUR {Math.round(calc.liabilityEur).toLocaleString('en-GB')}
+                    <bdi dir="ltr">
+                      EUR {Math.round(calc.liabilityEur).toLocaleString('en-GB')}
+                    </bdi>
                   </span>
-                  <span className="tl-stat-sub">
-                    At EUR {etsEur}/tCO2e EU ETS price
-                  </span>
+                  <span className="tl-stat-sub">{t.kpiCostSub(etsEur)}</span>
                 </div>
 
                 <div className="tl-kpi-cell">
-                  <span className="tl-stat-label">
-                    {isAr ? 'الانبعاثات الخاضعة للرسوم' : 'Chargeable Emissions'}
-                  </span>
+                  <span className="tl-stat-label">{t.kpiChargeableLabel}</span>
                   <span className="tl-stat-num">
-                    {Math.round(calc.chargeableEmissions).toLocaleString('en-GB')} tCO2e
+                    <bdi dir="ltr">
+                      {Math.round(calc.chargeableEmissions).toLocaleString('en-GB')} tCO2e
+                    </bdi>
                   </span>
                   <span className="tl-stat-sub">
-                    {(calc.phaseIn * 100).toFixed(1)}% phase-in applied
+                    {t.kpiChargeableSub((calc.phaseIn * 100).toFixed(1))}
                   </span>
                 </div>
 
                 <div className="tl-kpi-cell">
-                  <span className="tl-stat-label">
-                    {isAr ? 'المعامل الفعلي بعد الإضافة' : 'Effective Intensity'}
-                  </span>
+                  <span className="tl-stat-label">{t.kpiEffLabel}</span>
                   <span className="tl-stat-num">
-                    {calc.effectiveIntensity.toFixed(3)} tCO2e/t
+                    <bdi dir="ltr">{calc.effectiveIntensity.toFixed(3)} tCO2e/t</bdi>
                   </span>
                   <span className="tl-stat-sub">
-                    Base {currentCode.total} + {Math.round(calc.markup * 100)}% mark-up
+                    {t.kpiEffSub(currentCode.total, Math.round(calc.markup * 100))}
                   </span>
                 </div>
 
                 <div className="tl-kpi-cell">
-                  <span className="tl-stat-label">
-                    {isAr ? 'الجدول المرجعي' : 'Commission Source Table'}
-                  </span>
+                  <span className="tl-stat-label">{t.kpiTableLabel}</span>
                   <span className="tl-stat-num tl-stat-num--emerald">
-                    {currentCode.egypt_specific ? 'Egypt' : 'Global Fallback'}
+                    {currentCode.egypt_specific ? t.tableEgypt : t.tableGlobal}
                   </span>
                   <span className="tl-stat-sub">{currentCode.category}</span>
                 </div>
               </div>
 
+              <div style={{ marginBlockEnd: 'var(--space-6)' }}>
+                <CbamCostCurveChart
+                  cnCode={currentCode.cn_code}
+                  intensity={currentCode.total || 0}
+                  tonnes={tonnes}
+                  etsPrice={etsEur}
+                  sector={currentCode.sector}
+                  selectedYear={year}
+                  lang={lang}
+                  onSelectYear={(nextYear) => setYear(nextYear)}
+                />
+              </div>
+
               <div className="tl-grid-2">
                 <div>
-                  <span className="tl-label">{isAr ? 'وصف البند الجمركي' : 'CN Description'}</span>
+                  <span className="tl-label">{t.cnDescLabel}</span>
                   <p style={{ marginBlockStart: 'var(--space-2)', marginBlockEnd: 0 }}>
                     {currentCode.description}
                   </p>
                 </div>
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="wb-ets">
-                    {isAr ? 'سعر الكربون الأوروبي (يورو/طن)' : 'EU ETS Price Assumption (EUR/tCO2e)'}
+                    {t.etsLabel}
                   </label>
                   <input
                     id="wb-ets"
@@ -506,7 +670,7 @@ export default function HomePage() {
               <div className="tl-grid-2" style={{ marginBlockEnd: 'var(--space-6)', alignItems: 'end' }}>
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="grid-mwh">
-                    {isAr ? 'استهلاك الكهرباء السنوي (ميجاوات ساعة)' : 'Annual Electricity Consumption (MWh)'}
+                    {t.gridMwhLabel}
                   </label>
                   <input
                     id="grid-mwh"
@@ -519,25 +683,32 @@ export default function HomePage() {
                   />
                 </div>
                 <div className="tl-kpi-cell">
-                  <span className="tl-stat-label">
-                    {isAr ? 'الفارق بين EEHC وEmber' : 'EEHC 2024/25 vs Ember 2025 Spread'}
+                  <span className="tl-stat-label">{t.gridSpreadLabel}</span>
+                  <span className="tl-stat-num tl-stat-num--amber">
+                    <bdi dir="ltr">+47.9%</bdi>
                   </span>
-                  <span className="tl-stat-num tl-stat-num--amber">+47.9%</span>
-                  <span className="tl-stat-sub">
-                    380.86 gCO2/kWh official vs 563.23 gCO2e/kWh lifecycle
-                  </span>
+                  <span className="tl-stat-sub">{t.gridSpreadSub}</span>
                 </div>
+              </div>
+
+              <div style={{ marginBlockEnd: 'var(--space-6)' }}>
+                <GridSpreadWaterfallChart
+                  activeKey={activeGridKey}
+                  onSelectKey={setActiveGridKey}
+                  mwh={gridMwh}
+                  lang={lang}
+                />
               </div>
 
               <div className="tl-table-wrap">
                 <table className="tl-table">
                   <thead>
                     <tr>
-                      <th>Series</th>
-                      <th>Period</th>
-                      <th>Boundary</th>
-                      <th>gCO2/kWh</th>
-                      <th>Scope 2 (tCO2)</th>
+                      <th>{t.colSeries}</th>
+                      <th>{t.colPeriod}</th>
+                      <th>{t.colBoundary}</th>
+                      <th>{t.colGperKwh}</th>
+                      <th>{t.colScope2}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -549,11 +720,17 @@ export default function HomePage() {
                             {row.notes}
                           </div>
                         </td>
-                        <td className="mono">{row.period}</td>
-                        <td>{row.boundary}</td>
-                        <td className="mono">{row.g_per_kwh.toFixed(2)}</td>
                         <td className="mono">
-                          {Math.round(row.t_per_mwh * gridMwh).toLocaleString('en-GB')}
+                          <bdi dir="ltr">{row.period}</bdi>
+                        </td>
+                        <td>{row.boundary}</td>
+                        <td className="mono">
+                          <bdi dir="ltr">{row.g_per_kwh.toFixed(2)}</bdi>
+                        </td>
+                        <td className="mono">
+                          <bdi dir="ltr">
+                            {Math.round(row.t_per_mwh * gridMwh).toLocaleString('en-GB')}
+                          </bdi>
                         </td>
                       </tr>
                     ))}
@@ -568,26 +745,20 @@ export default function HomePage() {
               <div className="tl-grid-2" style={{ marginBlockEnd: 'var(--space-5)' }}>
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="reg-search">
-                    {isAr ? 'بحث في 149 وثيقة رسمية' : 'Search 149 Official EgyptERA PDFs'}
+                    {t.regSearchLabel}
                   </label>
-                  <div style={{ position: 'relative' }}>
-                    <input
-                      id="reg-search"
-                      className="tl-input"
-                      type="search"
-                      placeholder={
-                        isAr
-                          ? 'صافي القياس، P2P، بطاريات، 2026...'
-                          : 'net metering, P2P, battery storage, wheeling, 2026...'
-                      }
-                      value={regQuery}
-                      onChange={(e) => setRegQuery(e.target.value)}
-                    />
-                  </div>
+                  <input
+                    id="reg-search"
+                    className="tl-input"
+                    type="search"
+                    placeholder={t.regSearchPlaceholder}
+                    value={regQuery}
+                    onChange={(e) => setRegQuery(e.target.value)}
+                  />
                 </div>
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="reg-status">
-                    {isAr ? 'مستوى التحقق' : 'Verification Status'}
+                    {t.regStatusLabel}
                   </label>
                   <select
                     id="reg-status"
@@ -595,9 +766,9 @@ export default function HomePage() {
                     value={regFilter}
                     onChange={(e) => setRegFilter(e.target.value)}
                   >
-                    <option value="all">All 149 PDFs</option>
-                    <option value="verified">Verified OCR / Image Read ({verifiedCount})</option>
-                    <option value="indexed">Indexed Catalogue Only ({149 - verifiedCount})</option>
+                    <option value="all">{t.regOptAll}</option>
+                    <option value="verified">{t.regOptVerified(verifiedCount)}</option>
+                    <option value="indexed">{t.regOptIndexed(149 - verifiedCount)}</option>
                   </select>
                 </div>
               </div>
@@ -606,10 +777,10 @@ export default function HomePage() {
                 <table className="tl-table">
                   <thead>
                     <tr>
-                      <th>Status</th>
-                      <th>Year</th>
-                      <th>Document Title</th>
-                      <th>Source PDF</th>
+                      <th>{t.colStatus}</th>
+                      <th>{t.colYear}</th>
+                      <th>{t.colDocTitle}</th>
+                      <th>{t.colSourcePdf}</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -623,24 +794,26 @@ export default function HomePage() {
                                 verified ? 'tl-pill tl-pill-emerald' : 'tl-pill tl-pill-amber'
                               }
                             >
-                              {verified ? 'Verified' : 'Indexed'}
+                              {verified ? t.statusVerified : t.statusIndexed}
                             </span>
                           </td>
-                          <td className="mono">{doc.year || 'N/A'}</td>
+                          <td className="mono">
+                            <bdi dir="ltr">{doc.year || 'N/A'}</bdi>
+                          </td>
                           <td>
                             <div style={{ fontWeight: 600, color: 'var(--ink)' }}>
-                              {doc.title_en || doc.title_ar}
+                              {isAr ? doc.title_ar || doc.title_en : doc.title_en || doc.title_ar}
                             </div>
                             {doc.title_en && doc.title_ar && (
                               <div
-                                dir="rtl"
+                                dir={isAr ? 'ltr' : 'rtl'}
                                 style={{
                                   fontSize: '0.8125rem',
                                   color: 'var(--muted)',
                                   marginBlockStart: 'var(--space-1)',
                                 }}
                               >
-                                {doc.title_ar}
+                                {isAr ? doc.title_en : doc.title_ar}
                               </div>
                             )}
                           </td>
@@ -662,8 +835,11 @@ export default function HomePage() {
                 </table>
               </div>
               <p style={{ marginBlockStart: 'var(--space-3)', marginBlockEnd: 0, fontSize: '0.8125rem' }}>
-                Showing {filteredRegs.length} records. Use Ctrl+K or{' '}
-                <a href={ROUTES.docs}>GET /api/v1/regulations</a> to query the complete 149-document register.
+                {t.regFooterPrefix(filteredRegs.length)}
+                <a href={localizeRoute(ROUTES.docs, lang)}>
+                  <bdi dir="ltr">GET /api/v1/regulations</bdi>
+                </a>
+                {t.regFooterSuffix}
               </p>
             </div>
           )}
@@ -674,19 +850,21 @@ export default function HomePage() {
         <div className="tl-container">
           <div className="tl-section-head">
             <div>
-              <h2>{isAr ? 'مراكز البيانات القطاعية' : 'Sector Intelligence Hubs'}</h2>
-              <p>
-                {isAr
-                  ? 'صفحات مرجعية مخصصة لكل قطاع تصديري مصري خاضع لآلية CBAM الأوروبية.'
-                  : 'Dedicated primary-source CN tables, EU ETS schedules, and calculators for Egypt export sectors.'}
-              </p>
+              <h2>{t.hubsTitle}</h2>
+              <p>{t.hubsLead}</p>
             </div>
           </div>
           <div className="tl-grid-3">
             {SECTOR_HUBS.map((hub) => (
-              <a key={hub.href} href={hub.href} className="tl-sector-card">
+              <a
+                key={hub.href}
+                href={localizeRoute(hub.href, lang)}
+                className="tl-sector-card"
+              >
                 <div>
-                  <span className="tl-pill tl-pill-amber">{hub.stat}</span>
+                  <span className="tl-pill tl-pill-amber">
+                    {isAr ? hub.statAr : hub.statEn}
+                  </span>
                   <h3 style={{ marginBlockStart: 'var(--space-3)' }}>
                     {isAr ? hub.titleAr : hub.titleEn}
                   </h3>
@@ -695,7 +873,7 @@ export default function HomePage() {
                   </p>
                 </div>
                 <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--amber)' }}>
-                  {isAr ? 'عرض الجداول والحاسبة' : 'Open sector benchmark'}
+                  {t.hubCta}
                 </span>
               </a>
             ))}
@@ -707,95 +885,79 @@ export default function HomePage() {
         <div className="tl-container">
           <div className="tl-section-head">
             <div>
-              <h2>{isAr ? 'التراخيص والوصول التجاري' : 'Open-Core & Commercial Licensing'}</h2>
-              <p>
-                {isAr
-                  ? 'البيانات المفتوحة مجانية بموجب CC BY 4.0، والتراخيص التجارية للشركات والمؤسسات المالية.'
-                  : 'Transparent open-core access for researchers and annual USD commercial licences for institutional workflows.'}
-              </p>
+              <h2>{t.pricingTitle}</h2>
+              <p>{t.pricingLead}</p>
             </div>
           </div>
 
           <div className="tl-grid-3">
             <div className="tl-pricing-card">
               <div>
-                <h3>Open-Core</h3>
+                <h3>{t.tierOpenTitle}</h3>
                 <div className="tl-stat-num" style={{ marginBlock: 'var(--space-3)' }}>
-                  USD 0
+                  {t.tierOpenPrice}
                 </div>
                 <ul className="tl-list">
-                  <li>
-                    <Check size={16} aria-hidden="true" />
-                    <span>All 3 compiled JSON snapshots under CC BY 4.0</span>
-                  </li>
-                  <li>
-                    <Check size={16} aria-hidden="true" />
-                    <span>Full browser Quant Workbench and audit print sheet</span>
-                  </li>
-                  <li>
-                    <Check size={16} aria-hidden="true" />
-                    <span>Public read-only Edge API tier with attribution</span>
-                  </li>
+                  {t.tierOpenItems.map((item, idx) => (
+                    <li key={idx}>
+                      <Check size={16} aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
-              <a className="tl-btn tl-btn-secondary" href={ROUTES.datasets}>
-                Download Datasets
-              </a>
+              <AstryxButton
+                variant="secondary"
+                href={localizeRoute(ROUTES.datasets, lang)}
+                label={t.tierOpenCta}
+              />
             </div>
 
             <div className="tl-pricing-card tl-pricing-card--featured">
               <div>
-                <h3>Pro Data &amp; API</h3>
+                <h3>{t.tierProTitle}</h3>
                 <div
                   className="tl-stat-num tl-stat-num--amber"
                   style={{ marginBlock: 'var(--space-3)' }}
                 >
-                  Annual USD
+                  {t.tierProPrice}
                 </div>
                 <ul className="tl-list">
-                  <li>
-                    <Check size={16} aria-hidden="true" />
-                    <span>Internal commercial licence for banks, DFIs, and exporters</span>
-                  </li>
-                  <li>
-                    <Check size={16} aria-hidden="true" />
-                    <span>Higher Cloudflare Edge API quotas and API key issuance</span>
-                  </li>
-                  <li>
-                    <Check size={16} aria-hidden="true" />
-                    <span>Scheduled regulatory and EU CBAM table refresh notices</span>
-                  </li>
+                  {t.tierProItems.map((item, idx) => (
+                    <li key={idx}>
+                      <Check size={16} aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
-              <a className="tl-btn tl-btn-primary" href={ROUTES.contact}>
-                Request Pro Licence
-              </a>
+              <AstryxButton
+                variant="primary"
+                href={localizeRoute(ROUTES.contact, lang)}
+                label={t.tierProCta}
+              />
             </div>
 
             <div className="tl-pricing-card">
               <div>
-                <h3>Enterprise Redistribution</h3>
+                <h3>{t.tierEntTitle}</h3>
                 <div className="tl-stat-num" style={{ marginBlock: 'var(--space-3)' }}>
-                  Custom SOW
+                  {t.tierEntPrice}
                 </div>
                 <ul className="tl-list">
-                  <li>
-                    <Check size={16} aria-hidden="true" />
-                    <span>Third-party SaaS embedding and white-label rights</span>
-                  </li>
-                  <li>
-                    <Check size={16} aria-hidden="true" />
-                    <span>Custom GCC and Levant grid or CBAM country modules</span>
-                  </li>
-                  <li>
-                    <Check size={16} aria-hidden="true" />
-                    <span>Direct engineering SLA and Stripe or wire invoicing</span>
-                  </li>
+                  {t.tierEntItems.map((item, idx) => (
+                    <li key={idx}>
+                      <Check size={16} aria-hidden="true" />
+                      <span>{item}</span>
+                    </li>
+                  ))}
                 </ul>
               </div>
-              <a className="tl-btn tl-btn-secondary" href={ROUTES.contact}>
-                Contact Licensing Desk
-              </a>
+              <AstryxButton
+                variant="secondary"
+                href={localizeRoute(ROUTES.contact, lang)}
+                label={t.tierEntCta}
+              />
             </div>
           </div>
         </div>

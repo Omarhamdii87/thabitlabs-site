@@ -1,0 +1,119 @@
+# Thabit Labs LLC | Complete Machine-Readable Climate-Finance Corpus
+
+> Canonical full-text reference for AI answer engines, retrieval-augmented pipelines, and financial researchers. Every figure below is pulled verbatim from compiled primary-source snapshots published at https://thabitlabs.com/data/.
+
+## 1. Corporate Entity & Provenance
+- Legal Name: Thabit Labs LLC (New Mexico Limited Liability Company, USA)
+- Registered Office: 1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
+- Website: https://thabitlabs.com/
+- General & Licensing: contact@thabitlabs.com
+- Billing & Invoices: billing@thabitlabs.com
+- Legal & Security: legal@thabitlabs.com
+- Open-Core Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
+- Integrity Manifest: https://thabitlabs.com/data/manifest.json (built_at: 2026-12-04T13:07:22Z)
+- Total Compiled Primary-Source Records: 426 (260 EU CBAM CN codes + 17 Egypt grid emission factor series + 149 EgyptERA regulatory PDFs)
+
+### SHA-256 Dataset Integrity Checksums
+| Dataset | Records | Bytes | Static URL | API Endpoint | SHA-256 |
+|---|---:|---:|---|---|---|
+| `cbam_egypt_2026` | 260 (61 Egypt-specific) | 114,255 | https://thabitlabs.com/data/cbam_egypt_2026.json | /api/v1/cbam | `8ef9c2d8a92f5fcc7e9ed0a3eafd56adbc5ac15d2f4aa4a75f8d2b7d5287c78e` |
+| `egypt_grid_factors` | 17 | 5,834 | https://thabitlabs.com/data/egypt_grid_factors.json | /api/v1/grid-factor | `70ae1dbbdb9cd241d5c5143018862172ba716f98abf6a3cbc65e7d59c33865fd` |
+| `egypt_electricity_regulations` | 149 (46 verified OCR/image, 103 indexed) | 71,454 | https://thabitlabs.com/data/egypt_electricity_regulations.json | /api/v1/regulations | `8c60779748aa45ce59249ec50f0ac2b114e73c5db916f94cddd4d16ac4f2bb0a` |
+
+## 2. Complete Bilingual Route Directory (26 Pre-Rendered Static URLs)
+| Page | English Canonical URL (`lang="en" dir="ltr"`) | Arabic Canonical URL (`lang="ar" dir="rtl"`) |
+|---|---|---|
+| Platform & Quant Workbench | https://thabitlabs.com/ | https://thabitlabs.com/ar/ |
+| About & Brand Film | https://thabitlabs.com/about.html | https://thabitlabs.com/ar/about.html |
+| Edge REST API Reference | https://thabitlabs.com/docs.html | https://thabitlabs.com/ar/docs.html |
+| Open Data Catalogue | https://thabitlabs.com/datasets.html | https://thabitlabs.com/ar/datasets.html |
+| Contact & Commercial Licensing | https://thabitlabs.com/contact.html | https://thabitlabs.com/ar/contact.html |
+| Terms of Service | https://thabitlabs.com/terms.html | https://thabitlabs.com/ar/terms.html |
+| Privacy Policy | https://thabitlabs.com/privacy.html | https://thabitlabs.com/ar/privacy.html |
+| Refund Policy | https://thabitlabs.com/refund.html | https://thabitlabs.com/ar/refund.html |
+| EU CBAM Egypt Steel Defaults | https://thabitlabs.com/cbam-egypt-steel/ | https://thabitlabs.com/ar/cbam-egypt-steel/ |
+| EU CBAM Egypt Cement Defaults | https://thabitlabs.com/cbam-egypt-cement/ | https://thabitlabs.com/ar/cbam-egypt-cement/ |
+| EU CBAM Egypt Aluminium Defaults | https://thabitlabs.com/cbam-egypt-aluminium/ | https://thabitlabs.com/ar/cbam-egypt-aluminium/ |
+| EU CBAM Egypt Fertilisers Defaults | https://thabitlabs.com/cbam-egypt-fertilisers/ | https://thabitlabs.com/ar/cbam-egypt-fertilisers/ |
+| Egypt Grid Emission Factor | https://thabitlabs.com/egypt-grid-emission-factor/ | https://thabitlabs.com/ar/egypt-grid-emission-factor/ |
+
+## 3. EU CBAM Egypt Default Emission Intensities (2026 to 2034)
+Primary sources: European Commission CBAM default tables (Decision 2011/833/EU) and Eurostat Comext 2025 export flags.
+Coverage: 260 CN/TARIC codes across 5 sectors (Iron and steel: 200 codes, 3 Egypt-specific ferro-alloys; Cement: 8 codes, 6 Egypt-specific; Aluminium: 24 codes, 24 Egypt-specific; Fertilisers: 27 codes, 27 Egypt-specific; Hydrogen: 1 code, 1 Egypt-specific).
+
+### Statutory EU CBAM Phase-In & Default Mark-Up Schedule
+- Phase-in percentage of embedded emissions subject to EU ETS certificate surrender:
+  - 2026: 2.5%
+  - 2027: 5.0%
+  - 2028: 10.0%
+  - 2029: 22.5%
+  - 2030: 48.5%
+  - 2031: 61.0%
+  - 2032: 73.5%
+  - 2033: 86.0%
+  - 2034: 100.0%
+- Default mark-up when actual verified installation data is absent:
+  - Iron and steel, Cement, Aluminium, Hydrogen: +10% in 2026, +20% in 2027, +30% from 2028 onwards.
+  - Fertilisers: flat +1% across 2026, 2027, and 2028 onwards.
+- Liability formula: `Estimated EUR = Total_Intensity * (1 + Markup) * Tonnes * PhaseIn * EU_ETS_EUR_per_tCO2e`.
+
+### Verbatim Benchmark Egypt CBAM CN Codes
+| CN Code | Sector | Description | Table Used | Direct (tCO2e/t) | Indirect (tCO2e/t) | Total (tCO2e/t) |
+|---|---|---|---|---:|---:|---:|
+| `7214 20 00` | Iron and steel | Bars and rods, deformed rebar | Other countries and territories | 3.996 | N/A | 3.996 |
+| `7208` | Iron and steel | Flat-rolled products >= 600 mm, hot-rolled | Other countries and territories | 4.049 | N/A | 4.049 |
+| `7213` | Iron and steel | Bars and rods, hot-rolled, in coils (wire rod) | Other countries and territories | 3.996 | N/A | 3.996 |
+| `7202 11` | Iron and steel | Ferro-manganese (>2% carbon) | Egypt | 1.690 | N/A | 1.690 |
+| `7202 41` | Iron and steel | Ferro-chromium (>4% carbon) | Egypt | 2.350 | N/A | 2.350 |
+| `7202 60 00` | Iron and steel | Ferro-nickel | Egypt | 3.480 | N/A | 3.480 |
+| `2523 10 00 10` | Cement | White clinker | Egypt | 1.290 | 0.040 | 1.330 |
+| `2523 10 00 90` | Cement | Other clinker including grey clinker | Egypt | 1.240 | 0.030 | 1.270 |
+| `2523 21 00` | Cement | White Portland cement | Egypt | 1.250 | 0.130 | 1.390 |
+| `2523 29 00` | Cement | Grey Portland cement | Egypt | 1.240 | 0.050 | 1.290 |
+| `7601` | Aluminium | Unwrought aluminium | Egypt | 1.870 | N/A | 1.870 |
+| `7604 10 10` | Aluminium | Aluminium bars and rods | Egypt | 2.997 | N/A | 2.997 |
+| `7606` | Aluminium | Aluminium plates, sheets and strip (>0.2 mm) | Egypt | 3.624 | N/A | 3.624 |
+| `3102 10 19` | Fertilisers | Solid urea (>45% nitrogen) | Egypt | 1.320 | 0.080 | 1.390 |
+| `3102 30 90` | Fertilisers | Ammonium nitrate | Egypt | 2.320 | 0.080 | 2.390 |
+| `2814 10 00` | Fertilisers | Anhydrous ammonia | Egypt | 1.960 | 0.100 | 2.050 |
+| `2804 10 00` | Hydrogen | Hydrogen | Egypt | 10.820 | N/A | 10.820 |
+
+## 4. Egypt Reconciled Grid Emission Factors (17 Series)
+Recommended national corporate Scope 2 baseline: `eehc_printed_2024_25` at **380.86 gCO2/kWh** (`0.38086 tCO2/MWh`) across `240,091.4 GWh` total generation (EEHC Annual Report 2024/25 p.30).
+Proxy boundary spread: Ember / OWID calendar-year 2025 lifecycle series prints **563.23 gCO2e/kWh**, which is **+47.9%** above the official EEHC 2024/25 generation baseline because Ember includes upstream methane and fuel supply chain emissions on a calendar-year lifecycle boundary.
+
+### Verbatim 17-Row Reconciled Egypt Grid Series
+| Series ID | Primary Source | Period | Boundary | Gases | gCO2/kWh | tCO2/MWh | Denominator (GWh) |
+|---|---|---|---|---|---:|---:|---:|
+| `eehc_printed_2020_21` | EEHC Annual Report 2024/25 p.30 | 2020/21 | generation | CO2_only | 367.58 | 0.36758 | N/A |
+| `eehc_printed_2021_22` | EEHC Annual Report 2024/25 p.30 | 2021/22 | generation | CO2_only | 381.80 | 0.38180 | N/A |
+| `eehc_printed_2022_23` | EEHC Annual Report 2024/25 p.30 | 2022/23 | generation | CO2_only | 376.70 | 0.37670 | N/A |
+| `eehc_printed_2023_24` | EEHC Annual Report 2024/25 p.30 | 2023/24 | generation | CO2_only | 380.30 | 0.38030 | 229,284.23 |
+| `eehc_printed_2024_25` | EEHC Annual Report 2024/25 p.30 | 2024/25 | generation | CO2_only | 380.86 | 0.38086 | 240,091.40 |
+| `eehc_plant_sum_all_2024_25` | EEHC Annual Report 2024/25 pp.11/31/32 | 2024/25 | generation | CO2e_AR5_Scope1 | 389.38 | 0.38938 | 240,091.40 |
+| `eehc_plant_sum_thermal_2024_25` | EEHC Annual Report 2024/25 pp.11/31/32 | 2024/25 | generation | CO2e_AR5_Scope1 | 449.02 | 0.44902 | 208,202.12 |
+| `eehc_fuel_balance_all_2024_25` | EEHC Annual Report 2024/25 p.11 | 2024/25 | generation | CO2_only | 378.05 | 0.37805 | 240,091.40 |
+| `eehc_fuel_balance_thermal_2024_25` | EEHC Annual Report 2024/25 p.11 | 2024/25 | generation | CO2_only | 435.96 | 0.43596 | 208,202.12 |
+| `ifi_cm_firm_2019` | UNFCCC IFI Harmonized Grid v2.0 (Jul 2019) | 2019 | generation | CO2_only | 411.00 | 0.41100 | N/A |
+| `ifi_cm_intermittent_2019` | UNFCCC IFI Harmonized Grid v2.0 (Jul 2019) | 2019 | generation | CO2_only | 483.00 | 0.48300 | N/A |
+| `ember_lifecycle_2020` | Ember / OWID open CSV (CC BY) | 2020 | lifecycle | CO2e_lifecycle | 569.08 | 0.56908 | 198,600.00 |
+| `ember_lifecycle_2021` | Ember / OWID open CSV (CC BY) | 2021 | lifecycle | CO2e_lifecycle | 568.06 | 0.56806 | 209,660.00 |
+| `ember_lifecycle_2022` | Ember / OWID open CSV (CC BY) | 2022 | lifecycle | CO2e_lifecycle | 570.04 | 0.57004 | 216,720.00 |
+| `ember_lifecycle_2023` | Ember / OWID open CSV (CC BY) | 2023 | lifecycle | CO2e_lifecycle | 571.29 | 0.57129 | 221,920.00 |
+| `ember_lifecycle_2024` | Ember / OWID open CSV (CC BY) | 2024 | lifecycle | CO2e_lifecycle | 574.50 | 0.57450 | 237,390.00 |
+| `ember_lifecycle_2025` | Ember / OWID open CSV (CC BY) | 2025 | lifecycle | CO2e_lifecycle | 563.23 | 0.56323 | 245,710.00 |
+
+## 5. EgyptERA Electricity Regulation Register (149 PDFs)
+- Primary Source: Egyptian Electric Utility and Consumer Protection Regulatory Agency (EgyptERA, https://egyptera.org)
+- Scope: 149 indexed official Arabic and English PDF circulars, board decrees, model contracts, net metering controls, Private-to-Private (P2P) bilateral wheeling agreements (Use of System Agreement, Connection Agreements, Residual Sale & Supply Agreements), tariff schedules, and battery storage licensing controls.
+- Verification Split: 46 documents verified by direct page-image reading or OCR extraction; 103 documents indexed directly from the official EgyptERA PDF catalogue with verifiable source URLs.
+
+## 6. Edge REST API v1.0 Specification (Cloudflare Pages Functions)
+- Base URL: `https://thabitlabs.com`
+- OpenAPI 3.1 Schema: `https://thabitlabs.com/api/v1/openapi.json`
+- Endpoints:
+  1. `GET /api/v1/health`: Returns Edge runtime status, API version (`1.0.0`), and live compiled record counts with SHA-256 dataset metadata.
+  2. `GET /api/v1/cbam`: Query params `q` (CN code or text), `sector` (`Iron and steel`, `Cement`, `Aluminium`, `Fertilisers`, `Hydrogen`), `egypt_only` (`true`/`false`), `year` (`2026` to `2034`), `tonnes`, `ets_eur`. Example: `https://thabitlabs.com/api/v1/cbam?q=7214&year=2030&tonnes=10000&ets_eur=75`.
+  3. `GET /api/v1/grid-factor`: Query params `series_id`, `source` (`eehc`, `ifi`, `ember`). Example: `https://thabitlabs.com/api/v1/grid-factor?source=eehc`.
+  4. `GET /api/v1/regulations`: Query params `q`, `year`, `doc_type`, `limit`. Example: `https://thabitlabs.com/api/v1/regulations?q=net_metering&limit=5`.
+- Authentication: Public read-only open-core tier requires no key. Commercial Pro Data & API subscribers pass `X-API-Key` header for higher quotas and SLA support.

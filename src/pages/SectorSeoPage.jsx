@@ -1,19 +1,31 @@
 import React, { useMemo, useState } from 'react';
+import { FileSpreadsheet } from 'lucide-react';
+import {
+  AstryxBreadcrumbs,
+  AstryxButton,
+} from '../components/AstryxPrimitives.jsx';
+import {
+  CbamCostCurveChart,
+  GridSpreadWaterfallChart,
+} from '../components/charts/index.js';
 import {
   CbamTerrainFigure,
   GridStackFigure,
 } from '../components/hairline/index.js';
-import { ROUTES, useApp } from '../context/AppContext.jsx';
+import { ROUTES, localizeRoute, useApp } from '../context/AppContext.jsx';
+import { getCopy } from '../data/i18n.js';
 import {
   CBAM_PHASE_IN,
   DATASETS,
   SECTOR_CONFIGS,
   computeCbamLiability,
 } from '../data/seoRoutes.js';
+import { downloadCsv } from '../utils/exportData.js';
 
 export default function SectorSeoPage({ path }) {
   const { lang } = useApp();
   const isAr = lang === 'ar';
+  const t = getCopy(lang).sector;
   const cfg = SECTOR_CONFIGS[path] || SECTOR_CONFIGS['/cbam-egypt-steel/'];
 
   const sectorCodes = useMemo(() => {
@@ -64,28 +76,82 @@ export default function SectorSeoPage({ path }) {
   );
 
   const tableRows = useMemo(() => sectorCodes.slice(0, 30), [sectorCodes]);
+  const activeFaqs = isAr && cfg.faqsAr ? cfg.faqsAr : cfg.faqs;
+
+  const handleExportCsv = () => {
+    if (cfg.isGridPage) {
+      downloadCsv(
+        `thabit-egypt-grid-factors-${mwh}mwh.csv`,
+        ['Series ID', 'Primary Source', 'Period', 'Boundary', 'gCO2/kWh', `Scope 2 (${mwh} MWh)`],
+        DATASETS.grid.series.map((s) => [
+          s.series_id,
+          s.source,
+          s.period,
+          s.boundary,
+          s.g_per_kwh.toFixed(2),
+          Math.round(s.t_per_mwh * mwh),
+        ])
+      );
+      return;
+    }
+
+    downloadCsv(
+      `thabit-${cfg.slug}-defaults.csv`,
+      ['CN Code', 'Category', 'Table', 'Direct (tCO2e/t)', 'Indirect (tCO2e/t)', 'Total (tCO2e/t)', '2026 Cost 10kt (EUR)', '2030 Cost 10kt (EUR)'],
+      sectorCodes.map((row) => {
+        const c26 = computeCbamLiability({
+          totalIntensity: row.total,
+          sector: row.sector,
+          year: 2026,
+          tonnes: 10000,
+          etsEur,
+        });
+        const c30 = computeCbamLiability({
+          totalIntensity: row.total,
+          sector: row.sector,
+          year: 2030,
+          tonnes: 10000,
+          etsEur,
+        });
+        return [
+          row.cn_code,
+          row.category,
+          row.egypt_specific ? 'Egypt' : 'Global',
+          row.direct,
+          row.indirect ?? 'N/A',
+          row.total,
+          Math.round(c26.liabilityEur),
+          Math.round(c30.liabilityEur),
+        ];
+      })
+    );
+  };
 
   return (
     <>
       <section className="tl-page-head">
         <div className="tl-container">
-          <nav className="tl-breadcrumb" aria-label="Breadcrumb">
-            <a href={ROUTES.home}>{isAr ? 'المنصة' : 'Platform'}</a>
-            <span aria-hidden="true">/</span>
-            <span aria-current="page">{isAr ? cfg.nameAr : cfg.nameEn}</span>
-          </nav>
+          <div style={{ marginBlockEnd: 'var(--space-4)' }}>
+            <AstryxBreadcrumbs
+              label={isAr ? 'مسار التنقل' : 'Breadcrumb'}
+              items={[
+                { label: t.breadcrumbHome, href: localizeRoute(ROUTES.home, lang) },
+                { label: isAr ? cfg.nameAr : cfg.nameEn, current: true },
+              ]}
+            />
+          </div>
 
           <div className="tl-hero-grid">
             <div className="tl-hero-copy">
               <h1>{isAr ? cfg.h1Ar : cfg.h1En}</h1>
               <p className="tl-hero-lead">{isAr ? cfg.leadAr : cfg.leadEn}</p>
               <div className="tl-actions">
-                <a className="tl-btn tl-btn-primary" href="#calculator">
-                  {isAr ? 'افتح الحاسبة السريعة' : 'Run Sector Calculator'}
-                </a>
-                <a className="tl-btn tl-btn-secondary" href={ROUTES.datasets}>
-                  {isAr ? 'تحميل ملف JSON' : 'Download CC BY 4.0 JSON'}
-                </a>
+                <AstryxButton variant="primary" href="#calculator" label={t.ctaCalc} />
+                <AstryxButton
+                  variant="secondary"
+                  href={localizeRoute(ROUTES.datasets, lang)}
+                  label={t.ctaJson}
+                />
               </div>
             </div>
 
@@ -111,78 +177,109 @@ export default function SectorSeoPage({ path }) {
           <div className="tl-container">
             <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
               <div className="tl-stat-card">
-                <span className="tl-stat-label">EEHC 2024/25 Official</span>
-                <span className="tl-stat-num tl-stat-num--amber">380.86</span>
-                <span className="tl-stat-sub">gCO2/kWh (240,091 GWh)</span>
+                <span className="tl-stat-label">{t.gridCard1}</span>
+                <span className="tl-stat-num tl-stat-num--amber">
+                  <bdi dir="ltr">380.86</bdi>
+                </span>
+                <span className="tl-stat-sub">{t.gridCard1Sub}</span>
               </div>
               <div className="tl-stat-card">
-                <span className="tl-stat-label">56-Plant Thermal Sum</span>
-                <span className="tl-stat-num">389.38</span>
-                <span className="tl-stat-sub">gCO2e/kWh all-source</span>
+                <span className="tl-stat-label">{t.gridCard2}</span>
+                <span className="tl-stat-num">
+                  <bdi dir="ltr">389.38</bdi>
+                </span>
+                <span className="tl-stat-sub">{t.gridCard2Sub}</span>
               </div>
               <div className="tl-stat-card">
-                <span className="tl-stat-label">UNFCCC IFI Intermittent</span>
-                <span className="tl-stat-num">483.00</span>
-                <span className="tl-stat-sub">gCO2/kWh (411.0 firm)</span>
+                <span className="tl-stat-label">{t.gridCard3}</span>
+                <span className="tl-stat-num">
+                  <bdi dir="ltr">483.00</bdi>
+                </span>
+                <span className="tl-stat-sub">{t.gridCard3Sub}</span>
               </div>
               <div className="tl-stat-card">
-                <span className="tl-stat-label">Ember / OWID 2025</span>
-                <span className="tl-stat-num tl-stat-num--emerald">563.23</span>
-                <span className="tl-stat-sub">gCO2e/kWh (+47.9% spread)</span>
+                <span className="tl-stat-label">{t.gridCard4}</span>
+                <span className="tl-stat-num tl-stat-num--emerald">
+                  <bdi dir="ltr">563.23</bdi>
+                </span>
+                <span className="tl-stat-sub">{t.gridCard4Sub}</span>
               </div>
             </div>
 
+            <div style={{ marginBlockEnd: 'var(--space-6)' }}>
+              <GridSpreadWaterfallChart
+                activeKey={activeSeries}
+                onSelectKey={setActiveSeries}
+                mwh={mwh}
+                lang={lang}
+              />
+            </div>
+
             <div className="tl-card" style={{ marginBlockEnd: 'var(--space-8)' }}>
-              <div className="tl-grid-2" style={{ alignItems: 'end', marginBlockEnd: 'var(--space-5)' }}>
-                <div className="tl-field">
-                  <label className="tl-label" htmlFor="seo-mwh">
-                    Annual Electricity Consumption (MWh)
-                  </label>
-                  <input
-                    id="seo-mwh"
-                    className="tl-input mono"
-                    type="number"
-                    min="1"
-                    step="500"
-                    value={mwh}
-                    onChange={(e) => setMwh(Math.max(1, Number(e.target.value) || 0))}
-                  />
+              <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-5)' }}>
+                <div className="tl-grid-2" style={{ alignItems: 'end', flex: '1 1 520px' }}>
+                  <div className="tl-field">
+                    <label className="tl-label" htmlFor="seo-mwh">
+                      {t.gridMwhLabel}
+                    </label>
+                    <input
+                      id="seo-mwh"
+                      className="tl-input mono"
+                      type="number"
+                      min="1"
+                      step="500"
+                      value={mwh}
+                      onChange={(e) => setMwh(Math.max(1, Number(e.target.value) || 0))}
+                    />
+                  </div>
+                  <div className="tl-kpi-cell">
+                    <span className="tl-stat-label">{t.gridDeltaLabel}</span>
+                    <span className="tl-stat-num tl-stat-num--amber">
+                      <bdi dir="ltr">
+                        +{Math.round((0.56323 - 0.38086) * mwh).toLocaleString('en-GB')} tCO2e
+                      </bdi>
+                    </span>
+                    <span className="tl-stat-sub">
+                      {t.gridDeltaSub(mwh.toLocaleString('en-GB'))}
+                    </span>
+                  </div>
                 </div>
-                <div className="tl-kpi-cell">
-                  <span className="tl-stat-label">
-                    EEHC Official vs Ember 2025 Scope 2 Delta
-                  </span>
-                  <span className="tl-stat-num tl-stat-num--amber">
-                    +{Math.round((0.56323 - 0.38086) * mwh).toLocaleString('en-GB')} tCO2e
-                  </span>
-                  <span className="tl-stat-sub">
-                    Difference for {mwh.toLocaleString('en-GB')} MWh/year
-                  </span>
-                </div>
+                <button type="button" className="tl-btn tl-btn-ghost" onClick={handleExportCsv}>
+                  <FileSpreadsheet size={16} aria-hidden="true" />
+                  <span>{t.exportCsv}</span>
+                </button>
               </div>
 
               <div className="tl-table-wrap">
                 <table className="tl-table">
                   <thead>
                     <tr>
-                      <th>Series ID</th>
-                      <th>Primary Source</th>
-                      <th>Period</th>
-                      <th>Boundary</th>
-                      <th>gCO2/kWh</th>
-                      <th>Scope 2 (tCO2)</th>
+                      <th>{t.colSeriesId}</th>
+                      <th>{t.colPrimarySource}</th>
+                      <th>{t.colPeriod}</th>
+                      <th>{t.colBoundary}</th>
+                      <th>{t.colFactor}</th>
+                      <th>{t.colScope2}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {DATASETS.grid.series.map((s) => (
                       <tr key={s.series_id}>
-                        <td className="mono">{s.series_id}</td>
-                        <td>{s.source}</td>
-                        <td className="mono">{s.period}</td>
-                        <td>{s.boundary}</td>
-                        <td className="mono">{s.g_per_kwh.toFixed(2)}</td>
                         <td className="mono">
-                          {Math.round(s.t_per_mwh * mwh).toLocaleString('en-GB')}
+                          <bdi dir="ltr">{s.series_id}</bdi>
+                        </td>
+                        <td>{s.source}</td>
+                        <td className="mono">
+                          <bdi dir="ltr">{s.period}</bdi>
+                        </td>
+                        <td>{s.boundary}</td>
+                        <td className="mono">
+                          <bdi dir="ltr">{s.g_per_kwh.toFixed(2)}</bdi>
+                        </td>
+                        <td className="mono">
+                          <bdi dir="ltr">
+                            {Math.round(s.t_per_mwh * mwh).toLocaleString('en-GB')}
+                          </bdi>
                         </td>
                       </tr>
                     ))}
@@ -197,45 +294,49 @@ export default function SectorSeoPage({ path }) {
           <div className="tl-container">
             <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
               <div className="tl-stat-card">
-                <span className="tl-stat-label">Sector CN Codes</span>
-                <span className="tl-stat-num">{sectorCodes.length}</span>
-                <span className="tl-stat-sub">{egyptSpecificCount} Egypt-specific</span>
-              </div>
-              <div className="tl-stat-card">
-                <span className="tl-stat-label">Selected CN Default</span>
-                <span className="tl-stat-num tl-stat-num--amber">
-                  {currentCode.total} tCO2e/t
-                </span>
-                <span className="tl-stat-sub">CN {currentCode.cn_code}</span>
-              </div>
-              <div className="tl-stat-card">
-                <span className="tl-stat-label">Estimated {year} CBAM Cost</span>
+                <span className="tl-stat-label">{t.statCodes}</span>
                 <span className="tl-stat-num">
-                  EUR {Math.round(calc.liabilityEur).toLocaleString('en-GB')}
+                  <bdi dir="ltr">{sectorCodes.length}</bdi>
+                </span>
+                <span className="tl-stat-sub">{t.statEgyptSpecific(egyptSpecificCount)}</span>
+              </div>
+              <div className="tl-stat-card">
+                <span className="tl-stat-label">{t.statSelected}</span>
+                <span className="tl-stat-num tl-stat-num--amber">
+                  <bdi dir="ltr">{currentCode.total} tCO2e/t</bdi>
                 </span>
                 <span className="tl-stat-sub">
-                  {tonnes.toLocaleString('en-GB')} t at EUR {etsEur}/t
+                  <bdi dir="ltr">CN {currentCode.cn_code}</bdi>
                 </span>
               </div>
               <div className="tl-stat-card">
-                <span className="tl-stat-label">2026-2028 Mark-up</span>
-                <span className="tl-stat-num tl-stat-num--emerald">
-                  {Math.round(calc.markup * 100)}%
+                <span className="tl-stat-label">{t.statEstCost(year)}</span>
+                <span className="tl-stat-num">
+                  <bdi dir="ltr">
+                    EUR {Math.round(calc.liabilityEur).toLocaleString('en-GB')}
+                  </bdi>
                 </span>
                 <span className="tl-stat-sub">
-                  {(calc.phaseIn * 100).toFixed(1)}% ETS phase-in
+                  {t.statEstSub(tonnes.toLocaleString('en-GB'), etsEur)}
+                </span>
+              </div>
+              <div className="tl-stat-card">
+                <span className="tl-stat-label">{t.statMarkup}</span>
+                <span className="tl-stat-num tl-stat-num--emerald">
+                  <bdi dir="ltr">{Math.round(calc.markup * 100)}%</bdi>
+                </span>
+                <span className="tl-stat-sub">
+                  {t.statPhaseIn((calc.phaseIn * 100).toFixed(1))}
                 </span>
               </div>
             </div>
 
-            <div className="tl-card" style={{ marginBlockEnd: 'var(--space-8)' }}>
-              <h2 style={{ marginBlockEnd: 'var(--space-4)' }}>
-                2026-2034 CBAM Cost Estimator
-              </h2>
-              <div className="tl-grid-4">
+            <div className="tl-card" style={{ marginBlockEnd: 'var(--space-6)' }}>
+              <h2 style={{ marginBlockEnd: 'var(--space-4)' }}>{t.estimatorTitle}</h2>
+              <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="sec-cn">
-                    CN Code
+                    {t.cnLabel}
                   </label>
                   <select
                     id="sec-cn"
@@ -253,7 +354,7 @@ export default function SectorSeoPage({ path }) {
 
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="sec-year">
-                    Compliance Year
+                    {t.yearLabel}
                   </label>
                   <select
                     id="sec-year"
@@ -271,7 +372,7 @@ export default function SectorSeoPage({ path }) {
 
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="sec-tonnes">
-                    Export Volume (tonnes)
+                    {t.tonnesLabel}
                   </label>
                   <input
                     id="sec-tonnes"
@@ -286,7 +387,7 @@ export default function SectorSeoPage({ path }) {
 
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="sec-ets">
-                    EU ETS Price (EUR/t)
+                    {t.etsLabel}
                   </label>
                   <input
                     id="sec-ets"
@@ -299,35 +400,49 @@ export default function SectorSeoPage({ path }) {
                   />
                 </div>
               </div>
+
+              <CbamCostCurveChart
+                cnCode={currentCode.cn_code}
+                intensity={currentCode.total || 0}
+                tonnes={tonnes}
+                etsPrice={etsEur}
+                sector={currentCode.sector}
+                selectedYear={year}
+                lang={lang}
+                onSelectYear={(nextYear) => setYear(nextYear)}
+              />
             </div>
 
             <div className="tl-section-head">
               <div>
-                <h2>Primary-Source Commission Default Table</h2>
-                <p>
-                  Showing {tableRows.length} of {sectorCodes.length} compiled{' '}
-                  {cfg.sectorFilter} CN codes (tCO2e per tonne, before mark-up).
-                </p>
+                <h2>{t.tableTitle}</h2>
+                <p>{t.tableDesc(tableRows.length, sectorCodes.length, cfg.sectorFilter)}</p>
               </div>
-              <a
-                className="tl-btn tl-btn-secondary"
-                href={`/?cn=${currentCode.code_digits}&year=${year}&tonnes=${tonnes}#workbench`}
-              >
-                Open in Full Workbench
-              </a>
+              <div className="tl-actions">
+                <button type="button" className="tl-btn tl-btn-ghost" onClick={handleExportCsv}>
+                  <FileSpreadsheet size={16} aria-hidden="true" />
+                  <span>{t.exportCsv}</span>
+                </button>
+                <a
+                  className="tl-btn tl-btn-secondary"
+                  href={`${localizeRoute(ROUTES.home, lang)}?cn=${currentCode.code_digits}&year=${year}&tonnes=${tonnes}#workbench`}
+                >
+                  {t.openWorkbench}
+                </a>
+              </div>
             </div>
 
             <div className="tl-table-wrap">
               <table className="tl-table">
                 <thead>
                   <tr>
-                    <th>CN Code</th>
-                    <th>Table</th>
-                    <th>Direct</th>
-                    <th>Indirect</th>
-                    <th>Total</th>
-                    <th>2026 Cost (10kt)</th>
-                    <th>2030 Cost (10kt)</th>
+                    <th>{t.colCn}</th>
+                    <th>{t.colTable}</th>
+                    <th>{t.colDirect}</th>
+                    <th>{t.colIndirect}</th>
+                    <th>{t.colTotal}</th>
+                    <th>{t.col2026}</th>
+                    <th>{t.col2030}</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -349,7 +464,9 @@ export default function SectorSeoPage({ path }) {
                     return (
                       <tr key={row.code_digits}>
                         <td className="mono">
-                          <strong>{row.cn_code}</strong>
+                          <strong>
+                            <bdi dir="ltr">{row.cn_code}</bdi>
+                          </strong>
                           <div style={{ fontSize: '0.75rem', color: 'var(--subtle)' }}>
                             {row.category}
                           </div>
@@ -362,19 +479,29 @@ export default function SectorSeoPage({ path }) {
                                 : 'tl-pill'
                             }
                           >
-                            {row.egypt_specific ? 'Egypt' : 'Global'}
+                            {row.egypt_specific ? t.tableEgypt : t.tableGlobal}
                           </span>
                         </td>
-                        <td className="mono">{row.direct}</td>
-                        <td className="mono">{row.indirect ?? 'N/A'}</td>
                         <td className="mono">
-                          <strong>{row.total}</strong>
+                          <bdi dir="ltr">{row.direct}</bdi>
                         </td>
                         <td className="mono">
-                          EUR {Math.round(c26.liabilityEur).toLocaleString('en-GB')}
+                          <bdi dir="ltr">{row.indirect ?? 'N/A'}</bdi>
                         </td>
                         <td className="mono">
-                          EUR {Math.round(c30.liabilityEur).toLocaleString('en-GB')}
+                          <strong>
+                            <bdi dir="ltr">{row.total}</bdi>
+                          </strong>
+                        </td>
+                        <td className="mono">
+                          <bdi dir="ltr">
+                            EUR {Math.round(c26.liabilityEur).toLocaleString('en-GB')}
+                          </bdi>
+                        </td>
+                        <td className="mono">
+                          <bdi dir="ltr">
+                            EUR {Math.round(c30.liabilityEur).toLocaleString('en-GB')}
+                          </bdi>
                         </td>
                       </tr>
                     );
@@ -388,11 +515,9 @@ export default function SectorSeoPage({ path }) {
 
       <section className="tl-section-tight">
         <div className="tl-container">
-          <h2 style={{ marginBlockEnd: 'var(--space-5)' }}>
-            Frequently Asked Technical Questions
-          </h2>
+          <h2 style={{ marginBlockEnd: 'var(--space-5)' }}>{t.faqTitle}</h2>
           <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
-            {cfg.faqs.map((faq, idx) => (
+            {activeFaqs.map((faq, idx) => (
               <details key={idx} className="tl-faq-item" open={idx === 0}>
                 <summary>{faq.q}</summary>
                 <p>{faq.a}</p>

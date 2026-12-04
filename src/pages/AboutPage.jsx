@@ -1,6 +1,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Pause, Play } from 'lucide-react';
-import { ROUTES, useApp } from '../context/AppContext.jsx';
+import {
+  AstryxBreadcrumbs,
+  AstryxButton,
+} from '../components/AstryxPrimitives.jsx';
+import { ROUTES, localizeRoute, useApp } from '../context/AppContext.jsx';
+import { getCopy } from '../data/i18n.js';
 
 const DURATION = 60;
 
@@ -73,6 +78,7 @@ function formatTime(sec) {
 export default function AboutPage() {
   const { lang } = useApp();
   const isAr = lang === 'ar';
+  const t = getCopy(lang).about;
 
   const [playing, setPlaying] = useState(false);
   const [elapsed, setElapsed] = useState(0);
@@ -120,12 +126,17 @@ export default function AboutPage() {
     <>
       <section className="tl-page-head">
         <div className="tl-container">
-          <h1>{isAr ? 'عن ثابت لابز' : 'About Thabit Labs'}</h1>
-          <p>
-            {isAr
-              ? 'بنية تحتية رقمية مستقلة لبيانات التمويل المناخي والامتثال الصناعي في منطقة الشرق الأوسط وشمال أفريقيا.'
-              : 'Primary-source climate-finance data infrastructure engineered for MENA industry and banks.'}
-          </p>
+          <div style={{ marginBlockEnd: 'var(--space-4)' }}>
+            <AstryxBreadcrumbs
+              label={isAr ? 'مسار التنقل' : 'Breadcrumb'}
+              items={[
+                { label: isAr ? 'المنصة' : 'Platform', href: localizeRoute(ROUTES.home, lang) },
+                { label: isAr ? 'عن الشركة' : 'About', current: true },
+              ]}
+            />
+          </div>
+          <h1>{t.h1}</h1>
+          <p>{t.lead}</p>
         </div>
       </section>
 
@@ -141,7 +152,9 @@ export default function AboutPage() {
                 height="720"
               />
               <div className="tl-cinema-overlay">
-                <span className="tl-cinema-metric">{chapter.metric}</span>
+                <span className="tl-cinema-metric">
+                  <bdi dir="ltr">{chapter.metric}</bdi>
+                </span>
                 <div className="tl-cinema-sub">
                   <h2>{isAr ? chapter.titleAr : chapter.titleEn}</h2>
                   <p>{isAr ? chapter.subAr : chapter.subEn}</p>
@@ -174,10 +187,10 @@ export default function AboutPage() {
                     onClick={() => setPlaying((p) => !p)}
                   >
                     {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-                    <span>{playing ? (isAr ? 'إيقاف مؤقت' : 'Pause') : isAr ? 'تشغيل' : 'Play'}</span>
+                    <span>{playing ? t.pause : t.play}</span>
                   </button>
                   <span className="mono" style={{ fontSize: '0.875rem', color: 'var(--muted)' }}>
-                    {formatTime(elapsed)} / 01:00
+                    <bdi dir="ltr">{formatTime(elapsed)} / 01:00</bdi>
                   </span>
                 </div>
 
@@ -204,46 +217,42 @@ export default function AboutPage() {
         <div className="tl-container">
           <div className="tl-grid-2">
             <div className="tl-card">
-              <h2>{isAr ? 'الهوية المؤسسية' : 'Corporate Identity'}</h2>
-              <p style={{ marginBlockStart: 'var(--space-3)' }}>
-                {isAr
-                  ? 'شركة ذات مسؤولية محدودة مسجلة في ولاية نيو مكسيكو بالولايات المتحدة، تعمل رقمياً لخدمة أسواق الشرق الأوسط والعالم.'
-                  : 'Thabit Labs LLC is a New Mexico Limited Liability Company operating remotely across MENA and global climate-finance markets.'}
-              </p>
+              <h2>{t.identityTitle}</h2>
+              <p style={{ marginBlockStart: 'var(--space-3)' }}>{t.identityDesc}</p>
               <dl style={{ margin: 0, display: 'grid', gap: 'var(--space-3)' }}>
                 <div>
-                  <dt className="tl-stat-label">Legal Entity</dt>
-                  <dd style={{ margin: 0, fontWeight: 600 }}>Thabit Labs LLC (New Mexico, USA)</dd>
+                  <dt className="tl-stat-label">{t.legalEntityLabel}</dt>
+                  <dd style={{ margin: 0, fontWeight: 600 }}>{t.legalEntityVal}</dd>
                 </div>
                 <div>
-                  <dt className="tl-stat-label">Registered Office</dt>
+                  <dt className="tl-stat-label">{t.officeLabel}</dt>
                   <dd style={{ margin: 0 }}>
-                    1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
+                    <bdi dir="ltr">
+                      1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
+                    </bdi>
                   </dd>
                 </div>
                 <div>
-                  <dt className="tl-stat-label">Operational Footprint</dt>
-                  <dd style={{ margin: 0 }}>
-                    MENA &amp; Global Climate-Finance Infrastructure
-                  </dd>
+                  <dt className="tl-stat-label">{t.footprintLabel}</dt>
+                  <dd style={{ margin: 0 }}>{t.footprintVal}</dd>
                 </div>
               </dl>
             </div>
 
             <div className="tl-card">
-              <h2>{isAr ? 'منهجية التحقق والشفافية' : 'Provenance Standards'}</h2>
-              <p style={{ marginBlockStart: 'var(--space-3)' }}>
-                {isAr
-                  ? 'تُبنى كل مجموعة بيانات من الوثائق الرسمية المنشورة دون تقديرات مغلقة المصدر، مع نشر التجزئة التشفيرية لكل ملف.'
-                  : 'Every dataset is compiled from published official sources with explicit boundary labels, open CC BY 4.0 snapshots, and live SHA-256 verification.'}
-              </p>
+              <h2>{t.provenanceTitle}</h2>
+              <p style={{ marginBlockStart: 'var(--space-3)' }}>{t.provenanceDesc}</p>
               <div className="tl-actions" style={{ marginBlockStart: 'var(--space-5)' }}>
-                <a className="tl-btn tl-btn-primary" href={ROUTES.datasets}>
-                  {isAr ? 'استعراض البيانات' : 'Inspect Data Catalogue'}
-                </a>
-                <a className="tl-btn tl-btn-secondary" href={ROUTES.contact}>
-                  {isAr ? 'التراخيص التجارية' : 'Commercial Licensing'}
-                </a>
+                <AstryxButton
+                  variant="primary"
+                  href={localizeRoute(ROUTES.datasets, lang)}
+                  label={t.ctaDatasets}
+                />
+                <AstryxButton
+                  variant="secondary"
+                  href={localizeRoute(ROUTES.contact, lang)}
+                  label={t.ctaContact}
+                />
               </div>
             </div>
           </div>

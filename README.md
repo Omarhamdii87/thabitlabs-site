@@ -1,33 +1,81 @@
-# Thabit Labs LLC Platform (v2: Bilingual Web App + Cloudflare Edge REST API)
+# Thabit Labs Platform
 
-Production repository for **`https://thabitlabs.com`** (`Thabit Labs LLC`, New Mexico, USA). Runs 100% on the **Cloudflare Pages + Pages Functions Free Tier (`USD 0/month`, 100,000 Edge API requests/day)**.
+[![Live Platform](https://img.shields.io/badge/Live-thabitlabs.com-D98A12?style=flat-square)](https://thabitlabs.com/)
+[![Arabic RTL](https://img.shields.io/badge/Arabic%20RTL-thabitlabs.com%2Far%2F-10B981?style=flat-square)](https://thabitlabs.com/ar/)
+[![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-0B0F19?style=flat-square)](https://thabitlabs.com/api/v1/openapi.json)
+[![Data Licence](https://img.shields.io/badge/Data-CC%20BY%204.0-10B981?style=flat-square)](https://creativecommons.org/licenses/by/4.0/)
 
-## Included Audited Datasets (`scripts/compile_datasets.py`)
-- **`public/data/cbam_egypt_2026.json`** (`260` EU CBAM CN/TARIC codes, `61` Egypt-specific defaults, official 2026/2027/2028+ default mark-up schedule).
-- **`public/data/egypt_grid_factors.json`** (`17` reconciled EEHC, UNFCCC IFI, and Ember Egypt electricity grid emission factor series).
-- **`public/data/egypt_electricity_regulations.json`** (`149` primary EgyptERA Arabic/English electricity regulation PDFs).
-- **`public/data/manifest.json`** (SHA-256 provenance fingerprints).
+Production repository for **[Thabit Labs LLC](https://thabitlabs.com/)** (New Mexico, USA): primary-source MENA climate-finance data infrastructure, 26 pre-rendered bilingual English and Arabic RTL static routes, interactive SVG analytical charts, and Cloudflare Pages Functions Edge REST APIs.
 
-## Live Edge REST API Endpoints (`functions/api/v1/`)
-- `GET /api/v1/health` (service health + SHA-256 dataset manifest)
-- `GET /api/v1/cbam?q=&sector=&egypt_only=true&year=2030&tonnes=10000&ets_eur=75`
-- `GET /api/v1/grid-factor?series_id=eehc_printed_2024_25`
-- `GET /api/v1/regulations?q=...&limit=25`
-- `GET /api/v1/openapi.json` (OpenAPI 3.1 schema)
-- Optional Pro header `X-API-Key` validated against Cloudflare Pages Environment Variable `THABIT_PRO_KEYS` (comma-separated).
+## Key Live Links
 
-## Run Automated Tests Locally
+- **Quant Workbench (EN / AR):** [thabitlabs.com](https://thabitlabs.com/) | [thabitlabs.com/ar/](https://thabitlabs.com/ar/)
+- **Edge REST API v1.0 Reference:** [thabitlabs.com/docs.html](https://thabitlabs.com/docs.html) | [OpenAPI 3.1 JSON](https://thabitlabs.com/api/v1/openapi.json)
+- **Open Data Catalogue & SHA-256 Manifest:** [thabitlabs.com/datasets.html](https://thabitlabs.com/datasets.html) | [manifest.json](https://thabitlabs.com/data/manifest.json)
+- **AI Discovery & Feeds:** [llms.txt](https://thabitlabs.com/llms.txt) | [llms-full.txt](https://thabitlabs.com/llms-full.txt) | [rss.xml](https://thabitlabs.com/rss.xml) | [sitemap.xml](https://thabitlabs.com/sitemap.xml)
+
+## Audited Primary-Source Datasets (426 Records)
+
+| Dataset | Records | Primary Sources | Static Snapshot | API Endpoint |
+|---|---:|---|---|---|
+| **EU CBAM Egypt Defaults 2026** | 260 CN codes (61 Egypt-specific) | European Commission default tables (Decision 2011/833/EU), Eurostat Comext | [`cbam_egypt_2026.json`](https://thabitlabs.com/data/cbam_egypt_2026.json) | `GET /api/v1/cbam` |
+| **Egypt Reconciled Grid Emission Factors** | 17 series (`380.86 gCO2/kWh` EEHC 2024/25 official baseline vs `563.23 gCO2e/kWh` Ember) | EEHC Annual Report 2024/25, UNFCCC IFI Harmonised Grid v2.0, Ember / OWID | [`egypt_grid_factors.json`](https://thabitlabs.com/data/egypt_grid_factors.json) | `GET /api/v1/grid-factor` |
+| **EgyptERA Electricity Regulation Register** | 149 PDFs (46 OCR/image verified, 103 catalogue indexed) | EgyptERA (`egyptera.org`) official circulars, P2P contracts, net metering rules | [`egypt_electricity_regulations.json`](https://thabitlabs.com/data/egypt_electricity_regulations.json) | `GET /api/v1/regulations` |
+
+## Sector Intelligence Hubs (EN & AR)
+
+- **Egypt Steel Defaults (200 CN codes):** [/cbam-egypt-steel/](https://thabitlabs.com/cbam-egypt-steel/) | [/ar/cbam-egypt-steel/](https://thabitlabs.com/ar/cbam-egypt-steel/)
+- **Egypt Cement Defaults (8 CN codes, 6 Egypt-specific):** [/cbam-egypt-cement/](https://thabitlabs.com/cbam-egypt-cement/) | [/ar/cbam-egypt-cement/](https://thabitlabs.com/ar/cbam-egypt-cement/)
+- **Egypt Aluminium Defaults (24 Egypt-specific CN codes):** [/cbam-egypt-aluminium/](https://thabitlabs.com/cbam-egypt-aluminium/) | [/ar/cbam-egypt-aluminium/](https://thabitlabs.com/ar/cbam-egypt-aluminium/)
+- **Egypt Fertilisers Defaults (27 Egypt-specific CN codes):** [/cbam-egypt-fertilisers/](https://thabitlabs.com/cbam-egypt-fertilisers/) | [/ar/cbam-egypt-fertilisers/](https://thabitlabs.com/ar/cbam-egypt-fertilisers/)
+- **Egypt Grid Emission Factor (17 Reconciled Series):** [/egypt-grid-emission-factor/](https://thabitlabs.com/egypt-grid-emission-factor/) | [/ar/egypt-grid-emission-factor/](https://thabitlabs.com/ar/egypt-grid-emission-factor/)
+
+## Edge REST API Quickstart
+
+### cURL
 ```bash
-npm run test
+curl -s "https://thabitlabs.com/api/v1/cbam?q=7214&year=2030&tonnes=10000&ets_eur=75" \
+  -H "Accept: application/json"
 ```
 
-## 3-Command GitHub Push & Cloudflare Pages CI/CD Setup (Omar's Hands)
-1. Create an empty repository **`thabitlabs-site`** on GitHub (`https://github.com/new` under `Omarhamdii87`).
-2. Push this pre-initialised local repository:
-```bash
-cd "c:\Users\user\Desktop\LOM\Revenue\NM_LLC_BUILD\thabitlabs_platform"
-git remote add origin https://github.com/Omarhamdii87/thabitlabs-site.git
-git branch -M main
-git push -u origin main
+### Python
+```python
+import requests
+
+resp = requests.get(
+    "https://thabitlabs.com/api/v1/grid-factor",
+    params={"source": "eehc"},
+    timeout=10,
+)
+resp.raise_for_status()
+print(resp.json())
 ```
-3. In **Cloudflare Dashboard -> Compute (Workers & Pages) -> Create application -> Pages -> Connect to Git**, pick `Omarhamdii87/thabitlabs-site` with Build Command = *(leave blank)* and Build Output Directory = **`public`**, then attach `thabitlabs.com` and `www.thabitlabs.com`. Every future `git push` deploys both the bilingual site and all `/api/v1/*` Edge Functions automatically at `USD 0/month`.
+
+### JavaScript
+```js
+const res = await fetch("https://thabitlabs.com/api/v1/regulations?q=net_metering&limit=5");
+const data = await res.json();
+console.log(data);
+```
+
+Optional commercial Pro header `X-API-Key` is validated at the edge against Cloudflare Pages environment variable `THABIT_PRO_KEYS`.
+
+## Local Development, Pre-Rendering & Tests
+
+```bash
+npm install
+npm run build      # Builds Vite client bundle, SSR bundle, and pre-renders all 26 EN/AR static HTML files
+npm run test       # Runs Edge API unit tests (node --test tests/api.test.mjs)
+```
+
+## Architecture & Deployment
+
+- **Frontend:** React 19, Vite 8, `@astryxdesign/core` primitives, custom inline Hairline isometric SVGs, and zero-dependency SVG financial charts.
+- **Pre-Rendering:** `scripts/prerender.mjs` emits all 26 English and Arabic RTL HTML routes into `public/` with reciprocal `hreflang` links and JSON-LD `@graph` structured data.
+- **Hosting:** Deployed on Cloudflare Pages (`public/` output directory) with Cloudflare Pages Functions (`functions/api/v1/`).
+
+## Corporate & Licensing
+
+- **Legal Entity:** Thabit Labs LLC (New Mexico Limited Liability Company, USA)
+- **Registered Office:** 1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
+- **Licensing:** Open-core datasets under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); commercial Pro Data & API licences via [contact@thabitlabs.com](mailto:contact@thabitlabs.com).

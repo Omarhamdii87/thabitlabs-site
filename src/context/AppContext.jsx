@@ -43,6 +43,69 @@ function isBrowser() {
   return typeof window !== 'undefined' && typeof document !== 'undefined';
 }
 
+function splitUrlSuffix(rawPath) {
+  const input = typeof rawPath === 'string' && rawPath.length > 0 ? rawPath : '/';
+  const hashIdx = input.indexOf('#');
+  const beforeHash = hashIdx >= 0 ? input.slice(0, hashIdx) : input;
+  const hash = hashIdx >= 0 ? input.slice(hashIdx) : '';
+  const queryIdx = beforeHash.indexOf('?');
+  const pathname = queryIdx >= 0 ? beforeHash.slice(0, queryIdx) : beforeHash;
+  const search = queryIdx >= 0 ? beforeHash.slice(queryIdx) : '';
+  return { pathname: pathname || '/', search, hash };
+}
+
+function cleanPathname(pathname) {
+  let p = pathname || '/';
+  if (!p.startsWith('/')) p = `/${p}`;
+  if (p === '/index.html') return '/';
+  if (p === '/ar' || p === '/ar/index.html') return '/ar/';
+  if (p.endsWith('/index.html')) {
+    return p.slice(0, -'index.html'.length);
+  }
+  return p;
+}
+
+export function detectLangFromPath(pathname) {
+  const clean = cleanPathname(splitUrlSuffix(pathname).pathname);
+  return clean === '/ar/' || clean.startsWith('/ar/') ? 'ar' : 'en';
+}
+
+export function toEnglishPath(path) {
+  const { pathname, search, hash } = splitUrlSuffix(path);
+  const clean = cleanPathname(pathname);
+  let enPath = clean;
+  if (clean === '/ar/' || clean === '/ar') {
+    enPath = '/';
+  } else if (clean.startsWith('/ar/')) {
+    enPath = clean.slice(3);
+  }
+  return `${enPath}${search}${hash}`;
+}
+
+export function toArabicPath(path) {
+  const { pathname, search, hash } = splitUrlSuffix(path);
+  const clean = cleanPathname(pathname);
+  let arPath = clean;
+  if (clean === '/' || clean === '') {
+    arPath = '/ar/';
+  } else if (clean === '/ar/' || clean.startsWith('/ar/')) {
+    arPath = clean;
+  } else {
+    arPath = `/ar${clean}`;
+  }
+  return `${arPath}${search}${hash}`;
+}
+
+export function localizeRoute(path, lang) {
+  if (typeof path !== 'string' || !path) {
+    return lang === 'ar' ? '/ar/' : '/';
+  }
+  if (/^(https?:|mailto:|tel:|#)/i.test(path)) {
+    return path;
+  }
+  return lang === 'ar' ? toArabicPath(path) : toEnglishPath(path);
+}
+
 function readStoredTheme(initialTheme) {
   if (!isBrowser()) return initialTheme;
   try {
@@ -54,17 +117,6 @@ function readStoredTheme(initialTheme) {
     // Ignore storage access errors in restricted contexts
   }
   return initialTheme;
-}
-
-function readStoredLang(initialLang) {
-  if (!isBrowser()) return initialLang;
-  try {
-    const saved = window.localStorage.getItem(STORAGE_KEYS.lang);
-    if (saved === 'en' || saved === 'ar') return saved;
-  } catch {
-    // Ignore storage access errors
-  }
-  return initialLang;
 }
 
 function readStoredConsent() {
@@ -86,23 +138,31 @@ function readStoredConsent() {
 
 export function AppProvider({
   children,
-  initialLang = 'en',
+  initialLang,
   initialTheme = 'dark',
 }) {
-  const [lang, setLangState] = useState(initialLang);
+  const resolvedInitialLang =
+    initialLang === 'ar' || initialLang === 'en'
+      ? initialLang
+      : isBrowser()
+      ? detectLangFromPath(window.location.pathname)
+      : 'en';
+
+  const [lang, setLangState] = useState(resolvedInitialLang);
   const [theme, setThemeState] = useState(initialTheme);
   const [consent, setConsentState] = useState(DEFAULT_CONSENT);
   const [cookiesOpen, setCookiesOpen] = useState(false);
   const [cmdkOpen, setCmdkOpen] = useState(false);
   const [hydrated, setHydrated] = useState(false);
 
-  // Hydrate persisted client preferences safely after mount
+  // Hydrate persisted client preferences safely after mount.
+  // URL path language (/ar/ vs /) stays authoritative to avoid SSR hydration drift.
   useEffect(() => {
-    setLangState(readStoredLang(initialLang));
+    setLangState(resolvedInitialLang);
     setThemeState(readStoredTheme(initialTheme));
     setConsentState(readStoredConsent());
     setHydrated(true);
-  }, [initialLang, initialTheme]);
+  }, [resolvedInitialLang, initialTheme]);
 
   // Sync HTML attributes for theme
   useEffect(() => {
@@ -153,15 +213,35 @@ export function AppProvider({
     return () => window.removeEventListener('keydown', onKeyDown);
   }, []);
 
-  const setLang = useCallback((next) => {
-    if (next === 'en' || next === 'ar') {
-      setLangState(next);
+  const navigateForLang = useCallback((nextLang) => {
+    if (!isBrowser()) return;
+    try {
+      window.localStorage.setItem(STORAGE_KEYS.lang, nextLang);
+    } catch {
+      // Ignore storage errors
+    }
+    const currentFull = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    const targetPath = localizeRoute(currentFull, nextLang);
+    const currentCanonical = `${cleanPathname(window.location.pathname)}${window.location.search}${window.location.hash}`;
+    if (targetPath && targetPath !== currentCanonical) {
+      window.location.href = targetPath;
     }
   }, []);
 
+  const setLang = useCallback(
+    (next) => {
+      if (next !== 'en' && next !== 'ar') return;
+      setLangState(next);
+      navigateForLang(next);
+    },
+    [navigateForLang]
+  );
+
   const toggleLang = useCallback(() => {
-    setLangState((prev) => (prev === 'ar' ? 'en' : 'ar'));
-  }, []);
+    const next = lang === 'ar' ? 'en' : 'ar';
+    setLangState(next);
+    navigateForLang(next);
+  }, [lang, navigateForLang]);
 
   const setTheme = useCallback((next) => {
     if (next === 'light' || next === 'dark') {
@@ -221,6 +301,9 @@ export function AppProvider({
       cmdkOpen,
       openCmdk,
       closeCmdk,
+      toArabicPath,
+      toEnglishPath,
+      localizeRoute,
     }),
     [
       lang,

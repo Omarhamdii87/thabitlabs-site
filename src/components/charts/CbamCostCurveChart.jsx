@@ -1,0 +1,624 @@
+import React, { useEffect, useMemo, useState } from 'react';
+
+const PHASE_IN_SCHEDULE = [
+  { year: 2026, phaseIn: 0.025 },
+  { year: 2027, phaseIn: 0.05 },
+  { year: 2028, phaseIn: 0.1 },
+  { year: 2029, phaseIn: 0.225 },
+  { year: 2030, phaseIn: 0.485 },
+  { year: 2031, phaseIn: 0.61 },
+  { year: 2032, phaseIn: 0.735 },
+  { year: 2033, phaseIn: 0.86 },
+  { year: 2034, phaseIn: 1.0 },
+];
+
+function getDefaultMarkup(year, sector) {
+  if (sector === 'Fertilisers') return 0.01;
+  if (year <= 2026) return 0.1;
+  if (year === 2027) return 0.2;
+  return 0.3;
+}
+
+function formatCompactEur(amount) {
+  const abs = Math.abs(amount);
+  if (abs >= 1_000_000) {
+    const val = amount / 1_000_000;
+    return `EUR ${val >= 10 ? val.toFixed(1) : val.toFixed(2)}M`;
+  }
+  if (abs >= 1_000) {
+    const val = amount / 1_000;
+    return `EUR ${val >= 100 ? Math.round(val) : val.toFixed(1)}k`;
+  }
+  return `EUR ${Math.round(amount)}`;
+}
+
+function formatWhole(num) {
+  return Math.round(num).toLocaleString('en-GB');
+}
+
+function formatPct(rate) {
+  const pct = rate * 100;
+  return Number.isInteger(pct) ? `${pct}%` : `${pct.toFixed(1)}%`;
+}
+
+function computeNiceMax(rawMax) {
+  if (!Number.isFinite(rawMax) || rawMax <= 0) return 1000;
+  const roughStep = rawMax / 4;
+  const pow = Math.pow(10, Math.floor(Math.log10(roughStep)));
+  const norm = roughStep / pow;
+  let step;
+  if (norm <= 1) step = 1 * pow;
+  else if (norm <= 2) step = 2 * pow;
+  else if (norm <= 2.5) step = 2.5 * pow;
+  else if (norm <= 5) step = 5 * pow;
+  else step = 10 * pow;
+  return Math.ceil(rawMax / step) * step;
+}
+
+const CHART_W = 720;
+const CHART_H = 300;
+const PAD = { top: 34, right: 28, bottom: 42, left: 78 };
+const PLOT_W = CHART_W - PAD.left - PAD.right;
+const PLOT_H = CHART_H - PAD.top - PAD.bottom;
+
+export function CbamCostCurveChart({
+  cnCode = '7214 20 00',
+  intensity = 3.996,
+  tonnes = 10000,
+  etsPrice = 75,
+  lang = 'en',
+  onSelectYear,
+  sector,
+  selectedYear,
+  className = '',
+}) {
+  const isAr = lang === 'ar';
+  const safeIntensity = Number.isFinite(Number(intensity)) && Number(intensity) >= 0 ? Number(intensity) : 3.996;
+  const safeTonnes = Number.isFinite(Number(tonnes)) && Number(tonnes) >= 0 ? Number(tonnes) : 10000;
+  const safeEts = Number.isFinite(Number(etsPrice)) && Number(etsPrice) >= 0 ? Number(etsPrice) : 75;
+
+  const initialYear =
+    selectedYear && PHASE_IN_SCHEDULE.some((d) => d.year === Number(selectedYear))
+      ? Number(selectedYear)
+      : 2030;
+
+  const [activeYear, setActiveYear] = useState(initialYear);
+
+  useEffect(() => {
+    if (selectedYear && PHASE_IN_SCHEDULE.some((d) => d.year === Number(selectedYear))) {
+      setActiveYear(Number(selectedYear));
+    }
+  }, [selectedYear]);
+
+  const points = useMemo(() => {
+    return PHASE_IN_SCHEDULE.map((item, idx) => {
+      const markup = getDefaultMarkup(item.year, sector);
+      const effectiveIntensity = safeIntensity * (1 + markup);
+      const embeddedTco2e = effectiveIntensity * safeTonnes;
+      const chargeableTco2e = embeddedTco2e * item.phaseIn;
+      const liabilityEur = chargeableTco2e * safeEts;
+      const actualLiabilityEur = safeIntensity * safeTonnes * item.phaseIn * safeEts;
+      const markupPenaltyEur = Math.max(0, liabilityEur - actualLiabilityEur);
+
+      return {
+        idx,
+        year: item.year,
+        phaseIn: item.phaseIn,
+        markup,
+        effectiveIntensity,
+        embeddedTco2e,
+        chargeableTco2e,
+        liabilityEur,
+        actualLiabilityEur,
+        markupPenaltyEur,
+      };
+    });
+  }, [safeIntensity, safeTonnes, safeEts, sector]);
+
+  const maxY = useMemo(() => {
+    const peak = points.reduce((acc, p) => Math.max(acc, p.liabilityEur), 0);
+    return computeNiceMax(peak * 1.08);
+  }, [points]);
+
+  const yTicks = useMemo(() => {
+    return [0, 0.25, 0.5, 0.75, 1].map((ratio) => {
+      const amount = maxY * ratio;
+      const y = PAD.top + PLOT_H - ratio * PLOT_H;
+      return { amount, y };
+    });
+  }, [maxY]);
+
+  const coords = useMemo(() => {
+    const stepX = PLOT_W / (points.length - 1);
+    return points.map((p, i) => {
+      const x = PAD.left + i * stepX;
+      const y = PAD.top + PLOT_H - (p.liabilityEur / maxY) * PLOT_H;
+      const yActual = PAD.top + PLOT_H - (p.actualLiabilityEur / maxY) * PLOT_H;
+      return { ...p, x, y, yActual, colW: stepX };
+    });
+  }, [points, maxY]);
+
+  const activePoint = coords.find((p) => p.year === activeYear) || coords[4] || coords[0];
+
+  const defaultLinePath = useMemo(
+    () =>
+      coords
+        .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`)
+        .join(' '),
+    [coords]
+  );
+
+  const defaultAreaPath = useMemo(() => {
+    if (!coords.length) return '';
+    const baseY = (PAD.top + PLOT_H).toFixed(1);
+    const first = coords[0];
+    const last = coords[coords.length - 1];
+    return `${defaultLinePath} L ${last.x.toFixed(1)} ${baseY} L ${first.x.toFixed(1)} ${baseY} Z`;
+  }, [coords, defaultLinePath]);
+
+  const actualLinePath = useMemo(
+    () =>
+      coords
+        .map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.yActual.toFixed(1)}`)
+        .join(' '),
+    [coords]
+  );
+
+  const handleActivate = (yr, emitCallback) => {
+    setActiveYear(yr);
+    if (emitCallback && typeof onSelectYear === 'function') {
+      onSelectYear(yr);
+    }
+  };
+
+  const handlePointKeyDown = (e, idx, yr) => {
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      handleActivate(yr, true);
+    } else if (e.key === 'ArrowRight') {
+      e.preventDefault();
+      const next = coords[Math.min(coords.length - 1, idx + 1)];
+      if (next) handleActivate(next.year, true);
+    } else if (e.key === 'ArrowLeft') {
+      e.preventDefault();
+      const prev = coords[Math.max(0, idx - 1)];
+      if (prev) handleActivate(prev.year, true);
+    }
+  };
+
+  const calloutW = 112;
+  const calloutX = Math.max(
+    PAD.left,
+    Math.min(CHART_W - PAD.right - calloutW, activePoint.x - calloutW / 2)
+  );
+  const calloutY = Math.max(6, activePoint.y - 34);
+
+  const chartTitle = isAr
+    ? `منحنى تصاعد تكلفة آلية تعديل الكربون الحدودية الأوروبية 2026 إلى 2034 للبند ${cnCode}`
+    : `EU CBAM 2026 to 2034 cost escalation curve for CN ${cnCode}`;
+
+  return (
+    <div
+      className={`chart-panel ${className}`.trim()}
+      style={{
+        backgroundColor: 'var(--surface)',
+        border: '1px solid var(--line)',
+        borderRadius: 'var(--radius-md)',
+        padding: 'var(--space-5)',
+        display: 'flex',
+        flexDirection: 'column',
+        gap: 'var(--space-4)',
+        minWidth: 0,
+      }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'baseline',
+          justifyContent: 'space-between',
+          gap: 'var(--space-3)',
+        }}
+      >
+        <div>
+          <h3
+            style={{
+              margin: 0,
+              fontSize: '1rem',
+              fontFamily: 'var(--font-display)',
+              color: 'var(--ink)',
+            }}
+          >
+            {isAr ? 'منحنى تصاعد تكلفة CBAM (2026 إلى 2034)' : 'EU CBAM Cost Escalation Curve (2026 to 2034)'}
+          </h3>
+          <p
+            style={{
+              margin: 'var(--space-1) 0 0',
+              fontSize: '0.8125rem',
+              color: 'var(--muted)',
+            }}
+          >
+            {isAr ? (
+              <>
+                البند الجمركي <bdi dir="ltr" className="mono">{cnCode}</bdi> بكثافة أساسية{' '}
+                <bdi dir="ltr" className="mono">{`${safeIntensity.toFixed(3)} tCO2e/t`}</bdi> لحجم{' '}
+                <bdi dir="ltr" className="mono">{`${formatWhole(safeTonnes)} t`}</bdi> عند سعر{' '}
+                <bdi dir="ltr" className="mono">{`EUR ${safeEts}/tCO2e`}</bdi>
+              </>
+            ) : (
+              <>
+                CN <bdi dir="ltr" className="mono">{cnCode}</bdi> at{' '}
+                <bdi dir="ltr" className="mono">{`${safeIntensity.toFixed(3)} tCO2e/t`}</bdi> base,{' '}
+                <bdi dir="ltr" className="mono">{`${formatWhole(safeTonnes)} t`}</bdi>,{' '}
+                <bdi dir="ltr" className="mono">{`EUR ${safeEts}/tCO2e`}</bdi> EU ETS
+              </>
+            )}
+          </p>
+        </div>
+
+        <div
+          style={{
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            gap: 'var(--space-4)',
+            fontSize: '0.75rem',
+            color: 'var(--muted)',
+          }}
+        >
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <span
+              aria-hidden="true"
+              style={{
+                display: 'inline-block',
+                width: '14px',
+                height: '2.5px',
+                backgroundColor: 'var(--amber)',
+                borderRadius: 'var(--radius-pill)',
+              }}
+            />
+            {isAr ? 'الافتراضي مع الإضافة' : 'Default (+mark-up)'}
+          </span>
+          <span style={{ display: 'inline-flex', alignItems: 'center', gap: 'var(--space-2)' }}>
+            <span
+              aria-hidden="true"
+              style={{
+                display: 'inline-block',
+                width: '14px',
+                height: '0',
+                borderTop: '2px dashed var(--emerald)',
+              }}
+            />
+            {isAr ? 'الفعلي الموثق (0% إضافة)' : 'Verified actuals (0% mark-up)'}
+          </span>
+        </div>
+      </div>
+
+      {/* Interactive readout strip above SVG */}
+      <div
+        className="chart-tooltip"
+        role="region"
+        aria-live="polite"
+        aria-label={isAr ? 'قراءة السنة المختارة' : 'Selected compliance year readout'}
+        style={{
+          display: 'grid',
+          gridTemplateColumns: 'repeat(auto-fit, minmax(112px, 1fr))',
+          gap: 'var(--space-3)',
+          padding: 'var(--space-3) var(--space-4)',
+          borderRadius: 'var(--radius-sm)',
+          backgroundColor: 'var(--bg-2)',
+          border: '1px solid var(--line)',
+          fontVariantNumeric: 'tabular-nums',
+        }}
+      >
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+          <span style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
+            {isAr ? 'السنة' : 'Year'}
+          </span>
+          <strong
+            className="mono"
+            style={{ fontSize: '0.9375rem', color: 'var(--ink)', fontWeight: 700 }}
+          >
+            <bdi dir="ltr">{activePoint.year}</bdi>
+          </strong>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+          <span style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
+            {isAr ? 'نسبة التطبيق' : 'Phase-In %'}
+          </span>
+          <strong
+            className="mono"
+            style={{ fontSize: '0.9375rem', color: 'var(--ink)', fontWeight: 700 }}
+          >
+            <bdi dir="ltr">{formatPct(activePoint.phaseIn)}</bdi>
+          </strong>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+          <span style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
+            {isAr ? 'الإضافة الافتراضية' : 'Mark-Up %'}
+          </span>
+          <strong
+            className="mono"
+            style={{ fontSize: '0.9375rem', color: 'var(--amber)', fontWeight: 700 }}
+          >
+            <bdi dir="ltr">{`+${Math.round(activePoint.markup * 100)}%`}</bdi>
+          </strong>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+          <span style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
+            {isAr ? 'الانبعاثات المضمنة' : 'Embedded tCO2e'}
+          </span>
+          <strong
+            className="mono"
+            style={{ fontSize: '0.9375rem', color: 'var(--ink)', fontWeight: 700 }}
+          >
+            <bdi dir="ltr">{`${formatWhole(activePoint.embeddedTco2e)} tCO2e`}</bdi>
+          </strong>
+        </div>
+
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+          <span style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
+            {isAr ? 'الالتزام المقدر باليورو' : 'Estimated EUR Liability'}
+          </span>
+          <strong
+            className="mono"
+            style={{ fontSize: '0.9375rem', color: 'var(--amber)', fontWeight: 700 }}
+          >
+            <bdi dir="ltr">{`EUR ${formatWhole(activePoint.liabilityEur)}`}</bdi>
+          </strong>
+        </div>
+      </div>
+
+      {/* Crisp SSR-safe Institutional SVG */}
+      <div style={{ width: '100%', overflowX: 'auto' }} dir="ltr">
+        <svg
+          className="chart-svg"
+          viewBox={`0 0 ${CHART_W} ${CHART_H}`}
+          role="img"
+          aria-label={chartTitle}
+          style={{
+            width: '100%',
+            height: 'auto',
+            minWidth: '300px',
+            display: 'block',
+            fontFamily: 'var(--font-mono)',
+            fontVariantNumeric: 'tabular-nums',
+          }}
+        >
+          <title>{chartTitle}</title>
+
+          {/* Horizontal Y gridlines and tick labels */}
+          {yTicks.map((tick, idx) => (
+            <g key={idx}>
+              <line
+                x1={PAD.left}
+                y1={tick.y}
+                x2={CHART_W - PAD.right}
+                y2={tick.y}
+                stroke={idx === 0 ? 'var(--line-strong)' : 'var(--line)'}
+                strokeWidth={idx === 0 ? 1.25 : 1}
+              />
+              <text
+                x={PAD.left - 10}
+                y={tick.y + 4}
+                textAnchor="end"
+                fontSize="11"
+                fill="var(--muted)"
+              >
+                {formatCompactEur(tick.amount)}
+              </text>
+            </g>
+          ))}
+
+          {/* Subtle active column highlight + crosshair */}
+          <rect
+            x={Math.max(PAD.left, activePoint.x - activePoint.colW * 0.34)}
+            y={PAD.top}
+            width={Math.min(
+              activePoint.colW * 0.68,
+              CHART_W - PAD.right - Math.max(PAD.left, activePoint.x - activePoint.colW * 0.34)
+            )}
+            height={PLOT_H}
+            rx="4"
+            fill="var(--surface-2)"
+            opacity="0.72"
+          />
+          <line
+            x1={activePoint.x}
+            y1={PAD.top}
+            x2={activePoint.x}
+            y2={PAD.top + PLOT_H}
+            stroke="var(--amber-border)"
+            strokeWidth="1.25"
+            strokeDasharray="3 3"
+          />
+
+          {/* Token-only soft fill under default curve */}
+          <path d={defaultAreaPath} fill="var(--amber-soft)" stroke="none" />
+
+          {/* Verified actuals baseline (0% mark-up) */}
+          <path
+            d={actualLinePath}
+            fill="none"
+            stroke="var(--emerald)"
+            strokeWidth="1.75"
+            strokeDasharray="5 4"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+
+          {/* Default cost escalation curve */}
+          <path
+            d={defaultLinePath}
+            fill="none"
+            stroke="var(--amber)"
+            strokeWidth="2.5"
+            strokeLinejoin="round"
+            strokeLinecap="round"
+          />
+
+          {/* Compact floating readout pill inside SVG for active year */}
+          <g aria-hidden="true">
+            <rect
+              x={calloutX}
+              y={calloutY}
+              width={calloutW}
+              height="24"
+              rx="4"
+              fill="var(--bg-2)"
+              stroke="var(--amber-border)"
+              strokeWidth="1"
+            />
+            <text
+              x={calloutX + calloutW / 2}
+              y={calloutY + 15.5}
+              textAnchor="middle"
+              fontSize="11"
+              fontWeight="600"
+              fill="var(--amber)"
+            >
+              {formatCompactEur(activePoint.liabilityEur)}
+            </text>
+          </g>
+
+          {/* Interactive year points (hover + keyboard focus + click) */}
+          {coords.map((pt, idx) => {
+            const isActive = pt.year === activePoint.year;
+            const hitX = idx === 0 ? PAD.left - 10 : pt.x - pt.colW / 2;
+            const hitW =
+              idx === 0 || idx === coords.length - 1 ? pt.colW / 2 + 10 : pt.colW;
+            const label = isAr
+              ? `سنة ${pt.year}: نسبة التطبيق ${formatPct(pt.phaseIn)}، الإضافة +${Math.round(pt.markup * 100)}%، الالتزام ${formatWhole(pt.liabilityEur)} يورو`
+              : `Year ${pt.year}: ${formatPct(pt.phaseIn)} phase-in, +${Math.round(pt.markup * 100)}% mark-up, estimated EUR ${formatWhole(pt.liabilityEur)}`;
+
+            return (
+              <g
+                key={pt.year}
+                role="button"
+                tabIndex={0}
+                aria-label={label}
+                aria-pressed={isActive}
+                onMouseEnter={() => handleActivate(pt.year, false)}
+                onFocus={() => handleActivate(pt.year, false)}
+                onClick={() => handleActivate(pt.year, true)}
+                onKeyDown={(e) => handlePointKeyDown(e, idx, pt.year)}
+                style={{ cursor: 'pointer' }}
+              >
+                {/* Generous hit target column */}
+                <rect
+                  x={hitX}
+                  y={PAD.top - 8}
+                  width={hitW}
+                  height={PLOT_H + 34}
+                  fill="transparent"
+                />
+
+                {/* Verified actuals subtle dot */}
+                <circle
+                  cx={pt.x}
+                  cy={pt.yActual}
+                  r={isActive ? 3.5 : 2.5}
+                  fill="var(--surface)"
+                  stroke="var(--emerald)"
+                  strokeWidth="1.5"
+                />
+
+                {/* Active halo ring */}
+                {isActive && (
+                  <circle
+                    cx={pt.x}
+                    cy={pt.y}
+                    r="10"
+                    fill="none"
+                    stroke="var(--amber-border)"
+                    strokeWidth="1.5"
+                  />
+                )}
+
+                {/* Primary default cost dot */}
+                <circle
+                  cx={pt.x}
+                  cy={pt.y}
+                  r={isActive ? 5.5 : 4}
+                  fill={isActive ? 'var(--amber)' : 'var(--surface)'}
+                  stroke={isActive ? 'var(--surface)' : 'var(--amber)'}
+                  strokeWidth={isActive ? 2.25 : 2}
+                />
+
+                {/* Year X-axis tick label */}
+                <text
+                  x={pt.x}
+                  y={PAD.top + PLOT_H + 22}
+                  textAnchor="middle"
+                  fontSize="11.5"
+                  fontWeight={isActive ? '700' : '500'}
+                  fill={isActive ? 'var(--ink)' : 'var(--muted)'}
+                >
+                  {pt.year}
+                </text>
+
+                {/* Phase-in sub-label on X-axis */}
+                <text
+                  x={pt.x}
+                  y={PAD.top + PLOT_H + 36}
+                  textAnchor="middle"
+                  fontSize="9.5"
+                  fill={isActive ? 'var(--amber)' : 'var(--subtle)'}
+                >
+                  {formatPct(pt.phaseIn)}
+                </text>
+              </g>
+            );
+          })}
+        </svg>
+      </div>
+
+      {/* Savings delta summary footer */}
+      <div
+        style={{
+          display: 'flex',
+          flexWrap: 'wrap',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 'var(--space-2)',
+          paddingBlockStart: 'var(--space-2)',
+          borderBlockStart: '1px solid var(--line)',
+          fontSize: '0.8125rem',
+          color: 'var(--muted)',
+        }}
+      >
+        <span>
+          {isAr ? (
+            <>
+              تكلفة الإضافة الافتراضية في{' '}
+              <bdi dir="ltr" className="mono">{activePoint.year}</bdi>:{' '}
+              <strong className="mono" style={{ color: 'var(--emerald)' }}>
+                <bdi dir="ltr">{`EUR ${formatWhole(activePoint.markupPenaltyEur)}`}</bdi>
+              </strong>{' '}
+              يمكن تفاديها ببيانات المصنع الفعلية الموثقة.
+            </>
+          ) : (
+            <>
+              Default mark-up penalty in{' '}
+              <bdi dir="ltr" className="mono">{activePoint.year}</bdi>:{' '}
+              <strong className="mono" style={{ color: 'var(--emerald)' }}>
+                <bdi dir="ltr">{`EUR ${formatWhole(activePoint.markupPenaltyEur)}`}</bdi>
+              </strong>{' '}
+              avoidable via verified plant actuals.
+            </>
+          )}
+        </span>
+        <span style={{ fontSize: '0.75rem', color: 'var(--subtle)' }}>
+          {isAr
+            ? 'اختر أي سنة للمقارنة (2026 إلى 2034)'
+            : 'Hover, focus, or click any year (2026 to 2034)'}
+        </span>
+      </div>
+    </div>
+  );
+}
+
+export default CbamCostCurveChart;

@@ -1,7 +1,12 @@
 import React, { useState } from 'react';
 import { ExternalLink, Play } from 'lucide-react';
+import {
+  AstryxBreadcrumbs,
+  AstryxButton,
+} from '../components/AstryxPrimitives.jsx';
 import { EdgeRippleFigure } from '../components/hairline/index.js';
-import { useApp } from '../context/AppContext.jsx';
+import { ROUTES, localizeRoute, useApp } from '../context/AppContext.jsx';
+import { getCopy } from '../data/i18n.js';
 
 const ENDPOINTS = [
   {
@@ -41,12 +46,13 @@ const ENDPOINTS = [
 export default function DocsPage() {
   const { lang } = useApp();
   const isAr = lang === 'ar';
+  const t = getCopy(lang).docs;
 
   const [activeKey, setActiveKey] = useState('health');
   const [customQuery, setCustomQuery] = useState('');
   const [pulseTick, setPulseTick] = useState(0);
   const [loading, setLoading] = useState(false);
-  const [statusLine, setStatusLine] = useState('Ready');
+  const [statusLine, setStatusLine] = useState(null);
   const [responseText, setResponseText] = useState(
     JSON.stringify(
       {
@@ -115,18 +121,22 @@ export default function DocsPage() {
     <>
       <section className="tl-page-head">
         <div className="tl-container">
+          <div style={{ marginBlockEnd: 'var(--space-4)' }}>
+            <AstryxBreadcrumbs
+              label={isAr ? 'مسار التنقل' : 'Breadcrumb'}
+              items={[
+                { label: isAr ? 'المنصة' : 'Platform', href: localizeRoute(ROUTES.home, lang) },
+                { label: isAr ? 'الواجهة البرمجية' : 'API Docs', current: true },
+              ]}
+            />
+          </div>
+
           <div className="tl-hero-grid">
             <div className="tl-hero-copy">
-              <h1>{isAr ? 'توثيق الواجهة البرمجية الطرفية' : 'Edge REST API Reference'}</h1>
-              <p className="tl-hero-lead">
-                {isAr
-                  ? 'أربع نقاط نهاية سريعة على Cloudflare Pages Functions متوافقة مع OpenAPI 3.1.'
-                  : 'Four read-only JSON endpoints deployed on Cloudflare Edge with OpenAPI 3.1 schema.'}
-              </p>
+              <h1>{t.h1}</h1>
+              <p className="tl-hero-lead">{t.lead}</p>
               <div className="tl-actions">
-                <a className="tl-btn tl-btn-primary" href="#builder">
-                  {isAr ? 'تجربة الطلب المباشر' : 'Open Request Builder'}
-                </a>
+                <AstryxButton variant="primary" href="#builder" label={t.ctaBuilder} />
                 <a
                   className="tl-btn tl-btn-secondary"
                   href="/api/v1/openapi.json"
@@ -142,12 +152,10 @@ export default function DocsPage() {
             <div className="tl-hero-visual">
               <EdgeRippleFigure pulseTick={pulseTick} activeEndpoint={activeKey} />
               <div className="tl-hero-caption">
-                <span>
-                  {isAr
-                    ? 'تتفاعل الموجة مع كل طلب يتم تنفيذه أدناه'
-                    : 'Edge telemetry ripple triggers on every executed request'}
+                <span>{t.caption}</span>
+                <span className="mono">
+                  <bdi dir="ltr">{fullUrlPath}</bdi>
                 </span>
-                <span className="mono">{fullUrlPath}</span>
               </div>
             </div>
           </div>
@@ -158,14 +166,12 @@ export default function DocsPage() {
         <div className="tl-container">
           <div className="tl-section-head">
             <div>
-              <h2>{isAr ? 'منشئ الطلبات المباشر' : 'Interactive Live Edge Request Builder'}</h2>
-              <p>
-                {isAr
-                  ? 'اختر نقطة النهاية وعدّل المعاملات ثم أرسل الطلب لمعاينة الاستجابة الفورية.'
-                  : 'Select an endpoint, adjust query parameters, and execute a live GET request.'}
-              </p>
+              <h2>{t.builderTitle}</h2>
+              <p>{t.builderLead}</p>
             </div>
-            <span className="tl-pill tl-pill-emerald mono">{statusLine}</span>
+            <span className="tl-pill tl-pill-emerald mono">
+              {statusLine || t.statusReady}
+            </span>
           </div>
 
           <div className="tl-grid-2">
@@ -181,7 +187,9 @@ export default function DocsPage() {
                     style={{ justifyContent: 'space-between', width: '100%' }}
                   >
                     <span className="mono">
-                      {ep.method} {ep.path}
+                      <bdi dir="ltr">
+                        {ep.method} {ep.path}
+                      </bdi>
                     </span>
                     <span style={{ fontSize: '0.75rem', opacity: 0.85 }}>{ep.key}</span>
                   </button>
@@ -194,11 +202,12 @@ export default function DocsPage() {
 
               <div className="tl-field" style={{ marginBlockEnd: 'var(--space-4)' }}>
                 <label className="tl-label" htmlFor="api-query">
-                  Query String
+                  {t.queryLabel}
                 </label>
                 <input
                   id="api-query"
                   className="tl-input mono"
+                  dir="ltr"
                   type="text"
                   value={customQuery}
                   onChange={(e) => setCustomQuery(e.target.value)}
@@ -212,18 +221,18 @@ export default function DocsPage() {
                 disabled={loading}
               >
                 <Play size={16} aria-hidden="true" />
-                <span>{loading ? 'Sending...' : 'Send Request'}</span>
+                <span>{loading ? t.sendingBtn : t.sendBtn}</span>
               </button>
             </div>
 
             <div className="tl-card">
               <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-3)' }}>
-                <h3>JSON Response</h3>
+                <h3>{t.responseTitle}</h3>
                 <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--muted)' }}>
-                  {fullUrlPath}
+                  <bdi dir="ltr">{fullUrlPath}</bdi>
                 </span>
               </div>
-              <pre className="tl-code-block" style={{ maxHeight: '360px' }}>
+              <pre className="tl-code-block" dir="ltr" style={{ maxHeight: '360px' }}>
                 {responseText}
               </pre>
             </div>
@@ -235,7 +244,7 @@ export default function DocsPage() {
         <div className="tl-container">
           <div className="tl-card">
             <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-4)' }}>
-              <h2>{isAr ? 'أمثلة التكامل البرمجي' : 'Client Snippets'}</h2>
+              <h2>{t.snippetsTitle}</h2>
               <div className="tl-actions">
                 {['curl', 'python', 'js'].map((k) => (
                   <button
@@ -250,7 +259,9 @@ export default function DocsPage() {
                 ))}
               </div>
             </div>
-            <pre className="tl-code-block">{snippets[snippetTab]}</pre>
+            <pre className="tl-code-block" dir="ltr">
+              {snippets[snippetTab]}
+            </pre>
           </div>
         </div>
       </section>

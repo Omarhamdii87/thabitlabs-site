@@ -1,17 +1,186 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://thabitlabs.com/</loc></url>
-  <url><loc>https://thabitlabs.com/about.html</loc></url>
-  <url><loc>https://thabitlabs.com/docs.html</loc></url>
-  <url><loc>https://thabitlabs.com/datasets.html</loc></url>
-  <url><loc>https://thabitlabs.com/contact.html</loc></url>
-  <url><loc>https://thabitlabs.com/terms.html</loc></url>
-  <url><loc>https://thabitlabs.com/privacy.html</loc></url>
-  <url><loc>https://thabitlabs.com/refund.html</loc></url>
-  <url><loc>https://thabitlabs.com/cbam-egypt-steel/</loc></url>
-  <url><loc>https://thabitlabs.com/cbam-egypt-cement/</loc></url>
-  <url><loc>https://thabitlabs.com/cbam-egypt-aluminium/</loc></url>
-  <url><loc>https://thabitlabs.com/cbam-egypt-fertilisers/</loc></url>
-  <url><loc>https://thabitlabs.com/egypt-grid-emission-factor/</loc></url>
-  <url><loc>https://thabitlabs.com/llms.txt</loc></url>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
+        xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://thabitlabs.com/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/ar/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/about.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/about.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/about.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/about.html" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/ar/about.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/about.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/about.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/about.html" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/docs.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/docs.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/docs.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/docs.html" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/ar/docs.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/docs.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/docs.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/docs.html" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/datasets.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/datasets.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/datasets.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/datasets.html" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/ar/datasets.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/datasets.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/datasets.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/datasets.html" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/contact.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/contact.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/contact.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/contact.html" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/ar/contact.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/contact.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/contact.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/contact.html" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/terms.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/terms.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/terms.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/terms.html" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/ar/terms.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/terms.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/terms.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/terms.html" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/privacy.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/privacy.html" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/ar/privacy.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/privacy.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/privacy.html" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/refund.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/refund.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/refund.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/refund.html" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/ar/refund.html</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/refund.html" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/refund.html" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/refund.html" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/cbam-egypt-steel/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/cbam-egypt-steel/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/cbam-egypt-steel/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/cbam-egypt-steel/" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/ar/cbam-egypt-steel/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/cbam-egypt-steel/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/cbam-egypt-steel/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/cbam-egypt-steel/" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/cbam-egypt-cement/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/cbam-egypt-cement/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/cbam-egypt-cement/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/cbam-egypt-cement/" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/ar/cbam-egypt-cement/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/cbam-egypt-cement/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/cbam-egypt-cement/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/cbam-egypt-cement/" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/cbam-egypt-aluminium/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/cbam-egypt-aluminium/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/cbam-egypt-aluminium/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/cbam-egypt-aluminium/" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/ar/cbam-egypt-aluminium/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/cbam-egypt-aluminium/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/cbam-egypt-aluminium/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/cbam-egypt-aluminium/" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/cbam-egypt-fertilisers/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/cbam-egypt-fertilisers/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/cbam-egypt-fertilisers/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/cbam-egypt-fertilisers/" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/ar/cbam-egypt-fertilisers/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/cbam-egypt-fertilisers/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/cbam-egypt-fertilisers/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/cbam-egypt-fertilisers/" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/egypt-grid-emission-factor/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/egypt-grid-emission-factor/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/egypt-grid-emission-factor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/egypt-grid-emission-factor/" />
+  </url>
+  <url>
+    <loc>https://thabitlabs.com/ar/egypt-grid-emission-factor/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://thabitlabs.com/egypt-grid-emission-factor/" />
+    <xhtml:link rel="alternate" hreflang="ar" href="https://thabitlabs.com/ar/egypt-grid-emission-factor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://thabitlabs.com/egypt-grid-emission-factor/" />
+  </url>
 </urlset>

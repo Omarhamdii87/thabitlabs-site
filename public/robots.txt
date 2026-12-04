@@ -1,3 +1,44 @@
+# Thabit Labs LLC (https://thabitlabs.com)
+# Open-core MENA climate-finance data, EU CBAM defaults, Egypt grid factors, and Edge REST APIs
+# AI Discovery: https://thabitlabs.com/llms.txt
+# Full AI Corpus: https://thabitlabs.com/llms-full.txt
+# Syndication Feed: https://thabitlabs.com/rss.xml
+# OpenAPI 3.1 Spec: https://thabitlabs.com/api/v1/openapi.json
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: BraveBot
+Allow: /
+
+User-agent: YandexBot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
 User-agent: *
 Allow: /
+
 Sitemap: https://thabitlabs.com/sitemap.xml
