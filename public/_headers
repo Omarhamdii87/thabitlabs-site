@@ -20,3 +20,7 @@
 
 /data/*
   Cache-Control: public, max-age=300, stale-while-revalidate=60
+
+/figure.html
+  X-Frame-Options: SAMEORIGIN
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; frame-ancestors 'self'; base-uri 'self'
