@@ -843,6 +843,16 @@ export const SEO_ROUTES = [
   })),
 ];
 
+const HTML_PRETTY_SLUGS = new Set([
+  '/about',
+  '/docs',
+  '/datasets',
+  '/contact',
+  '/terms',
+  '/privacy',
+  '/refund',
+]);
+
 export function normalizePath(pathname) {
   if (!pathname || pathname === '/index.html') return '/';
   let clean = pathname.split('?')[0].split('#')[0];
@@ -850,9 +860,19 @@ export function normalizePath(pathname) {
   if (clean.endsWith('/index.html')) {
     clean = clean.slice(0, -'index.html'.length);
   }
-  if (SECTOR_CONFIGS[`${clean}/`]) return `${clean}/`;
-  if (clean.startsWith('/ar/')) {
-    const stripped = clean.slice(3);
+  const noTrail = clean.length > 1 && clean.endsWith('/') ? clean.slice(0, -1) : clean;
+  if (HTML_PRETTY_SLUGS.has(noTrail)) {
+    return `${noTrail}.html`;
+  }
+  if (noTrail.startsWith('/ar/')) {
+    const arSub = noTrail.slice(3);
+    if (HTML_PRETTY_SLUGS.has(arSub)) {
+      return `/ar${arSub}.html`;
+    }
+  }
+  if (SECTOR_CONFIGS[`${noTrail}/`]) return `${noTrail}/`;
+  if (noTrail.startsWith('/ar/')) {
+    const stripped = noTrail.slice(3);
     if (SECTOR_CONFIGS[`${stripped}/`]) return `/ar${stripped}/`;
   }
   return clean;

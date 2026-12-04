@@ -53,6 +53,17 @@ function escapeHtml(str) {
 // Theme FOUC guard only: URL path (/ar/ vs /) stays authoritative for lang/dir to prevent hydration mismatch
 const FOUC_SCRIPT = `<script>(function(){try{var t=localStorage.getItem('thabit_v9_theme')||localStorage.getItem('thabit_v5_scheme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute('content',t);}}catch(e){}})();</script>`;
 
+function pickOgImage(route) {
+  const p = route.enPath;
+  if (p === '/cbam-egypt-steel/') return `${SITE_URL}/og/steel.png`;
+  if (p === '/cbam-egypt-cement/') return `${SITE_URL}/og/cement.png`;
+  if (p === '/cbam-egypt-aluminium/') return `${SITE_URL}/og/aluminium.png`;
+  if (p === '/cbam-egypt-fertilisers/') return `${SITE_URL}/og/fertilisers.png`;
+  if (p === '/egypt-grid-emission-factor/') return `${SITE_URL}/og/grid.png`;
+  if (route.lang === 'ar') return `${SITE_URL}/og/home-ar.png`;
+  return `${SITE_URL}/og/home-en.png`;
+}
+
 for (const route of SEO_ROUTES) {
   const appHtml = render(route.path);
   const canonical = `${SITE_URL}${route.path}`;
@@ -60,6 +71,7 @@ for (const route of SEO_ROUTES) {
   const arHref = `${SITE_URL}${route.arPath}`;
   const ogLocale = route.lang === 'ar' ? 'ar_EG' : 'en_GB';
   const ogAltLocale = route.lang === 'ar' ? 'en_GB' : 'ar_EG';
+  const ogImg = pickOgImage(route);
   const ldJson = JSON.stringify(route.jsonLd()).replace(/</g, '\\u003c');
 
   const html = `<!DOCTYPE html>
@@ -68,9 +80,11 @@ for (const route of SEO_ROUTES) {
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="color-scheme" content="dark light">
+  <meta name="theme-color" content="#07090C">
   ${FOUC_SCRIPT}
   <title>${escapeHtml(route.title)}</title>
   <meta name="description" content="${escapeAttr(route.description)}">
+  <link rel="manifest" href="/manifest.webmanifest">
   <link rel="canonical" href="${escapeAttr(canonical)}">
   <link rel="alternate" hreflang="en" href="${escapeAttr(enHref)}">
   <link rel="alternate" hreflang="ar" href="${escapeAttr(arHref)}">
@@ -83,11 +97,13 @@ for (const route of SEO_ROUTES) {
   <meta property="og:title" content="${escapeAttr(route.title)}">
   <meta property="og:description" content="${escapeAttr(route.description)}">
   <meta property="og:url" content="${escapeAttr(canonical)}">
-  <meta property="og:image" content="${SITE_URL}/og-card.png">
+  <meta property="og:image" content="${ogImg}">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escapeAttr(route.title)}">
   <meta name="twitter:description" content="${escapeAttr(route.description)}">
-  <meta name="twitter:image" content="${SITE_URL}/og-card.png">
+  <meta name="twitter:image" content="${ogImg}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>

@@ -1,0 +1,36 @@
+{
+  "name": "Thabit Labs | MENA Climate Data Infrastructure",
+  "short_name": "Thabit Labs",
+  "description": "Primary-source EU CBAM defaults, reconciled Egypt electricity grid emission factors, and Arabic/English regulatory registers.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#07090C",
+  "theme_color": "#07090C",
+  "lang": "en",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Quant Workbench",
+      "short_name": "Workbench",
+      "url": "/#workbench"
+    },
+    {
+      "name": "Edge REST API Docs",
+      "short_name": "API Docs",
+      "url": "/docs.html"
+    },
+    {
+      "name": "Arabic Portal",
+      "short_name": "العربية",
+      "url": "/ar/"
+    }
+  ]
+}

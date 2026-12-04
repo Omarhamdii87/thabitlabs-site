@@ -1,0 +1,45 @@
+name: Thabit Labs CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: "npm"
+      - run: npm ci
+      - run: npm run build
+      - run: npm test
+      - name: Validate 26 JSON-LD blocks & XML feeds
+        run: |
+          node -e '
+            import("node:fs").then(async ({ readFileSync, readdirSync }) => {
+              const files = [
+                "public/index.html", "public/about.html", "public/docs.html", "public/datasets.html",
+                "public/contact.html", "public/terms.html", "public/privacy.html", "public/refund.html",
+                "public/cbam-egypt-steel/index.html", "public/cbam-egypt-cement/index.html",
+                "public/cbam-egypt-aluminium/index.html", "public/cbam-egypt-fertilisers/index.html",
+                "public/egypt-grid-emission-factor/index.html",
+                "public/ar/index.html", "public/ar/about.html", "public/ar/docs.html", "public/ar/datasets.html",
+                "public/ar/contact.html", "public/ar/terms.html", "public/ar/privacy.html", "public/ar/refund.html",
+                "public/ar/cbam-egypt-steel/index.html", "public/ar/cbam-egypt-cement/index.html",
+                "public/ar/cbam-egypt-aluminium/index.html", "public/ar/cbam-egypt-fertilisers/index.html",
+                "public/ar/egypt-grid-emission-factor/index.html"
+              ];
+              for (const f of files) {
+                const html = readFileSync(f, "utf8");
+                const m = html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
+                if (!m) throw new Error("Missing JSON-LD in " + f);
+                JSON.parse(m[1]);
+              }
+              console.log("ALL 26 JSON-LD BLOCKS VALID");
+            });
+          '

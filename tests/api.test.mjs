@@ -5,6 +5,7 @@ import { onRequestGet as healthGet } from "../functions/api/v1/health.js";
 import { onRequestGet as cbamGet } from "../functions/api/v1/cbam.js";
 import { onRequestGet as gridGet } from "../functions/api/v1/grid-factor.js";
 import { onRequestGet as regsGet } from "../functions/api/v1/regulations.js";
+import { onRequestGet as cbamCalcGet } from "../functions/api/v1/cbam-calc.js";
 
 async function invoke(handler, path, headers = {}, env = { THABIT_PRO_KEYS: "tl_pro_test_key" }) {
   const request = new Request("https://thabitlabs.com" + path, { method: "GET", headers });
@@ -69,4 +70,16 @@ test("GET /api/v1/regulations searches Arabic titles across 149 EgyptERA PDFs", 
   const body = await res.json();
   assert.ok(body.meta.total_matches >= 1);
   assert.ok(body.data[0].source_url.startsWith("https://egyptera.org/"));
+});
+
+test("GET /api/v1/cbam-calc returns 9-year schedule and A+ security headers", async () => {
+  const res = await invoke(cbamCalcGet, "/api/v1/cbam-calc?cn=72142000&tonnes=10000&ets_eur=75");
+  assert.equal(res.status, 200);
+  assert.ok((res.headers.get("Strict-Transport-Security") || "").includes("max-age=31536000"));
+  assert.equal(res.headers.get("X-Content-Type-Options"), "nosniff");
+  assert.equal(res.headers.get("X-Frame-Options"), "DENY");
+  const body = await res.json();
+  assert.equal(body.schedule.length, 9);
+  assert.equal(body.schedule[4].year, 2030);
+  assert.ok(body.meta.cumulative_avoidable_markup_eur > 0);
 });

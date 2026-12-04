@@ -1,11 +1,17 @@
 export async function onRequest(context) {
   const { request, env, next } = context;
+  const startedAt = Date.now();
 
   const corsHeaders = {
     "Access-Control-Allow-Origin": "*",
     "Access-Control-Allow-Methods": "GET, OPTIONS",
     "Access-Control-Allow-Headers": "Content-Type, X-API-Key",
-    "X-Thabit-API-Version": "1.0.0",
+    "X-Thabit-API-Version": "1.1.0",
+    "Strict-Transport-Security": "max-age=31536000; includeSubDomains; preload",
+    "X-Content-Type-Options": "nosniff",
+    "X-Frame-Options": "DENY",
+    "Referrer-Policy": "strict-origin-when-cross-origin",
+    "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
   };
 
   if (request.method === "OPTIONS") {
@@ -49,8 +55,9 @@ export async function onRequest(context) {
     out.headers.set(k, v);
   }
   out.headers.set("X-Thabit-Tier", tier);
+  out.headers.set("X-Response-Time-Ms", String(Math.max(0, Date.now() - startedAt)));
   if (!out.headers.has("Cache-Control")) {
-    out.headers.set("Cache-Control", "public, max-age=300");
+    out.headers.set("Cache-Control", "public, max-age=300, stale-while-revalidate=60");
   }
   return out;
 }
