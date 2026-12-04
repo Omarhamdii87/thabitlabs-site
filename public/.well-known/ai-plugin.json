@@ -1,0 +1,17 @@
+{
+  "schema_version": "v1",
+  "name_for_human": "Thabit Labs MENA Climate Data",
+  "name_for_model": "thabit_labs_climate_data",
+  "description_for_human": "Primary-source EU CBAM CN defaults, reconciled Egypt electricity grid emission factors, and Arabic/English EgyptERA regulatory search.",
+  "description_for_model": "Read-only Cloudflare Edge REST API for MENA climate-finance data: 260 EU CBAM CN/TARIC codes (61 Egypt defaults), 9-year 2026 to 2034 CBAM EUR cost schedule (/api/v1/cbam-calc), 17 reconciled Egypt electricity grid emission factor series (EEHC 2024/25 official 380.86 gCO2/kWh baseline), and 149 primary EgyptERA Arabic/English regulatory PDFs. No API key required for Open-Core tier (up to 25 rows/request).",
+  "auth": {
+    "type": "none"
+  },
+  "api": {
+    "type": "openapi",
+    "url": "https://thabitlabs.com/api/v1/openapi.json"
+  },
+  "logo_url": "https://thabitlabs.com/favicon.svg",
+  "contact_email": "contact@thabitlabs.com",
+  "legal_info_url": "https://thabitlabs.com/terms.html"
+}

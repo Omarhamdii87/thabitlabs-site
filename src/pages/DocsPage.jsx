@@ -26,6 +26,14 @@ const ENDPOINTS = [
     descAr: 'الاستعلام عن 260 كود CBAM وحساب الالتزام المالي باليورو مباشرة.',
   },
   {
+    key: 'cbam_calc',
+    method: 'GET',
+    path: '/api/v1/cbam-calc',
+    query: '?cn=72142000&tonnes=10000&ets_eur=75',
+    descEn: 'Compute full 9-year (2026 to 2034) EU CBAM EUR schedule and avoidable mark-up penalty.',
+    descAr: 'حساب جدول التزام CBAM لسنوات 2026 حتى 2034 والوفورات عند التوثيق الفعلي.',
+  },
+  {
     key: 'grid',
     method: 'GET',
     path: '/api/v1/grid-factor',
@@ -57,7 +65,7 @@ export default function DocsPage() {
     JSON.stringify(
       {
         status: 'ok',
-        api_version: '1.0.0',
+        api_version: '1.1.0',
         records: { cbam: 260, grid_factors: 17, regulations: 149 },
         hint: 'Click Send Request to execute live against the Edge API.',
       },

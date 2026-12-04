@@ -105,6 +105,7 @@ for (const route of SEO_ROUTES) {
   <meta name="twitter:description" content="${escapeAttr(route.description)}">
   <meta name="twitter:image" content="${ogImg}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg">
+  ${route.enPath === '/' ? '<link rel="preload" as="image" href="/hero-visual.webp" fetchpriority="high">' : ''}
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">

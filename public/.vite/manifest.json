@@ -1,53 +1,48 @@
 {
-  "_rolldown-runtime-Dl_DZoUm.js": {
-    "file": "assets/v9/rolldown-runtime-Dl_DZoUm.js",
+  "_data-compiled-Ck-ZrmrW.js": {
+    "file": "assets/v9/data-compiled-Ck-ZrmrW.js",
+    "name": "data-compiled"
+  },
+  "_rolldown-runtime-BLXQ4ufn.js": {
+    "file": "assets/v9/rolldown-runtime-BLXQ4ufn.js",
     "name": "rolldown-runtime"
   },
+  "_vendor-astryx-C-595-My.js": {
+    "file": "assets/v9/vendor-astryx-C-595-My.js",
+    "name": "vendor-astryx",
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js"
+    ]
+  },
+  "_vendor-icons-BDaSgJ0b.js": {
+    "file": "assets/v9/vendor-icons-BDaSgJ0b.js",
+    "name": "vendor-icons",
+    "imports": [
+      "_vendor-astryx-C-595-My.js"
+    ]
+  },
+  "_vendor-react-3OFPQd25.js": {
+    "file": "assets/v9/vendor-react-3OFPQd25.js",
+    "name": "vendor-react",
+    "imports": [
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-astryx-C-595-My.js"
+    ]
+  },
   "index.html": {
-    "file": "assets/v9/index-DsUzGMoi.js",
+    "file": "assets/v9/index-DvjcbpLP.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
     "imports": [
-      "_rolldown-runtime-Dl_DZoUm.js"
-    ],
-    "dynamicImports": [
-      "node_modules/@astryxdesign/core/dist/Text/cutText.js",
-      "node_modules/@astryxdesign/core/dist/Tooltip/Tooltip.js",
-      "node_modules/@astryxdesign/core/dist/Swipe/SwipeActionsLayer.js"
+      "_rolldown-runtime-BLXQ4ufn.js",
+      "_vendor-astryx-C-595-My.js",
+      "_vendor-react-3OFPQd25.js",
+      "_vendor-icons-BDaSgJ0b.js",
+      "_data-compiled-Ck-ZrmrW.js"
     ],
     "css": [
       "assets/v9/index-63Ul8Kdz.css"
-    ]
-  },
-  "node_modules/@astryxdesign/core/dist/Swipe/SwipeActionsLayer.js": {
-    "file": "assets/v9/SwipeActionsLayer-DSWhjhze.js",
-    "name": "SwipeActionsLayer",
-    "src": "node_modules/@astryxdesign/core/dist/Swipe/SwipeActionsLayer.js",
-    "isDynamicEntry": true,
-    "imports": [
-      "_rolldown-runtime-Dl_DZoUm.js",
-      "index.html"
-    ]
-  },
-  "node_modules/@astryxdesign/core/dist/Text/cutText.js": {
-    "file": "assets/v9/cutText-Bk5Y4ixT.js",
-    "name": "cutText",
-    "src": "node_modules/@astryxdesign/core/dist/Text/cutText.js",
-    "isDynamicEntry": true,
-    "imports": [
-      "node_modules/@astryxdesign/core/dist/Tooltip/Tooltip.js",
-      "index.html"
-    ]
-  },
-  "node_modules/@astryxdesign/core/dist/Tooltip/Tooltip.js": {
-    "file": "assets/v9/Tooltip-BLtI6Cwv.js",
-    "name": "Tooltip",
-    "src": "node_modules/@astryxdesign/core/dist/Tooltip/Tooltip.js",
-    "isDynamicEntry": true,
-    "imports": [
-      "_rolldown-runtime-Dl_DZoUm.js",
-      "index.html"
     ]
   }
 }

@@ -6,7 +6,9 @@
 - Full AI Retrieval Corpus: https://thabitlabs.com/llms-full.txt
 - XML Sitemap (26 EN/AR URLs): https://thabitlabs.com/sitemap.xml
 - RSS 2.0 Syndication Feed: https://thabitlabs.com/rss.xml
-- OpenAPI 3.1 Specification: https://thabitlabs.com/api/v1/openapi.json
+- OpenAPI 3.1 Specification (v1.1.0): https://thabitlabs.com/api/v1/openapi.json
+- AI Agent Discovery Manifest: https://thabitlabs.com/.well-known/ai-plugin.json
+- PWA Web App Manifest: https://thabitlabs.com/manifest.webmanifest
 - SHA-256 Dataset Manifest: https://thabitlabs.com/data/manifest.json
 - Security Disclosure (RFC 9116): https://thabitlabs.com/.well-known/security.txt
 
@@ -42,9 +44,10 @@
 - [معاملات CBAM للأسمدة المصرية](https://thabitlabs.com/ar/cbam-egypt-fertilisers/)
 - [معامل انبعاثات شبكة الكهرباء المصرية](https://thabitlabs.com/ar/egypt-grid-emission-factor/)
 
-## Edge REST API v1.0 Endpoints
+## Edge REST API v1.1 Endpoints (HSTS + nosniff + CORS)
 - `GET https://thabitlabs.com/api/v1/health`: Edge runtime status, API version, and live record counts.
 - `GET https://thabitlabs.com/api/v1/cbam`: Query 260 EU CBAM CN codes and calculate EUR liability (`q`, `sector`, `egypt_only`, `year`, `tonnes`, `ets_eur`).
+- `GET https://thabitlabs.com/api/v1/cbam-calc`: Compute full 9-year (2026 to 2034) EU CBAM EUR liability schedule and avoidable default mark-up penalty (`cn`, `tonnes`, `ets_eur`).
 - `GET https://thabitlabs.com/api/v1/grid-factor`: Query 17 reconciled Egypt electricity grid emission factor series (`series_id`, `source`).
 - `GET https://thabitlabs.com/api/v1/regulations`: Search 149 EgyptERA official PDFs (`q`, `year`, `doc_type`, `limit`).
 
