@@ -5,7 +5,9 @@ import {
   Download,
   ExternalLink,
   FileSpreadsheet,
+  Plus,
   Printer,
+  Trash2,
 } from 'lucide-react';
 import { AstryxBadge, AstryxButton } from '../components/AstryxPrimitives.jsx';
 import {
@@ -94,18 +96,90 @@ function isVerifiedDoc(verification) {
   return verification === 'page image read' || verification === 'OCR extraction';
 }
 
+const CBAM_YEARS = Object.keys(CBAM_PHASE_IN).map(Number);
+const MAX_PORTFOLIO_LINES = 10;
+
+const CBAM_CODE_MAP = new Map(
+  DATASETS.cbam.codes.map((c) => [c.code_digits, c])
+);
+
+const CBAM_SECTOR_GROUPS = DATASETS.cbam.counts.sectors.map((sectorName) => ({
+  sector: sectorName,
+  codes: DATASETS.cbam.codes.filter((c) => c.sector === sectorName),
+}));
+
+const PORTFOLIO_FALLBACK_SEEDS = [
+  { match: (c) => c.code_digits === '7601', tonnes: 4000 },
+  { match: (c) => c.code_digits === '31021019' || c.code_digits.startsWith('3102'), tonnes: 12000 },
+  { match: (c) => c.code_digits.startsWith('7213'), tonnes: 6000 },
+  { match: (c) => c.code_digits === '2523100090' || (c.code_digits.startsWith('2523') && c.egypt_specific), tonnes: 10000 },
+  { match: (c) => c.code_digits.startsWith('7604'), tonnes: 3000 },
+  { match: (c) => c.code_digits.startsWith('2814'), tonnes: 8000 },
+  { match: (c) => c.code_digits.startsWith('7209'), tonnes: 5000 },
+];
+
+function findPortfolioCode(predicate) {
+  return DATASETS.cbam.codes.find(predicate) || DATASETS.cbam.codes[0];
+}
+
+function buildInitialPortfolioRows() {
+  const rebar = findPortfolioCode((c) => c.code_digits === '72142000');
+  const hrc = findPortfolioCode(
+    (c) => c.code_digits === '72081000' || c.code_digits.startsWith('7208')
+  );
+  const cement = findPortfolioCode(
+    (c) =>
+      c.code_digits === '25232900' ||
+      (c.code_digits.startsWith('2523') && c.egypt_specific)
+  );
+  return [
+    { id: 'pf-1', codeDigits: rebar.code_digits, tonnes: 10000 },
+    { id: 'pf-2', codeDigits: hrc.code_digits, tonnes: 5000 },
+    { id: 'pf-3', codeDigits: cement.code_digits, tonnes: 15000 },
+  ];
+}
+
+function computeLineYearBreakdown(code, targetYear, rowTonnes, targetEts) {
+  const safeTonnes = Math.max(0, Number(rowTonnes) || 0);
+  const baseIntensity = code.total || 0;
+  const res = computeCbamLiability({
+    totalIntensity: baseIntensity,
+    sector: code.sector,
+    year: targetYear,
+    tonnes: safeTonnes,
+    etsEur: targetEts,
+  });
+  const verifiedActualsEur = baseIntensity * safeTonnes * res.phaseIn * targetEts;
+  const avoidablePenaltyEur = Math.max(0, res.liabilityEur - verifiedActualsEur);
+  return {
+    ...res,
+    verifiedActualsEur,
+    avoidablePenaltyEur,
+  };
+}
+
+function formatCodeOptionLabel(code) {
+  const rawDesc = code.description || code.category || '';
+  const shortDesc = rawDesc.length > 52 ? `${rawDesc.slice(0, 52).trimEnd()}...` : rawDesc;
+  return `${code.cn_code} (${code.total} tCO2e/t): ${shortDesc}`;
+}
+
 export default function HomePage() {
   const { lang } = useApp();
   const isAr = lang === 'ar';
   const t = getCopy(lang).home;
 
   const [activeTab, setActiveTab] = useState('cbam');
+  const [cbamMode, setCbamMode] = useState('single');
   const [sector, setSector] = useState('Iron and steel');
   const [selectedCn, setSelectedCn] = useState('72142000');
   const [year, setYear] = useState(2026);
   const [tonnes, setTonnes] = useState(10000);
   const [etsEur, setEtsEur] = useState(75);
   const [copiedLink, setCopiedLink] = useState(false);
+
+  const [portfolioRows, setPortfolioRows] = useState(buildInitialPortfolioRows);
+  const [nextPortfolioSeq, setNextPortfolioSeq] = useState(4);
 
   const [gridMwh, setGridMwh] = useState(10000);
   const [activeGridKey, setActiveGridKey] = useState('eehc');
@@ -116,9 +190,12 @@ export default function HomePage() {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
     const cnParam = params.get('cn');
+    const modeParam = params.get('mode');
     const yearParam = Number(params.get('year'));
     const tonnesParam = Number(params.get('tonnes'));
     const etsParam = Number(params.get('ets'));
+
+    if (modeParam === 'portfolio') setCbamMode('portfolio');
 
     if (cnParam) {
       const digits = cnParam.replace(/\s+/g, '');
@@ -160,6 +237,167 @@ export default function HomePage() {
     [currentCode, year, tonnes, etsEur]
   );
 
+  const portfolioSummary = useMemo(() => {
+    let totalTonnes = 0;
+    let selectedDefaultEur = 0;
+    let selectedActualsEur = 0;
+    let selectedPenaltyEur = 0;
+    let cumulativeDefaultEur = 0;
+    let cumulativeActualsEur = 0;
+    let cumulativeSavingsEur = 0;
+
+    const lines = portfolioRows.map((row, idx) => {
+      const code = CBAM_CODE_MAP.get(row.codeDigits) || DATASETS.cbam.codes[0];
+      const safeTonnes = Math.max(0, Number(row.tonnes) || 0);
+      const current = computeLineYearBreakdown(code, year, safeTonnes, etsEur);
+
+      let lineCumDefaultEur = 0;
+      let lineCumActualsEur = 0;
+      let lineCumSavingsEur = 0;
+      for (const y of CBAM_YEARS) {
+        const yr = computeLineYearBreakdown(code, y, safeTonnes, etsEur);
+        lineCumDefaultEur += yr.liabilityEur;
+        lineCumActualsEur += yr.verifiedActualsEur;
+        lineCumSavingsEur += yr.avoidablePenaltyEur;
+      }
+
+      totalTonnes += safeTonnes;
+      selectedDefaultEur += current.liabilityEur;
+      selectedActualsEur += current.verifiedActualsEur;
+      selectedPenaltyEur += current.avoidablePenaltyEur;
+      cumulativeDefaultEur += lineCumDefaultEur;
+      cumulativeActualsEur += lineCumActualsEur;
+      cumulativeSavingsEur += lineCumSavingsEur;
+
+      return {
+        ...row,
+        lineNumber: idx + 1,
+        code,
+        safeTonnes,
+        current,
+        lineCumDefaultEur,
+        lineCumActualsEur,
+        lineCumSavingsEur,
+      };
+    });
+
+    return {
+      lines,
+      totalTonnes,
+      selectedDefaultEur,
+      selectedActualsEur,
+      selectedPenaltyEur,
+      cumulativeDefaultEur,
+      cumulativeActualsEur,
+      cumulativeSavingsEur,
+    };
+  }, [portfolioRows, year, etsEur]);
+
+  const handlePortfolioCodeChange = (rowId, nextDigits) => {
+    setPortfolioRows((prev) =>
+      prev.map((row) => (row.id === rowId ? { ...row, codeDigits: nextDigits } : row))
+    );
+  };
+
+  const handlePortfolioTonnesChange = (rowId, rawVal) => {
+    const parsed = Number(rawVal);
+    const safeVal = Number.isFinite(parsed) ? Math.max(0, parsed) : 0;
+    setPortfolioRows((prev) =>
+      prev.map((row) => (row.id === rowId ? { ...row, tonnes: safeVal } : row))
+    );
+  };
+
+  const handleRemovePortfolioRow = (rowId) => {
+    setPortfolioRows((prev) => {
+      if (prev.length <= 1) return prev;
+      return prev.filter((row) => row.id !== rowId);
+    });
+  };
+
+  const handleAddPortfolioRow = () => {
+    if (portfolioRows.length >= MAX_PORTFOLIO_LINES) return;
+    const used = new Set(portfolioRows.map((r) => r.codeDigits));
+    let pickedCode = null;
+    let pickedTonnes = 5000;
+    for (const seed of PORTFOLIO_FALLBACK_SEEDS) {
+      const candidate = DATASETS.cbam.codes.find(seed.match);
+      if (candidate && !used.has(candidate.code_digits)) {
+        pickedCode = candidate;
+        pickedTonnes = seed.tonnes;
+        break;
+      }
+    }
+    if (!pickedCode) {
+      pickedCode =
+        DATASETS.cbam.codes.find((c) => !used.has(c.code_digits)) ||
+        DATASETS.cbam.codes[0];
+    }
+    const newId = `pf-${nextPortfolioSeq}`;
+    setPortfolioRows((prev) => {
+      if (prev.length >= MAX_PORTFOLIO_LINES) return prev;
+      return [...prev, { id: newId, codeDigits: pickedCode.code_digits, tonnes: pickedTonnes }];
+    });
+    setNextPortfolioSeq((n) => n + 1);
+  };
+
+  const handleExportPortfolioCsv = () => {
+    const headers = [
+      'Line',
+      'CN Code',
+      'Sector',
+      'Default Table',
+      'Compliance Year',
+      'Phase-In %',
+      'Mark-Up %',
+      'Annual Export Tonnes',
+      'Base Intensity (tCO2e/t)',
+      'Effective Intensity (tCO2e/t)',
+      'EU ETS (EUR/t)',
+      'Default CBAM Cost (EUR)',
+      'Verified Actuals Cost (EUR)',
+      'Avoidable Mark-Up Penalty (EUR)',
+      'Cumulative 2026-2034 Default Cost (EUR)',
+      'Cumulative 2026-2034 Avoidable Savings (EUR)',
+    ];
+    const rows = portfolioSummary.lines.map((line) => [
+      line.lineNumber,
+      line.code.cn_code,
+      line.code.sector,
+      line.code.table_used,
+      year,
+      (line.current.phaseIn * 100).toFixed(1),
+      Math.round(line.current.markup * 100),
+      line.safeTonnes,
+      line.code.total,
+      line.current.effectiveIntensity.toFixed(3),
+      etsEur,
+      line.current.liabilityEur.toFixed(2),
+      line.current.verifiedActualsEur.toFixed(2),
+      line.current.avoidablePenaltyEur.toFixed(2),
+      line.lineCumDefaultEur.toFixed(2),
+      line.lineCumSavingsEur.toFixed(2),
+    ]);
+    rows.push([
+      'TOTAL',
+      `${portfolioSummary.lines.length} CN lines`,
+      'Portfolio',
+      'Mixed',
+      year,
+      ((CBAM_PHASE_IN[year] ?? 0.025) * 100).toFixed(1),
+      'Statutory',
+      portfolioSummary.totalTonnes,
+      '',
+      '',
+      etsEur,
+      portfolioSummary.selectedDefaultEur.toFixed(2),
+      portfolioSummary.selectedActualsEur.toFixed(2),
+      portfolioSummary.selectedPenaltyEur.toFixed(2),
+      portfolioSummary.cumulativeDefaultEur.toFixed(2),
+      portfolioSummary.cumulativeSavingsEur.toFixed(2),
+    ]);
+    downloadCsv(`thabit-cbam-portfolio-${year}.csv`, headers, rows);
+  };
+
   const handleSectorChange = (nextSector) => {
     setSector(nextSector);
     const first = DATASETS.cbam.codes.find((c) => c.sector === nextSector);
@@ -174,9 +412,14 @@ export default function HomePage() {
   const copyDeepLink = () => {
     if (typeof window === 'undefined') return;
     const url = new URL(window.location.href);
-    url.searchParams.set('cn', currentCode.code_digits);
+    if (cbamMode === 'portfolio') {
+      url.searchParams.set('mode', 'portfolio');
+    } else {
+      url.searchParams.delete('mode');
+      url.searchParams.set('cn', currentCode.code_digits);
+      url.searchParams.set('tonnes', String(tonnes));
+    }
     url.searchParams.set('year', String(year));
-    url.searchParams.set('tonnes', String(tonnes));
     url.searchParams.set('ets', String(etsEur));
     window.history.replaceState({}, '', url.toString());
     if (navigator.clipboard) {
@@ -217,6 +460,11 @@ export default function HomePage() {
           doc.source_url,
         ])
       );
+      return;
+    }
+
+    if (activeTab === 'cbam' && cbamMode === 'portfolio') {
+      handleExportPortfolioCsv();
       return;
     }
 
@@ -262,6 +510,37 @@ export default function HomePage() {
   };
 
   const handleExportJson = () => {
+    if (activeTab === 'cbam' && cbamMode === 'portfolio') {
+      downloadJson(`thabit-cbam-portfolio-${year}.json`, {
+        publisher: 'Thabit Labs LLC',
+        generated_at: new Date().toISOString(),
+        mode: 'multi_cn_portfolio',
+        compliance_year: year,
+        phase_in_rate: CBAM_PHASE_IN[year] ?? 0.025,
+        ets_eur: etsEur,
+        total_tonnes: portfolioSummary.totalTonnes,
+        selected_year_default_cbam_eur: Number(portfolioSummary.selectedDefaultEur.toFixed(2)),
+        selected_year_verified_actuals_eur: Number(portfolioSummary.selectedActualsEur.toFixed(2)),
+        selected_year_avoidable_markup_penalty_eur: Number(portfolioSummary.selectedPenaltyEur.toFixed(2)),
+        cumulative_2026_2034_avoidable_savings_eur: Number(portfolioSummary.cumulativeSavingsEur.toFixed(2)),
+        lines: portfolioSummary.lines.map((line) => ({
+          line: line.lineNumber,
+          cn_code: line.code.cn_code,
+          sector: line.code.sector,
+          table_used: line.code.table_used,
+          tonnes: line.safeTonnes,
+          base_intensity_tco2e_per_t: line.code.total,
+          effective_intensity_tco2e_per_t: Number(line.current.effectiveIntensity.toFixed(3)),
+          markup_rate: line.current.markup,
+          default_cbam_eur: Number(line.current.liabilityEur.toFixed(2)),
+          verified_actuals_eur: Number(line.current.verifiedActualsEur.toFixed(2)),
+          avoidable_penalty_eur: Number(line.current.avoidablePenaltyEur.toFixed(2)),
+          cumulative_2026_2034_savings_eur: Number(line.lineCumSavingsEur.toFixed(2)),
+        })),
+      });
+      return;
+    }
+
     downloadJson(`thabit-cbam-${currentCode.code_digits}-${year}.json`, {
       publisher: 'Thabit Labs LLC',
       generated_at: new Date().toISOString(),
@@ -554,154 +833,659 @@ export default function HomePage() {
 
           {activeTab === 'cbam' && (
             <div className="tl-card">
-              <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
-                <div className="tl-field">
-                  <label className="tl-label" htmlFor="wb-sector">
-                    {t.sectorLabel}
-                  </label>
-                  <select
-                    id="wb-sector"
-                    className="tl-select"
-                    value={sector}
-                    onChange={(e) => handleSectorChange(e.target.value)}
+              <div className="portfolio-mode-bar tl-no-print">
+                <div
+                  className="portfolio-mode-switch"
+                  role="group"
+                  aria-label={isAr ? 'وضع حساب آلية تعديل الكربون' : 'CBAM calculation mode'}
+                >
+                  <button
+                    type="button"
+                    className={`portfolio-mode-btn${cbamMode === 'single' ? ' is-active' : ''}`}
+                    aria-pressed={cbamMode === 'single'}
+                    onClick={() => setCbamMode('single')}
                   >
-                    {DATASETS.cbam.counts.sectors.map((s) => (
-                      <option key={s} value={s}>
-                        {s}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="tl-field">
-                  <label className="tl-label" htmlFor="wb-cn">
-                    {t.cnLabel}
-                  </label>
-                  <select
-                    id="wb-cn"
-                    className="tl-select"
-                    value={currentCode.code_digits}
-                    onChange={(e) => setSelectedCn(e.target.value)}
+                    {isAr ? 'كود جمركي واحد' : 'Single CN Code'}
+                  </button>
+                  <button
+                    type="button"
+                    className={`portfolio-mode-btn${cbamMode === 'portfolio' ? ' is-active' : ''}`}
+                    aria-pressed={cbamMode === 'portfolio'}
+                    onClick={() => setCbamMode('portfolio')}
                   >
-                    {sectorCodes.map((c) => (
-                      <option key={c.code_digits} value={c.code_digits}>
-                        {c.cn_code} ({c.total} tCO2e/t)
-                      </option>
-                    ))}
-                  </select>
+                    {isAr ? 'محفظة مصنع متعددة الأكواد' : 'Multi-CN Factory Portfolio'}
+                  </button>
                 </div>
-
-                <div className="tl-field">
-                  <label className="tl-label" htmlFor="wb-year">
-                    {t.yearLabel}
-                  </label>
-                  <select
-                    id="wb-year"
-                    className="tl-select"
-                    value={year}
-                    onChange={(e) => setYear(Number(e.target.value))}
-                  >
-                    {Object.keys(CBAM_PHASE_IN).map((y) => (
-                      <option key={y} value={y}>
-                        {y} ({Math.round(CBAM_PHASE_IN[y] * 1000) / 10}%)
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="tl-field">
-                  <label className="tl-label" htmlFor="wb-tonnes">
-                    {t.tonnesLabel}
-                  </label>
-                  <input
-                    id="wb-tonnes"
-                    className="tl-input mono"
-                    type="number"
-                    min="1"
-                    step="100"
-                    value={tonnes}
-                    onChange={(e) => setTonnes(Math.max(1, Number(e.target.value) || 0))}
-                  />
-                </div>
+                <span className="portfolio-mode-hint">
+                  {cbamMode === 'portfolio' ? (
+                    isAr ? (
+                      <>
+                        نمذجة متعددة البنود حتى <bdi dir="ltr">10</bdi> أكواد جمركية
+                      </>
+                    ) : (
+                      <>
+                        Multi-line CFO exposure model up to <bdi dir="ltr">10</bdi> CN codes
+                      </>
+                    )
+                  ) : isAr ? (
+                    'تحليل كود جمركي منفرد مع منحنى 2026 إلى 2034'
+                  ) : (
+                    'Single CN code analysis with 2026 to 2034 cost curve'
+                  )}
+                </span>
               </div>
 
-              <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
-                <div className="tl-kpi-cell">
-                  <span className="tl-stat-label">{t.kpiCostLabel}</span>
-                  <span className="tl-stat-num tl-stat-num--amber">
-                    <bdi dir="ltr">
-                      EUR {Math.round(calc.liabilityEur).toLocaleString('en-GB')}
-                    </bdi>
-                  </span>
-                  <span className="tl-stat-sub">{t.kpiCostSub(etsEur)}</span>
-                </div>
+              {cbamMode === 'single' ? (
+                <>
+                  <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
+                    <div className="tl-field">
+                      <label className="tl-label" htmlFor="wb-sector">
+                        {t.sectorLabel}
+                      </label>
+                      <select
+                        id="wb-sector"
+                        className="tl-select"
+                        value={sector}
+                        onChange={(e) => handleSectorChange(e.target.value)}
+                      >
+                        {DATASETS.cbam.counts.sectors.map((s) => (
+                          <option key={s} value={s}>
+                            {s}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-                <div className="tl-kpi-cell">
-                  <span className="tl-stat-label">{t.kpiChargeableLabel}</span>
-                  <span className="tl-stat-num">
-                    <bdi dir="ltr">
-                      {Math.round(calc.chargeableEmissions).toLocaleString('en-GB')} tCO2e
-                    </bdi>
-                  </span>
-                  <span className="tl-stat-sub">
-                    {t.kpiChargeableSub((calc.phaseIn * 100).toFixed(1))}
-                  </span>
-                </div>
+                    <div className="tl-field">
+                      <label className="tl-label" htmlFor="wb-cn">
+                        {t.cnLabel}
+                      </label>
+                      <select
+                        id="wb-cn"
+                        className="tl-select"
+                        value={currentCode.code_digits}
+                        onChange={(e) => setSelectedCn(e.target.value)}
+                      >
+                        {sectorCodes.map((c) => (
+                          <option key={c.code_digits} value={c.code_digits}>
+                            {c.cn_code} ({c.total} tCO2e/t)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-                <div className="tl-kpi-cell">
-                  <span className="tl-stat-label">{t.kpiEffLabel}</span>
-                  <span className="tl-stat-num">
-                    <bdi dir="ltr">{calc.effectiveIntensity.toFixed(3)} tCO2e/t</bdi>
-                  </span>
-                  <span className="tl-stat-sub">
-                    {t.kpiEffSub(currentCode.total, Math.round(calc.markup * 100))}
-                  </span>
-                </div>
+                    <div className="tl-field">
+                      <label className="tl-label" htmlFor="wb-year">
+                        {t.yearLabel}
+                      </label>
+                      <select
+                        id="wb-year"
+                        className="tl-select"
+                        value={year}
+                        onChange={(e) => setYear(Number(e.target.value))}
+                      >
+                        {Object.keys(CBAM_PHASE_IN).map((y) => (
+                          <option key={y} value={y}>
+                            {y} ({Math.round(CBAM_PHASE_IN[y] * 1000) / 10}%)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
 
-                <div className="tl-kpi-cell">
-                  <span className="tl-stat-label">{t.kpiTableLabel}</span>
-                  <span className="tl-stat-num tl-stat-num--emerald">
-                    {currentCode.egypt_specific ? t.tableEgypt : t.tableGlobal}
-                  </span>
-                  <span className="tl-stat-sub">{currentCode.category}</span>
-                </div>
-              </div>
+                    <div className="tl-field">
+                      <label className="tl-label" htmlFor="wb-tonnes">
+                        {t.tonnesLabel}
+                      </label>
+                      <input
+                        id="wb-tonnes"
+                        className="tl-input mono"
+                        type="number"
+                        min="1"
+                        step="100"
+                        value={tonnes}
+                        onChange={(e) => setTonnes(Math.max(1, Number(e.target.value) || 0))}
+                      />
+                    </div>
+                  </div>
 
-              <div style={{ marginBlockEnd: 'var(--space-6)' }}>
-                <CbamCostCurveChart
-                  cnCode={currentCode.cn_code}
-                  intensity={currentCode.total || 0}
-                  tonnes={tonnes}
-                  etsPrice={etsEur}
-                  sector={currentCode.sector}
-                  selectedYear={year}
-                  lang={lang}
-                  onSelectYear={(nextYear) => setYear(nextYear)}
-                />
-              </div>
+                  <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
+                    <div className="tl-kpi-cell">
+                      <span className="tl-stat-label">{t.kpiCostLabel}</span>
+                      <span className="tl-stat-num tl-stat-num--amber">
+                        <bdi dir="ltr">
+                          EUR {Math.round(calc.liabilityEur).toLocaleString('en-GB')}
+                        </bdi>
+                      </span>
+                      <span className="tl-stat-sub">{t.kpiCostSub(etsEur)}</span>
+                    </div>
 
-              <div className="tl-grid-2">
-                <div>
-                  <span className="tl-label">{t.cnDescLabel}</span>
-                  <p style={{ marginBlockStart: 'var(--space-2)', marginBlockEnd: 0 }}>
-                    {currentCode.description}
-                  </p>
+                    <div className="tl-kpi-cell">
+                      <span className="tl-stat-label">{t.kpiChargeableLabel}</span>
+                      <span className="tl-stat-num">
+                        <bdi dir="ltr">
+                          {Math.round(calc.chargeableEmissions).toLocaleString('en-GB')} tCO2e
+                        </bdi>
+                      </span>
+                      <span className="tl-stat-sub">
+                        {t.kpiChargeableSub((calc.phaseIn * 100).toFixed(1))}
+                      </span>
+                    </div>
+
+                    <div className="tl-kpi-cell">
+                      <span className="tl-stat-label">{t.kpiEffLabel}</span>
+                      <span className="tl-stat-num">
+                        <bdi dir="ltr">{calc.effectiveIntensity.toFixed(3)} tCO2e/t</bdi>
+                      </span>
+                      <span className="tl-stat-sub">
+                        {t.kpiEffSub(currentCode.total, Math.round(calc.markup * 100))}
+                      </span>
+                    </div>
+
+                    <div className="tl-kpi-cell">
+                      <span className="tl-stat-label">{t.kpiTableLabel}</span>
+                      <span className="tl-stat-num tl-stat-num--emerald">
+                        {currentCode.egypt_specific ? t.tableEgypt : t.tableGlobal}
+                      </span>
+                      <span className="tl-stat-sub">{currentCode.category}</span>
+                    </div>
+                  </div>
+
+                  <div style={{ marginBlockEnd: 'var(--space-6)' }}>
+                    <CbamCostCurveChart
+                      cnCode={currentCode.cn_code}
+                      intensity={currentCode.total || 0}
+                      tonnes={tonnes}
+                      etsPrice={etsEur}
+                      sector={currentCode.sector}
+                      selectedYear={year}
+                      lang={lang}
+                      onSelectYear={(nextYear) => setYear(nextYear)}
+                    />
+                  </div>
+
+                  <div className="tl-grid-2">
+                    <div>
+                      <span className="tl-label">{t.cnDescLabel}</span>
+                      <p style={{ marginBlockStart: 'var(--space-2)', marginBlockEnd: 0 }}>
+                        {currentCode.description}
+                      </p>
+                    </div>
+                    <div className="tl-field">
+                      <label className="tl-label" htmlFor="wb-ets">
+                        {t.etsLabel}
+                      </label>
+                      <input
+                        id="wb-ets"
+                        className="tl-input mono"
+                        type="number"
+                        min="20"
+                        max="250"
+                        value={etsEur}
+                        onChange={(e) => setEtsEur(Math.max(1, Number(e.target.value) || 75))}
+                      />
+                    </div>
+                  </div>
+                </>
+              ) : (
+                <div className="portfolio-shell">
+                  <div className="portfolio-header">
+                    <div className="portfolio-header-copy">
+                      <h3>
+                        {isAr
+                          ? 'ملخص التزامات CBAM لمحفظة المصنع متعددة الأكواد'
+                          : 'Multi-CN Factory CBAM Exposure Brief'}
+                      </h3>
+                      <p>
+                        {isAr
+                          ? 'اجمع حتى 10 بنود تصدير مصرية وفق جداول المفوضية الأوروبية لقياس تكلفة المعاملات الافتراضية وغرامات الإضافة القابلة للتجنب بين 2026 و2034.'
+                          : 'Aggregate up to 10 Egyptian export lines under Commission default tables to quantify default costs and avoidable mark-up penalties from 2026 to 2034.'}
+                      </p>
+                    </div>
+                    <div className="portfolio-header-actions tl-no-print">
+                      <button
+                        type="button"
+                        className="tl-btn tl-btn-sm tl-btn-ghost portfolio-action-btn"
+                        onClick={handleExportPortfolioCsv}
+                      >
+                        <FileSpreadsheet size={16} aria-hidden="true" />
+                        <span>{isAr ? 'تصدير المحفظة CSV' : 'Export Portfolio CSV'}</span>
+                      </button>
+                      <button
+                        type="button"
+                        className="tl-btn tl-btn-sm tl-btn-ghost portfolio-action-btn"
+                        onClick={triggerAuditPrint}
+                      >
+                        <Printer size={16} aria-hidden="true" />
+                        <span>{isAr ? 'طباعة ملخص المحفظة' : 'Print Portfolio Brief'}</span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="portfolio-shared-controls">
+                    <div className="tl-field">
+                      <label className="tl-label" htmlFor="pf-year">
+                        {isAr ? 'سنة الامتثال (2026 إلى 2034)' : 'Compliance Year (2026 to 2034)'}
+                      </label>
+                      <select
+                        id="pf-year"
+                        className="tl-select"
+                        value={year}
+                        onChange={(e) => setYear(Number(e.target.value))}
+                      >
+                        {CBAM_YEARS.map((y) => (
+                          <option key={y} value={y}>
+                            {y} ({Math.round(CBAM_PHASE_IN[y] * 1000) / 10}%)
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="tl-field">
+                      <label className="tl-label" htmlFor="pf-ets">
+                        {isAr
+                          ? 'سعر الكربون الأوروبي (EUR/tCO2e)'
+                          : 'EU ETS Carbon Price (EUR/tCO2e)'}
+                      </label>
+                      <input
+                        id="pf-ets"
+                        className="tl-input mono"
+                        type="number"
+                        min="1"
+                        max="500"
+                        step="5"
+                        value={etsEur}
+                        onChange={(e) => setEtsEur(Math.max(1, Number(e.target.value) || 75))}
+                      />
+                    </div>
+
+                    <div className="portfolio-add-slot tl-no-print">
+                      <button
+                        type="button"
+                        className="tl-btn tl-btn-primary portfolio-add-btn"
+                        onClick={handleAddPortfolioRow}
+                        disabled={portfolioRows.length >= MAX_PORTFOLIO_LINES}
+                      >
+                        <Plus size={16} aria-hidden="true" />
+                        <span>{isAr ? 'إضافة بند جمركي' : 'Add CN Line'}</span>
+                        <span className="portfolio-count-pill mono">
+                          <bdi dir="ltr">
+                            {portfolioRows.length}/{MAX_PORTFOLIO_LINES}
+                          </bdi>
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="portfolio-kpi-grid">
+                    <div className="portfolio-kpi-card">
+                      <span className="tl-stat-label">
+                        {isAr ? (
+                          <>
+                            تكلفة CBAM الافتراضية (<bdi dir="ltr">{year}</bdi>)
+                          </>
+                        ) : (
+                          <>
+                            <bdi dir="ltr">{year}</bdi> Default CBAM Cost
+                          </>
+                        )}
+                      </span>
+                      <span className="tl-stat-num">
+                        <bdi dir="ltr">
+                          EUR {Math.round(portfolioSummary.selectedDefaultEur).toLocaleString('en-GB')}
+                        </bdi>
+                      </span>
+                      <span className="tl-stat-sub">
+                        {isAr ? (
+                          <>
+                            عند <bdi dir="ltr">EUR {etsEur}/tCO2e</bdi> ومعاملات افتراضية
+                          </>
+                        ) : (
+                          <>
+                            Commission defaults plus mark-up at <bdi dir="ltr">EUR {etsEur}/t</bdi>
+                          </>
+                        )}
+                      </span>
+                    </div>
+
+                    <div className="portfolio-kpi-card">
+                      <span className="tl-stat-label">
+                        {isAr ? (
+                          <>
+                            تكلفة الانبعاثات الفعلية (<bdi dir="ltr">{year}</bdi>)
+                          </>
+                        ) : (
+                          <>
+                            <bdi dir="ltr">{year}</bdi> Verified Actuals Cost
+                          </>
+                        )}
+                      </span>
+                      <span className="tl-stat-num">
+                        <bdi dir="ltr">
+                          EUR {Math.round(portfolioSummary.selectedActualsEur).toLocaleString('en-GB')}
+                        </bdi>
+                      </span>
+                      <span className="tl-stat-sub">
+                        {isAr ? (
+                          <>
+                            التطبيق التدريجي{' '}
+                            <bdi dir="ltr">
+                              {((CBAM_PHASE_IN[year] ?? 0.025) * 100).toFixed(1)}%
+                            </bdi>{' '}
+                            دون نسبة إضافة
+                          </>
+                        ) : (
+                          <>
+                            Base intensity at{' '}
+                            <bdi dir="ltr">
+                              {((CBAM_PHASE_IN[year] ?? 0.025) * 100).toFixed(1)}%
+                            </bdi>{' '}
+                            phase-in, zero mark-up
+                          </>
+                        )}
+                      </span>
+                    </div>
+
+                    <div className="portfolio-kpi-card portfolio-kpi-card--emerald">
+                      <span className="tl-stat-label">
+                        {isAr ? (
+                          <>
+                            غرامة الإضافة القابلة للتجنب (<bdi dir="ltr">{year}</bdi>)
+                          </>
+                        ) : (
+                          <>
+                            <bdi dir="ltr">{year}</bdi> Avoidable Mark-Up Penalty
+                          </>
+                        )}
+                      </span>
+                      <span className="tl-stat-num tl-stat-num--emerald">
+                        <bdi dir="ltr">
+                          EUR {Math.round(portfolioSummary.selectedPenaltyEur).toLocaleString('en-GB')}
+                        </bdi>
+                      </span>
+                      <span className="tl-stat-sub">
+                        {isAr
+                          ? 'وفر سنوي مباشر عبر التحقق من الانبعاثات الفعلية'
+                          : 'Annual saving from verified plant actuals'}
+                      </span>
+                    </div>
+
+                    <div className="portfolio-kpi-card portfolio-kpi-card--amber">
+                      <span className="tl-stat-label">
+                        {isAr ? (
+                          <>
+                            وفر الإضافة التراكمي (<bdi dir="ltr">2026</bdi> إلى{' '}
+                            <bdi dir="ltr">2034</bdi>)
+                          </>
+                        ) : (
+                          <>
+                            Cumulative <bdi dir="ltr">2026</bdi> to <bdi dir="ltr">2034</bdi>{' '}
+                            Avoidable Savings
+                          </>
+                        )}
+                      </span>
+                      <span className="tl-stat-num tl-stat-num--amber">
+                        <bdi dir="ltr">
+                          EUR {Math.round(portfolioSummary.cumulativeSavingsEur).toLocaleString('en-GB')}
+                        </bdi>
+                      </span>
+                      <span className="tl-stat-sub">
+                        {isAr ? (
+                          <>
+                            إجمالي غرامة الإضافة عبر <bdi dir="ltr">{portfolioSummary.lines.length}</bdi>{' '}
+                            بنود جمركية
+                          </>
+                        ) : (
+                          <>
+                            Total mark-up penalty saved across{' '}
+                            <bdi dir="ltr">{portfolioSummary.lines.length}</bdi> CN lines
+                          </>
+                        )}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="portfolio-table-wrap">
+                    <table className="tl-table portfolio-table">
+                      <thead>
+                        <tr>
+                          <th>{isAr ? 'الكود الجمركي والمنتج' : 'CN Code & Product'}</th>
+                          <th>{isAr ? 'الأطنان السنوية' : 'Annual Tonnes'}</th>
+                          <th>{isAr ? 'الكثافة الفعلية' : 'Effective Intensity'}</th>
+                          <th>
+                            {isAr ? (
+                              <>
+                                التكلفة الافتراضية <bdi dir="ltr">{year}</bdi>
+                              </>
+                            ) : (
+                              <>
+                                <bdi dir="ltr">{year}</bdi> Default Cost
+                              </>
+                            )}
+                          </th>
+                          <th>
+                            {isAr ? (
+                              <>
+                                غرامة الإضافة <bdi dir="ltr">{year}</bdi>
+                              </>
+                            ) : (
+                              <>
+                                <bdi dir="ltr">{year}</bdi> Avoidable Penalty
+                              </>
+                            )}
+                          </th>
+                          <th>
+                            {isAr ? (
+                              <>
+                                وفر <bdi dir="ltr">2026</bdi> إلى <bdi dir="ltr">2034</bdi>
+                              </>
+                            ) : (
+                              <>
+                                <bdi dir="ltr">2026</bdi> to <bdi dir="ltr">2034</bdi> Savings
+                              </>
+                            )}
+                          </th>
+                          <th className="tl-no-print">
+                            {isAr ? 'حذف' : 'Remove'}
+                          </th>
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {portfolioSummary.lines.map((line) => (
+                          <tr key={line.id}>
+                            <td className="portfolio-cell-cn">
+                              <label className="portfolio-sr-only" htmlFor={`pf-cn-${line.id}`}>
+                                {isAr
+                                  ? `الكود الجمركي للبند ${line.lineNumber}`
+                                  : `CN code for line ${line.lineNumber}`}
+                              </label>
+                              <select
+                                id={`pf-cn-${line.id}`}
+                                className="tl-select portfolio-select"
+                                value={line.code.code_digits}
+                                onChange={(e) => handlePortfolioCodeChange(line.id, e.target.value)}
+                              >
+                                {CBAM_SECTOR_GROUPS.map((group) => (
+                                  <optgroup key={group.sector} label={group.sector}>
+                                    {group.codes.map((c) => (
+                                      <option key={c.code_digits} value={c.code_digits}>
+                                        {formatCodeOptionLabel(c)}
+                                      </option>
+                                    ))}
+                                  </optgroup>
+                                ))}
+                              </select>
+                              <div className="portfolio-cn-meta">
+                                <span
+                                  className={
+                                    line.code.egypt_specific
+                                      ? 'tl-pill tl-pill-emerald'
+                                      : 'tl-pill tl-pill-amber'
+                                  }
+                                >
+                                  {line.code.egypt_specific ? t.tableEgypt : t.tableGlobal}
+                                </span>
+                                <span className="portfolio-meta-text">
+                                  {line.code.sector}
+                                </span>
+                                <span className="portfolio-meta-text mono">
+                                  <bdi dir="ltr">Base {line.code.total} tCO2e/t</bdi>
+                                </span>
+                              </div>
+                            </td>
+                            <td className="portfolio-cell-tonnes">
+                              <label className="portfolio-sr-only" htmlFor={`pf-tonnes-${line.id}`}>
+                                {isAr
+                                  ? `الأطنان السنوية للبند ${line.lineNumber}`
+                                  : `Annual export tonnes for line ${line.lineNumber}`}
+                              </label>
+                              <input
+                                id={`pf-tonnes-${line.id}`}
+                                className="tl-input mono portfolio-tonnes-input"
+                                type="number"
+                                min="0"
+                                step="500"
+                                value={line.tonnes}
+                                onChange={(e) =>
+                                  handlePortfolioTonnesChange(line.id, e.target.value)
+                                }
+                              />
+                            </td>
+                            <td className="mono">
+                              <div>
+                                <bdi dir="ltr">
+                                  {line.current.effectiveIntensity.toFixed(3)} tCO2e/t
+                                </bdi>
+                              </div>
+                              <div className="portfolio-sub-num">
+                                <bdi dir="ltr">+{Math.round(line.current.markup * 100)}%</bdi>
+                              </div>
+                            </td>
+                            <td className="mono">
+                              <div className="portfolio-val-strong">
+                                <bdi dir="ltr">
+                                  EUR {Math.round(line.current.liabilityEur).toLocaleString('en-GB')}
+                                </bdi>
+                              </div>
+                              <div className="portfolio-sub-num">
+                                {isAr ? 'فعلي ' : 'Actuals '}
+                                <bdi dir="ltr">
+                                  EUR{' '}
+                                  {Math.round(line.current.verifiedActualsEur).toLocaleString(
+                                    'en-GB'
+                                  )}
+                                </bdi>
+                              </div>
+                            </td>
+                            <td className="mono">
+                              <span className="portfolio-val-emerald">
+                                <bdi dir="ltr">
+                                  EUR{' '}
+                                  {Math.round(line.current.avoidablePenaltyEur).toLocaleString(
+                                    'en-GB'
+                                  )}
+                                </bdi>
+                              </span>
+                            </td>
+                            <td className="mono">
+                              <span className="portfolio-val-amber">
+                                <bdi dir="ltr">
+                                  EUR {Math.round(line.lineCumSavingsEur).toLocaleString('en-GB')}
+                                </bdi>
+                              </span>
+                            </td>
+                            <td className="portfolio-cell-action tl-no-print">
+                              <button
+                                type="button"
+                                className="portfolio-remove-btn"
+                                onClick={() => handleRemovePortfolioRow(line.id)}
+                                disabled={portfolioRows.length <= 1}
+                                aria-label={
+                                  isAr
+                                    ? `حذف البند الجمركي ${line.code.cn_code}`
+                                    : `Remove CN line ${line.code.cn_code}`
+                                }
+                              >
+                                <Trash2 size={16} aria-hidden="true" />
+                              </button>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                      <tfoot>
+                        <tr className="portfolio-total-row">
+                          <td>
+                            <strong>
+                              {isAr ? (
+                                <>
+                                  إجمالي المحفظة (<bdi dir="ltr">{portfolioSummary.lines.length}</bdi>{' '}
+                                  بنود)
+                                </>
+                              ) : (
+                                <>
+                                  Portfolio Total (
+                                  <bdi dir="ltr">{portfolioSummary.lines.length}</bdi> lines)
+                                </>
+                              )}
+                            </strong>
+                          </td>
+                          <td className="mono">
+                            <strong>
+                              <bdi dir="ltr">
+                                {Math.round(portfolioSummary.totalTonnes).toLocaleString('en-GB')} t
+                              </bdi>
+                            </strong>
+                          </td>
+                          <td className="mono">
+                            <bdi dir="ltr">
+                              {((CBAM_PHASE_IN[year] ?? 0.025) * 100).toFixed(1)}%
+                            </bdi>
+                          </td>
+                          <td className="mono">
+                            <div className="portfolio-val-strong">
+                              <bdi dir="ltr">
+                                EUR{' '}
+                                {Math.round(portfolioSummary.selectedDefaultEur).toLocaleString(
+                                  'en-GB'
+                                )}
+                              </bdi>
+                            </div>
+                            <div className="portfolio-sub-num">
+                              {isAr ? 'فعلي ' : 'Actuals '}
+                              <bdi dir="ltr">
+                                EUR{' '}
+                                {Math.round(portfolioSummary.selectedActualsEur).toLocaleString(
+                                  'en-GB'
+                                )}
+                              </bdi>
+                            </div>
+                          </td>
+                          <td className="mono">
+                            <span className="portfolio-val-emerald">
+                              <bdi dir="ltr">
+                                EUR{' '}
+                                {Math.round(portfolioSummary.selectedPenaltyEur).toLocaleString(
+                                  'en-GB'
+                                )}
+                              </bdi>
+                            </span>
+                          </td>
+                          <td className="mono">
+                            <span className="portfolio-val-amber">
+                              <bdi dir="ltr">
+                                EUR{' '}
+                                {Math.round(portfolioSummary.cumulativeSavingsEur).toLocaleString(
+                                  'en-GB'
+                                )}
+                              </bdi>
+                            </span>
+                          </td>
+                          <td className="tl-no-print" />
+                        </tr>
+                      </tfoot>
+                    </table>
+                  </div>
                 </div>
-                <div className="tl-field">
-                  <label className="tl-label" htmlFor="wb-ets">
-                    {t.etsLabel}
-                  </label>
-                  <input
-                    id="wb-ets"
-                    className="tl-input mono"
-                    type="number"
-                    min="20"
-                    max="250"
-                    value={etsEur}
-                    onChange={(e) => setEtsEur(Math.max(1, Number(e.target.value) || 75))}
-                  />
-                </div>
-              </div>
+              )}
             </div>
           )}
 

@@ -21,7 +21,7 @@
 ## English Routes (13 Pre-Rendered Pages)
 - [Platform & Quant Workbench](https://thabitlabs.com/): Interactive EU CBAM liability calculator, 2026 to 2034 cost curve, Egypt grid waterfall reconciler, EgyptERA register, and CSV/JSON export.
 - [About & Brand Film](https://thabitlabs.com/about): 60-second interactive brand film, provenance methodology, and corporate identity.
-- [Edge REST API Documentation](https://thabitlabs.com/docs): Interactive Live Edge Request Builder, official zero-dependency Python & JavaScript SDKs, OpenAPI 3.1 reference, and cURL snippets.
+- [Edge REST API Documentation](https://thabitlabs.com/docs): Interactive Live Edge Request Builder, official zero-dependency Python & JavaScript SDKs, Model Context Protocol (MCP) server for AI agents, OpenAPI 3.1 reference, and cURL snippets.
 - [Open Data Catalogue](https://thabitlabs.com/datasets): Live SHA-256 checksums, CC BY 4.0 JSON downloads, and 5-layer grid boundary stack.
 - [Contact & Commercial Licensing](https://thabitlabs.com/contact): Pro Data & API commercial licences, enterprise redistribution, and billing desks.
 - [Terms of Service](https://thabitlabs.com/terms) | [Privacy Policy](https://thabitlabs.com/privacy) | [Refund Policy](https://thabitlabs.com/refund)
@@ -51,9 +51,11 @@
 - `GET https://thabitlabs.com/api/v1/grid-factor`: Query 17 reconciled Egypt electricity grid emission factor series (`series_id`, `source`).
 - `GET https://thabitlabs.com/api/v1/regulations`: Search 149 EgyptERA official PDFs (`q`, `year`, `doc_type`, `limit`).
 
-## Official Zero-Dependency SDKs & CI
+## Official Zero-Dependency SDKs, MCP Server, Citation & CI
 - Python 3.9+ SDK (`urllib.request` + `json` only): https://github.com/Omarhamdii87/thabitlabs-site/blob/main/sdks/python/thabitlabs.py (`ThabitClient`: `health`, `cbam`, `cbam_calc`, `grid_factor`, `regulations`)
 - JavaScript ESM SDK (Node 18+ / Cloudflare Workers / Browsers native `fetch`): https://github.com/Omarhamdii87/thabitlabs-site/blob/main/sdks/js/thabitlabs.mjs (`createThabitClient`: `health`, `cbam`, `cbamCalc`, `gridFactor`, `regulations`)
+- Model Context Protocol (MCP) Server (Node 18+ zero-dependency stdio JSON-RPC 2.0, MCP `2024-11-05`, server `thabit-labs-climate-mcp`): https://github.com/Omarhamdii87/thabitlabs-site/blob/main/sdks/mcp/thabit-mcp-server.mjs (Tools: `thabit_health`, `thabit_cbam_search`, `thabit_cbam_calc`, `thabit_grid_factor`, `thabit_egypt_regulations`; optional `THABIT_API_KEY` & `THABIT_BASE_URL`)
+- Academic Citation (Citation File Format v1.2.0): https://github.com/Omarhamdii87/thabitlabs-site/blob/main/CITATION.cff (Omar Hamdy, ORCID `https://orcid.org/0009-0007-6613-8968`, Thabit Labs LLC, `v1.0.0`, `CC-BY-4.0`)
 - GitHub Actions CI Status: ![CI](https://github.com/Omarhamdii87/thabitlabs-site/actions/workflows/ci.yml/badge.svg)
 
 ## Licensing

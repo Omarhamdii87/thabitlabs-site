@@ -14,6 +14,8 @@ Production repository for **[Thabit Labs LLC](https://thabitlabs.com/)** (New Me
 - **Edge REST API v1.1 Reference:** [thabitlabs.com/docs.html](https://thabitlabs.com/docs.html) | [OpenAPI 3.1 JSON](https://thabitlabs.com/api/v1/openapi.json)
 - **Live 9-Year CBAM Liability Schedule:** [`GET /api/v1/cbam-calc`](https://thabitlabs.com/api/v1/cbam-calc?cn=72142000&tonnes=10000&ets_eur=75)
 - **Official Zero-Dependency SDKs:** [Python 3.9+ (`sdks/python/thabitlabs.py`)](https://github.com/Omarhamdii87/thabitlabs-site/blob/main/sdks/python/thabitlabs.py) | [JavaScript ESM (`sdks/js/thabitlabs.mjs`)](https://github.com/Omarhamdii87/thabitlabs-site/blob/main/sdks/js/thabitlabs.mjs)
+- **Open-Source MCP Server (AI Agents):** [Node.js 18+ stdio MCP (`sdks/mcp/thabit-mcp-server.mjs`)](https://github.com/Omarhamdii87/thabitlabs-site/blob/main/sdks/mcp/thabit-mcp-server.mjs)
+- **Academic & Software Citation:** [`CITATION.cff` (CFF v1.2.0)](https://github.com/Omarhamdii87/thabitlabs-site/blob/main/CITATION.cff)
 - **Open Data Catalogue & SHA-256 Manifest:** [thabitlabs.com/datasets.html](https://thabitlabs.com/datasets.html) | [manifest.json](https://thabitlabs.com/data/manifest.json)
 - **AI Discovery & Feeds:** [llms.txt](https://thabitlabs.com/llms.txt) | [llms-full.txt](https://thabitlabs.com/llms-full.txt) | [rss.xml](https://thabitlabs.com/rss.xml) | [sitemap.xml](https://thabitlabs.com/sitemap.xml)
 
@@ -54,6 +56,32 @@ const res = await client.cbamCalc({ cn: "72142000", tonnes: 10000, etsEur: 75 })
 console.log("9-year default EUR:", res.meta.cumulative_2026_2034_default_eur);
 console.log("Avoidable mark-up EUR:", res.meta.cumulative_avoidable_markup_eur);
 ```
+
+## Model Context Protocol (MCP) Server for AI Agents
+
+`sdks/mcp/thabit-mcp-server.mjs` is a zero-dependency Node.js 18+ stdio JSON-RPC 2.0 MCP server (`thabit-labs-climate-mcp`, protocol `2024-11-05`) backed by `sdks/js/thabitlabs.mjs`. It reads optional `THABIT_API_KEY` and `THABIT_BASE_URL` environment variables and never writes stray logs to `stdout`.
+
+### Claude Desktop, Cursor & Antigravity (`claude_desktop_config.json`)
+```json
+{
+  "mcpServers": {
+    "thabit-labs": {
+      "command": "node",
+      "args": ["sdks/mcp/thabit-mcp-server.mjs"],
+      "env": {
+        "THABIT_API_KEY": ""
+      }
+    }
+  }
+}
+```
+
+### Exposed Read-Only MCP Tools
+- `thabit_health`: Edge runtime status, API version, active tier, and compiled record counts.
+- `thabit_cbam_search` (`q`, `sector`, `egypt_only`, `year`, `tonnes`, `ets_eur`, `limit`): Search 260 EU CBAM CN codes and calculate single-year EUR liability.
+- `thabit_cbam_calc` (`cn`, `tonnes`, `ets_eur`): Compute the 9-year (2026 to 2034) EU CBAM EUR schedule and avoidable default mark-up penalty.
+- `thabit_grid_factor` (`series_id`, `source`, `period`, `boundary`): Retrieve 17 reconciled Egypt electricity grid emission factor series.
+- `thabit_egypt_regulations` (`q`, `year`, `limit`): Search 149 indexed EgyptERA circulars, model contracts, and regulatory PDFs.
 
 ## Edge REST API Quickstart
 
@@ -98,6 +126,7 @@ npm install
 npm run build                               # Builds Vite client bundle, SSR bundle, and pre-renders all 26 EN/AR static HTML files
 npm run test                                # Runs Edge API unit tests (node --test tests/api.test.mjs)
 node --test sdks/js/sdk.test.mjs            # Runs zero-dependency JavaScript ESM SDK unit tests
+node --test sdks/mcp/mcp.test.mjs           # Runs zero-dependency MCP server unit and stdio tests
 python -m unittest sdks/python/test_sdk.py  # Runs zero-dependency Python 3.9+ SDK unit tests
 ```
 
@@ -107,8 +136,9 @@ python -m unittest sdks/python/test_sdk.py  # Runs zero-dependency Python 3.9+ S
 - **Pre-Rendering:** `scripts/prerender.mjs` emits all 26 English and Arabic RTL HTML routes into `public/` with reciprocal `hreflang` links and JSON-LD `@graph` structured data.
 - **Hosting:** Deployed on Cloudflare Pages (`public/` output directory) with Cloudflare Pages Functions (`functions/api/v1/`).
 
-## Corporate & Licensing
+## Corporate, Citation & Licensing
 
 - **Legal Entity:** Thabit Labs LLC (New Mexico Limited Liability Company, USA)
 - **Registered Office:** 1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
+- **Academic Citation:** Machine-readable Citation File Format v1.2.0 metadata is published in [`CITATION.cff`](CITATION.cff) (Omar Hamdy, ORCID `https://orcid.org/0009-0007-6613-8968`, Thabit Labs LLC, `v1.0.0`, CC BY 4.0).
 - **Licensing:** Open-core datasets under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); commercial Pro Data & API licences via [contact@thabitlabs.com](mailto:contact@thabitlabs.com).

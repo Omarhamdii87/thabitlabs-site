@@ -51,6 +51,39 @@ const ENDPOINTS = [
   },
 ];
 
+const MCP_TOOLS = [
+  {
+    name: 'thabit_health',
+    params: '',
+    descEn: 'Edge runtime status, API version, active tier, and compiled record counts.',
+    descAr: 'حالة الخادم الطرفي وإصدار الواجهة والفئة الفعالة وعدد السجلات المحدثة.',
+  },
+  {
+    name: 'thabit_cbam_search',
+    params: 'q, sector, egypt_only, year, tonnes, ets_eur, limit',
+    descEn: 'Search 260 EU CBAM CN codes (61 Egypt defaults) and calculate single-year EUR liability.',
+    descAr: 'البحث في 260 كود CBAM (منها 61 لمصر) وحساب الالتزام المالي السنوي باليورو.',
+  },
+  {
+    name: 'thabit_cbam_calc',
+    params: 'cn, tonnes, ets_eur',
+    descEn: 'Compute the 9-year (2026 to 2034) EU CBAM EUR schedule and avoidable mark-up penalty.',
+    descAr: 'حساب جدول التزام CBAM لسنوات 2026 حتى 2034 وغرامة المعامل الافتراضي القابلة للتجنب.',
+  },
+  {
+    name: 'thabit_grid_factor',
+    params: 'series_id, source, period, boundary',
+    descEn: 'Query 17 reconciled Egypt electricity grid emission factor series across EEHC, IFI, and Ember.',
+    descAr: 'الاستعلام عن 17 سلسلة موحدة لمعامل انبعاثات شبكة الكهرباء المصرية.',
+  },
+  {
+    name: 'thabit_egypt_regulations',
+    params: 'q, year, limit',
+    descEn: 'Search 149 indexed EgyptERA circulars, model contracts, and net metering PDFs.',
+    descAr: 'البحث في 149 كتاباً دورياً وعقوداً نموذجية صادرة عن جهاز تنظيم مرفق الكهرباء.',
+  },
+];
+
 export default function DocsPage() {
   const { lang } = useApp();
   const isAr = lang === 'ar';
@@ -328,6 +361,138 @@ console.log("Avoidable mark-up EUR:", res.meta.cumulative_avoidable_markup_eur);
                   rel="noopener noreferrer"
                 >
                   <span>{isAr ? 'عرض حزمة JavaScript على GitHub' : 'View JavaScript SDK on GitHub'}</span>
+                  <ExternalLink size={16} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="mcp" className="tl-section-tight">
+        <div className="tl-container">
+          <div className="tl-section-head">
+            <div>
+              <h2>
+                {isAr
+                  ? 'خادم بروتوكول سياق النماذج (MCP) لوكلاء الذكاء الاصطناعي'
+                  : 'Model Context Protocol (MCP) Server for AI Agents'}
+              </h2>
+              <p>
+                {isAr
+                  ? 'خادم Node.js 18+ مفتوح المصدر وبدون تبعيات خارجية يعمل عبر stdio JSON-RPC 2.0 لربط Claude Desktop وCursor وAntigravity مباشرة ببيانات CBAM ومعاملات شبكة الكهرباء المصرية ولوائح جهاز تنظيم مرفق الكهرباء.'
+                  : 'Zero-dependency Node.js 18+ stdio JSON-RPC 2.0 server connecting Claude Desktop, Cursor, and Antigravity directly to live read-only EU CBAM schedules, Egypt grid emission factors, and EgyptERA regulations.'}
+              </p>
+            </div>
+            <span className="tl-pill tl-pill-emerald mono">
+              <bdi dir="ltr">MCP 2024-11-05</bdi>
+            </span>
+          </div>
+
+          <div className="tl-grid-2">
+            <div className="tl-card">
+              <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-3)' }}>
+                <h3>
+                  {isAr
+                    ? 'إعداد Claude Desktop وCursor وAntigravity'
+                    : 'Claude Desktop, Cursor & Antigravity Config'}
+                </h3>
+                <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--muted)' }}>
+                  <bdi dir="ltr">claude_desktop_config.json</bdi>
+                </span>
+              </div>
+              <p style={{ marginBlockStart: 0, marginBlockEnd: 'var(--space-4)' }}>
+                {isAr
+                  ? 'أضف المقطع التالي إلى ملف إعداد خوادم MCP. يقرأ الخادم اختيارياً متغيري البيئة THABIT_API_KEY وTHABIT_BASE_URL ويعمل على الفئة المفتوحة بدون مفتاح.'
+                  : 'Add the block below to your MCP client configuration. Optional THABIT_API_KEY and THABIT_BASE_URL environment variables are supported; public read-only queries work with no key.'}
+              </p>
+              <pre className="tl-code-block" dir="ltr" style={{ marginBlockEnd: 'var(--space-4)' }}>
+{`{
+  "mcpServers": {
+    "thabit-labs": {
+      "command": "node",
+      "args": ["sdks/mcp/thabit-mcp-server.mjs"],
+      "env": {
+        "THABIT_API_KEY": ""
+      }
+    }
+  }
+}`}
+              </pre>
+              <div className="tl-actions">
+                <a
+                  className="tl-btn tl-btn-secondary"
+                  href="https://github.com/Omarhamdii87/thabitlabs-site/blob/main/sdks/mcp/thabit-mcp-server.mjs"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{isAr ? 'عرض خادم MCP على GitHub' : 'View MCP Server on GitHub'}</span>
+                  <ExternalLink size={16} aria-hidden="true" />
+                </a>
+              </div>
+            </div>
+
+            <div className="tl-card">
+              <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-3)' }}>
+                <h3>
+                  {isAr ? 'أدوات MCP الخمس للقراءة المباشرة' : 'Five Live Read-Only MCP Tools'}
+                </h3>
+                <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--muted)' }}>
+                  <bdi dir="ltr">sdks/mcp/thabit-mcp-server.mjs</bdi>
+                </span>
+              </div>
+              <ul
+                style={{
+                  listStyle: 'none',
+                  padding: 0,
+                  margin: 0,
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: 'var(--space-3)',
+                  marginBlockEnd: 'var(--space-4)',
+                }}
+              >
+                {MCP_TOOLS.map((tool) => (
+                  <li
+                    key={tool.name}
+                    style={{
+                      paddingBlockEnd: 'var(--space-3)',
+                      borderBlockEnd: '1px solid var(--border)',
+                    }}
+                  >
+                    <div
+                      style={{
+                        display: 'flex',
+                        flexWrap: 'wrap',
+                        alignItems: 'baseline',
+                        justifyContent: 'space-between',
+                        gap: 'var(--space-2)',
+                        marginBlockEnd: 'var(--space-1)',
+                      }}
+                    >
+                      <strong className="mono" style={{ fontSize: '0.875rem' }}>
+                        <bdi dir="ltr">{tool.name}</bdi>
+                      </strong>
+                      {tool.params ? (
+                        <span className="mono" style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
+                          <bdi dir="ltr">({tool.params})</bdi>
+                        </span>
+                      ) : null}
+                    </div>
+                    <p style={{ margin: 0, fontSize: '0.875rem', color: 'var(--muted)' }}>
+                      {isAr ? tool.descAr : tool.descEn}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+              <div className="tl-actions">
+                <a
+                  className="tl-btn tl-btn-secondary"
+                  href="https://github.com/Omarhamdii87/thabitlabs-site/blob/main/CITATION.cff"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <span>{isAr ? 'بيانات الاقتباس الأكاديمي (CITATION.cff)' : 'Academic Citation (CITATION.cff)'}</span>
                   <ExternalLink size={16} aria-hidden="true" />
                 </a>
               </div>

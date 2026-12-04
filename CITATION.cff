@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use the Thabit Labs MENA Climate Data Platform, Edge REST API, SDKs, MCP server, or compiled datasets, please cite this work using the metadata below."
+type: software
+title: "Thabit Labs MENA Climate Data Platform"
+abstract: "Primary-source MENA climate-finance data infrastructure by Thabit Labs LLC providing 260 EU CBAM Combined Nomenclature codes (61 Egypt-specific defaults), 17 reconciled Egypt electricity grid emission factor series, 149 indexed EgyptERA regulatory circulars, bilingual English and Arabic RTL static routes, Cloudflare Edge REST API v1.1, zero-dependency Python and JavaScript SDKs, and an open-source Model Context Protocol (MCP) server."
+version: "1.0.0"
+date-released: "2026-12-04"
+license: "CC-BY-4.0"
+repository-code: "https://github.com/Omarhamdii87/thabitlabs-site"
+url: "https://thabitlabs.com"
+authors:
+  - family-names: "Hamdy"
+    given-names: "Omar"
+    orcid: "https://orcid.org/0009-0007-6613-8968"
+    affiliation: "Thabit Labs LLC"
+  - name: "Thabit Labs LLC"
+    address: "1209 Mountain Road Pl NE, Ste N"
+    city: "Albuquerque"
+    region: "NM"
+    post-code: "87110"
+    country: "US"
+    email: "contact@thabitlabs.com"
+    website: "https://thabitlabs.com"
+keywords:
+  - cbam
+  - egypt
+  - mena
+  - carbon-accounting
+  - grid-emission-factor
+  - climate-finance
