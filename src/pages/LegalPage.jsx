@@ -283,7 +283,7 @@ export default function LegalPage({ doc = 'terms' }) {
                 <p>
                   These Terms of Service govern your access to and use of the websites, web
                   calculators, APIs, structured datasets, and analytical deliverables provided
-                  by <strong>Thabit Labs LLC</strong>, a New Mexico Limited Liability Company.
+                  by <strong>Thabit Labs LLC</strong>, a New Mexico limited liability company in formation (effective 1 January 2027).
                 </p>
 
                 <h2>1. Nature of Services</h2>

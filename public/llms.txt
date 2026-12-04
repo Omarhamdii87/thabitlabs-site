@@ -13,7 +13,7 @@
 - Security Disclosure (RFC 9116): https://thabitlabs.com/.well-known/security.txt
 
 ## Corporate Identity
-- Legal Entity: Thabit Labs LLC (New Mexico Limited Liability Company, USA)
+- Legal Entity: Thabit Labs LLC (New Mexico limited liability company in formation, effective 1 January 2027)
 - Registered Office: 1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
 - Operational Footprint: MENA & Global Climate-Finance Infrastructure (Remote / Digital-First)
 - Contact: contact@thabitlabs.com | Billing: billing@thabitlabs.com | Legal: legal@thabitlabs.com

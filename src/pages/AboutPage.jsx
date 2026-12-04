@@ -308,14 +308,14 @@ export default function AboutPage() {
               </h3>
               <p className="tl-body-muted" style={{ marginBlockEnd: 'var(--space-4)' }}>
                 {isAr
-                  ? 'ثابت لابز (Thabit Labs LLC) شركة برمجيات وبنية بيانات مناخية مستقلة مسجلة بموجب قوانين ولاية نيو مكسيكو في الولايات المتحدة الأمريكية.'
-                  : 'Thabit Labs LLC is an independent software and climate-data publisher organised under the laws of the State of New Mexico, United States.'}
+                  ? 'ثابت لابز (Thabit Labs LLC) شركة برمجيات وبنية بيانات مناخية مستقلة قيد التأسيس في ولاية نيو مكسيكو بالولايات المتحدة الأمريكية، ويسري تأسيسها اعتبارًا من 1 يناير 2027.'
+                  : 'Thabit Labs LLC is an independent software and climate-data publisher in formation in the State of New Mexico, United States, with an effective date of 1 January 2027.'}
               </p>
               <dl className="tl-dl">
                 <div className="tl-dl-row">
                   <dt>{isAr ? 'الكيان القانوني' : 'Legal Entity'}</dt>
                   <dd>
-                    <bdi dir="ltr">Thabit Labs LLC (New Mexico LLC, USA)</bdi>
+                    <bdi dir="ltr">Thabit Labs LLC (in formation, New Mexico, USA)</bdi>
                   </dd>
                 </div>
                 <div className="tl-dl-row">

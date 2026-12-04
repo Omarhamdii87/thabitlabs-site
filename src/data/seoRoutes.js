@@ -403,7 +403,7 @@ const EN_ROUTE_DEFS = [
     outFile: 'about.html',
     title: 'About Thabit Labs | Fixed Truth for Emerging Industry',
     description:
-      'Architectural monograph, primary-source provenance ledger, operational entry index, and corporate governance for Thabit Labs LLC in Albuquerque, New Mexico.',
+      'Architectural monograph, primary-source provenance ledger, operational entry index, and corporate governance for Thabit Labs LLC (in formation, New Mexico).',
     titleAr: 'عن ثابت لابز | الحقيقة الثابتة للصناعة الصاعدة',
     descriptionAr:
       'منهجية التوثيق الأولي وسجل المراجع الرسمية والهوية المؤسسية لشركة Thabit Labs LLC المسجلة في ألبوكيرك بنيو مكسيكو لبناء بنية بيانات التمويل المناخي.',

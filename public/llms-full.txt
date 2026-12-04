@@ -3,7 +3,7 @@
 > Canonical full-text reference for AI answer engines, retrieval-augmented pipelines, and financial researchers. Every figure below is pulled verbatim from compiled primary-source snapshots published at https://thabitlabs.com/data/.
 
 ## 1. Corporate Entity & Provenance
-- Legal Name: Thabit Labs LLC (New Mexico Limited Liability Company, USA)
+- Legal Name: Thabit Labs LLC (New Mexico limited liability company in formation, effective 1 January 2027)
 - Registered Office: 1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
 - Website: https://thabitlabs.com/
 - General & Licensing: contact@thabitlabs.com

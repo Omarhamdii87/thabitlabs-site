@@ -161,9 +161,9 @@ export const COPY = {
       pause: 'Pause',
       identityTitle: 'Corporate Identity',
       identityDesc:
-        'Thabit Labs LLC is a New Mexico Limited Liability Company operating remotely across MENA and global climate-finance markets.',
+        'Thabit Labs LLC is a New Mexico limited liability company in formation (effective 1 January 2027), operating remotely across MENA and global climate-finance markets.',
       legalEntityLabel: 'Legal Entity',
-      legalEntityVal: 'Thabit Labs LLC (New Mexico, USA)',
+      legalEntityVal: 'Thabit Labs LLC (in formation, New Mexico, USA)',
       officeLabel: 'Registered Office',
       footprintLabel: 'Operational Footprint',
       footprintVal: 'MENA & Global Climate-Finance Infrastructure',
