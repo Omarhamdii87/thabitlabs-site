@@ -174,7 +174,7 @@ export function GridSpreadWaterfallChart({
         }}
       >
         <div>
-          <h3
+          <h2
             style={{
               margin: 0,
               fontSize: '1rem',
@@ -185,7 +185,7 @@ export function GridSpreadWaterfallChart({
             {isAr
               ? 'فجوة معاملات الشبكة المصرية الموحدة (جم CO2/ك.و.س)'
               : 'Egypt Reconciled Grid Factor Spread (gCO2/kWh)'}
-          </h3>
+          </h2>
           <p
             style={{
               margin: 'var(--space-1) 0 0',

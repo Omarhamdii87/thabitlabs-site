@@ -1,212 +1,242 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowUpRight, CheckCircle2, ShieldCheck } from 'lucide-react';
 import {
+  AstryxBadge,
   AstryxBreadcrumbs,
   AstryxButton,
 } from '../components/AstryxPrimitives.jsx';
 import { ROUTES, localizeRoute, useApp } from '../context/AppContext.jsx';
-import { getCopy } from '../data/i18n.js';
 
-const DURATION = 60;
-
-const CHAPTERS = [
+const BUYER_WALKS = [
   {
-    id: 0,
-    start: 0,
-    img: '/hero-visual.webp',
-    metric: '+47.9% Grid Factor Spread',
-    labelEn: '01 Data Desert',
-    labelAr: '01 فجوة البيانات',
-    titleEn: 'MENA climate finance suffers from conflicting secondary proxies.',
-    titleAr: 'يعاني التمويل المناخي في المنطقة من تضارب البيانات الثانوية.',
-    subEn:
-      'Official EEHC reports 380.86 gCO2/kWh while global lifecycle models cite 563.23 gCO2e/kWh.',
-    subAr:
-      'يبلغ معامل الشبكة الرسمي 380.86 جم/ك.و.س بينما تعتمد قواعد البيانات العالمية 563.23 جم/ك.و.س.',
+    id: 'exporter',
+    tabEn: 'Industrial Exporter',
+    tabAr: 'مصدر صناعي',
+    roleEn: 'Steel, Cement, Aluminium & Fertiliser Exporters',
+    roleAr: 'مصانع الحديد والأسمنت والألمنيوم والأسمدة',
+    problemEn:
+      'EU importers face escalating 10% to 30% CBAM default mark-ups starting in 2026 unless suppliers provide verified plant actuals.',
+    problemAr:
+      'يواجه المستورد الأوروبي علاوات افتراضية تصاعدية بين 10% و30% بدءاً من 2026 ما لم يقدم المصنع بيانات انبعاثات فعلية موثقة.',
+    proofMetric: 'EUR 436,064',
+    proofLabelEn: 'Avoidable 2030 default mark-up on 10,000 t CN 7214 rebar at EUR 75/tCO2e',
+    proofLabelAr: 'وفورات 2030 عند استبدال المعامل الافتراضي ببيانات موثقة لـ 10,000 طن حديد تسليح',
+    stepsEn: [
+      'Select your 8-digit CN code and export tonnage in the live Quant Workbench.',
+      'Compare Commission default costs against verified plant actuals from 2026 to 2034.',
+      'Export a UTF-8 CSV schedule or printable audit brief for your EU buyer and board.',
+    ],
+    stepsAr: [
+      'اختر الكود الجمركي المكون من 8 أرقام وحجم الصادرات في منصة التحليل الكمي.',
+      'قارن تكلفة المعاملات الافتراضية مع الانبعاثات الفعلية الموثقة من 2026 حتى 2034.',
+      'صدّر جدول CSV أو ورقة تدقيق جاهزة للطباعة للمشتري الأوروبي ومجلس الإدارة.',
+    ],
+    ctaEn: 'Launch Steel Rebar Model',
+    ctaAr: 'افتح نموذج حديد التسليح',
+    ctaHref: '/cbam-egypt-steel/',
+    secondaryEn: 'Open Full Workbench',
+    secondaryAr: 'افتح منصة الحساب الكاملة',
+    secondaryHref: '/#workbench',
   },
   {
-    id: 1,
-    start: 15,
-    img: '/bento-grid.webp',
-    metric: '380.86 gCO2/kWh | 260 CN Codes',
-    labelEn: '02 Primary Source',
-    labelAr: '02 المصادر الأولية',
-    titleEn: 'Every figure traces directly to official national and EU registers.',
-    titleAr: 'كل رقم موثق ومربوط مباشرة بالتقارير الوطنية وجداول المفوضية الأوروبية.',
-    subEn:
-      'We reconcile EEHC thermal plant totals, UNFCCC IFI margins, and Commission CBAM tables with SHA-256 checksums.',
-    subAr:
-      'نوحد تقارير محطات التوليد وجداول CBAM الأوروبية مع توثيق التجزئة التشفيرية SHA-256.',
+    id: 'bank',
+    tabEn: 'Bank or DFI Risk Team',
+    tabAr: 'بنك أو مؤسسة تمويل تنموي',
+    roleEn: 'Commercial Banks, DFIs & Green-Finance Credit Desks',
+    roleAr: 'البنوك التجارية ومؤسسات التمويل الدولية ومكاتب المخاطر المناخية',
+    problemEn:
+      'Generic global grid proxies overstate Egypt Scope 2 emissions by up to +47.9%, distorting PCAF financed-emissions baselines and solar payback models.',
+    problemAr:
+      'تبالغ البدائل العالمية الجاهزة في تقدير انبعاثات الشبكة المصرية بنسبة تصل إلى +47.9%، مما يشوه حسابات PCAF وجدوى الطاقة الشمسية.',
+    proofMetric: '380.86 gCO2/kWh',
+    proofLabelEn: 'Reconciled EEHC 2024/25 official baseline vs 563.23 gCO2e/kWh global proxy',
+    proofLabelAr: 'خط الأساس الرسمي للشركة القابضة 2024/25 مقابل 563.23 في البدائل العالمية',
+    stepsEn: [
+      'Inspect all 17 reconciled Egypt grid series across generation and lifecycle boundaries.',
+      'Document exact primary citations (EEHC printed report, UNFCCC IFI, Ember) in credit memos.',
+      'Cross-check 149 EgyptERA circulars and net-metering rules before approving solar capex.',
+    ],
+    stepsAr: [
+      'راجع جميع السلاسل الـ 17 الموحدة لشبكة الكهرباء المصرية مع حدود التوليد ودورة الحياة.',
+      'وثّق المراجع الأولية الرسمية (الشركة القابضة، IFI، Ember) مباشرة في مذكرات الائتمان.',
+      'تحقق من 149 لائحة وكتاباً دورياً لجهاز تنظيم الكهرباء قبل تمويل مشروعات الطاقة الشمسية.',
+    ],
+    ctaEn: 'Inspect Egypt Grid Spread',
+    ctaAr: 'افحص فجوة الشبكة المصرية',
+    ctaHref: '/egypt-grid-emission-factor/',
+    secondaryEn: 'Verify SHA-256 Datasets',
+    secondaryAr: 'تحقق من بصمات SHA-256',
+    secondaryHref: ROUTES.datasets,
   },
   {
-    id: 2,
-    start: 30,
-    img: '/bento-industry.webp',
-    metric: '2026-2034 CBAM | 149 PDFs',
-    labelEn: '03 Industrial Scale',
-    labelAr: '03 النطاق الصناعي',
-    titleEn: 'Built for steel, cement, aluminium, and fertiliser export compliance.',
-    titleAr: 'مصممة لقطاعات الصلب والأسمنت والألمنيوم والأسمدة المصدرة لأوروبا.',
-    subEn:
-      'Model escalating CBAM mark-ups and search 149 indexed EgyptERA net metering and P2P wheeling circulars.',
-    subAr:
-      'حساب التزامات CBAM التصاعدية والبحث في 149 كتاباً دورياً ولائحة من جهاز تنظيم الكهرباء.',
-  },
-  {
-    id: 3,
-    start: 45,
-    img: '/hero-visual.webp',
-    metric: 'Edge REST API v1.0 | CC BY 4.0',
-    labelEn: '04 Open Core Edge',
-    labelAr: '04 واجهة برمجية عالمية',
-    titleEn: 'Sub-20ms Cloudflare Edge delivery with transparent open-core licensing.',
-    titleAr: 'توصيل بيانات فوري عبر شبكة Cloudflare مع ترخيص مفتوح وشفاف.',
-    subEn:
-      'Start free with CC BY 4.0 JSON snapshots or upgrade to an annual commercial API licence.',
-    subAr:
-      'ابدأ مجاناً بالبيانات المفتوحة أو احصل على ترخيص تجاري سنوي للواجهة البرمجية.',
+    id: 'platform',
+    tabEn: 'ESG Software & API Team',
+    tabAr: 'منصة ESG وفريق برمجي',
+    roleEn: 'Carbon Accounting Platforms, ERPs & Sustainability Engineers',
+    roleAr: 'منصات محاسبة الكربون وأنظمة ERP ومهندسو الاستدامة',
+    problemEn:
+      'Maintaining emerging-market CBAM defaults, Arabic regulatory PDFs, and national utility baselines in-house breaks quarterly engineering sprints.',
+    problemAr:
+      'صيانة معاملات CBAM واللوائح العربية وبيانات الشبكات الوطنية داخلياً تستهلك وقت الفرق الهندسية كل ربع سنة.',
+    proofMetric: '5 Edge APIs',
+    proofLabelEn: 'Read-only Cloudflare Edge JSON endpoints with OpenAPI 3.1 and HSTS security',
+    proofLabelAr: '5 نقاط نهاية سريعة على حافة كلاودفلير مع مواصفات OpenAPI 3.1 وبصمات SHA-256',
+    stepsEn: [
+      'Call Open-Core endpoints immediately with zero API key (up to 25 records per request).',
+      'Query /api/v1/cbam-calc for deterministic 9-year EUR schedules and avoided penalties.',
+      'Upgrade to a Pro X-API-Key licence for 500-row pagination and redistribution rights.',
+    ],
+    stepsAr: [
+      'استدعِ نقاط النهاية المفتوحة فوراً دون مفتاح برمجي (حتى 25 سجلاً في الطلب).',
+      'استخدم /api/v1/cbam-calc للحصول على جدول 9 سنوات باليورو ووفورات التوثيق الفعلي.',
+      'قم بالترقية إلى ترخيص Pro لرفع الحد إلى 500 سجل وحقوق إعادة التوزيع التجاري.',
+    ],
+    ctaEn: 'Test Live Edge API',
+    ctaAr: 'اختبر الواجهة البرمجية مباشرة',
+    ctaHref: ROUTES.docs,
+    secondaryEn: 'Request Pro Licence',
+    secondaryAr: 'اطلب ترخيص Pro التجاري',
+    secondaryHref: ROUTES.contact,
   },
 ];
 
-function formatTime(sec) {
-  const s = Math.max(0, Math.min(DURATION, Math.floor(sec)));
-  const m = Math.floor(s / 60);
-  const rem = s % 60;
-  return `${String(m).padStart(2, '0')}:${String(rem).padStart(2, '0')}`;
-}
+const PROVENANCE_ROWS = [
+  {
+    sourceEn: 'European Commission CBAM Default Tables',
+    sourceAr: 'جداول المعاملات الافتراضية للمفوضية الأوروبية (CBAM)',
+    scopeEn: '260 CN/TARIC codes (61 Egypt-specific defaults + 2026 to 2028+ mark-ups)',
+    scopeAr: '260 كوداً جمركياً (61 معاملاً خاصاً بمصر + علاوات 2026 إلى 2028+)',
+    statusEn: 'Verified Primary',
+    statusAr: 'مصدر أولي موثق',
+    tone: 'emerald',
+  },
+  {
+    sourceEn: 'EEHC Annual Reports (2016/17 to 2024/25)',
+    sourceAr: 'التقارير السنوية للشركة القابضة لكهرباء مصر (2016/17 حتى 2024/25)',
+    scopeEn: 'Official printed 380.86 gCO2/kWh generation baseline reconciled against IFI & Ember',
+    scopeAr: 'خط الأساس الرسمي المطبوع 380.86 جم/ك.و.س مطابق مع IFI وEmber',
+    statusEn: 'Verified Primary',
+    statusAr: 'مصدر أولي موثق',
+    tone: 'emerald',
+  },
+  {
+    sourceEn: 'UNFCCC IFI Harmonised & Ember Global Electricity',
+    sourceAr: 'بيانات UNFCCC IFI الموحدة وتقارير Ember العالمية للكهرباء',
+    scopeEn: 'Combined margin and lifecycle boundaries exposing the +47.9% proxy spread',
+    scopeAr: 'حدود الهامش المركب ودورة الحياة لكشف فجوة +47.9% في البدائل الجاهزة',
+    statusEn: 'Reconciled',
+    statusAr: 'مطابق منهجياً',
+    tone: 'emerald',
+  },
+  {
+    sourceEn: 'EgyptERA Official Regulatory Circulars & Contracts',
+    sourceAr: 'الكتب الدورية والعقود النموذجية لجهاز تنظيم مرفق الكهرباء (EgyptERA)',
+    scopeEn: '149 Arabic/English PDFs: 46 page-audited/OCR verified, 103 catalogued with source URLs',
+    scopeAr: '149 وثيقة عربية وإنجليزية: 46 موثقة بالكامل و103 مفهرسة بروابط رسمية',
+    statusEn: '46 Verified / 103 Indexed',
+    statusAr: '46 موثقة / 103 مفهرسة',
+    tone: 'amber',
+  },
+];
 
 export default function AboutPage() {
   const { lang } = useApp();
   const isAr = lang === 'ar';
-  const t = getCopy(lang).about;
+  const [activeWalk, setActiveWalk] = useState('exporter');
+  const walk = BUYER_WALKS.find((w) => w.id === activeWalk) || BUYER_WALKS[0];
 
-  const [playing, setPlaying] = useState(false);
-  const [elapsed, setElapsed] = useState(0);
-  const lastFrameRef = useRef(0);
-
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (!reduced) {
-      setPlaying(true);
-    }
-  }, []);
-
-  useEffect(() => {
-    if (!playing || typeof window === 'undefined') return undefined;
-    let rafId = 0;
-    lastFrameRef.current = performance.now();
-
-    const tick = (now) => {
-      const dt = Math.max(0, Math.min(0.1, (now - lastFrameRef.current) / 1000));
-      lastFrameRef.current = now;
-      setElapsed((prev) => {
-        const next = prev + dt;
-        return next >= DURATION ? 0 : next;
-      });
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    rafId = window.requestAnimationFrame(tick);
-    return () => window.cancelAnimationFrame(rafId);
-  }, [playing]);
-
-  const activeIndex = Math.max(0, Math.min(CHAPTERS.length - 1, Math.floor(elapsed / 15)));
-  const chapter = CHAPTERS[activeIndex] || CHAPTERS[0];
-  const progress = Math.max(0, Math.min(1, elapsed / DURATION));
-
-  const handleScrub = (e) => {
-    const rect = e.currentTarget.getBoundingClientRect();
-    const raw = (e.clientX - rect.left) / rect.width;
-    const ratio = isAr ? 1 - raw : raw;
-    setElapsed(Math.max(0, Math.min(DURATION, ratio * DURATION)));
-  };
+  const breadcrumbs = [
+    { label: isAr ? 'المنصة' : 'Platform', href: localizeRoute(ROUTES.home, lang) },
+    { label: isAr ? 'عن ثابت لابز' : 'About', current: true },
+  ];
 
   return (
-    <>
-      <section className="tl-page-head">
+    <div className="tl-page">
+      <section className="tl-section">
         <div className="tl-container">
-          <div style={{ marginBlockEnd: 'var(--space-4)' }}>
-            <AstryxBreadcrumbs
-              label={isAr ? 'مسار التنقل' : 'Breadcrumb'}
-              items={[
-                { label: isAr ? 'المنصة' : 'Platform', href: localizeRoute(ROUTES.home, lang) },
-                { label: isAr ? 'عن الشركة' : 'About', current: true },
-              ]}
-            />
+          <AstryxBreadcrumbs items={breadcrumbs} />
+          <div className="tl-section-head">
+            <h1 className="tl-h1">
+              {isAr ? 'مسار المشتري وسجل الموثوقية' : 'Buyer Walk & Data Provenance'}
+            </h1>
+            <p className="tl-lead">
+              {isAr
+                ? 'اختر دورك المؤسسي لمعرفة المسار التنفيذي الدقيق، أو افحص سلسلة المراجع الأولية وبصمات SHA-256 التي تعتمد عليها ثابت لابز.'
+                : 'Choose your institutional role to launch a pre-configured workflow, or audit the primary official filings behind every dataset.'}
+            </p>
           </div>
-          <h1>{t.h1}</h1>
-          <p>{t.lead}</p>
-        </div>
-      </section>
 
-      <section className="tl-section-tight">
-        <div className="tl-container">
-          <div className="tl-cinema" aria-label="Thabit Labs 60-second interactive brand film">
-            <div className="tl-cinema-stage">
-              <img
-                src={chapter.img}
-                alt={isAr ? chapter.titleAr : chapter.titleEn}
-                className={playing ? 'tl-cinema-img is-playing' : 'tl-cinema-img'}
-                width="1280"
-                height="720"
-              />
-              <div className="tl-cinema-overlay">
-                <span className="tl-cinema-metric">
-                  <bdi dir="ltr">{chapter.metric}</bdi>
-                </span>
-                <div className="tl-cinema-sub">
-                  <h2>{isAr ? chapter.titleAr : chapter.titleEn}</h2>
-                  <p>{isAr ? chapter.subAr : chapter.subEn}</p>
-                </div>
-              </div>
+          <div className="buyer-walk-shell">
+            <div
+              className="buyer-tabs"
+              role="tablist"
+              aria-label={isAr ? 'اختر دورك المؤسسي' : 'Select your institutional role'}
+            >
+              {BUYER_WALKS.map((item) => {
+                const active = item.id === walk.id;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    className={`buyer-tab-btn${active ? ' is-active' : ''}`}
+                    onClick={() => setActiveWalk(item.id)}
+                  >
+                    {isAr ? item.tabAr : item.tabEn}
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="tl-cinema-controls">
-              <div
-                className="tl-scrubber"
-                role="slider"
-                aria-label="Film timeline"
-                aria-valuemin={0}
-                aria-valuemax={DURATION}
-                aria-valuenow={Math.floor(elapsed)}
-                tabIndex={0}
-                onClick={handleScrub}
-              >
-                <div
-                  className="tl-scrubber-fill"
-                  style={{ transform: `scaleX(${progress})` }}
-                />
+            <div className="buyer-walk-grid" role="tabpanel">
+              <div className="buyer-walk-main">
+                <h2 className="tl-h2" style={{ marginBottom: '12px' }}>
+                  {isAr ? walk.roleAr : walk.roleEn}
+                </h2>
+                <p className="tl-body-muted" style={{ marginBottom: '20px' }}>
+                  {isAr ? walk.problemAr : walk.problemEn}
+                </p>
+
+                <ol className="buyer-steps">
+                  {(isAr ? walk.stepsAr : walk.stepsEn).map((step, i) => (
+                    <li key={i} className="buyer-step-item">
+                      <span className="buyer-step-num mono">{`0${i + 1}`}</span>
+                      <span>{step}</span>
+                    </li>
+                  ))}
+                </ol>
+
+                <div className="buyer-actions">
+                  <AstryxButton
+                    variant="primary"
+                    size="md"
+                    href={localizeRoute(walk.ctaHref, lang)}
+                    endContent={<ArrowUpRight size={16} aria-hidden="true" />}
+                  >
+                    {isAr ? walk.ctaAr : walk.ctaEn}
+                  </AstryxButton>
+                  <AstryxButton
+                    variant="secondary"
+                    size="md"
+                    href={localizeRoute(walk.secondaryHref, lang)}
+                  >
+                    {isAr ? walk.secondaryAr : walk.secondaryEn}
+                  </AstryxButton>
+                </div>
               </div>
 
-              <div className="tl-cinema-row">
-                <div className="tl-actions">
-                  <button
-                    type="button"
-                    className="tl-btn tl-btn-primary"
-                    onClick={() => setPlaying((p) => !p)}
-                  >
-                    {playing ? <Pause size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
-                    <span>{playing ? t.pause : t.play}</span>
-                  </button>
-                  <span className="mono" style={{ fontSize: '0.875rem', color: 'var(--muted)' }}>
-                    <bdi dir="ltr">{formatTime(elapsed)} / 01:00</bdi>
-                  </span>
+              <div className="buyer-proof-card">
+                <div className="buyer-proof-icon">
+                  <ShieldCheck size={20} aria-hidden="true" />
+                  <span>{isAr ? 'أثر كمي موثق' : 'Verified Quantitative Proof'}</span>
                 </div>
-
-                <div className="tl-chapter-list" role="group" aria-label="Film chapters">
-                  {CHAPTERS.map((ch) => (
-                    <button
-                      key={ch.id}
-                      type="button"
-                      className="tl-tab"
-                      aria-selected={activeIndex === ch.id}
-                      onClick={() => setElapsed(ch.start)}
-                    >
-                      {isAr ? ch.labelAr : ch.labelEn}
-                    </button>
-                  ))}
+                <div className="buyer-proof-figure mono">
+                  <bdi dir="ltr">{walk.proofMetric}</bdi>
                 </div>
+                <p className="tl-body-muted" style={{ margin: 0 }}>
+                  {isAr ? walk.proofLabelAr : walk.proofLabelEn}
+                </p>
               </div>
             </div>
           </div>
@@ -215,49 +245,138 @@ export default function AboutPage() {
 
       <section className="tl-section">
         <div className="tl-container">
-          <div className="tl-grid-2">
+          <div className="tl-section-head">
+            <h2 className="tl-h2">
+              {isAr ? 'سجل المراجع الأولية والتحقق' : 'Primary-Source Provenance Ledger'}
+            </h2>
+            <p className="tl-body-muted">
+              {isAr
+                ? 'كل سجل من الـ 426 سجلاً مرتبط بوثيقة حكومية أو تنظيمية رسمية ومنشور مع بصمة SHA-256.'
+                : 'Every one of our 426 records traces back to an official authority publication with SHA-256 integrity.'}
+            </p>
+          </div>
+
+          <div className="tl-table-wrap" tabIndex={0}>
+            <table className="tl-table">
+              <thead>
+                <tr>
+                  <th>{isAr ? 'الجهة الرسمية / المصدر' : 'Primary Authority'}</th>
+                  <th>{isAr ? 'النطاق المجمّع' : 'Compiled Scope'}</th>
+                  <th>{isAr ? 'مستوى التحقق' : 'Verification Status'}</th>
+                </tr>
+              </thead>
+              <tbody>
+                {PROVENANCE_ROWS.map((row, idx) => (
+                  <tr key={idx}>
+                    <td style={{ fontWeight: 600 }}>{isAr ? row.sourceAr : row.sourceEn}</td>
+                    <td>{isAr ? row.scopeAr : row.scopeEn}</td>
+                    <td>
+                      <AstryxBadge tone={row.tone}>
+                        {isAr ? row.statusAr : row.statusEn}
+                      </AstryxBadge>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <section className="tl-section">
+        <div className="tl-container">
+          <div className="tl-two-col">
             <div className="tl-card">
-              <h2>{t.identityTitle}</h2>
-              <p style={{ marginBlockStart: 'var(--space-3)' }}>{t.identityDesc}</p>
-              <dl style={{ margin: 0, display: 'grid', gap: 'var(--space-3)' }}>
-                <div>
-                  <dt className="tl-stat-label">{t.legalEntityLabel}</dt>
-                  <dd style={{ margin: 0, fontWeight: 600 }}>{t.legalEntityVal}</dd>
-                </div>
-                <div>
-                  <dt className="tl-stat-label">{t.officeLabel}</dt>
-                  <dd style={{ margin: 0 }}>
-                    <bdi dir="ltr">
-                      1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
-                    </bdi>
+              <h2 className="tl-h3" style={{ marginBottom: '12px' }}>
+                {isAr ? 'الهوية المؤسسية والمقر المسجل' : 'Corporate Identity & Registered Office'}
+              </h2>
+              <p className="tl-body-muted" style={{ marginBottom: '16px' }}>
+                {isAr
+                  ? 'ثابت لابز (Thabit Labs LLC) شركة برمجيات وبنية بيانات مناخية مستقلة مسجلة بموجب قوانين ولاية نيو مكسيكو في الولايات المتحدة الأمريكية.'
+                  : 'Thabit Labs LLC is an independent software and climate-data publisher organised under the laws of the State of New Mexico, United States.'}
+              </p>
+              <dl className="tl-dl">
+                <div className="tl-dl-row">
+                  <dt>{isAr ? 'الكيان القانوني' : 'Legal Entity'}</dt>
+                  <dd>
+                    <bdi dir="ltr">Thabit Labs LLC (New Mexico LLC, USA)</bdi>
                   </dd>
                 </div>
-                <div>
-                  <dt className="tl-stat-label">{t.footprintLabel}</dt>
-                  <dd style={{ margin: 0 }}>{t.footprintVal}</dd>
+                <div className="tl-dl-row">
+                  <dt>{isAr ? 'المقر المسجل' : 'Registered Office'}</dt>
+                  <dd className="mono">
+                    <bdi dir="ltr">1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA</bdi>
+                  </dd>
+                </div>
+                <div className="tl-dl-row">
+                  <dt>{isAr ? 'النطاق التشغيلي' : 'Operational Footprint'}</dt>
+                  <dd>
+                    {isAr
+                      ? 'بنية بيانات التمويل المناخي لمنطقة الشرق الأوسط والعالم (تشغيل رقمي عن بُعد)'
+                      : 'MENA & Global Climate-Finance Infrastructure (Remote / Digital-First)'}
+                  </dd>
+                </div>
+                <div className="tl-dl-row">
+                  <dt>{isAr ? 'مكاتب التواصل' : 'Commercial & Legal Desks'}</dt>
+                  <dd className="mono">
+                    <a href="mailto:contact@thabitlabs.com">
+                      <bdi dir="ltr">contact@thabitlabs.com</bdi>
+                    </a>
+                  </dd>
                 </div>
               </dl>
             </div>
 
             <div className="tl-card">
-              <h2>{t.provenanceTitle}</h2>
-              <p style={{ marginBlockStart: 'var(--space-3)' }}>{t.provenanceDesc}</p>
-              <div className="tl-actions" style={{ marginBlockStart: 'var(--space-5)' }}>
-                <AstryxButton
-                  variant="primary"
-                  href={localizeRoute(ROUTES.datasets, lang)}
-                  label={t.ctaDatasets}
-                />
-                <AstryxButton
-                  variant="secondary"
-                  href={localizeRoute(ROUTES.contact, lang)}
-                  label={t.ctaContact}
-                />
+              <h2 className="tl-h3" style={{ marginBottom: '12px' }}>
+                {isAr ? 'مبادئ الهندسة والحوكمة' : 'Engineering & Governance Guarantees'}
+              </h2>
+              <ul className="tl-check-list">
+                <li>
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                  <span>
+                    {isAr
+                      ? 'مصادر أولية رسمية فقط، مع كشف صريح بين السجلات الموثقة (46) والمفهرسة (103).'
+                      : 'Primary official filings only, with transparent separation between audited (46) and indexed (103) circulars.'}
+                  </span>
+                </li>
+                <li>
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                  <span>
+                    {isAr
+                      ? 'بصمات SHA-256 منشورة علناً في /data/manifest.json لكل إصدار بيانات.'
+                      : 'Public SHA-256 checksums published in /data/manifest.json on every dataset release.'}
+                  </span>
+                </li>
+                <li>
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                  <span>
+                    {isAr
+                      ? 'تنفيذ محلي بالكامل داخل المتصفح دون متتبعات إعلانية أو جمع مدخلات المصانع.'
+                      : 'Zero advertising trackers and zero factory input telemetry; browser calculations run locally.'}
+                  </span>
+                </li>
+                <li>
+                  <CheckCircle2 size={16} aria-hidden="true" />
+                  <span>
+                    {isAr
+                      ? 'برمجيات دعم قرار مرجعية، وليست استشارة قانونية أو ضريبية أو تدقيقاً إلزامياً.'
+                      : 'Decision-support analytical software; statutory CBAM filings require accredited verification.'}
+                  </span>
+                </li>
+              </ul>
+              <div style={{ display: 'flex', flexWrap: 'wrap', gap: '12px', marginTop: '20px' }}>
+                <AstryxButton variant="primary" size="sm" href={localizeRoute(ROUTES.datasets, lang)}>
+                  {isAr ? 'افحص ملفات SHA-256' : 'Inspect SHA-256 Datasets'}
+                </AstryxButton>
+                <AstryxButton variant="secondary" size="sm" href={localizeRoute(ROUTES.contact, lang)}>
+                  {isAr ? 'تواصل مع مكتب التراخيص' : 'Contact Licensing Desk'}
+                </AstryxButton>
               </div>
             </div>
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }

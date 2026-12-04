@@ -368,6 +368,46 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="tl-section-tight" aria-label={lang === 'ar' ? 'مسار المشتري السريع' : 'Quick buyer paths'}>
+        <div className="tl-container">
+          <div className="buyer-strip-grid">
+            <a className="buyer-strip-card" href={localizeRoute(ROUTES.sectorSteel, lang)}>
+              <span className="buyer-strip-role">
+                {lang === 'ar' ? 'المصدرون الصناعيون' : 'Industrial Exporters'}
+              </span>
+              <strong className="buyer-strip-title">
+                {lang === 'ar' ? 'حساب التزام CBAM 2026 إلى 2034' : 'Model 2026 to 2034 CBAM EUR Cost'}
+              </strong>
+              <span className="buyer-strip-meta">
+                {lang === 'ar' ? 'الصلب والأسمنت والألمنيوم والأسمدة مع تصدير CSV' : 'Steel, cement, aluminium, fertilisers with CSV export'}
+              </span>
+            </a>
+            <a className="buyer-strip-card" href={localizeRoute(ROUTES.sectorGrid, lang)}>
+              <span className="buyer-strip-role">
+                {lang === 'ar' ? 'البنوك ومؤسسات التمويل' : 'Banks & DFI Credit Teams'}
+              </span>
+              <strong className="buyer-strip-title">
+                {lang === 'ar' ? 'تدقيق خط الأساس الرسمي 380.86 للشبكة' : 'Audit Egypt 380.86 Grid Baseline'}
+              </strong>
+              <span className="buyer-strip-meta">
+                {lang === 'ar' ? 'كشف فجوة +47.9% في البدائل العالمية و149 لائحة رسمية' : 'Reconcile +47.9% proxy spread across 17 grid series'}
+              </span>
+            </a>
+            <a className="buyer-strip-card" href={localizeRoute(ROUTES.docs, lang)}>
+              <span className="buyer-strip-role">
+                {lang === 'ar' ? 'منصات ESG والفرق الهندسية' : 'ESG Software & API Teams'}
+              </span>
+              <strong className="buyer-strip-title">
+                {lang === 'ar' ? 'اختبار 5 نقاط نهاية سريعة على الحافة' : 'Test 5 Live Cloudflare Edge APIs'}
+              </strong>
+              <span className="buyer-strip-meta">
+                {lang === 'ar' ? 'مواصفات OpenAPI 3.1 دون مفتاح برمجي للفئة المفتوحة' : 'OpenAPI 3.1 v1.1.0 with zero API key for Open Core'}
+              </span>
+            </a>
+          </div>
+        </div>
+      </section>
+
       <section className="tl-section-tight" aria-labelledby="proof-gallery-heading">
         <div className="tl-container">
           <div className="tl-section-head">

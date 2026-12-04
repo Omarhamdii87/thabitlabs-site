@@ -20,11 +20,11 @@
 
 ## English Routes (13 Pre-Rendered Pages)
 - [Platform & Quant Workbench](https://thabitlabs.com/): Interactive EU CBAM liability calculator, 2026 to 2034 cost curve, Egypt grid waterfall reconciler, EgyptERA register, and CSV/JSON export.
-- [About & Brand Film](https://thabitlabs.com/about.html): 60-second interactive brand film, provenance methodology, and corporate identity.
-- [Edge REST API Documentation](https://thabitlabs.com/docs.html): Interactive Live Edge Request Builder, OpenAPI 3.1 reference, and cURL / Python / JavaScript snippets.
-- [Open Data Catalogue](https://thabitlabs.com/datasets.html): Live SHA-256 checksums, CC BY 4.0 JSON downloads, and 5-layer grid boundary stack.
-- [Contact & Commercial Licensing](https://thabitlabs.com/contact.html): Pro Data & API commercial licences, enterprise redistribution, and billing desks.
-- [Terms of Service](https://thabitlabs.com/terms.html) | [Privacy Policy](https://thabitlabs.com/privacy.html) | [Refund Policy](https://thabitlabs.com/refund.html)
+- [About & Brand Film](https://thabitlabs.com/about): 60-second interactive brand film, provenance methodology, and corporate identity.
+- [Edge REST API Documentation](https://thabitlabs.com/docs): Interactive Live Edge Request Builder, OpenAPI 3.1 reference, and cURL / Python / JavaScript snippets.
+- [Open Data Catalogue](https://thabitlabs.com/datasets): Live SHA-256 checksums, CC BY 4.0 JSON downloads, and 5-layer grid boundary stack.
+- [Contact & Commercial Licensing](https://thabitlabs.com/contact): Pro Data & API commercial licences, enterprise redistribution, and billing desks.
+- [Terms of Service](https://thabitlabs.com/terms) | [Privacy Policy](https://thabitlabs.com/privacy) | [Refund Policy](https://thabitlabs.com/refund)
 - [EU CBAM Egypt Steel Defaults](https://thabitlabs.com/cbam-egypt-steel/): 200 iron and steel CN codes (CN 7214 rebar 3.996 tCO2e/t, CN 7208 coil 4.049 tCO2e/t, 3 Egypt ferro-alloys).
 - [EU CBAM Egypt Cement Defaults](https://thabitlabs.com/cbam-egypt-cement/): 8 cement CN codes (6 Egypt-specific including CN 2523 29 00 grey Portland 1.29 tCO2e/t and clinker).
 - [EU CBAM Egypt Aluminium Defaults](https://thabitlabs.com/cbam-egypt-aluminium/): 24 Egypt-specific aluminium CN codes (CN 7601 unwrought 1.87 tCO2e/t, CN 7604 profiles, CN 7606 sheets).
@@ -33,11 +33,11 @@
 
 ## Arabic RTL Routes (13 Pre-Rendered Pages)
 - [المنصة ومنصة التحليل الكمي](https://thabitlabs.com/ar/)
-- [عن ثابت لابز](https://thabitlabs.com/ar/about.html)
-- [توثيق الواجهة البرمجية](https://thabitlabs.com/ar/docs.html)
-- [كتالوج البيانات المفتوحة](https://thabitlabs.com/ar/datasets.html)
-- [التواصل والتراخيص التجارية](https://thabitlabs.com/ar/contact.html)
-- [شروط الخدمة](https://thabitlabs.com/ar/terms.html) | [سياسة الخصوصية](https://thabitlabs.com/ar/privacy.html) | [سياسة الاسترداد](https://thabitlabs.com/ar/refund.html)
+- [عن ثابت لابز](https://thabitlabs.com/ar/about)
+- [توثيق الواجهة البرمجية](https://thabitlabs.com/ar/docs)
+- [كتالوج البيانات المفتوحة](https://thabitlabs.com/ar/datasets)
+- [التواصل والتراخيص التجارية](https://thabitlabs.com/ar/contact)
+- [شروط الخدمة](https://thabitlabs.com/ar/terms) | [سياسة الخصوصية](https://thabitlabs.com/ar/privacy) | [سياسة الاسترداد](https://thabitlabs.com/ar/refund)
 - [معاملات CBAM للصلب المصري](https://thabitlabs.com/ar/cbam-egypt-steel/)
 - [معاملات CBAM للأسمنت المصري](https://thabitlabs.com/ar/cbam-egypt-cement/)
 - [معاملات CBAM للألمنيوم المصري](https://thabitlabs.com/ar/cbam-egypt-aluminium/)

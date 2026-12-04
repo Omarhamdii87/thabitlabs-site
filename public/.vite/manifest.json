@@ -14,8 +14,8 @@
       "_rolldown-runtime-BLXQ4ufn.js"
     ]
   },
-  "_vendor-icons-BDaSgJ0b.js": {
-    "file": "assets/v9/vendor-icons-BDaSgJ0b.js",
+  "_vendor-icons-B0DHzRG7.js": {
+    "file": "assets/v9/vendor-icons-B0DHzRG7.js",
     "name": "vendor-icons",
     "imports": [
       "_vendor-astryx-C-595-My.js"
@@ -30,7 +30,7 @@
     ]
   },
   "index.html": {
-    "file": "assets/v9/index-DvjcbpLP.js",
+    "file": "assets/v9/index-CgoD4xrZ.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
@@ -38,11 +38,11 @@
       "_rolldown-runtime-BLXQ4ufn.js",
       "_vendor-astryx-C-595-My.js",
       "_vendor-react-3OFPQd25.js",
-      "_vendor-icons-BDaSgJ0b.js",
+      "_vendor-icons-B0DHzRG7.js",
       "_data-compiled-Ck-ZrmrW.js"
     ],
     "css": [
-      "assets/v9/index-63Ul8Kdz.css"
+      "assets/v9/index-CMv9Fupa.css"
     ]
   }
 }

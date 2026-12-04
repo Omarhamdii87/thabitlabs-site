@@ -9,7 +9,7 @@
     <atom:link href="https://thabitlabs.com/rss.xml" rel="self" type="application/rss+xml" />
     <item>
       <title>EU CBAM Egypt Defaults 2026 Dataset (260 CN Codes, 61 Egypt-Specific)</title>
-      <link>https://thabitlabs.com/datasets.html</link>
+      <link>https://thabitlabs.com/datasets</link>
       <guid isPermaLink="false">thabitlabs-dataset-cbam-egypt-2026</guid>
       <pubDate>Fri, 04 Dec 2026 13:07:22 GMT</pubDate>
       <description>Compiled European Commission default emission intensities for 260 CN codes across steel, cement, aluminium, fertilisers, and hydrogen with 2026 to 2034 phase-in mark-up schedules and SHA-256 verification under CC BY 4.0.</description>
@@ -23,14 +23,14 @@
     </item>
     <item>
       <title>EgyptERA Electricity Regulation Register (149 Official Arabic &amp; English PDFs)</title>
-      <link>https://thabitlabs.com/datasets.html</link>
+      <link>https://thabitlabs.com/datasets</link>
       <guid isPermaLink="false">thabitlabs-dataset-egyptera-register</guid>
       <pubDate>Fri, 04 Dec 2026 13:07:22 GMT</pubDate>
       <description>149 indexed official EgyptERA PDF circulars, P2P wheeling model contracts, net metering controls, and battery storage permits (46 OCR/image verified, 103 catalogue indexed) with direct source links.</description>
     </item>
     <item>
       <title>Thabit Labs Edge REST API v1.0 (OpenAPI 3.1 on Cloudflare Pages Functions)</title>
-      <link>https://thabitlabs.com/docs.html</link>
+      <link>https://thabitlabs.com/docs</link>
       <guid isPermaLink="false">thabitlabs-edge-api-v1</guid>
       <pubDate>Fri, 04 Dec 2026 13:07:22 GMT</pubDate>
       <description>Four read-only JSON Edge endpoints (/api/v1/health, /api/v1/cbam, /api/v1/grid-factor, /api/v1/regulations) with live OpenAPI 3.1 schema and interactive browser request builder.</description>

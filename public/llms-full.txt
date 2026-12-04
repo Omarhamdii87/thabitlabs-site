@@ -24,13 +24,13 @@
 | Page | English Canonical URL (`lang="en" dir="ltr"`) | Arabic Canonical URL (`lang="ar" dir="rtl"`) |
 |---|---|---|
 | Platform & Quant Workbench | https://thabitlabs.com/ | https://thabitlabs.com/ar/ |
-| About & Brand Film | https://thabitlabs.com/about.html | https://thabitlabs.com/ar/about.html |
-| Edge REST API Reference | https://thabitlabs.com/docs.html | https://thabitlabs.com/ar/docs.html |
-| Open Data Catalogue | https://thabitlabs.com/datasets.html | https://thabitlabs.com/ar/datasets.html |
-| Contact & Commercial Licensing | https://thabitlabs.com/contact.html | https://thabitlabs.com/ar/contact.html |
-| Terms of Service | https://thabitlabs.com/terms.html | https://thabitlabs.com/ar/terms.html |
-| Privacy Policy | https://thabitlabs.com/privacy.html | https://thabitlabs.com/ar/privacy.html |
-| Refund Policy | https://thabitlabs.com/refund.html | https://thabitlabs.com/ar/refund.html |
+| About & Brand Film | https://thabitlabs.com/about | https://thabitlabs.com/ar/about |
+| Edge REST API Reference | https://thabitlabs.com/docs | https://thabitlabs.com/ar/docs |
+| Open Data Catalogue | https://thabitlabs.com/datasets | https://thabitlabs.com/ar/datasets |
+| Contact & Commercial Licensing | https://thabitlabs.com/contact | https://thabitlabs.com/ar/contact |
+| Terms of Service | https://thabitlabs.com/terms | https://thabitlabs.com/ar/terms |
+| Privacy Policy | https://thabitlabs.com/privacy | https://thabitlabs.com/ar/privacy |
+| Refund Policy | https://thabitlabs.com/refund | https://thabitlabs.com/ar/refund |
 | EU CBAM Egypt Steel Defaults | https://thabitlabs.com/cbam-egypt-steel/ | https://thabitlabs.com/ar/cbam-egypt-steel/ |
 | EU CBAM Egypt Cement Defaults | https://thabitlabs.com/cbam-egypt-cement/ | https://thabitlabs.com/ar/cbam-egypt-cement/ |
 | EU CBAM Egypt Aluminium Defaults | https://thabitlabs.com/cbam-egypt-aluminium/ | https://thabitlabs.com/ar/cbam-egypt-aluminium/ |

@@ -399,7 +399,7 @@ const EN_ROUTE_DEFS = [
     },
   },
   {
-    path: '/about.html',
+    path: '/about',
     outFile: 'about.html',
     title: 'About Thabit Labs | MENA Climate Data Infrastructure',
     description:
@@ -415,14 +415,14 @@ const EN_ROUTE_DEFS = [
           ORG_LD,
           makeBreadcrumb([
             { name: isAr ? 'المنصة' : 'Platform', path: isAr ? '/ar/' : '/' },
-            { name: isAr ? 'عن الشركة' : 'About', path: isAr ? '/ar/about.html' : '/about.html' },
+            { name: isAr ? 'عن الشركة' : 'About', path: isAr ? '/ar/about' : '/about' },
           ]),
         ],
       };
     },
   },
   {
-    path: '/docs.html',
+    path: '/docs',
     outFile: 'docs.html',
     title: 'Edge REST API v1.0 Reference | Thabit Labs OpenAPI 3.1',
     description:
@@ -432,7 +432,7 @@ const EN_ROUTE_DEFS = [
       'توثيق تفاعلي للواجهة البرمجية على Cloudflare Edge للاستعلام عن 260 كود CBAM و17 سلسلة لمعامل الشبكة المصرية و149 لائحة رسمية لجهاز تنظيم الكهرباء.',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
-      const docsPath = isAr ? '/ar/docs.html' : '/docs.html';
+      const docsPath = isAr ? '/ar/docs' : '/docs';
       return {
         '@context': 'https://schema.org',
         '@graph': [
@@ -454,7 +454,7 @@ const EN_ROUTE_DEFS = [
     },
   },
   {
-    path: '/datasets.html',
+    path: '/datasets',
     outFile: 'datasets.html',
     title: 'Open Data Catalogue & SHA-256 Manifest | Thabit Labs',
     description:
@@ -464,7 +464,7 @@ const EN_ROUTE_DEFS = [
       'تحميل ملفات JSON المفتوحة تحت رخصة CC BY 4.0 مع التوثيق التشفيري SHA-256 لمعاملات CBAM لمصر ومعاملات الشبكة وسجل لوائح جهاز تنظيم الكهرباء.',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
-      const dsPath = isAr ? '/ar/datasets.html' : '/datasets.html';
+      const dsPath = isAr ? '/ar/datasets' : '/datasets';
       return {
         '@context': 'https://schema.org',
         '@graph': [
@@ -505,7 +505,7 @@ const EN_ROUTE_DEFS = [
     },
   },
   {
-    path: '/contact.html',
+    path: '/contact',
     outFile: 'contact.html',
     title: 'Contact & Commercial Licensing Desk | Thabit Labs LLC',
     description:
@@ -521,14 +521,14 @@ const EN_ROUTE_DEFS = [
           ORG_LD,
           makeBreadcrumb([
             { name: isAr ? 'المنصة' : 'Platform', path: isAr ? '/ar/' : '/' },
-            { name: isAr ? 'التواصل' : 'Contact', path: isAr ? '/ar/contact.html' : '/contact.html' },
+            { name: isAr ? 'التواصل' : 'Contact', path: isAr ? '/ar/contact' : '/contact' },
           ]),
         ],
       };
     },
   },
   {
-    path: '/terms.html',
+    path: '/terms',
     outFile: 'terms.html',
     title: 'Terms of Service & Licensing Rules | Thabit Labs LLC',
     description:
@@ -544,14 +544,14 @@ const EN_ROUTE_DEFS = [
           ORG_LD,
           makeBreadcrumb([
             { name: isAr ? 'المنصة' : 'Platform', path: isAr ? '/ar/' : '/' },
-            { name: isAr ? 'شروط الخدمة' : 'Terms of Service', path: isAr ? '/ar/terms.html' : '/terms.html' },
+            { name: isAr ? 'شروط الخدمة' : 'Terms of Service', path: isAr ? '/ar/terms' : '/terms' },
           ]),
         ],
       };
     },
   },
   {
-    path: '/privacy.html',
+    path: '/privacy',
     outFile: 'privacy.html',
     title: 'Privacy Policy & Local Storage Notice | Thabit Labs',
     description:
@@ -567,14 +567,14 @@ const EN_ROUTE_DEFS = [
           ORG_LD,
           makeBreadcrumb([
             { name: isAr ? 'المنصة' : 'Platform', path: isAr ? '/ar/' : '/' },
-            { name: isAr ? 'سياسة الخصوصية' : 'Privacy Policy', path: isAr ? '/ar/privacy.html' : '/privacy.html' },
+            { name: isAr ? 'سياسة الخصوصية' : 'Privacy Policy', path: isAr ? '/ar/privacy' : '/privacy' },
           ]),
         ],
       };
     },
   },
   {
-    path: '/refund.html',
+    path: '/refund',
     outFile: 'refund.html',
     title: 'Refund & Cancellation Policy | Thabit Labs LLC Billing',
     description:
@@ -590,7 +590,7 @@ const EN_ROUTE_DEFS = [
           ORG_LD,
           makeBreadcrumb([
             { name: isAr ? 'المنصة' : 'Platform', path: isAr ? '/ar/' : '/' },
-            { name: isAr ? 'سياسة الاسترداد' : 'Refund Policy', path: isAr ? '/ar/refund.html' : '/refund.html' },
+            { name: isAr ? 'سياسة الاسترداد' : 'Refund Policy', path: isAr ? '/ar/refund' : '/refund' },
           ]),
         ],
       };
@@ -861,13 +861,14 @@ export function normalizePath(pathname) {
     clean = clean.slice(0, -'index.html'.length);
   }
   const noTrail = clean.length > 1 && clean.endsWith('/') ? clean.slice(0, -1) : clean;
-  if (HTML_PRETTY_SLUGS.has(noTrail)) {
-    return `${noTrail}.html`;
+  const strippedHtml = noTrail.endsWith('.html') ? noTrail.slice(0, -5) : noTrail;
+  if (HTML_PRETTY_SLUGS.has(strippedHtml)) {
+    return strippedHtml;
   }
-  if (noTrail.startsWith('/ar/')) {
-    const arSub = noTrail.slice(3);
+  if (strippedHtml.startsWith('/ar/')) {
+    const arSub = strippedHtml.slice(3);
     if (HTML_PRETTY_SLUGS.has(arSub)) {
-      return `/ar${arSub}.html`;
+      return `/ar${arSub}`;
     }
   }
   if (SECTOR_CONFIGS[`${noTrail}/`]) return `${noTrail}/`;

@@ -17,13 +17,13 @@ import LegalPage from './pages/LegalPage.jsx';
 import SectorSeoPage from './pages/SectorSeoPage.jsx';
 
 function resolvePage(basePath) {
-  if (basePath === '/about.html') return <AboutPage />;
-  if (basePath === '/docs.html') return <DocsPage />;
-  if (basePath === '/datasets.html') return <DatasetsPage />;
-  if (basePath === '/contact.html') return <ContactPage />;
-  if (basePath === '/terms.html') return <LegalPage doc="terms" />;
-  if (basePath === '/privacy.html') return <LegalPage doc="privacy" />;
-  if (basePath === '/refund.html') return <LegalPage doc="refund" />;
+  if (basePath === '/about' || basePath === '/about.html') return <AboutPage />;
+  if (basePath === '/docs' || basePath === '/docs.html') return <DocsPage />;
+  if (basePath === '/datasets' || basePath === '/datasets.html') return <DatasetsPage />;
+  if (basePath === '/contact' || basePath === '/contact.html') return <ContactPage />;
+  if (basePath === '/terms' || basePath === '/terms.html') return <LegalPage doc="terms" />;
+  if (basePath === '/privacy' || basePath === '/privacy.html') return <LegalPage doc="privacy" />;
+  if (basePath === '/refund' || basePath === '/refund.html') return <LegalPage doc="refund" />;
   if (SECTOR_CONFIGS[basePath]) return <SectorSeoPage path={basePath} />;
   return <HomePage />;
 }

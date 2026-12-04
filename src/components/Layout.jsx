@@ -512,7 +512,7 @@ function CookieManager() {
 
               <div className="tl-cookie-row">
                 <div>
-                  <h4>{t.cookieEssentialTitle}</h4>
+                  <h3>{t.cookieEssentialTitle}</h3>
                   <p className="tl-cookie-row-desc">{t.cookieEssentialDesc}</p>
                 </div>
                 <input
@@ -525,7 +525,7 @@ function CookieManager() {
 
               <div className="tl-cookie-row">
                 <div>
-                  <h4>{t.cookieAnalyticsTitle}</h4>
+                  <h3>{t.cookieAnalyticsTitle}</h3>
                   <p className="tl-cookie-row-desc">{t.cookieAnalyticsDesc}</p>
                 </div>
                 <input
@@ -682,9 +682,9 @@ export function Layout({ children, currentPath = '/' }) {
                   <span>{t.brand}</span>
                 </a>
                 <p className="tl-footer-tagline">{t.footerTagline}</p>
-                <h4 className="tl-footer-heading tl-footer-office-heading">
+                <h2 className="tl-footer-heading tl-footer-office-heading">
                   {t.footerOfficeHeading}
-                </h4>
+                </h2>
                 <address className="tl-footer-address">
                   <bdi dir="ltr">
                     1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
@@ -693,7 +693,7 @@ export function Layout({ children, currentPath = '/' }) {
               </div>
 
               <div>
-                <h4 className="tl-footer-heading">{t.footerPlatformHeading}</h4>
+                <h2 className="tl-footer-heading">{t.footerPlatformHeading}</h2>
                 <ul className="tl-footer-list">
                   {t.nav.map((item) => (
                     <li key={item.key}>
@@ -709,7 +709,7 @@ export function Layout({ children, currentPath = '/' }) {
               </div>
 
               <div>
-                <h4 className="tl-footer-heading">{t.footerLegalHeading}</h4>
+                <h2 className="tl-footer-heading">{t.footerLegalHeading}</h2>
                 <ul className="tl-footer-list">
                   <li>
                     <a
@@ -748,7 +748,7 @@ export function Layout({ children, currentPath = '/' }) {
               </div>
 
               <div>
-                <h4 className="tl-footer-heading">{t.footerConnectHeading}</h4>
+                <h2 className="tl-footer-heading">{t.footerConnectHeading}</h2>
                 <ul className="tl-footer-list">
                   <li>
                     <a href="/llms.txt" className="tl-footer-link">
