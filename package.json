@@ -1,0 +1,11 @@
+{
+  "name": "thabitlabs-platform",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Thabit Labs LLC bilingual climate-finance software platform and Cloudflare Pages Functions REST API",
+  "scripts": {
+    "build:data": "python scripts/compile_datasets.py",
+    "test": "node --test tests/api.test.mjs"
+  }
+}

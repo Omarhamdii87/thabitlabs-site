@@ -1,0 +1,6 @@
+name = "thabitlabs-site"
+compatibility_date = "2026-12-04"
+pages_build_output_dir = "public"
+
+# Set THABIT_PRO_KEYS as a secret in Cloudflare Pages -> Settings -> Environment variables
+# Example format: "tl_pro_live_key1,tl_pro_live_key2"

@@ -1,0 +1,670 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Thabit Labs LLC | MENA Climate Finance Software, Carbon Data &amp; Edge API</title>
+<meta name="description" content="Thabit Labs LLC builds audited MENA carbon accounting software, EU CBAM CN-code engines (260 codes), reconciled Egypt EEHC grid emission factors, EgyptERA regulatory search, and Edge REST APIs.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans+Arabic:wght@400;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #F7F9F6;
+  --paper: #FFFFFF;
+  --ink: #0F251E;
+  --muted: #4B5C55;
+  --accent: #2D6B57;
+  --seal: #B8321A;
+  --line: #D4DDD8;
+  --soft: #EEF3F0;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  font-family: 'IBM Plex Sans', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+html[dir="rtl"] body {
+  font-family: 'IBM Plex Sans Arabic', 'IBM Plex Sans', Tahoma, sans-serif;
+}
+a { color: var(--accent); text-decoration: none; }
+a:hover { text-decoration: underline; }
+.wrap { max-width: 1160px; margin: 0 auto; padding: 0 22px; }
+header { background: var(--paper); border-bottom: 1px solid var(--line); }
+.nav { display: flex; align-items: center; justify-content: space-between; padding: 15px 0; gap: 14px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 9px; font-family: 'Cormorant Garamond', Georgia, serif; font-size: 25px; font-weight: 700; color: var(--ink); }
+.brand-dot { width: 9px; height: 9px; border-radius: 50%; background: var(--seal); display: inline-block; }
+.nav-links { display: flex; gap: 20px; font-size: 14px; font-weight: 500; flex-wrap: wrap; align-items: center; }
+.nav-links a { color: var(--ink); }
+.nav-right { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.btn { display: inline-block; padding: 9px 16px; border-radius: 4px; font-size: 13.5px; font-weight: 600; cursor: pointer; border: 1px solid var(--ink); background: var(--ink); color: #FFFFFF; font-family: inherit; }
+.btn:hover { opacity: 0.9; text-decoration: none; }
+.btn-outline { background: var(--paper); color: var(--ink); }
+.btn-sm { padding: 6px 12px; font-size: 12.5px; }
+.lang-btn { background: var(--soft); color: var(--ink); border: 1px solid var(--line); padding: 7px 12px; border-radius: 4px; font-size: 13px; font-weight: 600; cursor: pointer; font-family: inherit; }
+.hero { padding: 54px 0 42px; border-bottom: 1px solid var(--line); }
+.eyebrow { font-family: 'IBM Plex Mono', monospace; font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent); margin-bottom: 10px; }
+h1 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: clamp(34px, 4.6vw, 52px); line-height: 1.09; font-weight: 700; max-width: 860px; margin-bottom: 16px; }
+html[dir="rtl"] h1, html[dir="rtl"] h2 { font-family: 'IBM Plex Sans Arabic', sans-serif; line-height: 1.25; }
+.lead { font-size: 16.5px; color: var(--muted); max-width: 760px; margin-bottom: 24px; }
+.hero-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+.metrics { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-top: 32px; }
+.metric-card { background: var(--paper); border: 1px solid var(--line); padding: 16px 18px; border-radius: 4px; }
+.metric-val { font-family: 'IBM Plex Mono', monospace; font-size: 21px; font-weight: 600; color: var(--ink); }
+.metric-lbl { font-size: 12.5px; color: var(--muted); margin-top: 4px; }
+section { padding: 48px 0; border-bottom: 1px solid var(--line); }
+h2 { font-family: 'Cormorant Garamond', Georgia, serif; font-size: 33px; font-weight: 700; margin-bottom: 8px; }
+.sec-sub { color: var(--muted); max-width: 760px; margin-bottom: 24px; font-size: 14.5px; }
+.tool-tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; }
+.tab-btn { padding: 10px 15px; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; font-family: inherit; font-size: 13.5px; font-weight: 600; color: var(--ink); cursor: pointer; }
+.tab-btn.active { background: var(--ink); color: #FFFFFF; border-color: var(--ink); }
+.tool-panel { display: none; background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 24px; }
+.tool-panel.active { display: block; }
+.calc-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; align-items: start; }
+.field { margin-bottom: 13px; }
+.field label { display: flex; justify-content: space-between; font-size: 13px; font-weight: 600; margin-bottom: 5px; gap: 8px; }
+.field input, .field select { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 4px; font-family: 'IBM Plex Mono', 'IBM Plex Sans Arabic', monospace; font-size: 13.5px; color: var(--ink); background: var(--bg); }
+.check-row { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; margin-bottom: 12px; cursor: pointer; }
+.check-row input { width: auto; }
+.list-box { border: 1px solid var(--line); border-radius: 4px; max-height: 230px; overflow-y: auto; background: var(--bg); margin-bottom: 14px; }
+.list-item { padding: 9px 12px; border-bottom: 1px solid var(--line); cursor: pointer; font-size: 12.5px; display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+.list-item:last-child { border-bottom: none; }
+.list-item:hover, .list-item.sel { background: #E3ECE7; }
+.badge { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; padding: 2px 6px; border-radius: 3px; background: var(--soft); color: var(--accent); border: 1px solid var(--line); white-space: nowrap; }
+.badge-eg { background: #FCECE8; color: var(--seal); border-color: #E7B8AC; }
+.out-box { background: var(--soft); border: 1px solid var(--line); border-radius: 4px; padding: 20px; }
+.out-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; gap: 10px; }
+.out-row:last-child { border-bottom: none; }
+.out-num { font-family: 'IBM Plex Mono', monospace; font-weight: 600; color: var(--ink); text-align: end; }
+.out-hi { color: var(--seal); font-size: 16.5px; }
+.btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 14px; }
+.note-sm { font-size: 12px; color: var(--muted); margin-top: 12px; }
+.code-box { background: #0F251E; color: #E4EFE9; border-radius: 4px; padding: 16px; font-family: 'IBM Plex Mono', monospace; font-size: 12.5px; overflow-x: auto; line-height: 1.55; margin-top: 12px; direction: ltr; text-align: left; }
+.cards-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(265px, 1fr)); gap: 18px; }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 4px; padding: 22px; display: flex; flex-direction: column; justify-content: space-between; }
+.card h3 { font-size: 18.5px; margin-bottom: 8px; }
+.price { font-family: 'IBM Plex Mono', monospace; font-size: 25px; font-weight: 600; color: var(--accent); margin: 10px 0 12px; }
+.card ul { padding-inline-start: 18px; color: var(--muted); font-size: 13.5px; margin-bottom: 16px; }
+.card li { margin-bottom: 6px; }
+.tag { display: inline-block; font-family: 'IBM Plex Mono', monospace; font-size: 11px; text-transform: uppercase; letter-spacing: 0.06em; background: var(--soft); color: var(--accent); padding: 3px 8px; border-radius: 3px; margin-bottom: 8px; }
+.reg-table { width: 100%; border-collapse: collapse; font-size: 13px; margin-top: 10px; }
+.reg-table th, .reg-table td { border-bottom: 1px solid var(--line); padding: 8px 6px; text-align: start; }
+.reg-table th { font-size: 11.5px; text-transform: uppercase; color: var(--muted); }
+footer { background: var(--ink); color: #D9E4DF; padding: 40px 0; font-size: 13px; }
+.foot-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; }
+footer a { color: #FFFFFF; }
+.foot-meta { margin-top: 26px; padding-top: 16px; border-top: 1px solid rgba(255,255,255,0.16); display: flex; justify-content: space-between; flex-wrap: wrap; gap: 12px; color: #A8BDB4; }
+.print-hdr { display: none; }
+@media print {
+  header, .hero, #developers, #pricing, footer, .tool-tabs, .btn-row, .no-print { display: none !important; }
+  body { background: #FFFFFF; }
+  section { padding: 0; border: none; }
+  .tool-panel.active { border: 1.5px solid #0F251E; padding: 18px; }
+  .print-hdr { display: block; border-bottom: 2px solid #0F251E; padding-bottom: 10px; margin-bottom: 16px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap nav">
+    <a class="brand" href="index.html">Thabit Labs<span class="brand-dot" aria-hidden="true"></span></a>
+    <nav class="nav-links" aria-label="Primary">
+      <a href="#workbench" data-i18n="nav_work">Live Workbench</a>
+      <a href="#developers" data-i18n="nav_api">Edge REST API</a>
+      <a href="#pricing" data-i18n="nav_price">Licensing</a>
+      <a href="contact.html" data-i18n="nav_contact">Contact</a>
+    </nav>
+    <div class="nav-right">
+      <button id="lang-toggle" class="lang-btn" type="button" onclick="toggleLang()">العربية</button>
+      <a class="btn" href="#workbench" data-i18n="nav_cta">Open Tools</a>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="hero">
+    <div class="wrap">
+      <div class="eyebrow" data-i18n="hero_eye">Thabit Labs LLC | New Mexico, USA | Climate Finance Software &amp; Edge Data API</div>
+      <h1 data-i18n="hero_h1">Audited MENA carbon data, regulatory lookup, and calculation software.</h1>
+      <p class="lead" data-i18n="hero_lead">Thabit Labs LLC ships primary-source carbon datasets, live EU CBAM CN-code calculators, reconciled Egypt grid emission factors, and Cloudflare Edge REST APIs for global ESG platforms, European importers, and regional industry.</p>
+      <div class="hero-actions">
+        <a class="btn" href="#workbench" data-i18n="hero_b1">Launch Live Workbench</a>
+        <a class="btn btn-outline" href="#developers" data-i18n="hero_b2">Explore /api/v1/* Docs</a>
+      </div>
+      <div class="metrics">
+        <div class="metric-card">
+          <div class="metric-val" id="m-cbam">260 Codes</div>
+          <div class="metric-lbl" data-i18n="m1">EU CBAM CN/TARIC entries (61 Egypt-specific defaults)</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" id="m-grid">17 Series</div>
+          <div class="metric-lbl" data-i18n="m2">Reconciled EEHC, UNFCCC IFI &amp; Ember grid factors</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" id="m-regs">149 Docs</div>
+          <div class="metric-lbl" data-i18n="m3">Primary EgyptERA Arabic &amp; English electricity regulations</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val">OpenAPI 3.1</div>
+          <div class="metric-lbl" data-i18n="m4">Edge JSON API + printable BOS v5 audit snapshots</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <section id="workbench">
+    <div class="wrap">
+      <div class="print-hdr">
+        <strong>THABIT LABS LLC (NEW MEXICO, USA) | AUDITED ANALYTICAL SCREENING REPORT</strong><br>
+        <span style="font-size:12px;color:#4B5C55;">Generated from https://thabitlabs.com | Primary-source verified datasets | Reference only, not legal or tax advice</span>
+      </div>
+      <div class="eyebrow no-print" data-i18n="wb_eye">Interactive Software Powered by Verified Primary Data</div>
+      <h2 class="no-print" data-i18n="wb_h2">Live Analytical Workbench</h2>
+      <p class="sec-sub no-print" data-i18n="wb_sub">Search real audited datasets locally in your browser, compute EU CBAM mark-ups and reconciled Egypt grid carbon savings, or export clean JSON and printable PDF audit sheets.</p>
+
+      <div class="tool-tabs" role="tablist">
+        <button class="tab-btn active" role="tab" aria-selected="true" onclick="openTool('cbam', this)" data-i18n="t1">1. EU CBAM CN-Code Engine (260)</button>
+        <button class="tab-btn" role="tab" aria-selected="false" onclick="openTool('solar', this)" data-i18n="t2">2. Industrial Solar + EEHC Grid Carbon</button>
+        <button class="tab-btn" role="tab" aria-selected="false" onclick="openTool('building', this)" data-i18n="t3">3. Green Building &amp; EgyptERA Lookup (149)</button>
+      </div>
+
+      <!-- TOOL 1: REAL 260-CODE CBAM ENGINE -->
+      <div id="tool-cbam" class="tool-panel active">
+        <div class="calc-grid">
+          <div>
+            <div class="field">
+              <label for="cbam-q"><span data-i18n="cb_search">Search 260 EU CBAM CN/TARIC Codes</span><span class="badge" id="cbam-match-cnt">Loading...</span></label>
+              <input id="cbam-q" type="text" placeholder="e.g. 7214, steel, aluminium, urea, cement..." oninput="renderCbamList()">
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+              <div class="field" style="margin:0;">
+                <label for="cbam-sec" data-i18n="cb_sec">Sector</label>
+                <select id="cbam-sec" onchange="renderCbamList()">
+                  <option value="">All Sectors</option>
+                </select>
+              </div>
+              <div class="field" style="margin:0;display:flex;align-items:flex-end;">
+                <label class="check-row" style="margin-bottom:8px;">
+                  <input id="cbam-eg" type="checkbox" checked onchange="renderCbamList()">
+                  <span data-i18n="cb_eg">Egypt-Specific Only (61)</span>
+                </label>
+              </div>
+            </div>
+            <div class="list-box" id="cbam-list" aria-label="CBAM CN code results"></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;">
+              <div class="field">
+                <label for="cbam-tonnes" data-i18n="cb_ton">Exports (t/yr)</label>
+                <input id="cbam-tonnes" type="number" min="100" step="100" value="10000" oninput="calcCBAM()">
+              </div>
+              <div class="field">
+                <label for="cbam-ets" data-i18n="cb_ets">EU ETS (EUR)</label>
+                <input id="cbam-ets" type="number" min="20" max="250" step="5" value="75" oninput="calcCBAM()">
+              </div>
+              <div class="field">
+                <label for="cbam-year" data-i18n="cb_yr">Year</label>
+                <select id="cbam-year" onchange="calcCBAM()">
+                  <option value="2026">2026 (2.5%)</option>
+                  <option value="2027">2027 (5.0%)</option>
+                  <option value="2028">2028 (10.0%)</option>
+                  <option value="2029">2029 (22.5%)</option>
+                  <option value="2030" selected>2030 (48.5%)</option>
+                  <option value="2034">2034 (100%)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+          <div class="out-box">
+            <div class="out-row"><span data-i18n="cb_sel">Selected CN Code</span><span class="out-num" id="cb-code">--</span></div>
+            <div class="out-row"><span data-i18n="cb_desc">Product &amp; Sector</span><span class="out-num" id="cb-desc" style="font-family:inherit;font-size:12.5px;">--</span></div>
+            <div class="out-row"><span data-i18n="cb_base">Base Default (Direct + Indirect)</span><span class="out-num" id="cb-base">--</span></div>
+            <div class="out-row"><span data-i18n="cb_mk">Official Default Mark-Up</span><span class="out-num" id="cb-mk">--</span></div>
+            <div class="out-row"><span data-i18n="cb_em">Embedded Emissions (With Mark-Up)</span><span class="out-num" id="cb-em">--</span></div>
+            <div class="out-row"><span data-i18n="cb_cost">Estimated Annual CBAM Liability</span><span class="out-num out-hi" id="cb-cost">--</span></div>
+            <div class="out-row"><span data-i18n="cb_unit">Cost per Exported Tonne</span><span class="out-num" id="cb-unit">--</span></div>
+            <div class="btn-row">
+              <button class="btn btn-outline btn-sm" type="button" onclick="exportTool('cbam')" data-i18n="btn_json">Export JSON</button>
+              <button class="btn btn-sm" type="button" onclick="window.print()" data-i18n="btn_pdf">Print / Save PDF</button>
+            </div>
+            <p class="note-sm" id="cb-src">Source: Thabit Labs compiled EU CBAM Egypt 2026 dataset (260 CN codes; official +10%/+20%/+30% mark-up schedule, +1% fertilisers).</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOOL 2: INDUSTRIAL SOLAR + RECONCILED EEHC GRID FACTOR -->
+      <div id="tool-solar" class="tool-panel">
+        <div class="calc-grid">
+          <div>
+            <div class="field">
+              <label for="sol-grid" data-i18n="so_grid">Audited Egypt Grid Factor Series (17 Reconciled)</label>
+              <select id="sol-grid" onchange="calcSolar()"></select>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="field">
+                <label for="sol-kwp" data-i18n="so_kwp">Solar Capacity (kWp)</label>
+                <input id="sol-kwp" type="number" min="50" step="50" value="1000" oninput="calcSolar()">
+              </div>
+              <div class="field">
+                <label for="sol-yield" data-i18n="so_yld">Yield (kWh/kWp/yr)</label>
+                <input id="sol-yield" type="number" min="1000" max="2400" step="50" value="1750" oninput="calcSolar()">
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="field">
+                <label for="sol-tariff" data-i18n="so_tar">Grid Tariff (USD/kWh)</label>
+                <input id="sol-tariff" type="number" min="0.02" max="0.40" step="0.005" value="0.065" oninput="calcSolar()">
+              </div>
+              <div class="field">
+                <label for="sol-capex" data-i18n="so_cpx">Turnkey Capex (USD/kWp)</label>
+                <input id="sol-capex" type="number" min="400" max="2000" step="10" value="780" oninput="calcSolar()">
+              </div>
+            </div>
+            <div class="note-sm" id="sol-series-note" style="background:var(--bg);padding:10px;border:1px solid var(--line);border-radius:4px;"></div>
+          </div>
+          <div class="out-box">
+            <div class="out-row"><span data-i18n="so_gen">Annual Clean Generation</span><span class="out-num" id="sol-gen">--</span></div>
+            <div class="out-row"><span data-i18n="so_tot">Total Turnkey Capex</span><span class="out-num" id="sol-tot">--</span></div>
+            <div class="out-row"><span data-i18n="so_sav">Gross Annual Tariff Saving</span><span class="out-num out-hi" id="sol-sav">--</span></div>
+            <div class="out-row"><span data-i18n="so_pay">Simple Payback Period</span><span class="out-num" id="sol-pay">--</span></div>
+            <div class="out-row"><span data-i18n="so_10y">10-Year Gross Cumulative Saving</span><span class="out-num" id="sol-10y">--</span></div>
+            <div class="out-row"><span data-i18n="so_co2">Audited Avoided CO2e</span><span class="out-num" id="sol-co2">--</span></div>
+            <div class="btn-row">
+              <button class="btn btn-outline btn-sm" type="button" onclick="exportTool('solar')" data-i18n="btn_json">Export JSON</button>
+              <button class="btn btn-sm" type="button" onclick="window.print()" data-i18n="btn_pdf">Print / Save PDF</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TOOL 3: GREEN BUILDING + 149 PRIMARY EGYPTERA REGULATIONS -->
+      <div id="tool-building" class="tool-panel">
+        <div class="calc-grid">
+          <div>
+            <h3 style="font-size:16px;margin-bottom:10px;" data-i18n="bl_h3">EDGE-Aligned Efficiency Gate</h3>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+              <div class="field"><label for="bld-en">Energy Reduction (%)</label><input id="bld-en" type="number" min="0" max="100" step="1" value="42" oninput="calcBld()"></div>
+              <div class="field"><label for="bld-wa">Water Reduction (%)</label><input id="bld-wa" type="number" min="0" max="100" step="1" value="28" oninput="calcBld()"></div>
+              <div class="field"><label for="bld-ma">Materials Reduction (%)</label><input id="bld-ma" type="number" min="0" max="100" step="1" value="24" oninput="calcBld()"></div>
+              <div class="field"><label for="bld-area">Gross Area (m2)</label><input id="bld-area" type="number" min="200" step="100" value="5000" oninput="calcBld()"></div>
+            </div>
+            <div class="out-box" style="margin-top:8px;">
+              <div class="out-row"><span>Threshold Status</span><span class="out-num out-hi" id="bld-tier">--</span></div>
+              <div class="out-row"><span>Energy / Water / Materials Gates</span><span class="out-num" id="bld-gates">--</span></div>
+              <div class="btn-row">
+                <button class="btn btn-outline btn-sm" type="button" onclick="exportTool('building')" data-i18n="btn_json">Export JSON</button>
+                <button class="btn btn-sm" type="button" onclick="window.print()" data-i18n="btn_pdf">Print / Save PDF</button>
+              </div>
+            </div>
+          </div>
+          <div>
+            <h3 style="font-size:16px;margin-bottom:10px;" data-i18n="rg_h3">Primary EgyptERA Regulation Register (149 PDFs)</h3>
+            <div class="field">
+              <label for="reg-q"><span data-i18n="rg_q">Search Arabic or English Title</span><span class="badge" id="reg-cnt">149</span></label>
+              <input id="reg-q" type="text" placeholder="اتفاقية / تعريفة / صافي القياس / solar / tariff..." oninput="renderRegs()">
+            </div>
+            <div class="list-box" style="max-height:260px;">
+              <table class="reg-table">
+                <thead><tr><th>Title (Primary Source)</th><th>Source PDF</th></tr></thead>
+                <tbody id="reg-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="developers">
+    <div class="wrap">
+      <div class="eyebrow" data-i18n="dev_eye">Cloudflare Edge REST API | OpenAPI 3.1</div>
+      <h2 data-i18n="dev_h2">Developer API &amp; Machine-Readable Feeds</h2>
+      <p class="sec-sub" data-i18n="dev_sub">Integrate audited Egypt and MENA emission factors directly into ESG platforms, ERP pipelines, or Excel models. Public Open-Core tier returns up to 25 rows per call; Pro Licence keys (`X-API-Key`) return up to 500 rows with full bulk downloads.</p>
+      <div class="tool-tabs">
+        <button class="tab-btn active" type="button" onclick="setApiDemo('health', this)">GET /api/v1/health</button>
+        <button class="tab-btn" type="button" onclick="setApiDemo('cbam', this)">GET /api/v1/cbam</button>
+        <button class="tab-btn" type="button" onclick="setApiDemo('grid', this)">GET /api/v1/grid-factor</button>
+        <button class="tab-btn" type="button" onclick="setApiDemo('regs', this)">GET /api/v1/regulations</button>
+        <a class="btn btn-outline btn-sm" href="api/v1/openapi.json" target="_blank">OpenAPI 3.1 JSON</a>
+      </div>
+      <div class="code-box" id="api-snippet"></div>
+      <p class="note-sm" id="manifest-line">Dataset Provenance: verifying SHA-256 manifest...</p>
+    </div>
+  </section>
+
+  <section id="pricing">
+    <div class="wrap">
+      <div class="eyebrow" data-i18n="pr_eye">Transparent Commercial Licensing</div>
+      <h2 data-i18n="pr_h2">Software, Data API &amp; Technical Plans</h2>
+      <p class="sec-sub" data-i18n="pr_sub">All software, data feeds, and technical pre-assessments are delivered remotely as digital services with clear USD invoicing via Stripe, ACH, or wire.</p>
+      <div class="cards-3">
+        <div class="card">
+          <div>
+            <span class="tag">Open Core</span>
+            <h3 data-i18n="p1_h">Public Workbench &amp; Sandbox</h3>
+            <div class="price">USD 0</div>
+            <ul>
+              <li>Live browser engines (260 CBAM codes, 17 grid series, 149 regs)</li>
+              <li>Open-Core REST API (up to 25 records per request)</li>
+              <li>Annual CC-BY research snapshots &amp; bilingual notes</li>
+            </ul>
+          </div>
+          <a class="btn btn-outline" href="#workbench" data-i18n="p1_b">Use Open Workbench</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">Commercial SaaS / API</span>
+            <h3 data-i18n="p2_h">Pro Data &amp; API Licence</h3>
+            <div class="price">USD 1,900 / yr</div>
+            <ul>
+              <li>Dedicated <code>X-API-Key</code> (500 records/call + bulk CSV/JSON)</li>
+              <li>Quarterly verified Egypt/MENA emission &amp; tariff updates</li>
+              <li>Primary-source SHA-256 audit log &amp; Arabic regulatory changelog</li>
+              <li>1-business-day email technical support</li>
+            </ul>
+          </div>
+          <a class="btn" href="contact.html" data-i18n="p2_b">Request Pro Key</a>
+        </div>
+        <div class="card">
+          <div>
+            <span class="tag">Enterprise &amp; Redistribution</span>
+            <h3 data-i18n="p3_h">Pre-Assessment &amp; Platform Feed</h3>
+            <div class="price">From USD 3,500</div>
+            <ul>
+              <li>Green-building or EU CBAM analytical packages</li>
+              <li>Commercial redistribution rights for global carbon SaaS platforms</li>
+              <li>AWS Data Exchange &amp; bespoke SLA delivery</li>
+            </ul>
+          </div>
+          <a class="btn btn-outline" href="contact.html" data-i18n="p3_b">Contact Sales</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <strong style="color:#FFFFFF;font-size:15px;">Thabit Labs LLC</strong>
+        <p style="margin-top:8px;color:#A8BDB4;" data-i18n="ft_bio">Climate-finance software, structured MENA carbon datasets, and Edge REST APIs. Open-core research grounded in reproducible primary filings (<a href="https://omarhamdy.com" target="_blank" rel="noopener">Founder Research Archive</a>).</p>
+      </div>
+      <div>
+        <strong style="color:#FFFFFF;">Legal &amp; Compliance</strong>
+        <p style="margin-top:8px;"><a href="terms.html">Terms of Service</a></p>
+        <p style="margin-top:4px;"><a href="privacy.html">Privacy Policy</a></p>
+        <p style="margin-top:4px;"><a href="refund.html">Refund &amp; Cancellation Policy</a></p>
+      </div>
+      <div>
+        <strong style="color:#FFFFFF;">Support &amp; Billing</strong>
+        <p style="margin-top:8px;"><a href="contact.html">Contact Page</a></p>
+        <p style="margin-top:4px;">General: <a href="mailto:contact@thabitlabs.com">contact@thabitlabs.com</a></p>
+        <p style="margin-top:4px;">Billing: <a href="mailto:billing@thabitlabs.com">billing@thabitlabs.com</a></p>
+      </div>
+    </div>
+    <div class="foot-meta">
+      <span>&copy; 2026-2027 Thabit Labs LLC. A New Mexico Limited Liability Company (USA).</span>
+      <span>Analytical reference software only; not legal, tax, statutory audit, or investment advice.</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+const I18N = {
+  en: {
+    nav_work: 'Live Workbench', nav_api: 'Edge REST API', nav_price: 'Licensing', nav_contact: 'Contact', nav_cta: 'Open Tools',
+    hero_eye: 'Thabit Labs LLC | New Mexico, USA | Climate Finance Software & Edge Data API',
+    hero_h1: 'Audited MENA carbon data, regulatory lookup, and calculation software.',
+    hero_lead: 'Thabit Labs LLC ships primary-source carbon datasets, live EU CBAM CN-code calculators, reconciled Egypt grid emission factors, and Cloudflare Edge REST APIs for global ESG platforms, European importers, and regional industry.',
+    hero_b1: 'Launch Live Workbench', hero_b2: 'Explore /api/v1/* Docs',
+    m1: 'EU CBAM CN/TARIC entries (61 Egypt-specific defaults)', m2: 'Reconciled EEHC, UNFCCC IFI & Ember grid factors',
+    m3: 'Primary EgyptERA Arabic & English electricity regulations', m4: 'Edge JSON API + printable BOS v5 audit snapshots',
+    wb_eye: 'Interactive Software Powered by Verified Primary Data', wb_h2: 'Live Analytical Workbench',
+    wb_sub: 'Search real audited datasets locally in your browser, compute EU CBAM mark-ups and reconciled Egypt grid carbon savings, or export clean JSON and printable PDF audit sheets.',
+    t1: '1. EU CBAM CN-Code Engine (260)', t2: '2. Industrial Solar + EEHC Grid Carbon', t3: '3. Green Building & EgyptERA Lookup (149)',
+    cb_search: 'Search 260 EU CBAM CN/TARIC Codes', cb_sec: 'Sector', cb_eg: 'Egypt-Specific Only (61)',
+    cb_ton: 'Exports (t/yr)', cb_ets: 'EU ETS (EUR)', cb_yr: 'Year', cb_sel: 'Selected CN Code', cb_desc: 'Product & Sector',
+    cb_base: 'Base Default (Direct + Indirect)', cb_mk: 'Official Default Mark-Up', cb_em: 'Embedded Emissions (With Mark-Up)',
+    cb_cost: 'Estimated Annual CBAM Liability', cb_unit: 'Cost per Exported Tonne', btn_json: 'Export JSON', btn_pdf: 'Print / Save PDF',
+    so_grid: 'Audited Egypt Grid Factor Series (17 Reconciled)', so_kwp: 'Solar Capacity (kWp)', so_yld: 'Yield (kWh/kWp/yr)',
+    so_tar: 'Grid Tariff (USD/kWh)', so_cpx: 'Turnkey Capex (USD/kWp)', so_gen: 'Annual Clean Generation',
+    so_tot: 'Total Turnkey Capex', so_sav: 'Gross Annual Tariff Saving', so_pay: 'Simple Payback Period',
+    so_10y: '10-Year Gross Cumulative Saving', so_co2: 'Audited Avoided CO2e',
+    bl_h3: 'EDGE-Aligned Efficiency Gate', rg_h3: 'Primary EgyptERA Regulation Register (149 PDFs)', rg_q: 'Search Arabic or English Title',
+    dev_eye: 'Cloudflare Edge REST API | OpenAPI 3.1', dev_h2: 'Developer API & Machine-Readable Feeds',
+    dev_sub: 'Integrate audited Egypt and MENA emission factors directly into ESG platforms, ERP pipelines, or Excel models. Public Open-Core tier returns up to 25 rows per call; Pro Licence keys (X-API-Key) return up to 500 rows with bulk downloads.',
+    pr_eye: 'Transparent Commercial Licensing', pr_h2: 'Software, Data API & Technical Plans',
+    pr_sub: 'All software, data feeds, and technical pre-assessments are delivered remotely as digital services with clear USD invoicing via Stripe, ACH, or wire.',
+    p1_h: 'Public Workbench & Sandbox', p1_b: 'Use Open Workbench', p2_h: 'Pro Data & API Licence', p2_b: 'Request Pro Key',
+    p3_h: 'Pre-Assessment & Platform Feed', p3_b: 'Contact Sales'
+  },
+  ar: {
+    nav_work: 'منصة الحسابات', nav_api: 'واجهة البرمجة API', nav_price: 'الخطط والترخيص', nav_contact: 'تواصل معنا', nav_cta: 'افتح الأدوات',
+    hero_eye: 'ثابت لابز (Thabit Labs LLC) | نيو مكسيكو، الولايات المتحدة | برمجيات التمويل المناخي والبيانات',
+    hero_h1: 'بيانات كربون موثقة للشرق الأوسط وأدوات حسابية وتشريعية مباشرة.',
+    hero_lead: 'تقدم ثابت لابز قواعد بيانات كربون من المصادر الرسمية الأولية، ومحرك حساب ضريبة الحدود الكربونية الأوروبية CBAM، ومعاملات انبعاثات شبكة الكهرباء المصرية المدققة، وواجهات برمجة سحابية لمنصات الاستدامة والمصانع.',
+    hero_b1: 'ابدأ الحسابات المباشرة', hero_b2: 'استعرض وثائق API',
+    m1: 'كود جمركي أوروبي CBAM (منها 61 قيمة افتراضية لمصر)', m2: 'سلسلة مدققة لمعاملات شبكة الكهرباء المصرية (EEHC / IFI)',
+    m3: 'وثيقة رسمية من جهاز تنظيم مرفق الكهرباء المصري (EgyptERA)', m4: 'واجهة برمجة OpenAPI 3.1 وتقارير PDF جاهزة للطباعة',
+    wb_eye: 'برمجيات تفاعلية مبنية على بيانات رسمية مدققة', wb_h2: 'منصة التحليل والحسابات المباشرة',
+    wb_sub: 'ابحث مباشرة داخل قواعد البيانات المدققة في متصفحك، واحسب تكلفة CBAM وعائد الطاقة الشمسية الصناعية، أو صدّر ملف JSON وتقرير PDF للطباعة.',
+    t1: '1. محرك أكواد CBAM الأوروبية (260)', t2: '2. الطاقة الشمسية ومعامل الشبكة المصرية', t3: '3. المباني الخضراء وسجل الكهرباء (149)',
+    cb_search: 'ابحث في 260 كود جمركي أوروبي CBAM', cb_sec: 'القطاع', cb_eg: 'القيم الخاصة بمصر فقط (61)',
+    cb_ton: 'الصادرات (طن/سنة)', cb_ets: 'سعر الكربون (يورو)', cb_yr: 'السنة', cb_sel: 'الكود المختار', cb_desc: 'المنتج والقطاع',
+    cb_base: 'القيمة الافتراضية الأساسية', cb_mk: 'هامش الزيادة الرسمي', cb_em: 'الانبعاثات المضمنة (بعد الزيادة)',
+    cb_cost: 'التكلفة السنوية التقديرية لـ CBAM', cb_unit: 'التكلفة لكل طن مصدر', btn_json: 'تحميل JSON', btn_pdf: 'طباعة / حفظ PDF',
+    so_grid: 'اختر سلسلة معامل انبعاثات الشبكة المصرية (17 سلسلة)', so_kwp: 'قدرة المحطة (كيلووات)', so_yld: 'الإنتاجية (ك.و.س/كيلووات)',
+    so_tar: 'تعريفة الكهرباء (دولار)', so_cpx: 'التكلفة الرأسمالية (دولار/كيلووات)', so_gen: 'التوليد النظيف السنوي',
+    so_tot: 'إجمالي التكلفة الرأسمالية', so_sav: 'الوفر السنوي في الفاتورة', so_pay: 'فترة الاسترداد البسيطة',
+    so_10y: 'إجمالي الوفر خلال 10 سنوات', so_co2: 'الانبعاثات المتجنبة المدققة',
+    bl_h3: 'فحص كفاءة المباني الخضراء (EDGE)', rg_h3: 'سجل تشريعات جهاز تنظيم الكهرباء المصري (149 وثيقة)', rg_q: 'ابحث بالعربية أو الإنجليزية',
+    dev_eye: 'واجهة برمجة سحابية عبر Cloudflare Edge | OpenAPI 3.1', dev_h2: 'واجهة المطورين وتغذية البيانات',
+    dev_sub: 'اربط معاملات الانبعاثات المصرية والإقليمية مباشرة بمنصات الاستدامة أو ملفات إكسل. الفئة المفتوحة تتيح 25 نتيجة لكل طلب، ومفتاح Pro يفتح 500 نتيجة والتنزيل الكامل.',
+    pr_eye: 'تسعير تجاري شفاف', pr_h2: 'خطط البرمجيات والبيانات والترخيص',
+    pr_sub: 'تقدم كافة البرمجيات وتغذيات البيانات عن بعد كخدمات رقمية بفواتير واضحة بالدولار الأمريكي.',
+    p1_h: 'المنصة المفتوحة والتجريبية', p1_b: 'استخدم الأدوات المجانية', p2_h: 'ترخيص Pro للبيانات و API', p2_b: 'اطلب مفتاح Pro',
+    p3_h: 'التقييم الفني وإعادة التوزيع', p3_b: 'تواصل مع المبيعات'
+  }
+};
+
+let LANG = localStorage.getItem('thabit_lang') || 'en';
+let CBAM_DATA = null, GRID_DATA = null, REGS_DATA = null, MANIFEST = null;
+let SELECTED_CBAM = null;
+const PHASE_IN = { 2026: 0.025, 2027: 0.05, 2028: 0.1, 2029: 0.225, 2030: 0.485, 2034: 1.0 };
+
+function applyLang() {
+  document.documentElement.lang = LANG;
+  document.documentElement.dir = LANG === 'ar' ? 'rtl' : 'ltr';
+  document.getElementById('lang-toggle').textContent = LANG === 'ar' ? 'English' : 'العربية';
+  const dict = I18N[LANG];
+  document.querySelectorAll('[data-i18n]').forEach((el) => {
+    const k = el.getAttribute('data-i18n');
+    if (dict[k]) el.textContent = dict[k];
+  });
+}
+function toggleLang() {
+  LANG = LANG === 'en' ? 'ar' : 'en';
+  try { localStorage.setItem('thabit_lang', LANG); } catch {}
+  applyLang();
+}
+
+function openTool(name, btn) {
+  document.querySelectorAll('.tool-panel').forEach((p) => p.classList.remove('active'));
+  document.querySelectorAll('#workbench .tab-btn').forEach((b) => { b.classList.remove('active'); b.setAttribute('aria-selected', 'false'); });
+  document.getElementById('tool-' + name).classList.add('active');
+  btn.classList.add('active');
+  btn.setAttribute('aria-selected', 'true');
+}
+
+function markupFor(sector, yr) {
+  const s = (sector || '').toLowerCase();
+  if (s.includes('electricity')) return 0;
+  if (s.includes('fertiliser') || s.includes('fertilizer')) return 0.01;
+  if (yr <= 2026) return 0.1;
+  if (yr === 2027) return 0.2;
+  return 0.3;
+}
+
+function renderCbamList() {
+  if (!CBAM_DATA) return;
+  const q = (document.getElementById('cbam-q').value || '').trim().toLowerCase();
+  const sec = document.getElementById('cbam-sec').value;
+  const egOnly = document.getElementById('cbam-eg').checked;
+  let items = CBAM_DATA.codes.filter((c) => {
+    if (sec && c.sector !== sec) return false;
+    if (egOnly && !c.egypt_specific) return false;
+    if (q) {
+      return (c.cn_code || '').toLowerCase().includes(q) ||
+        (c.code_digits || '').includes(q.replace(/\s+/g, '')) ||
+        (c.description || '').toLowerCase().includes(q) ||
+        (c.category || '').toLowerCase().includes(q);
+    }
+    return true;
+  });
+  document.getElementById('cbam-match-cnt').textContent = items.length + ' matches';
+  const box = document.getElementById('cbam-list');
+  box.innerHTML = items.slice(0, 60).map((c) => {
+    const active = SELECTED_CBAM && SELECTED_CBAM.code_digits === c.code_digits ? ' sel' : '';
+    const egTag = c.egypt_specific ? '<span class="badge badge-eg">Egypt Default</span>' : '<span class="badge">Global</span>';
+    return `<div class="list-item${active}" onclick="pickCbam('${c.code_digits}')">
+      <div><strong>${c.cn_code}</strong> <span style="color:var(--muted);">${(c.description || '').slice(0, 58)}</span></div>
+      ${egTag}
+    </div>`;
+  }).join('') || '<div style="padding:12px;font-size:13px;color:var(--muted);">No matching CN codes.</div>';
+  if (!SELECTED_CBAM && items.length) pickCbam(items[0].code_digits);
+}
+
+function pickCbam(digits) {
+  if (!CBAM_DATA) return;
+  SELECTED_CBAM = CBAM_DATA.codes.find((c) => c.code_digits === digits) || CBAM_DATA.codes[0];
+  renderCbamList();
+  calcCBAM();
+}
+
+function calcCBAM() {
+  if (!SELECTED_CBAM) return;
+  const tonnes = Math.max(0, parseFloat(document.getElementById('cbam-tonnes').value) || 0);
+  const ets = Math.max(0, parseFloat(document.getElementById('cbam-ets').value) || 0);
+  const yr = parseInt(document.getElementById('cbam-year').value, 10) || 2030;
+  const base = typeof SELECTED_CBAM.total === 'number' ? SELECTED_CBAM.total : 0;
+  const mk = markupFor(SELECTED_CBAM.sector, yr);
+  const eff = base * (1 + mk);
+  const phase = PHASE_IN[yr] || 1;
+  const em = tonnes * eff;
+  const cost = em * phase * ets;
+  const unit = tonnes > 0 ? cost / tonnes : 0;
+  document.getElementById('cb-code').textContent = SELECTED_CBAM.cn_code + (SELECTED_CBAM.egypt_specific ? ' (Egypt)' : '');
+  document.getElementById('cb-desc').textContent = (SELECTED_CBAM.description || '').slice(0, 52) + ' [' + SELECTED_CBAM.sector + ']';
+  document.getElementById('cb-base').textContent = base.toFixed(3) + ' tCO2e/t';
+  document.getElementById('cb-mk').textContent = '+' + Math.round(mk * 100) + '% -> ' + eff.toFixed(3) + ' t/t';
+  document.getElementById('cb-em').textContent = Math.round(em).toLocaleString('en-US') + ' tCO2e';
+  document.getElementById('cb-cost').textContent = 'EUR ' + Math.round(cost).toLocaleString('en-US');
+  document.getElementById('cb-unit').textContent = 'EUR ' + unit.toFixed(2) + ' / t';
+}
+
+function calcSolar() {
+  if (!GRID_DATA) return;
+  const sid = document.getElementById('sol-grid').value;
+  const s = GRID_DATA.series.find((x) => x.series_id === sid) || GRID_DATA.series[0];
+  const kwp = Math.max(0, parseFloat(document.getElementById('sol-kwp').value) || 0);
+  const yld = Math.max(0, parseFloat(document.getElementById('sol-yield').value) || 0);
+  const tar = Math.max(0, parseFloat(document.getElementById('sol-tariff').value) || 0);
+  const cpx = Math.max(0, parseFloat(document.getElementById('sol-capex').value) || 0);
+  const mwh = (kwp * yld) / 1000;
+  const tot = kwp * cpx;
+  const sav = mwh * 1000 * tar;
+  const pay = sav > 0 ? tot / sav : 0;
+  const co2 = mwh * (s.t_per_mwh || 0.38086);
+  document.getElementById('sol-gen').textContent = Math.round(mwh).toLocaleString('en-US') + ' MWh/yr';
+  document.getElementById('sol-tot').textContent = 'USD ' + Math.round(tot).toLocaleString('en-US');
+  document.getElementById('sol-sav').textContent = 'USD ' + Math.round(sav).toLocaleString('en-US') + '/yr';
+  document.getElementById('sol-pay').textContent = pay.toFixed(1) + ' years';
+  document.getElementById('sol-10y').textContent = 'USD ' + Math.round(sav * 10 - tot).toLocaleString('en-US') + ' net';
+  document.getElementById('sol-co2').textContent = Math.round(co2).toLocaleString('en-US') + ' tCO2e/yr (' + s.g_per_kwh + ' g/kWh)';
+  document.getElementById('sol-series-note').textContent = 'Source: ' + s.source + ' (' + s.period + ', ' + s.boundary + ', ' + s.gases + '). ' + s.notes;
+}
+
+function calcBld() {
+  const en = Math.max(0, parseFloat(document.getElementById('bld-en').value) || 0);
+  const wa = Math.max(0, parseFloat(document.getElementById('bld-wa').value) || 0);
+  const ma = Math.max(0, parseFloat(document.getElementById('bld-ma').value) || 0);
+  const pass = en >= 20 && wa >= 20 && ma >= 20;
+  document.getElementById('bld-tier').textContent = pass && en >= 40 ? 'EDGE Advanced Ready (40%+ Energy)' : (pass ? 'EDGE Certified Ready (20%+ All)' : 'Below 20% Gate');
+  document.getElementById('bld-gates').textContent = `E:${en}% | W:${wa}% | M:${ma}%`;
+}
+
+function renderRegs() {
+  if (!REGS_DATA) return;
+  const q = (document.getElementById('reg-q').value || '').trim().toLowerCase();
+  const docs = REGS_DATA.documents.filter((d) => !q || (d.title_ar || '').toLowerCase().includes(q) || (d.title_en || '').toLowerCase().includes(q) || (d.id || '').toLowerCase().includes(q));
+  document.getElementById('reg-cnt').textContent = docs.length + ' / ' + REGS_DATA.count;
+  document.getElementById('reg-tbody').innerHTML = docs.slice(0, 40).map((d) => `
+    <tr>
+      <td>${d.title_ar || d.title_en || d.id}</td>
+      <td><a href="${d.source_url}" target="_blank" rel="noopener">PDF</a></td>
+    </tr>`).join('') || '<tr><td colspan="2">No matching documents.</td></tr>';
+}
+
+const API_DEMOS = {
+  health: `# Open-Core health & SHA-256 dataset manifest\ncurl -s "https://thabitlabs.com/api/v1/health" | jq .`,
+  cbam: `# Query Egypt-specific CBAM defaults & compute 2030 EUR liability\ncurl -s "https://thabitlabs.com/api/v1/cbam?egypt_only=true&year=2030&tonnes=10000&ets_eur=75&limit=5" \\\n  -H "X-API-Key: OPTIONAL_PRO_KEY"\n\n# Python (requests)\nimport requests\nr = requests.get("https://thabitlabs.com/api/v1/cbam", params={"q": "7214", "year": 2030, "tonnes": 10000})\nprint(r.json()["data"][0]["estimate"])`,
+  grid: `# Fetch reconciled EEHC 2024/25 official Egypt grid emission factor\ncurl -s "https://thabitlabs.com/api/v1/grid-factor?series_id=eehc_printed_2024_25"`,
+  regs: `# Search 149 primary EgyptERA Arabic/English electricity regulations\ncurl -s "https://thabitlabs.com/api/v1/regulations?q=%D8%A7%D8%AA%D9%81%D8%A7%D9%82%D9%8A%D8%A9&limit=10"`
+};
+function setApiDemo(k, btn) {
+  document.querySelectorAll('#developers .tab-btn').forEach((b) => b.classList.remove('active'));
+  if (btn) btn.classList.add('active');
+  document.getElementById('api-snippet').textContent = API_DEMOS[k];
+}
+
+function exportTool(kind) {
+  const payload = { publisher: 'Thabit Labs LLC', tool: kind, timestamp: new Date().toISOString() };
+  if (kind === 'cbam' && SELECTED_CBAM) {
+    payload.cn_code = SELECTED_CBAM.cn_code;
+    payload.estimated_liability = document.getElementById('cb-cost').textContent;
+  } else if (kind === 'solar') {
+    payload.annual_saving = document.getElementById('sol-sav').textContent;
+    payload.avoided_co2e = document.getElementById('sol-co2').textContent;
+  } else {
+    payload.status = document.getElementById('bld-tier').textContent;
+  }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' }));
+  a.download = 'thabitlabs_' + kind + '_audit.json';
+  a.click();
+}
+
+async function boot() {
+  applyLang();
+  setApiDemo('health', document.querySelector('#developers .tab-btn'));
+  calcBld();
+  const [cbam, grid, regs, man] = await Promise.all([
+    fetch('data/cbam_egypt_2026.json').then((r) => r.json()),
+    fetch('data/egypt_grid_factors.json').then((r) => r.json()),
+    fetch('data/egypt_electricity_regulations.json').then((r) => r.json()),
+    fetch('data/manifest.json').then((r) => r.json()),
+  ]);
+  CBAM_DATA = cbam; GRID_DATA = grid; REGS_DATA = regs; MANIFEST = man;
+  const secSel = document.getElementById('cbam-sec');
+  cbam.counts.sectors.forEach((s) => { const o = document.createElement('option'); o.value = s; o.textContent = s; secSel.appendChild(o); });
+  renderCbamList();
+
+  const gSel = document.getElementById('sol-grid');
+  grid.series.forEach((s) => {
+    const o = document.createElement('option');
+    o.value = s.series_id;
+    o.textContent = `${s.period} | ${s.g_per_kwh} g/kWh | ${s.source} (${s.boundary})`;
+    if (s.series_id === grid.recommended_baseline_id) o.selected = true;
+    gSel.appendChild(o);
+  });
+  calcSolar();
+  renderRegs();
+  document.getElementById('manifest-line').textContent =
+    `Verified SHA-256 Manifest (${man.built_at}): CBAM ${man.datasets.cbam_egypt_2026.sha256.slice(0,12)} | Grid ${man.datasets.egypt_grid_factors.sha256.slice(0,12)} | EgyptERA ${man.datasets.egypt_electricity_regulations.sha256.slice(0,12)}`;
+}
+boot().catch((e) => console.error('Boot error:', e));
+</script>
+</body>
+</html>

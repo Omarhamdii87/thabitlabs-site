@@ -1,0 +1,72 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { onRequest as middleware } from "../functions/api/v1/_middleware.js";
+import { onRequestGet as healthGet } from "../functions/api/v1/health.js";
+import { onRequestGet as cbamGet } from "../functions/api/v1/cbam.js";
+import { onRequestGet as gridGet } from "../functions/api/v1/grid-factor.js";
+import { onRequestGet as regsGet } from "../functions/api/v1/regulations.js";
+
+async function invoke(handler, path, headers = {}, env = { THABIT_PRO_KEYS: "tl_pro_test_key" }) {
+  const request = new Request("https://thabitlabs.com" + path, { method: "GET", headers });
+  const ctx = {
+    request,
+    env,
+    data: {},
+    next: () => handler(ctx),
+  };
+  return middleware(ctx);
+}
+
+test("GET /api/v1/health returns ok with exact dataset counts and CORS headers", async () => {
+  const res = await invoke(healthGet, "/api/v1/health");
+  assert.equal(res.status, 200);
+  assert.equal(res.headers.get("Access-Control-Allow-Origin"), "*");
+  assert.equal(res.headers.get("X-Thabit-Tier"), "open_core");
+  const body = await res.json();
+  assert.equal(body.status, "ok");
+  assert.equal(body.datasets.cbam_egypt_2026.records, 260);
+  assert.equal(body.datasets.egypt_grid_factors.records, 17);
+  assert.equal(body.datasets.egypt_electricity_regulations.records, 149);
+});
+
+test("GET /api/v1/cbam filters Egypt-specific defaults and computes 2030 EUR liability", async () => {
+  const res = await invoke(cbamGet, "/api/v1/cbam?egypt_only=true&year=2030&tonnes=10000&ets_eur=75&limit=5");
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.meta.total_matches, 61);
+  assert.equal(body.meta.returned, 5);
+  assert.ok(body.data.every((r) => r.egypt_specific === true));
+  assert.ok(body.data[0].estimate.estimated_cbam_cost_eur > 0);
+});
+
+test("X-API-Key gating rejects bad keys (401) and lifts cap on valid Pro key", async () => {
+  const bad = await invoke(cbamGet, "/api/v1/cbam?limit=100", { "X-API-Key": "wrong_key" });
+  assert.equal(bad.status, 401);
+
+  const openRes = await invoke(cbamGet, "/api/v1/cbam?limit=100");
+  const openBody = await openRes.json();
+  assert.equal(openBody.meta.returned, 25);
+
+  const proRes = await invoke(cbamGet, "/api/v1/cbam?limit=100", { "X-API-Key": "tl_pro_test_key" });
+  assert.equal(proRes.status, 200);
+  assert.equal(proRes.headers.get("X-Thabit-Tier"), "pro");
+  const proBody = await proRes.json();
+  assert.equal(proBody.meta.returned, 100);
+});
+
+test("GET /api/v1/grid-factor returns EEHC 2024/25 official printed 380.86 g/kWh", async () => {
+  const res = await invoke(gridGet, "/api/v1/grid-factor?series_id=eehc_printed_2024_25");
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.meta.total_matches, 1);
+  assert.equal(body.data[0].g_per_kwh, 380.86);
+  assert.equal(body.data[0].t_per_mwh, 0.38086);
+});
+
+test("GET /api/v1/regulations searches Arabic titles across 149 EgyptERA PDFs", async () => {
+  const res = await invoke(regsGet, "/api/v1/regulations?q=" + encodeURIComponent("اتفاقية"));
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.ok(body.meta.total_matches >= 1);
+  assert.ok(body.data[0].source_url.startsWith("https://egyptera.org/"));
+});
