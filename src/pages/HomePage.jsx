@@ -601,27 +601,27 @@ export default function HomePage() {
               </div>
               <div className="tl-grid-3" style={{ marginBlockStart: 'var(--space-2)' }}>
                 <div className="tl-stat-card">
-                  <span className="tl-stat-label">{t.statCbamLabel}</span>
-                  <span className="tl-stat-num">
+                  <div className="tl-stat-label">{t.statCbamLabel}</div>
+                  <div className="tl-stat-num">
                     <bdi dir="ltr">260</bdi>
-                  </span>
-                  <span className="tl-stat-sub">{t.statCbamSub}</span>
+                  </div>
+                  <div className="tl-stat-sub">{t.statCbamSub}</div>
                 </div>
                 <div className="tl-stat-card">
-                  <span className="tl-stat-label">{t.statGridLabel}</span>
-                  <span className="tl-stat-num tl-stat-num--amber">
+                  <div className="tl-stat-label">{t.statGridLabel}</div>
+                  <div className="tl-stat-num tl-stat-num--amber">
                     <bdi dir="ltr">380.86</bdi>
-                  </span>
-                  <span className="tl-stat-sub">{t.statGridSub}</span>
+                  </div>
+                  <div className="tl-stat-sub">{t.statGridSub}</div>
                 </div>
                 <div className="tl-stat-card">
-                  <span className="tl-stat-label">{t.statRegsLabel}</span>
-                  <span className="tl-stat-num tl-stat-num--emerald">
+                  <div className="tl-stat-label">{t.statRegsLabel}</div>
+                  <div className="tl-stat-num tl-stat-num--emerald">
                     <bdi dir="ltr">149</bdi>
-                  </span>
-                  <span className="tl-stat-sub">
+                  </div>
+                  <div className="tl-stat-sub">
                     {t.statRegsSub(verifiedCount, 149 - verifiedCount)}
-                  </span>
+                  </div>
                 </div>
               </div>
             </div>
@@ -733,8 +733,8 @@ export default function HomePage() {
                   </span>
                   <span className="tl-thesis-stat-caption">
                     {isAr
-                      ? 'فارق المبالغة بين تقدير Ember لدورة الحياة (563.23) وتقرير EEHC الرسمي (380.86 جم/ك.و.س).'
-                      : 'Scope 2 proxy overstatement between Ember lifecycle (563.23) and EEHC official (380.86 gCO2/kWh).'}
+                      ? 'فارق نطاق القياس بين تقدير Ember لدورة الحياة (563.23 جم/ك.و.س) وتقرير EEHC الرسمي للانبعاثات المباشرة (380.86 جم/ك.و.س).'
+                      : 'Lifecycle vs direct generation boundary spread: Ember 2025 lifecycle proxy (563.23 gCO2e/kWh) vs EEHC 2024/25 official direct generation factor (380.86 gCO2/kWh).'}
                   </span>
                 </div>
                 <div className="tl-thesis-stat-block">
@@ -751,8 +751,8 @@ export default function HomePage() {
 
               <blockquote className="tl-editorial-quote">
                 {isAr
-                  ? 'عندما تبالغ التقديرات العالمية في كثافة الشبكة الوطنية بنحو النصف وتضيف آلية CBAM زيادة 30% على المعاملات الافتراضية، تدفع الصناعة الصاعدة ثمن غياب السجلات الأولية لا ثمن الكربون الفعلي.'
-                  : 'When secondary proxies overstate a national grid by nearly half and statutory CBAM mark-ups add 30% to default intensities, emerging industry pays for missing primary records rather than actual carbon.'}
+                  ? 'عندما تفترق التقديرات العالمية لدورة الحياة عن التقارير الوطنية للانبعاثات المباشرة بنحو النصف، وتتصاعد علاوات CBAM القانونية على المعاملات الافتراضية من +10% (2026) إلى +20% (2027) ثم +30% (2028 وما بعدها)، تدفع الصناعة الصاعدة ثمن غياب السجلات الأولية لا ثمن الكربون الفعلي.'
+                  : 'When secondary lifecycle proxies diverge from official direct generation filings by nearly half and statutory EU CBAM default mark-ups step up from +10% (2026) to +20% (2027) and +30% (2028+), emerging industry pays for missing primary records rather than actual carbon.'}
                 <cite className="tl-editorial-quote-cite">
                   {isAr
                     ? 'مرجعية ثابت لابز | تقرير الشركة القابضة 2024/25 وجداول المفوضية الأوروبية'

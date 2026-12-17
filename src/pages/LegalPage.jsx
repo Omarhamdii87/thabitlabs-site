@@ -52,7 +52,7 @@ export default function LegalPage({ doc = 'terms' }) {
                   </p>
                   <h2>2. معالجة المدفوعات</h2>
                   <p>
-                    تتم معالجة المدفوعات المصرفية وبطاقات الدفع عبر مزودين مرخصين مثل Stripe أو Mercury أو Relay Financial. لا تخزن شركة Thabit Labs LLC أرقام بطاقات الدفع الكاملة على خوادمها.
+                    تتم معالجة المدفوعات المصرفية والتجارية عبر مزودي دفع مرخصين (التحويل المصرفي الدولي أو ACH أو بوابات الدفع عند التفعيل). لا تخزن شركة Thabit Labs LLC أرقام بطاقات الدفع الكاملة على خوادمها.
                   </p>
                   <h2>3. التخزين والتتبع</h2>
                   <p>
@@ -97,8 +97,8 @@ export default function LegalPage({ doc = 'terms' }) {
 
                   <h2>2. Payment Processing</h2>
                   <p>
-                    Card and bank payments are processed by regulated third-party providers
-                    (such as Stripe, Inc., Mercury, or Relay Financial). Thabit Labs LLC never
+                    Bank and commercial payments are processed by regulated third-party providers
+                    (international wire, ACH, or card processors once commercial rails are live). Thabit Labs LLC never
                     stores full payment card numbers on its servers.
                   </p>
 
@@ -235,7 +235,7 @@ export default function LegalPage({ doc = 'terms' }) {
             {isAr ? (
               <>
                 <p>
-                  تنظم شروط الخدمة هذه وصولك واستخدامك للمواقع وحاسبات الويب والواجهات البرمجية ومجموعات البيانات المنظمة والمخرجات التحليلية التي تقدمها شركة <strong>Thabit Labs LLC</strong>، وهي شركة ذات مسؤولية محدودة مسجلة في ولاية نيو مكسيكو بالولايات المتحدة.
+                  تنظم شروط الخدمة هذه وصولك واستخدامك للمواقع وحاسبات الويب والواجهات البرمجية ومجموعات البيانات المنظمة والمخرجات التحليلية التي تقدمها شركة <strong>Thabit Labs LLC</strong>، وهي شركة ذات مسؤولية محدودة قيد التأسيس في ولاية نيو مكسيكو بالولايات المتحدة (سارية اعتباراً من 1 يناير 2027).
                 </p>
                 <h2>1. طبيعة الخدمات</h2>
                 <p>
@@ -247,7 +247,7 @@ export default function LegalPage({ doc = 'terms' }) {
                 </p>
                 <h2>3. الرسوم والفوترة والضرائب</h2>
                 <p>
-                  تُفوتر الاشتراكات والحزم محددة النطاق بالدولار الأمريكي عبر Stripe أو تحويل ACH أو التحويل المصرفي الدولي. تتجدد الاشتراكات سنوياً ما لم يتم الإلغاء قبل 7 أيام على الأقل من موعد التجديد عبر مراسلة{' '}
+                  تُفوتر الاشتراكات والحزم محددة النطاق بالدولار الأمريكي عبر التحويل المصرفي الدولي أو ACH أو فواتير البطاقات التجارية عند تفعيلها. تتجدد الاشتراكات سنوياً ما لم يتم الإلغاء قبل 7 أيام على الأقل من موعد التجديد عبر مراسلة{' '}
                   <a href="mailto:billing@thabitlabs.com">
                     <bdi dir="ltr">billing@thabitlabs.com</bdi>
                   </a>
@@ -306,7 +306,7 @@ export default function LegalPage({ doc = 'terms' }) {
                 <h2>3. Fees, Billing and Taxes</h2>
                 <p>
                   Subscriptions and fixed-scope packages are billed in US Dollars (USD) via
-                  Stripe, ACH, or international wire transfer. Subscriptions renew annually
+                  international wire transfer, ACH, or card invoicing once commercial rails are live. Subscriptions renew annually
                   unless cancelled at least 7 days before the renewal date by emailing{' '}
                   <a href="mailto:billing@thabitlabs.com">billing@thabitlabs.com</a>. Customers
                   are responsible for any local VAT, GST, or withholding obligations in their

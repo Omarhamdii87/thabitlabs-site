@@ -144,7 +144,7 @@ export default function AboutPage() {
           <div className="mono-spread">
             <div className="mono-spread-copy">
               <h2 className="tl-h2">
-                <span className="brand-section-num">01</span>
+                <span className="brand-section-num">01</span>{' '}
                 {isAr
                   ? 'لماذا تشوّه البدائل العالمية تسعير الكربون الصناعي'
                   : 'Why global proxy databases distort emerging-market carbon pricing'}
@@ -161,8 +161,8 @@ export default function AboutPage() {
               </div>
               <blockquote className="tl-editorial-quote">
                 {isAr
-                  ? 'عندما يعتمد المصنع أو البنك على جداول بديلة جاهزة بدل التقارير الوطنية الأولية، تتضخم انبعاثات النطاق الثاني بنسبة تقارب النصف، بينما تفرض علاوات CBAM الافتراضية الأوروبية تكاليف إضافية بملايين اليورو على الصادرات التي تفتقر إلى بيانات فعلية موثقة.'
-                  : 'When an exporter or credit desk relies on generic global proxies instead of official utility filings, Egyptian Scope 2 emissions are overstated by nearly half. Under EU CBAM, missing verified plant actuals triggers escalating 10% to 30% statutory mark-ups that cost industrial exporters millions of euros.'}
+                  ? 'عندما يعتمد المصنع أو البنك على جداول بديلة لدورة الحياة بدل التقارير الوطنية الأولية للانبعاثات المباشرة، يرتفع معامل النطاق الثاني بفارق يقارب النصف نتيجة اختلاف حدود القياس، بينما تفرض علاوات CBAM الافتراضية الأوروبية زيادات متدرجة (+10% في 2026، و+20% في 2027، و+30% من 2028) على الصادرات التي تفتقر إلى بيانات فعلية موثقة.'
+                  : 'When an exporter or credit desk applies a global lifecycle proxy instead of official direct generation filings, Egyptian Scope 2 figures diverge by nearly half across boundaries. Under EU CBAM, missing verified plant actuals triggers statutory default mark-ups stepping up from +10% (2026) to +20% (2027) and +30% (2028+).'}
                 <cite className="tl-editorial-quote-cite">
                   <bdi dir="ltr">
                     {isAr
@@ -217,7 +217,7 @@ export default function AboutPage() {
         <div className="tl-container">
           <div className="tl-section-head">
             <h2 className="tl-h2">
-              <span className="brand-section-num">02</span>
+              <span className="brand-section-num">02</span>{' '}
               {isAr ? 'سجل المراجع الأولية والتحقق' : 'Primary-Source Provenance Ledger'}
             </h2>
             <p className="tl-body-muted">
@@ -258,7 +258,7 @@ export default function AboutPage() {
         <div className="tl-container">
           <div className="tl-section-head">
             <h2 className="tl-h2">
-              <span className="brand-section-num">03</span>
+              <span className="brand-section-num">03</span>{' '}
               {isAr ? 'فهرس المسارات التشغيلية' : 'Operational Entry Index'}
             </h2>
             <p className="tl-body-muted">
@@ -296,7 +296,7 @@ export default function AboutPage() {
         <div className="tl-container">
           <div className="tl-section-head">
             <h2 className="tl-h2">
-              <span className="brand-section-num">04</span>
+              <span className="brand-section-num">04</span>{' '}
               {isAr ? 'الحوكمة المؤسسية وغرفة الهوية البصرية' : 'Corporate Governance & Brand Pressroom'}
             </h2>
           </div>

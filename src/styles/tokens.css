@@ -1090,21 +1090,21 @@ html[dir="rtl"] .tl-footer-masthead {
 .cookie-banner,
 .tl-cookie-bar {
   position: fixed;
-  bottom: 16px;
-  inset-inline-end: 16px;
-  inset-inline-start: auto;
+  bottom: 12px;
+  inset-inline-start: 16px;
+  inset-inline-end: auto;
   transform: none;
-  max-width: 368px;
+  max-width: 340px;
   width: calc(100% - 32px);
   z-index: 950;
   margin: 0;
-  padding: var(--space-4);
+  padding: 12px 14px;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-md);
   background-color: var(--surface);
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: 8px;
 }
 
 .tl-cookie-bar-head {

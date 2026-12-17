@@ -406,7 +406,7 @@ const EN_ROUTE_DEFS = [
       'Architectural monograph, primary-source provenance ledger, operational entry index, and corporate governance for Thabit Labs LLC (in formation, New Mexico).',
     titleAr: 'عن ثابت لابز | الحقيقة الثابتة للصناعة الصاعدة',
     descriptionAr:
-      'منهجية التوثيق الأولي وسجل المراجع الرسمية والهوية المؤسسية لشركة Thabit Labs LLC المسجلة في ألبوكيرك بنيو مكسيكو لبناء بنية بيانات التمويل المناخي.',
+      'منهجية التوثيق الأولي وسجل المراجع الرسمية والهوية المؤسسية لشركة Thabit Labs LLC (قيد التأسيس في ألبوكيرك بنيو مكسيكو) لبناء بنية بيانات التمويل المناخي.',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
       return {
@@ -567,7 +567,7 @@ const EN_ROUTE_DEFS = [
       'Commercial and open-core Terms of Service for Thabit Labs LLC websites, browser calculators, structured climate-finance datasets, and Edge REST APIs.',
     titleAr: 'شروط الخدمة وقواعد التراخيص | ثابت لابز',
     descriptionAr:
-      'شروط الخدمة للتراخيص المفتوحة والتجارية لمواقع وحاسبات ومجموعات بيانات والواجهة البرمجية لشركة Thabit Labs LLC المسجلة في نيو مكسيكو.',
+      'شروط الخدمة للتراخيص المفتوحة والتجارية لمواقع وحاسبات ومجموعات بيانات والواجهة البرمجية لشركة Thabit Labs LLC (قيد التأسيس في نيو مكسيكو).',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
       return {
@@ -587,10 +587,10 @@ const EN_ROUTE_DEFS = [
     outFile: 'privacy.html',
     title: 'Privacy Policy & Local Storage Notice | Thabit Labs',
     description:
-      'Privacy Policy for Thabit Labs LLC detailing local browser calculator execution, Stripe payment handling, essential storage, and data retention rights.',
+      'Privacy Policy for Thabit Labs LLC detailing local browser calculator execution, commercial billing privacy, essential storage, and data retention rights.',
     titleAr: 'سياسة الخصوصية والتخزين المحلي | ثابت لابز',
     descriptionAr:
-      'سياسة الخصوصية لشركة Thabit Labs LLC حول التشغيل المحلي للحاسبات في المتصفح ومعالجة مدفوعات Stripe والتخزين الأساسي وحقوق حفظ البيانات.',
+      'سياسة الخصوصية لشركة Thabit Labs LLC حول التشغيل المحلي للحاسبات في المتصفح وخصوصية الفوترة التجارية والتخزين الأساسي وحقوق حفظ البيانات.',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
       return {
