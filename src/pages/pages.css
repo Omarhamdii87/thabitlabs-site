@@ -1413,28 +1413,40 @@ html[dir="rtl"] .tl-scrubber-fill {
 .portfolio-kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: var(--space-4);
+  gap: 0;
+  border-top: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line);
 }
 
-.portfolio-kpi-card {
-  padding: var(--space-4);
-  border-radius: var(--radius-sm);
-  border: 1px solid var(--line);
-  background-color: var(--bg-2);
+.portfolio-kpi-cell {
+  padding: var(--space-4) var(--space-4) var(--space-4) 0;
+  padding-inline-end: var(--space-4);
+  padding-inline-start: var(--space-4);
+  border-inline-end: 1px solid var(--line);
+  background-color: transparent;
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
 }
 
-.portfolio-kpi-card--emerald {
-  border-color: var(--emerald-border);
-  background-color: var(--emerald-soft);
+.portfolio-kpi-cell:first-child {
+  padding-inline-start: 0;
 }
 
-.portfolio-kpi-card--amber {
-  border-color: var(--amber-border);
-  background-color: var(--amber-soft);
+.portfolio-kpi-cell:last-child {
+  border-inline-end: 0;
+  padding-inline-end: 0;
+}
+
+.portfolio-kpi-cell--emerald {
+  border-top: 2px solid var(--emerald);
+  margin-top: -1px;
+}
+
+.portfolio-kpi-cell--amber {
+  border-top: 2px solid var(--amber);
+  margin-top: -1px;
 }
 
 .portfolio-table-wrap {
@@ -1612,7 +1624,7 @@ html[dir="rtl"] .tl-scrubber-fill {
 }
 
 @media print {
-  .portfolio-kpi-card,
+  .portfolio-kpi-cell,
   .portfolio-table-wrap {
     break-inside: avoid;
   }

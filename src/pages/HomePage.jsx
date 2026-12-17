@@ -1199,7 +1199,7 @@ export default function HomePage() {
                   </div>
 
                   <div className="portfolio-kpi-grid">
-                    <div className="portfolio-kpi-card">
+                    <div className="portfolio-kpi-cell">
                       <span className="tl-stat-label">
                         {isAr ? (
                           <>
@@ -1229,7 +1229,7 @@ export default function HomePage() {
                       </span>
                     </div>
 
-                    <div className="portfolio-kpi-card">
+                    <div className="portfolio-kpi-cell">
                       <span className="tl-stat-label">
                         {isAr ? (
                           <>
@@ -1267,7 +1267,7 @@ export default function HomePage() {
                       </span>
                     </div>
 
-                    <div className="portfolio-kpi-card portfolio-kpi-card--emerald">
+                    <div className="portfolio-kpi-cell portfolio-kpi-cell--emerald">
                       <span className="tl-stat-label">
                         {isAr ? (
                           <>
@@ -1291,7 +1291,7 @@ export default function HomePage() {
                       </span>
                     </div>
 
-                    <div className="portfolio-kpi-card portfolio-kpi-card--amber">
+                    <div className="portfolio-kpi-cell portfolio-kpi-cell--amber">
                       <span className="tl-stat-label">
                         {isAr ? (
                           <>

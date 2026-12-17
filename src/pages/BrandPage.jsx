@@ -443,7 +443,7 @@ export default function BrandPage() {
         <div className="tl-container">
           <div className="tl-section-head">
             <h2 className="tl-h2">
-              <span className="brand-section-num">01</span>
+              <span className="brand-section-num">01</span>{' '}
               {isAr ? 'خط الزوال الثابت وأصل التسمية' : 'The Fixed Meridian'}
             </h2>
           </div>
@@ -501,7 +501,7 @@ export default function BrandPage() {
         <div className="tl-container">
           <div className="tl-section-head">
             <h2 className="tl-h2">
-              <span className="brand-section-num">02</span>
+              <span className="brand-section-num">02</span>{' '}
               {isAr ? 'شعار خط الزوال الثابت وشبكة الإنشاء' : 'Interactive Split-Meridian Symbol & Construction Grid'}
             </h2>
             <p className="tl-body-muted">
@@ -581,7 +581,7 @@ export default function BrandPage() {
         <div className="tl-container">
           <div className="tl-section-head">
             <h2 className="tl-h2">
-              <span className="brand-section-num">03</span>
+              <span className="brand-section-num">03</span>{' '}
               {isAr ? 'معمارية الألوان التفاعلية' : 'Interactive Colour Architecture'}
             </h2>
             <p className="tl-body-muted">
@@ -656,7 +656,7 @@ export default function BrandPage() {
         <div className="tl-container">
           <div className="tl-section-head">
             <h2 className="tl-h2">
-              <span className="brand-section-num">04</span>
+              <span className="brand-section-num">04</span>{' '}
               {isAr ? 'نماذج الطباعة ثنائية اللغة' : 'Bilingual Typography Specimen'}
             </h2>
             <p className="tl-body-muted">
@@ -698,7 +698,7 @@ export default function BrandPage() {
         <div className="tl-container">
           <div className="tl-section-head">
             <h2 className="tl-h2">
-              <span className="brand-section-num">05</span>
+              <span className="brand-section-num">05</span>{' '}
               {isAr ? 'التصوير المعماري وقواعد رسوم Hairline' : 'Architectural Photography & Hairline Grammar'}
             </h2>
             <p className="tl-body-muted">
@@ -764,7 +764,7 @@ export default function BrandPage() {
         <div className="tl-container">
           <div className="tl-section-head">
             <h2 className="tl-h2">
-              <span className="brand-section-num">06</span>
+              <span className="brand-section-num">06</span>{' '}
               {isAr ? 'ضوابط النبرة التحريرية والبصرية' : 'Voice & Visual Guardrails'}
             </h2>
           </div>
