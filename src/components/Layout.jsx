@@ -85,7 +85,7 @@ const COPY = {
     footerRss: 'RSS Feed',
     footerApi: 'API Manifest',
     footerNote:
-      'Thabit Labs LLC, registered in New Mexico, USA. Open datasets published under CC BY 4.0.',
+      'Thabit Labs LLC (in formation, New Mexico, USA; effective 1 January 2027). Open datasets published under CC BY 4.0.',
   },
   ar: {
     skip: 'الانتقال إلى المحتوى الرئيسي',
