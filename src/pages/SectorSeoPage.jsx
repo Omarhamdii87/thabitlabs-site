@@ -158,6 +158,7 @@ export default function SectorSeoPage({ path }) {
             <div className="tl-hero-visual">
               {cfg.isGridPage ? (
                 <GridStackFigure
+                  lang={lang}
                   activeSeries={activeSeries}
                   onSelectSeries={setActiveSeries}
                 />

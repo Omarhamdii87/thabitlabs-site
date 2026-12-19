@@ -14,7 +14,7 @@ export const COPY = {
       heroCaption: 'Interactive isometric intensity profile synced to the workbench',
       proofTitle: 'Architectural Evidence & Primary Reconciliation',
       proofLead:
-        'Published official baselines audited against secondary global proxies across power grids and heavy industry.',
+        'Published official baselines reconciled against secondary global proxies across power grids and heavy industry.',
       proofGridBadge: 'Reconciled Grid Series',
       proofGridTitle: 'EEHC 380.86 gCO2/kWh vs Global Proxies',
       proofGridDesc:
@@ -193,7 +193,7 @@ export const COPY = {
       ctaManifest: 'Download manifest.json',
       ctaGrid: 'Inspect Grid Reconciliation',
       compiledStatus: 'Compiled SHA-256 snapshot',
-      liveStatus: (d) => `Live verified (${d})`,
+      liveStatus: (d) => `Manifest built ${d}`,
       caption: '5-layer Egypt grid emission factor boundary stack',
       activePrefix: 'Active:',
       recordsLabel: 'Records',
@@ -426,7 +426,7 @@ export const COPY = {
       ctaManifest: 'تحميل ملف manifest.json',
       ctaGrid: 'تحليل مطابقة الشبكة',
       compiledStatus: 'نسخة SHA-256 موثقة',
-      liveStatus: (d) => `تم التحقق المباشر (${d})`,
+      liveStatus: (d) => `تاريخ إنشاء الفهرس ${d}`,
       caption: 'طبقات مطابقة معامل انبعاثات شبكة الكهرباء المصرية',
       activePrefix: 'السلسلة النشطة:',
       recordsLabel: 'السجلات',

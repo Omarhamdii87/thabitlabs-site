@@ -35,7 +35,9 @@ export function EdgeRippleFigure({
   pulseTick = 0,
   activeEndpoint = 'health',
   className = '',
+  lang = 'en',
 }) {
+  const isAr = lang === 'ar';
   const prevTickRef = useRef(pulseTick);
   const prevEndpointRef = useRef(activeEndpoint);
 
@@ -160,7 +162,7 @@ export function EdgeRippleFigure({
             tset(n.tw, n.h0, now, (i % 4) * 35);
           });
           applyHighlight(-2);
-          read.textContent = 'rest';
+          read.textContent = '';
         } else if (sel === -1) {
           tset(core.tw, isPulse ? 44 : 38, now, 0);
           nodes.forEach((n, i) => {
@@ -240,7 +242,7 @@ export function EdgeRippleFigure({
 
       bag.add(() => svg.replaceChildren());
       applyHighlight(-2);
-      read.textContent = 'rest';
+      read.textContent = '';
       B.wake();
 
       return {
@@ -276,17 +278,15 @@ export function EdgeRippleFigure({
         aria-label="Isometric global edge verification core and twelve node ripple ring"
       />
       <div className="hl-hud">
-        <span className="hl-read" ref={readRef} aria-live="polite">
-          rest
-        </span>
+        <span className="hl-read" ref={readRef} aria-live="polite"></span>
         <button
           type="button"
           className="hl-play"
           onClick={togglePlay}
           aria-pressed={playing}
-          aria-label={playing ? 'Pause edge ripple tour' : 'Play edge ripple tour'}
+          aria-label={playing ? (isAr ? 'إيقاف الجولة' : 'Pause edge ripple tour') : (isAr ? 'تشغيل الجولة' : 'Play edge ripple tour')}
         >
-          {playing ? 'Pause' : 'Play'}
+          {playing ? (isAr ? 'إيقاف الجولة' : 'Pause tour') : (isAr ? 'تشغيل الجولة' : 'Play tour')}
         </button>
       </div>
     </div>

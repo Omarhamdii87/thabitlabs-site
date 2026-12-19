@@ -127,7 +127,7 @@ const TYPE_SPECIMENS = [
     roleAr: 'الاقتباسات التحريرية والمقدمات التفسيرية (روماني فقط)',
     weights: '400 / 500 (normal)',
     sampleClass: 'brand-type-sample--editorial',
-    sample: 'A fixed primary-source meridian turns regulatory exposure into audited arithmetic.',
+    sample: 'A fixed primary-source meridian turns regulatory exposure into checkable arithmetic.',
     dir: 'ltr',
   },
   {
