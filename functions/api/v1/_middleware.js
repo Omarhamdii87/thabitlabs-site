@@ -12,6 +12,7 @@ export async function onRequest(context) {
     "X-Frame-Options": "DENY",
     "Referrer-Policy": "strict-origin-when-cross-origin",
     "Permissions-Policy": "camera=(), microphone=(), geolocation=()",
+    "X-Robots-Tag": "noindex",
   };
 
   if (request.method === "OPTIONS") {

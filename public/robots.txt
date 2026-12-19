@@ -7,9 +7,11 @@
 
 User-agent: Googlebot
 Allow: /
+Disallow: /cdn-cgi/
 
 User-agent: Bingbot
 Allow: /
+Disallow: /cdn-cgi/
 
 User-agent: BraveBot
 Allow: /
@@ -40,5 +42,6 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /cdn-cgi/
 
 Sitemap: https://thabitlabs.com/sitemap.xml
