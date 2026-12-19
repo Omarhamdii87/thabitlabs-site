@@ -124,7 +124,9 @@ reg_sz, reg_sha = write_json_and_esm("egypt_electricity_regulations", reg_compil
 # 4. Write Provenance Manifest
 manifest = {
     "publisher": "Thabit Labs LLC (New Mexico, USA)",
-    "api_version": "1.0.0",
+    "dataset_author": "Thabit Labs LLC",
+    "entity_status": "Active New Mexico LLC (Entity ID 0008148065, effective 2026-12-04)",
+    "api_version": "1.2.0",
     "built_at": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
     "datasets": {
         "cbam_egypt_2026": {

@@ -164,6 +164,7 @@ export default function SectorSeoPage({ path }) {
                 />
               ) : (
                 <CbamTerrainFigure
+                  lang={lang}
                   activeSector={cfg.hairlineSector}
                   intensity={currentCode?.total || 2.6}
                 />

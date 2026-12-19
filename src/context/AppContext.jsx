@@ -17,6 +17,7 @@ export const STORAGE_KEYS = {
 export const ROUTES = {
   home: '/',
   datasets: '/datasets',
+  methodology: '/methodology',
   docs: '/docs',
   about: '/about',
   brand: '/brand',

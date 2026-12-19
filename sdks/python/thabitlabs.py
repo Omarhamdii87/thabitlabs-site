@@ -16,7 +16,7 @@ import urllib.request
 from typing import Any, Optional, Union
 
 DEFAULT_BASE_URL = "https://thabitlabs.com"
-SDK_USER_AGENT = "thabitlabs-python/1.1.0"
+SDK_USER_AGENT = "thabitlabs-python/1.2.0"
 
 
 class ThabitAPIError(Exception):
@@ -37,7 +37,7 @@ class ThabitAPIError(Exception):
 
 
 class ThabitClient:
-    """Zero-dependency HTTP client for the Thabit Labs Edge REST API v1.1.
+    """Zero-dependency HTTP client for the Thabit Labs Edge REST API v1.2.
 
     Parameters
     ----------
@@ -152,13 +152,16 @@ class ThabitClient:
         cn: str = "72142000",
         tonnes: float = 10000,
         ets_eur: float = 75,
+        actual_intensity: Optional[float] = None,
     ) -> dict[str, Any]:
-        """Compute the 9-year (2026 to 2034) EU CBAM EUR schedule and avoidable mark-up penalty."""
+        """Compute the 9-year (2026 to 2034) EU CBAM EUR schedule, EU ETS scenarios, and verified plant actuals comparison."""
         params: dict[str, Any] = {
             "cn": str(cn).strip(),
             "tonnes": tonnes,
             "ets_eur": ets_eur,
         }
+        if actual_intensity is not None:
+            params["actual_intensity"] = actual_intensity
         return self._request("/api/v1/cbam-calc", params=params)
 
     def grid_factor(

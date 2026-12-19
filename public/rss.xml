@@ -5,8 +5,15 @@
     <link>https://thabitlabs.com/</link>
     <description>Primary-source EU CBAM Egypt default emission tables, reconciled EEHC Egypt grid emission factors, EgyptERA regulatory PDFs, and Cloudflare Edge REST API releases.</description>
     <language>en-gb</language>
-    <lastBuildDate>Fri, 04 Dec 2026 18:00:00 GMT</lastBuildDate>
+    <lastBuildDate>Sat, 19 Dec 2026 21:40:00 GMT</lastBuildDate>
     <atom:link href="https://thabitlabs.com/rss.xml" rel="self" type="application/rss+xml" />
+    <item>
+      <title>Thabit Labs v1.2.0: Methodology &amp; Trust Ledger, Verified Plant Actuals &amp; EU ETS Scenarios</title>
+      <link>https://thabitlabs.com/methodology</link>
+      <guid isPermaLink="false">thabitlabs-v1-2-0-methodology-trust</guid>
+      <pubDate>Sat, 19 Dec 2026 21:40:00 GMT</pubDate>
+      <description>Active New Mexico LLC status (Entity ID 0008148065, effective 4 Dec 2026), custom plant actual_intensity modelling and Low/Base/High EU ETS sensitivity on /api/v1/cbam-calc, bilingual Methodology and Trust Ledger (30 pre-rendered EN/AR routes), and transparent annual USD licensing.</description>
+    </item>
     <item>
       <title>EU CBAM Egypt Defaults 2026 Dataset (260 CN Codes, 61 Egypt-Specific)</title>
       <link>https://thabitlabs.com/datasets</link>
@@ -29,11 +36,11 @@
       <description>149 indexed official EgyptERA PDF circulars, P2P wheeling model contracts, net metering controls, and battery storage permits (46 OCR/image verified, 103 catalogue indexed) with direct source links.</description>
     </item>
     <item>
-      <title>Thabit Labs Edge REST API v1.0 (OpenAPI 3.1 on Cloudflare Pages Functions)</title>
+      <title>Thabit Labs Edge REST API v1.2 (OpenAPI 3.1 on Cloudflare Pages Functions)</title>
       <link>https://thabitlabs.com/docs</link>
       <guid isPermaLink="false">thabitlabs-edge-api-v1</guid>
-      <pubDate>Fri, 04 Dec 2026 13:07:22 GMT</pubDate>
-      <description>Four read-only JSON Edge endpoints (/api/v1/health, /api/v1/cbam, /api/v1/grid-factor, /api/v1/regulations) with live OpenAPI 3.1 schema and interactive browser request builder.</description>
+      <pubDate>Sat, 19 Dec 2026 21:40:00 GMT</pubDate>
+      <description>Five read-only JSON Edge endpoints (/api/v1/health, /api/v1/cbam, /api/v1/cbam-calc, /api/v1/grid-factor, /api/v1/regulations) with live OpenAPI 3.1 schema and interactive browser request builder.</description>
     </item>
     <item>
       <title>EU CBAM Egypt Steel Defaults Hub (CN 7214, CN 7208, CN 7213)</title>

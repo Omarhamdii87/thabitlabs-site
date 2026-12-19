@@ -13,17 +13,24 @@ const TOPICS = [
     subject: 'Open Core Datasets & Attribution Enquiry',
   },
   {
+    id: 'sandbox',
+    to: 'contact@thabitlabs.com',
+    labelEn: 'Gated Sandbox X-API-Key Evaluation',
+    labelAr: 'طلب مفتاح تجربة مخصص للواجهة البرمجية (Sandbox)',
+    subject: 'Sandbox X-API-Key Evaluation Request',
+  },
+  {
     id: 'pro',
     to: 'contact@thabitlabs.com',
-    labelEn: 'Pro Data & API Commercial Licence',
-    labelAr: 'ترخيص Pro التجاري للبيانات والواجهة البرمجية',
+    labelEn: 'Pro Data & API Commercial Licence (USD 1,900/yr)',
+    labelAr: 'ترخيص Pro التجاري للبيانات والواجهة (1,900 دولار/سنوياً)',
     subject: 'Pro Data & API Commercial Licence Enquiry',
   },
   {
     id: 'enterprise',
     to: 'contact@thabitlabs.com',
-    labelEn: 'Enterprise Redistribution Licence',
-    labelAr: 'ترخيص إعادة التوزيع المؤسسي',
+    labelEn: 'Enterprise Redistribution Licence (From USD 12,000/yr)',
+    labelAr: 'ترخيص إعادة التوزيع المؤسسي (بدءاً من 12,000 دولار/سنوياً)',
     subject: 'Enterprise Redistribution Licence Enquiry',
   },
   {
@@ -88,8 +95,8 @@ function getLicensingTiers(isAr) {
             ترخيص <bdi dir="ltr">Pro</bdi> للبيانات والواجهة
           </>
         ),
-        price: 'ترخيص سنوي',
-        priceSub: 'عرض سعر تجاري بالدولار',
+        price: <bdi dir="ltr">USD 1,900 / yr</bdi>,
+        priceSub: 'اشتراك تجاري سنوي + مفتاح تجربة عند الطلب',
         quota: (
           <>
             <bdi dir="ltr">500</bdi> صف / طلب
@@ -112,12 +119,8 @@ function getLicensingTiers(isAr) {
         featured: false,
         badge: 'إعادة التوزيع',
         name: 'إعادة التوزيع المؤسسي',
-        price: (
-          <>
-            نطاق عمل مخصص (<bdi dir="ltr">SOW</bdi>)
-          </>
-        ),
-        priceSub: 'اتفاقية تجارية سنوية',
+        price: <bdi dir="ltr">From USD 12,000 / yr</bdi>,
+        priceSub: 'نطاق عمل مخصص (SOW) واتفاقية إعادة توزيع',
         quota: 'حصص مخصصة',
         features: [
           <>
@@ -156,8 +159,8 @@ function getLicensingTiers(isAr) {
       featured: true,
       badge: 'Commercial Tier',
       name: 'Pro Data & API',
-      price: 'Annual Licence',
-      priceSub: 'Commercial USD quote',
+      price: 'USD 1,900 / yr',
+      priceSub: 'Annual internal licence (sandbox key on request)',
       quota: '500 rows/req',
       features: [
         '500 rows/req via authenticated X-API-Key header',
@@ -172,8 +175,8 @@ function getLicensingTiers(isAr) {
       featured: false,
       badge: 'Redistribution',
       name: 'Enterprise Redistribution',
-      price: 'Custom SOW',
-      priceSub: 'Bespoke commercial scope',
+      price: 'From USD 12,000 / yr',
+      priceSub: 'Custom SOW and SaaS redistribution rights',
       quota: 'Custom Quotas',
       features: [
         'Third-party SaaS embedding and API syndication',
@@ -196,7 +199,10 @@ export default function ContactPage() {
   const [scope, setScope] = useState('');
   const [copied, setCopied] = useState(false);
 
-  const topic = TOPICS.find((item) => item.id === topicId) || TOPICS[1];
+  const topic =
+    TOPICS.find((item) => item.id === topicId) ||
+    TOPICS.find((item) => item.id === 'pro') ||
+    TOPICS[0];
   const fullSubject = org.trim() ? `${topic.subject}: ${org.trim()}` : topic.subject;
   const bodyLines = [
     `Organisation: ${org.trim() || '(not specified)'}`,

@@ -6,20 +6,21 @@
 [![OpenAPI 3.1](https://img.shields.io/badge/OpenAPI-3.1-0B0F19?style=flat-square)](https://thabitlabs.com/api/v1/openapi.json)
 [![Data Licence](https://img.shields.io/badge/Data-CC%20BY%204.0-10B981?style=flat-square)](https://creativecommons.org/licenses/by/4.0/)
 
-Production repository for **[Thabit Labs LLC](https://thabitlabs.com/)** (New Mexico, USA): primary-source MENA climate-finance data infrastructure, 26 pre-rendered bilingual English and Arabic RTL static routes, interactive SVG analytical charts, and Cloudflare Pages Functions Edge REST APIs.
+Production repository for **[Thabit Labs LLC](https://thabitlabs.com/)** (New Mexico, USA; Entity ID `0008148065`, effective 4 Dec 2026): primary-source MENA climate-finance data infrastructure, 30 pre-rendered bilingual English and Arabic RTL static routes, interactive SVG analytical charts, and Cloudflare Pages Functions Edge REST APIs.
 
 ## Key Live Links
 
 - **Quant Workbench (EN / AR):** [thabitlabs.com](https://thabitlabs.com/) | [thabitlabs.com/ar/](https://thabitlabs.com/ar/)
-- **Edge REST API v1.1 Reference:** [thabitlabs.com/docs.html](https://thabitlabs.com/docs.html) | [OpenAPI 3.1 JSON](https://thabitlabs.com/api/v1/openapi.json)
-- **Live 9-Year CBAM Liability Schedule:** [`GET /api/v1/cbam-calc`](https://thabitlabs.com/api/v1/cbam-calc?cn=72142000&tonnes=10000&ets_eur=75)
+- **Methodology, Worked Case & Trust Ledger:** [thabitlabs.com/methodology](https://thabitlabs.com/methodology) | [thabitlabs.com/ar/methodology](https://thabitlabs.com/ar/methodology)
+- **Edge REST API v1.2 Reference:** [thabitlabs.com/docs](https://thabitlabs.com/docs) | [OpenAPI 3.1 JSON](https://thabitlabs.com/api/v1/openapi.json)
+- **Live 9-Year CBAM Liability Schedule:** [`GET /api/v1/cbam-calc`](https://thabitlabs.com/api/v1/cbam-calc?cn=72142000&tonnes=10000&ets_eur=75&actual_intensity=2.10)
 - **Official Zero-Dependency SDKs:** [Python 3.9+ (`sdks/python/thabitlabs.py`)](https://github.com/Omarhamdii87/thabitlabs-site/blob/main/sdks/python/thabitlabs.py) | [JavaScript ESM (`sdks/js/thabitlabs.mjs`)](https://github.com/Omarhamdii87/thabitlabs-site/blob/main/sdks/js/thabitlabs.mjs)
 - **Open-Source MCP Server (AI Agents):** [Node.js 18+ stdio MCP (`sdks/mcp/thabit-mcp-server.mjs`)](https://github.com/Omarhamdii87/thabitlabs-site/blob/main/sdks/mcp/thabit-mcp-server.mjs)
 - **Academic & Software Citation:** [`CITATION.cff` (CFF v1.2.0)](https://github.com/Omarhamdii87/thabitlabs-site/blob/main/CITATION.cff)
 - **Open Data Catalogue & SHA-256 Manifest:** [thabitlabs.com/datasets.html](https://thabitlabs.com/datasets.html) | [manifest.json](https://thabitlabs.com/data/manifest.json)
 - **AI Discovery & Feeds:** [llms.txt](https://thabitlabs.com/llms.txt) | [llms-full.txt](https://thabitlabs.com/llms-full.txt) | [rss.xml](https://thabitlabs.com/rss.xml) | [sitemap.xml](https://thabitlabs.com/sitemap.xml)
 
-## Audited Primary-Source Datasets (426 Records)
+## Primary-Source Datasets (426 Records, SHA-256 Checksummed)
 
 | Dataset | Records | Primary Sources | Static Snapshot | API Endpoint |
 |---|---:|---|---|---|
@@ -37,7 +38,7 @@ Production repository for **[Thabit Labs LLC](https://thabitlabs.com/)** (New Me
 
 ## Official Zero-Dependency SDKs (Python & JavaScript)
 
-Both official SDKs wrap all five Edge REST API v1.1 endpoints (`health`, `cbam`, `cbam-calc`, `grid-factor`, and `regulations`) with optional `X-API-Key` commercial Pro authentication and zero external packages.
+Both official SDKs wrap all five Edge REST API v1.2 endpoints (`health`, `cbam`, `cbam-calc`, `grid-factor`, and `regulations`) with optional `X-API-Key` commercial Pro authentication and zero external packages.
 
 ### Python 3.9+ (`sdks/python/thabitlabs.py`)
 ```python
@@ -79,7 +80,7 @@ console.log("Avoidable mark-up EUR:", res.meta.cumulative_avoidable_markup_eur);
 ### Exposed Read-Only MCP Tools
 - `thabit_health`: Edge runtime status, API version, active tier, and compiled record counts.
 - `thabit_cbam_search` (`q`, `sector`, `egypt_only`, `year`, `tonnes`, `ets_eur`, `limit`): Search 260 EU CBAM CN codes and calculate single-year EUR liability.
-- `thabit_cbam_calc` (`cn`, `tonnes`, `ets_eur`): Compute the 9-year (2026 to 2034) EU CBAM EUR schedule and avoidable default mark-up penalty.
+- `thabit_cbam_calc` (`cn`, `tonnes`, `ets_eur`, `actual_intensity`): Compute the 9-year (2026 to 2034) EU CBAM EUR schedule, EU ETS Low/Base/High scenarios, and verified plant actuals comparison.
 - `thabit_grid_factor` (`series_id`, `source`, `period`, `boundary`): Retrieve 17 reconciled Egypt electricity grid emission factor series.
 - `thabit_egypt_regulations` (`q`, `year`, `limit`): Search 149 indexed EgyptERA circulars, model contracts, and regulatory PDFs.
 
@@ -123,7 +124,7 @@ Optional commercial Pro header `X-API-Key` is validated at the edge against Clou
 
 ```bash
 npm install
-npm run build                               # Builds Vite client bundle, SSR bundle, and pre-renders all 26 EN/AR static HTML files
+npm run build                               # Builds Vite client bundle, SSR bundle, and pre-renders all 30 EN/AR static HTML files
 npm run test                                # Runs Edge API unit tests (node --test tests/api.test.mjs)
 node --test sdks/js/sdk.test.mjs            # Runs zero-dependency JavaScript ESM SDK unit tests
 node --test sdks/mcp/mcp.test.mjs           # Runs zero-dependency MCP server unit and stdio tests
@@ -133,12 +134,12 @@ python -m unittest sdks/python/test_sdk.py  # Runs zero-dependency Python 3.9+ S
 ## Architecture & Deployment
 
 - **Frontend:** React 19, Vite 8, `@astryxdesign/core` primitives, custom inline Hairline isometric SVGs, and zero-dependency SVG financial charts.
-- **Pre-Rendering:** `scripts/prerender.mjs` emits all 26 English and Arabic RTL HTML routes into `public/` with reciprocal `hreflang` links and JSON-LD `@graph` structured data.
+- **Pre-Rendering:** `scripts/prerender.mjs` emits all 30 English and Arabic RTL HTML routes into `public/` with reciprocal `hreflang` links and JSON-LD `@graph` structured data.
 - **Hosting:** Deployed on Cloudflare Pages (`public/` output directory) with Cloudflare Pages Functions (`functions/api/v1/`).
 
 ## Corporate, Citation & Licensing
 
-- **Legal Entity:** Thabit Labs LLC (New Mexico Limited Liability Company, USA)
+- **Legal Entity:** Thabit Labs LLC (New Mexico Limited Liability Company, USA | Entity ID `0008148065`, effective 4 Dec 2026)
 - **Registered Office:** 1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
-- **Academic Citation:** Machine-readable Citation File Format v1.2.0 metadata is published in [`CITATION.cff`](CITATION.cff) (Omar Hamdy, ORCID `https://orcid.org/0009-0007-6613-8968`, Thabit Labs LLC, `v1.0.0`, CC BY 4.0).
-- **Licensing:** Open-core datasets under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); commercial Pro Data & API licences via [contact@thabitlabs.com](mailto:contact@thabitlabs.com).
+- **Academic Citation:** Machine-readable Citation File Format v1.2.0 metadata is published in [`CITATION.cff`](CITATION.cff) (Thabit Labs LLC, `v1.2.0`, CC BY 4.0).
+- **Licensing:** Open-core datasets under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); commercial Pro Data & API (`USD 1,900/yr`) and Enterprise Redistribution (`from USD 12,000/yr`) licences via [contact@thabitlabs.com](mailto:contact@thabitlabs.com).

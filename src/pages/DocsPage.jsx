@@ -29,9 +29,9 @@ const ENDPOINTS = [
     key: 'cbam_calc',
     method: 'GET',
     path: '/api/v1/cbam-calc',
-    query: '?cn=72142000&tonnes=10000&ets_eur=75',
-    descEn: 'Compute full 9-year (2026 to 2034) EU CBAM EUR schedule and avoidable mark-up penalty.',
-    descAr: 'حساب جدول التزام CBAM لسنوات 2026 حتى 2034 والوفورات عند التوثيق الفعلي.',
+    query: '?cn=72142000&tonnes=10000&ets_eur=75&actual_intensity=2.10',
+    descEn: 'Compute full 9-year (2026 to 2034) EU CBAM EUR schedule, Low/Base/High EU ETS scenarios, and verified plant actuals comparison.',
+    descAr: 'حساب جدول التزام CBAM لسنوات 2026 حتى 2034 وسيناريوهات سعر الكربون ومقارنة الانبعاثات الفعلية للمصنع.',
   },
   {
     key: 'grid',
@@ -66,9 +66,9 @@ const MCP_TOOLS = [
   },
   {
     name: 'thabit_cbam_calc',
-    params: 'cn, tonnes, ets_eur',
-    descEn: 'Compute the 9-year (2026 to 2034) EU CBAM EUR schedule and avoidable mark-up penalty.',
-    descAr: 'حساب جدول التزام CBAM لسنوات 2026 حتى 2034 وغرامة المعامل الافتراضي القابلة للتجنب.',
+    params: 'cn, tonnes, ets_eur, actual_intensity',
+    descEn: 'Compute the 9-year (2026 to 2034) EU CBAM EUR schedule, EU ETS scenarios, and verified plant actuals comparison.',
+    descAr: 'حساب جدول التزام CBAM لسنوات 2026 حتى 2034 وسيناريوهات سعر الكربون ومقارنة الانبعاثات الفعلية للمصنع.',
   },
   {
     name: 'thabit_grid_factor',
@@ -98,7 +98,7 @@ export default function DocsPage() {
     JSON.stringify(
       {
         status: 'ok',
-        api_version: '1.1.0',
+        api_version: '1.2.0',
         records: { cbam: 260, grid_factors: 17, regulations: 149 },
         hint: 'Click Send Request to execute live against the Edge API.',
       },

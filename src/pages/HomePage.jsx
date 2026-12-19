@@ -90,6 +90,15 @@ const SECTOR_HUBS = [
     descEn: 'Reconciled EEHC 2024/25 official baseline vs UNFCCC IFI and Ember.',
     descAr: 'مقارنة التقرير الرسمي للشركة القابضة مع معاملات IFI وEmber.',
   },
+  {
+    href: ROUTES.methodology,
+    titleEn: 'Methodology & Worked Case',
+    titleAr: 'المنهجية والحالة التطبيقية',
+    statEn: 'SHA-256 Ledger',
+    statAr: 'سجل SHA-256',
+    descEn: 'Formulas, CN 7214 before/after verified actuals case, changelog, and SLA.',
+    descAr: 'المعادلات ومثال مصنع CN 7214 وسجل الإصدارات واتفاقية مستوى الخدمة.',
+  },
 ];
 
 function isVerifiedDoc(verification) {
@@ -176,6 +185,7 @@ export default function HomePage() {
   const [year, setYear] = useState(2026);
   const [tonnes, setTonnes] = useState(10000);
   const [etsEur, setEtsEur] = useState(75);
+  const [actualIntensityInput, setActualIntensityInput] = useState('');
   const [copiedLink, setCopiedLink] = useState(false);
 
   const [portfolioRows, setPortfolioRows] = useState(buildInitialPortfolioRows);
@@ -194,6 +204,7 @@ export default function HomePage() {
     const yearParam = Number(params.get('year'));
     const tonnesParam = Number(params.get('tonnes'));
     const etsParam = Number(params.get('ets'));
+    const actualParam = params.get('actual');
 
     if (modeParam === 'portfolio') setCbamMode('portfolio');
 
@@ -210,6 +221,9 @@ export default function HomePage() {
     if (yearParam >= 2026 && yearParam <= 2034) setYear(yearParam);
     if (tonnesParam > 0 && Number.isFinite(tonnesParam)) setTonnes(tonnesParam);
     if (etsParam > 0 && Number.isFinite(etsParam)) setEtsEur(etsParam);
+    if (actualParam !== null && actualParam.trim() !== '' && Number.isFinite(Number(actualParam)) && Number(actualParam) >= 0) {
+      setActualIntensityInput(actualParam.trim());
+    }
   }, []);
 
   const sectorCodes = useMemo(
@@ -236,6 +250,38 @@ export default function HomePage() {
       }),
     [currentCode, year, tonnes, etsEur]
   );
+
+  const verifiedComparison = useMemo(() => {
+    const parsed = actualIntensityInput.trim() !== '' ? Number(actualIntensityInput) : NaN;
+    const hasCustom = Number.isFinite(parsed) && parsed >= 0;
+    const actualIntensity = hasCustom ? parsed : currentCode.total || 0;
+    const selectedActualEur = actualIntensity * tonnes * calc.phaseIn * etsEur;
+    const selectedSavingEur = calc.liabilityEur - selectedActualEur;
+
+    let cumDefaultEur = 0;
+    let cumActualEur = 0;
+    for (const yr of CBAM_YEARS) {
+      const yrRes = computeCbamLiability({
+        totalIntensity: currentCode.total || 0,
+        sector: currentCode.sector,
+        year: yr,
+        tonnes,
+        etsEur,
+      });
+      cumDefaultEur += yrRes.liabilityEur;
+      cumActualEur += actualIntensity * tonnes * yrRes.phaseIn * etsEur;
+    }
+
+    return {
+      hasCustom,
+      actualIntensity,
+      selectedActualEur,
+      selectedSavingEur,
+      cumDefaultEur,
+      cumActualEur,
+      cumSavingEur: cumDefaultEur - cumActualEur,
+    };
+  }, [actualIntensityInput, currentCode, tonnes, etsEur, calc]);
 
   const portfolioSummary = useMemo(() => {
     let totalTonnes = 0;
@@ -418,6 +464,11 @@ export default function HomePage() {
       url.searchParams.delete('mode');
       url.searchParams.set('cn', currentCode.code_digits);
       url.searchParams.set('tonnes', String(tonnes));
+      if (actualIntensityInput.trim() !== '') {
+        url.searchParams.set('actual', actualIntensityInput.trim());
+      } else {
+        url.searchParams.delete('actual');
+      }
     }
     url.searchParams.set('year', String(year));
     url.searchParams.set('ets', String(etsEur));
@@ -629,6 +680,7 @@ export default function HomePage() {
             <div className="tl-hero-visual">
               <div className="hero-editorial-frame">
                 <CbamTerrainFigure
+                  lang={lang}
                   activeSector={SECTOR_TO_HAIRLINE[sector] || 'steel'}
                   intensity={currentCode.total || 2.6}
                   onSelectSector={handleHairlineSelect}
@@ -710,7 +762,7 @@ export default function HomePage() {
                 {lang === 'ar' ? 'اختبار 5 نقاط نهاية سريعة على الحافة' : 'Test 5 Live Cloudflare Edge APIs'}
               </strong>
               <span className="buyer-strip-meta">
-                {lang === 'ar' ? 'مواصفات OpenAPI 3.1 دون مفتاح برمجي للفئة المفتوحة' : 'OpenAPI 3.1 v1.1.0 with zero API key for Open Core'}
+                {lang === 'ar' ? 'مواصفات OpenAPI 3.1 دون مفتاح برمجي للفئة المفتوحة' : 'OpenAPI 3.1 v1.2.0 with zero API key for Open Core'}
               </span>
             </a>
           </div>
@@ -1085,26 +1137,131 @@ export default function HomePage() {
                     />
                   </div>
 
-                  <div className="tl-grid-2">
+                  <div className="tl-grid-2" style={{ marginBlockEnd: 'var(--space-5)' }}>
+                    <div className="tl-field">
+                      <label className="tl-label" htmlFor="wb-ets">
+                        {t.etsLabel}
+                      </label>
+                      <div style={{ display: 'flex', gap: 'var(--space-2)', flexWrap: 'wrap', alignItems: 'center' }}>
+                        <input
+                          id="wb-ets"
+                          className="tl-input mono"
+                          type="number"
+                          min="20"
+                          max="250"
+                          value={etsEur}
+                          style={{ maxWidth: '132px' }}
+                          onChange={(e) => {
+                            const n = Number(e.target.value);
+                            setEtsEur(Number.isFinite(n) && n >= 0 ? n : 75);
+                          }}
+                        />
+                        {[
+                          { val: 55, labelEn: 'Low 55', labelAr: 'منخفض 55' },
+                          { val: 75, labelEn: 'Base 75', labelAr: 'أساسي 75' },
+                          { val: 100, labelEn: 'High 100', labelAr: 'مرتفع 100' },
+                        ].map((sc) => (
+                          <button
+                            key={sc.val}
+                            type="button"
+                            className={`tl-btn tl-btn-sm ${etsEur === sc.val ? 'tl-btn-primary' : 'tl-btn-ghost'}`}
+                            aria-pressed={etsEur === sc.val}
+                            onClick={() => setEtsEur(sc.val)}
+                          >
+                            <bdi dir="ltr">{isAr ? sc.labelAr : sc.labelEn}</bdi>
+                          </button>
+                        ))}
+                      </div>
+                      <span className="tl-stat-sub">
+                        {isAr
+                          ? 'نطاق استرشادي لأسعار EU ETS EUA (قابل للتعديل)'
+                          : 'Illustrative EU ETS EUA benchmark range (user-adjustable)'}
+                      </span>
+                    </div>
+
+                    <div className="tl-field">
+                      <label className="tl-label" htmlFor="wb-actual">
+                        {isAr
+                          ? 'كثافة مصنعك الفعلية الموثقة (اختياري، tCO2e/t)'
+                          : 'Verified Plant Actual Intensity (optional, tCO2e/t)'}
+                      </label>
+                      <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
+                        <input
+                          id="wb-actual"
+                          className="tl-input mono"
+                          type="number"
+                          min="0"
+                          max="50"
+                          step="0.05"
+                          placeholder={String(currentCode.total || 2.1)}
+                          value={actualIntensityInput}
+                          style={{ maxWidth: '160px' }}
+                          onChange={(e) => setActualIntensityInput(e.target.value)}
+                        />
+                        {actualIntensityInput !== '' && (
+                          <button
+                            type="button"
+                            className="tl-btn tl-btn-sm tl-btn-ghost"
+                            onClick={() => setActualIntensityInput('')}
+                          >
+                            {isAr ? 'إعادة للأساس' : 'Reset'}
+                          </button>
+                        )}
+                      </div>
+                      <span className="tl-stat-sub">
+                        {isAr ? (
+                          <>
+                            وفر 2026 إلى 2034 التراكمي:{' '}
+                            <strong className="mono" style={{ color: 'var(--emerald)' }}>
+                              <bdi dir="ltr">
+                                EUR {Math.round(verifiedComparison.cumSavingEur).toLocaleString('en-GB')}
+                              </bdi>
+                            </strong>{' '}
+                            (
+                            {verifiedComparison.hasCustom
+                              ? `مقارنة بكثافة ${verifiedComparison.actualIntensity} طن/طن`
+                              : 'بإلغاء العلاوة الافتراضية فقط'}
+                            )
+                          </>
+                        ) : (
+                          <>
+                            2026 to 2034 cash preserved:{' '}
+                            <strong className="mono" style={{ color: 'var(--emerald)' }}>
+                              <bdi dir="ltr">
+                                EUR {Math.round(verifiedComparison.cumSavingEur).toLocaleString('en-GB')}
+                              </bdi>
+                            </strong>{' '}
+                            (
+                            {verifiedComparison.hasCustom
+                              ? `at ${verifiedComparison.actualIntensity} tCO2e/t actuals`
+                              : 'removing statutory mark-up alone'}
+                            )
+                          </>
+                        )}
+                      </span>
+                    </div>
+                  </div>
+
+                  <div className="tl-grid-2" style={{ alignItems: 'start' }}>
                     <div>
                       <span className="tl-label">{t.cnDescLabel}</span>
                       <p style={{ marginBlockStart: 'var(--space-2)', marginBlockEnd: 0 }}>
                         {currentCode.description}
                       </p>
                     </div>
-                    <div className="tl-field">
-                      <label className="tl-label" htmlFor="wb-ets">
-                        {t.etsLabel}
-                      </label>
-                      <input
-                        id="wb-ets"
-                        className="tl-input mono"
-                        type="number"
-                        min="20"
-                        max="250"
-                        value={etsEur}
-                        onChange={(e) => setEtsEur(Math.max(1, Number(e.target.value) || 75))}
-                      />
+                    <div className="portfolio-kpi-cell">
+                      <span className="tl-stat-label">
+                        {isAr ? 'نطاق التقدير والتحقق الفعلي' : 'Analytical Notice & Verification Path'}
+                      </span>
+                      <span className="tl-stat-sub" style={{ color: 'var(--ink)' }}>
+                        {isAr
+                          ? 'تقدير تحليلي لدعم القرار وليس استشارة قانونية أو ضريبية أو تدقيقاً معتمداً. لتجنب علاوات 10% إلى 30% قبل مبيعات الشهادات في 1 فبراير 2027، راجع '
+                          : 'Decision-support estimate only; not legal, tax, or accredited verification advice. To replace +10% to +30% default mark-ups ahead of 1 Feb 2027 certificate sales, review '}
+                        <a href={localizeRoute(ROUTES.methodology, lang) + '#worked-case'}>
+                          {isAr ? 'دليل التحقق والمثال التطبيقي' : 'the worked verification guide'}
+                        </a>
+                        .
+                      </span>
                     </div>
                   </div>
                 </>
@@ -1866,6 +2023,19 @@ export default function HomePage() {
               />
             </div>
           </div>
+          <p className="tl-body-muted" style={{ marginBlockStart: 'var(--space-5)', marginBlockEnd: 0, fontSize: '0.875rem' }}>
+            {isAr ? (
+              <>
+                تشمل جميع باقات <bdi dir="ltr">Pro</bdi> السنوية سياسة استرداد خلال 14 يوماً قبل التحميل المجمع (<a href={localizeRoute(ROUTES.refund, lang)}>سياسة الاسترداد</a>). للاستفسار المباشر أو طلب مفتاح تجربة مخصص:{' '}
+                <a href="mailto:contact@thabitlabs.com"><bdi dir="ltr">contact@thabitlabs.com</bdi></a>.
+              </>
+            ) : (
+              <>
+                All annual Pro licences carry a 14-day pre-export refund guarantee (<a href={localizeRoute(ROUTES.refund, lang)}>Refund Policy</a>). Direct commercial and sandbox API enquiries:{' '}
+                <a href="mailto:contact@thabitlabs.com">contact@thabitlabs.com</a>.
+              </>
+            )}
+          </p>
         </div>
       </section>
     </>

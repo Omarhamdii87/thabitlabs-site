@@ -196,7 +196,7 @@ export const SECTOR_CONFIGS = {
     leadEn:
       'All 24 EU CBAM aluminium CN codes carry Egypt-specific defaults covering CN 7601 unwrought aluminium, CN 7604 bars and profiles, and CN 7606 sheets.',
     leadAr:
-      'جميع الأكواد الجمركية الـ24 للألمنيوم تحمل معاملات خاصة بمصر تشمل الألمنيوم الخام والقضبان والألواح.',
+      'جميع الأكواد الجمركية 24 للألمنيوم تحمل معاملات خاصة بمصر تشمل الألمنيوم الخام والقضبان والألواح.',
     featuredPrefixes: ['7601', '7604', '7606', '7605', '7607'],
     defaultCnDigits: '7601',
     defaultTonnes: 5000,
@@ -241,7 +241,7 @@ export const SECTOR_CONFIGS = {
     leadEn:
       'All 27 EU CBAM fertiliser CN codes carry Egypt-specific defaults including CN 3102 urea, CN 2814 anhydrous ammonia, and ammonium nitrate.',
     leadAr:
-      'جميع الأكواد الـ27 للأسمدة تحمل معاملات خاصة بمصر تشمل اليوريا والأمونيا اللامائية ونترات الأمونيوم.',
+      'جميع الأكواد 27 للأسمدة تحمل معاملات خاصة بمصر تشمل اليوريا والأمونيا اللامائية ونترات الأمونيوم.',
     featuredPrefixes: ['3102', '2814', '3105', '2808'],
     defaultCnDigits: '31021019',
     defaultTonnes: 20000,
@@ -403,10 +403,10 @@ const EN_ROUTE_DEFS = [
     outFile: 'about.html',
     title: 'About Thabit Labs | Fixed Truth for Emerging Industry',
     description:
-      'Architectural monograph, primary-source provenance ledger, operational entry index, and corporate governance for Thabit Labs LLC (in formation, New Mexico).',
+      'Architectural monograph, primary-source provenance ledger, operational entry index, and corporate governance for Thabit Labs LLC (New Mexico, USA).',
     titleAr: 'عن ثابت لابز | الحقيقة الثابتة للصناعة الصاعدة',
     descriptionAr:
-      'منهجية التوثيق الأولي وسجل المراجع الرسمية والهوية المؤسسية لشركة Thabit Labs LLC (قيد التأسيس في ألبوكيرك بنيو مكسيكو) لبناء بنية بيانات التمويل المناخي.',
+      'منهجية التوثيق الأولي وسجل المراجع الرسمية والهوية المؤسسية لشركة Thabit Labs LLC (نيو مكسيكو، الولايات المتحدة) لبناء بنية بيانات التمويل المناخي.',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
       return {
@@ -456,10 +456,10 @@ const EN_ROUTE_DEFS = [
   {
     path: '/docs',
     outFile: 'docs.html',
-    title: 'Edge REST API v1.0 Reference | Thabit Labs OpenAPI 3.1',
+    title: 'Edge REST API v1.2 Reference | Thabit Labs OpenAPI 3.1',
     description:
-      'Interactive Cloudflare Edge REST API documentation for querying 260 EU CBAM CN codes, 17 Egypt grid emission factors, and 149 EgyptERA regulatory PDFs.',
-    titleAr: 'توثيق الواجهة البرمجية Edge REST API v1.0 | ثابت لابز',
+      'Interactive Cloudflare Edge REST API v1.2 documentation for querying 260 EU CBAM CN codes, 17 Egypt grid emission factors, and 149 EgyptERA regulatory PDFs.',
+    titleAr: 'توثيق الواجهة البرمجية Edge REST API v1.2 | ثابت لابز',
     descriptionAr:
       'توثيق تفاعلي للواجهة البرمجية على Cloudflare Edge للاستعلام عن 260 كود CBAM و17 سلسلة لمعامل الشبكة المصرية و149 لائحة رسمية لجهاز تنظيم الكهرباء.',
     jsonLd: (lang) => {
@@ -471,7 +471,7 @@ const EN_ROUTE_DEFS = [
           ORG_LD,
           {
             '@type': 'WebAPI',
-            name: isAr ? 'واجهة ثابت لابز البرمجية v1.0' : 'Thabit Labs Edge REST API v1.0',
+            name: isAr ? 'واجهة ثابت لابز البرمجية v1.2' : 'Thabit Labs Edge REST API v1.2',
             inLanguage: lang,
             documentation: `${SITE_URL}${docsPath}`,
             url: `${SITE_URL}/api/v1/openapi.json`,
@@ -537,6 +537,30 @@ const EN_ROUTE_DEFS = [
     },
   },
   {
+    path: '/methodology',
+    outFile: 'methodology.html',
+    title: 'Methodology, Worked CBAM Case & Trust Ledger | Thabit Labs',
+    description:
+      'EU CBAM calculation formulas, Egypt grid boundary reconciliation, CN 7214 worked factory case, SHA-256 release changelog, and data-handling SLA.',
+    titleAr: 'المنهجية والحالة التطبيقية وسجل الثقة | ثابت لابز',
+    descriptionAr:
+      'معادلات حساب CBAM ومطابقة حدود الشبكة المصرية ومثال مصنع CN 7214 وسجل الإصدارات SHA-256 ومعايير الأمان ومستوى الخدمة.',
+    jsonLd: (lang) => {
+      const isAr = lang === 'ar';
+      const methPath = isAr ? '/ar/methodology' : '/methodology';
+      return {
+        '@context': 'https://schema.org',
+        '@graph': [
+          ORG_LD,
+          makeBreadcrumb([
+            { name: isAr ? 'المنصة' : 'Platform', path: isAr ? '/ar/' : '/' },
+            { name: isAr ? 'المنهجية والثقة' : 'Methodology & Trust', path: methPath },
+          ]),
+        ],
+      };
+    },
+  },
+  {
     path: '/contact',
     outFile: 'contact.html',
     title: 'Contact & Commercial Licensing Desk | Thabit Labs LLC',
@@ -567,7 +591,7 @@ const EN_ROUTE_DEFS = [
       'Commercial and open-core Terms of Service for Thabit Labs LLC websites, browser calculators, structured climate-finance datasets, and Edge REST APIs.',
     titleAr: 'شروط الخدمة وقواعد التراخيص | ثابت لابز',
     descriptionAr:
-      'شروط الخدمة للتراخيص المفتوحة والتجارية لمواقع وحاسبات ومجموعات بيانات والواجهة البرمجية لشركة Thabit Labs LLC (قيد التأسيس في نيو مكسيكو).',
+      'شروط الخدمة للتراخيص المفتوحة والتجارية لمواقع وحاسبات ومجموعات بيانات والواجهة البرمجية لشركة Thabit Labs LLC (نيو مكسيكو، الولايات المتحدة).',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
       return {
@@ -724,7 +748,7 @@ const EN_ROUTE_DEFS = [
       'All 24 Egypt-specific EU CBAM aluminium CN codes including CN 7601 unwrought, CN 7604 profiles, and CN 7606 sheets with 2026-2034 cost calculator.',
     titleAr: 'معاملات CBAM للألمنيوم المصري (CN 7601 و7604 و7606)',
     descriptionAr:
-      'جميع الأكواد الجمركية الـ24 الخاصة بمصر للألمنيوم في آلية CBAM الأوروبية بما فيها الألمنيوم الخام والقطاعات والألواح مع حاسبة 2026-2034.',
+      'جميع الأكواد الجمركية 24 الخاصة بمصر للألمنيوم في آلية CBAM الأوروبية بما فيها الألمنيوم الخام والقطاعات والألواح مع حاسبة 2026-2034.',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
       const p = isAr ? '/ar/cbam-egypt-aluminium/' : '/cbam-egypt-aluminium/';
@@ -768,7 +792,7 @@ const EN_ROUTE_DEFS = [
       'All 27 Egypt-specific EU CBAM fertiliser CN codes including CN 3102 urea, CN 2814 anhydrous ammonia, and ammonium nitrate with 1% mark-up calculator.',
     titleAr: 'معاملات CBAM للأسمدة المصرية (CN 3102 وCN 2814)',
     descriptionAr:
-      'جميع الأكواد الـ27 الخاصة بمصر للأسمدة في آلية CBAM الأوروبية تشمل اليوريا والأمونيا اللامائية ونترات الأمونيوم مع نسبة الإضافة 1%.',
+      'جميع الأكواد 27 الخاصة بمصر للأسمدة في آلية CBAM الأوروبية تشمل اليوريا والأمونيا اللامائية ونترات الأمونيوم مع نسبة الإضافة 1%.',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
       const p = isAr ? '/ar/cbam-egypt-fertilisers/' : '/cbam-egypt-fertilisers/';
@@ -880,6 +904,7 @@ const HTML_PRETTY_SLUGS = new Set([
   '/brand',
   '/docs',
   '/datasets',
+  '/methodology',
   '/contact',
   '/terms',
   '/privacy',
