@@ -106,6 +106,7 @@ export default function DatasetsPage() {
 
             <div className="tl-hero-visual">
               <GridStackFigure
+                lang={lang}
                 activeSeries={activeSeries}
                 onSelectSeries={setActiveSeries}
               />

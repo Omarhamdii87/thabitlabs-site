@@ -21,7 +21,9 @@ export function GridStackFigure({
   activeSeries = 'eehc',
   onSelectSeries,
   className = '',
+  lang = 'en',
 }) {
+  const isAr = lang === 'ar';
   const onSelectRef = useRef(onSelectSeries);
   onSelectRef.current = onSelectSeries;
   const mountedSeriesRef = useRef(activeSeries);
@@ -161,7 +163,7 @@ export function GridStackFigure({
         });
 
         applyHighlight(nextIdx);
-        read.textContent = nextIdx >= 0 ? items[nextIdx].label : 'rest';
+        read.textContent = nextIdx >= 0 ? items[nextIdx].label : '';
         B.wake();
       }
 
@@ -187,7 +189,7 @@ export function GridStackFigure({
 
       bag.add(() => svg.replaceChildren());
       applyHighlight(-1);
-      read.textContent = 'rest';
+      read.textContent = '';
       B.wake();
 
       return {
@@ -218,17 +220,15 @@ export function GridStackFigure({
         aria-label="Isometric five-plate grid emission factor reconciliation monolith"
       />
       <div className="hl-hud">
-        <span className="hl-read" ref={readRef} aria-live="polite">
-          rest
-        </span>
+        <span className="hl-read" ref={readRef} aria-live="polite"></span>
         <button
           type="button"
           className="hl-play"
           onClick={togglePlay}
           aria-pressed={playing}
-          aria-label={playing ? 'Pause reconciliation tour' : 'Play reconciliation tour'}
+          aria-label={playing ? (isAr ? 'إيقاف الجولة' : 'Pause reconciliation tour') : (isAr ? 'تشغيل الجولة' : 'Play reconciliation tour')}
         >
-          {playing ? 'Pause' : 'Play'}
+          {playing ? (isAr ? 'إيقاف الجولة' : 'Pause tour') : (isAr ? 'تشغيل الجولة' : 'Play tour')}
         </button>
       </div>
     </div>

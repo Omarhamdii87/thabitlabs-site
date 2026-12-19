@@ -195,7 +195,7 @@ export default function DocsPage() {
             </div>
 
             <div className="tl-hero-visual">
-              <EdgeRippleFigure pulseTick={pulseTick} activeEndpoint={activeKey} />
+              <EdgeRippleFigure lang={lang} pulseTick={pulseTick} activeEndpoint={activeKey} />
               <div className="tl-hero-caption">
                 <span>{t.caption}</span>
                 <span className="mono">

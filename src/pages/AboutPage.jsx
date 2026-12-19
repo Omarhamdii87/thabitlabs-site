@@ -75,7 +75,7 @@ const ENTRY_INDEX = [
     num: '03',
     titleEn: 'ESG Platforms & AI Agents',
     titleAr: 'منصات ESG والوكلاء الأذكياء',
-    descEn: 'Carbon accounting software, ERP pipelines, and autonomous retrieval agents consuming audited JSON endpoints.',
+    descEn: 'Carbon accounting software, ERP pipelines, and autonomous retrieval agents consuming checksummed JSON endpoints.',
     descAr: 'منصات محاسبة الكربون وأنظمة ERP والوكلاء البرمجيون عبر واجهات JSON موثقة على حافة الشبكة.',
     metricEn: '5 Edge APIs + SDKs + MCP',
     metricAr: '5 واجهات Edge + حزم SDK + خادم MCP',
@@ -131,7 +131,7 @@ export default function AboutPage() {
               <p className="mono-etymology-body">
                 {isAr
                   ? 'في العربية، يشير الجذر «ثابت» إلى النقطة المرجعية الراسخة التي لا تنجرف مع التقديرات العشوائية. في أسواق التمويل المناخي وآلية تعديل حدود الكربون الأوروبية، يصنع هذا المرجع الثابت الفارق بين تسعير دقيق وغرامات بملايين اليورو.'
-                  : 'In Arabic, thabit names what holds fixed and calibrated when estimates drift. For exporters facing European border carbon costs and banks underwriting transition credit, a fixed primary-source meridian turns regulatory exposure into audited arithmetic.'}
+                  : 'In Arabic, thabit names what holds fixed and calibrated when estimates drift. For exporters facing European border carbon costs and banks underwriting transition credit, a fixed primary-source meridian turns regulatory exposure into checkable arithmetic.'}
               </p>
             </div>
           </div>
