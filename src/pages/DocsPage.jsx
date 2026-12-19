@@ -156,6 +156,8 @@ export default function DocsPage() {
     curl: `curl -s "https://thabitlabs.com${fullUrlPath}" \\\n  -H "Accept: application/json"`,
     python: `import requests\n\nresp = requests.get("https://thabitlabs.com${fullUrlPath}", timeout=10)\nresp.raise_for_status()\nprint(resp.json())`,
     js: `const res = await fetch("https://thabitlabs.com${fullUrlPath}");\nconst data = await res.json();\nconsole.log(data);`,
+    excel: `// Excel -> Data -> Get Data -> From Other Sources -> Blank Query -> Advanced Editor\nlet\n    Source = Json.Document(Web.Contents("https://thabitlabs.com/api/v1/cbam-calc?cn=72142000&tonnes=10000&ets_eur=75&actual_intensity=2.10")),\n    Schedule = Source[schedule],\n    ToTable = Table.FromList(Schedule, Splitter.SplitByNothing(), null, null, ExtraValues.Error),\n    Expanded = Table.ExpandRecordColumn(\n        ToTable, "Column1",\n        {"year", "phase_in_pct", "markup_pct", "default_cost_eur", "verified_actuals_cost_eur", "avoidable_markup_penalty_eur"}\n    )\nin\n    Expanded`,
+    sheets: `// Google Sheets -> Extensions -> Apps Script -> paste & save, then call =THABIT_CBAM("72142000", 10000, 75, 2.10)\nfunction THABIT_CBAM(cn, tonnes, etsEur, actualIntensity) {\n  var url = "https://thabitlabs.com/api/v1/cbam-calc?cn=" + encodeURIComponent(cn || "72142000")\n    + "&tonnes=" + (tonnes || 10000)\n    + "&ets_eur=" + (etsEur || 75)\n    + (actualIntensity !== undefined && actualIntensity !== "" ? "&actual_intensity=" + actualIntensity : "");\n  var payload = JSON.parse(UrlFetchApp.fetch(url).getContentText());\n  var rows = [["Year", "Phase-In %", "Mark-Up %", "Default Cost (EUR)", "Verified Actuals (EUR)", "Cash Preserved (EUR)"]];\n  payload.schedule.forEach(function (r) {\n    rows.push([r.year, r.phase_in_pct, r.markup_pct, r.default_cost_eur, r.verified_actuals_cost_eur, r.avoidable_markup_penalty_eur]);\n  });\n  return rows;\n}`,
   };
 
   return (
@@ -321,9 +323,9 @@ export default function DocsPage() {
               <pre className="tl-code-block" dir="ltr" style={{ marginBlockEnd: 'var(--space-4)' }}>
 {`from thabitlabs import ThabitClient
 client = ThabitClient()
-res = client.cbam_calc(cn="72142000", tonnes=10000, ets_eur=75)
+res = client.cbam_calc(cn="72142000", tonnes=10000, ets_eur=75, actual_intensity=2.10)
 print("9-year default EUR:", res["meta"]["cumulative_2026_2034_default_eur"])
-print("Avoidable mark-up EUR:", res["meta"]["cumulative_avoidable_markup_eur"])`}
+print("9-year cash preserved EUR:", res["meta"]["cumulative_avoidable_markup_eur"])`}
               </pre>
               <div className="tl-actions">
                 <a
@@ -353,9 +355,9 @@ print("Avoidable mark-up EUR:", res["meta"]["cumulative_avoidable_markup_eur"])`
               <pre className="tl-code-block" dir="ltr" style={{ marginBlockEnd: 'var(--space-4)' }}>
 {`import { createThabitClient } from "./sdks/js/thabitlabs.mjs";
 const client = createThabitClient();
-const res = await client.cbamCalc({ cn: "72142000", tonnes: 10000, etsEur: 75 });
+const res = await client.cbamCalc({ cn: "72142000", tonnes: 10000, etsEur: 75, actualIntensity: 2.10 });
 console.log("9-year default EUR:", res.meta.cumulative_2026_2034_default_eur);
-console.log("Avoidable mark-up EUR:", res.meta.cumulative_avoidable_markup_eur);`}
+console.log("9-year cash preserved EUR:", res.meta.cumulative_avoidable_markup_eur);`}
               </pre>
               <div className="tl-actions">
                 <a
@@ -511,15 +513,21 @@ console.log("Avoidable mark-up EUR:", res.meta.cumulative_avoidable_markup_eur);
             <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-4)' }}>
               <h2>{t.snippetsTitle}</h2>
               <div className="tl-actions">
-                {['curl', 'python', 'js'].map((k) => (
+                {[
+                  { id: 'curl', label: 'cURL' },
+                  { id: 'python', label: 'Python' },
+                  { id: 'js', label: 'JavaScript' },
+                  { id: 'excel', label: 'Excel Power Query' },
+                  { id: 'sheets', label: 'Google Sheets' },
+                ].map((tab) => (
                   <button
-                    key={k}
+                    key={tab.id}
                     type="button"
                     className="tl-tab"
-                    aria-selected={snippetTab === k}
-                    onClick={() => setSnippetTab(k)}
+                    aria-selected={snippetTab === tab.id}
+                    onClick={() => setSnippetTab(tab.id)}
                   >
-                    {k === 'js' ? 'JavaScript' : k === 'python' ? 'Python' : 'cURL'}
+                    {tab.label}
                   </button>
                 ))}
               </div>
