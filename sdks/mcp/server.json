@@ -1,0 +1,29 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-10-17/server.schema.json",
+  "name": "com.thabitlabs/climate-data",
+  "description": "Primary-source EU CBAM defaults (260 CN codes, 61 Egypt-specific), 17 reconciled Egypt electricity grid emission factor series, and 149 EgyptERA circulars.",
+  "version": "1.2.0",
+  "websiteUrl": "https://thabitlabs.com/docs#mcp",
+  "repository": {
+    "url": "https://github.com/Omarhamdii87/thabitlabs-site",
+    "source": "github"
+  },
+  "packages": [
+    {
+      "registryType": "npm",
+      "identifier": "@thabitlabs/mcp-server",
+      "version": "1.2.0",
+      "transport": {
+        "type": "stdio"
+      },
+      "environmentVariables": [
+        {
+          "name": "THABIT_API_KEY",
+          "description": "Optional Pro X-API-Key. Leave empty for free Open Core read-only access.",
+          "isRequired": false,
+          "isSecret": true
+        }
+      ]
+    }
+  ]
+}
