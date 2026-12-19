@@ -350,7 +350,9 @@ export default function HomePage() {
 
   const handlePortfolioCodeChange = (rowId, nextDigits) => {
     setPortfolioRows((prev) =>
-      prev.map((row) => (row.id === rowId ? { ...row, codeDigits: nextDigits } : row))
+      prev.map((row) =>
+        row.id === rowId ? { ...row, codeDigits: nextDigits, actualIntensity: '' } : row
+      )
     );
   };
 
@@ -590,8 +592,9 @@ export default function HomePage() {
         total_tonnes: portfolioSummary.totalTonnes,
         selected_year_default_cbam_eur: Number(portfolioSummary.selectedDefaultEur.toFixed(2)),
         selected_year_verified_actuals_eur: Number(portfolioSummary.selectedActualsEur.toFixed(2)),
-        selected_year_avoidable_markup_penalty_eur: Number(portfolioSummary.selectedPenaltyEur.toFixed(2)),
-        cumulative_2026_2034_avoidable_savings_eur: Number(portfolioSummary.cumulativeSavingsEur.toFixed(2)),
+        selected_year_cash_preserved_eur: Number(portfolioSummary.selectedPenaltyEur.toFixed(2)),
+        cumulative_2026_2034_default_eur: Number(portfolioSummary.cumulativeDefaultEur.toFixed(2)),
+        cumulative_2026_2034_cash_preserved_eur: Number(portfolioSummary.cumulativeSavingsEur.toFixed(2)),
         lines: portfolioSummary.lines.map((line) => ({
           line: line.lineNumber,
           cn_code: line.code.cn_code,
@@ -599,12 +602,15 @@ export default function HomePage() {
           table_used: line.code.table_used,
           tonnes: line.safeTonnes,
           base_intensity_tco2e_per_t: line.code.total,
+          actual_intensity_tco2e_per_t: Number(line.current.actualIntensity.toFixed(3)),
+          has_custom_actual: line.current.hasCustomActual,
           effective_intensity_tco2e_per_t: Number(line.current.effectiveIntensity.toFixed(3)),
           markup_rate: line.current.markup,
           default_cbam_eur: Number(line.current.liabilityEur.toFixed(2)),
           verified_actuals_eur: Number(line.current.verifiedActualsEur.toFixed(2)),
-          avoidable_penalty_eur: Number(line.current.avoidablePenaltyEur.toFixed(2)),
-          cumulative_2026_2034_savings_eur: Number(line.lineCumSavingsEur.toFixed(2)),
+          cash_preserved_eur: Number(line.current.avoidablePenaltyEur.toFixed(2)),
+          cumulative_2026_2034_default_eur: Number(line.lineCumDefaultEur.toFixed(2)),
+          cumulative_2026_2034_cash_preserved_eur: Number(line.lineCumSavingsEur.toFixed(2)),
         })),
       });
       return;
@@ -627,6 +633,10 @@ export default function HomePage() {
       embedded_emissions_tco2e: Number(calc.embeddedEmissions.toFixed(2)),
       chargeable_emissions_tco2e: Number(calc.chargeableEmissions.toFixed(2)),
       estimated_cbam_eur: Number(calc.liabilityEur.toFixed(2)),
+      actual_intensity_tco2e_per_t: Number(verifiedComparison.actualIntensity.toFixed(3)),
+      has_custom_actual: verifiedComparison.hasCustom,
+      cumulative_2026_2034_default_eur: Number(verifiedComparison.cumDefaultEur.toFixed(2)),
+      cumulative_2026_2034_cash_preserved_eur: Number(verifiedComparison.cumSavingEur.toFixed(2)),
     });
   };
 
