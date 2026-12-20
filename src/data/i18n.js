@@ -10,7 +10,7 @@ export const COPY = {
       statGridLabel: 'EEHC 2024/25 Baseline',
       statGridSub: 'gCO2/kWh (17 series)',
       statRegsLabel: 'EgyptERA PDFs',
-      statRegsSub: (v, i) => `${v} verified, ${i} indexed`,
+      statRegsSub: (v, i) => `${v} checked against the PDF, ${i} indexed`,
       heroCaption: 'Interactive isometric intensity profile synced to the workbench',
       proofTitle: 'Primary-Source Reconciliation & Cost Impact',
       proofLead:
@@ -93,7 +93,7 @@ export const COPY = {
       tierProItems: [
         'Internal commercial licence for banks, DFIs, and exporters',
         '500 rows/req X-API-Key tier with gated sandbox evaluation key',
-        'Quarterly primary-source refresh notices and 1-business-day SLA',
+        'Quarterly primary-source refresh notices and a 1-business-day response target',
       ],
       tierProCta: 'Request Pro or Sandbox Key',
       tierEntTitle: 'Enterprise Redistribution',
@@ -101,7 +101,7 @@ export const COPY = {
       tierEntItems: [
         'Third-party SaaS embedding and white-label rights',
         'Custom GCC and Levant grid or CBAM country modules',
-        'Direct engineering SLA and commercial USD wire or invoice billing',
+        'Direct engineering support and commercial USD wire or invoice billing',
       ],
       tierEntCta: 'Contact Licensing Desk',
     },
@@ -133,7 +133,7 @@ export const COPY = {
       statSelected: 'Selected CN Default',
       statEstCost: (y) => `Estimated ${y} CBAM Cost`,
       statEstSub: (t, e) => `${t} t at EUR ${e}/t`,
-      statMarkup: '2026-2028 Mark-up',
+      statMarkup: (y) => `Mark-up in ${y}`,
       statPhaseIn: (p) => `${p}% ETS phase-in`,
       estimatorTitle: '2026-2034 CBAM Cost Estimator',
       cnLabel: 'CN Code',
@@ -206,7 +206,7 @@ export const COPY = {
     contact: {
       h1: 'Contact Thabit Labs LLC',
       lead: 'Response target: within 1 business day for commercial licensing, billing, and legal enquiries.',
-      desksTitle: 'Official Desks',
+      desksTitle: 'Contact desks',
       desksLead: 'Reach the right desk directly for commercial licences, USD billing invoices, or compliance notices.',
       deskGeneral: 'General & Commercial Licensing',
       deskBilling: 'Billing, Invoices & Refunds',
@@ -243,7 +243,7 @@ export const COPY = {
       statGridLabel: 'معامل الشبكة الرسمي',
       statGridSub: 'جم/ك.و.س (17 سلسلة)',
       statRegsLabel: 'لوائح جهاز الكهرباء',
-      statRegsSub: (v, i) => `${v} موثقة، ${i} مفهرسة`,
+      statRegsSub: (v, i) => `${v} مراجعة على الملف الأصلي، ${i} مفهرسة`,
       heroCaption: 'نموذج كثافة الانبعاثات التفاعلي مرتبط مباشرة بمنصة الحساب',
       proofTitle: 'التوثيق الأولي ومطابقة المصادر الرسمية',
       proofLead:
@@ -366,7 +366,7 @@ export const COPY = {
       statSelected: 'المعامل الافتراضي المختار',
       statEstCost: (y) => `التكلفة المقدرة لعام ${y}`,
       statEstSub: (t, e) => `${t} طن بسعر ${e} يورو/طن`,
-      statMarkup: 'نسبة الإضافة 2026-2028',
+      statMarkup: (y) => `نسبة الإضافة في ${y}`,
       statPhaseIn: (p) => `تطبيق تدريجي ${p}%`,
       estimatorTitle: 'حاسبة تكلفة CBAM للفترة 2026-2034',
       cnLabel: 'الكود الجمركي (CN)',
@@ -439,7 +439,7 @@ export const COPY = {
     contact: {
       h1: 'التواصل والتراخيص التجارية',
       lead: 'الرد خلال يوم عمل واحد للاستفسارات التجارية والفوترة والامتثال القانوني.',
-      desksTitle: 'القنوات الرسمية',
+      desksTitle: 'قنوات التواصل',
       desksLead: 'تواصل مباشرة مع القسم المختص للتراخيص التجارية أو فواتير الدولار الأمريكي أو الإشعارات القانونية.',
       deskGeneral: 'التراخيص التجارية والاستفسارات العامة',
       deskBilling: 'الفواتير والمدفوعات والاسترداد',

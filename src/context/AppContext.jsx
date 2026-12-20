@@ -7,6 +7,8 @@ import React, {
   useState,
 } from 'react';
 
+const CF_BEACON_TOKEN = '6a44b28ad4a14d02b3d416400923f295';
+
 export const STORAGE_KEYS = {
   theme: 'thabit_v9_theme',
   legacyTheme: 'thabit_v5_scheme',
@@ -279,6 +281,18 @@ export function AppProvider({
       }
     }
   }, []);
+
+  // Cloudflare Web Analytics loads only after the visitor opts in to analytics.
+  useEffect(() => {
+    if (!isBrowser() || !consent.analytics) return;
+    if (document.querySelector('script[data-tl-beacon]')) return;
+    const script = document.createElement('script');
+    script.defer = true;
+    script.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+    script.setAttribute('data-cf-beacon', JSON.stringify({ token: CF_BEACON_TOKEN }));
+    script.setAttribute('data-tl-beacon', '');
+    document.body.appendChild(script);
+  }, [consent.analytics]);
 
   const openCookies = useCallback(() => setCookiesOpen(true), []);
   const closeCookies = useCallback(() => setCookiesOpen(false), []);

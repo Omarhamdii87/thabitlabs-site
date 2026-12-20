@@ -289,7 +289,7 @@ export function GridSpreadWaterfallChart({
             const deltaPartW = Math.max(0, totalW - basePartW);
             const deltaLabel =
               item.verified || Math.abs(item.value - baselineVal) < 0.05
-                ? 'Verified'
+                ? 'Official'
                 : formatDeltaPct(item.value, baselineVal);
 
             const rowAria = isAr
@@ -418,8 +418,8 @@ export function GridSpreadWaterfallChart({
           const pctWidth = Math.min(100, Math.round((item.value / scaleMax) * 100));
           const deltaText = item.verified
             ? isAr
-              ? 'مرجع رسمي موثق'
-              : 'Verified Baseline'
+              ? 'الرقم الرسمي المطبوع'
+              : 'Official printed figure'
             : formatDeltaPct(item.value, baselineVal);
 
           return (
@@ -447,6 +447,8 @@ export function GridSpreadWaterfallChart({
                 textAlign: 'start',
                 cursor: 'pointer',
                 minWidth: 0,
+                height: 'auto',
+                overflow: 'visible',
               }}
             >
               <div
