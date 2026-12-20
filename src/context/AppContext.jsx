@@ -7,7 +7,7 @@ import React, {
   useState,
 } from 'react';
 
-const CF_BEACON_TOKEN = '6a44b28ad4a14d02b3d416400923f295';
+const CF_BEACON_TOKEN = 'e5db7c72eaef4139bfdd4458a391ea91';
 
 export const STORAGE_KEYS = {
   theme: 'thabit_v9_theme',
