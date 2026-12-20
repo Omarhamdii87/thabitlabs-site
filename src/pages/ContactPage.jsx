@@ -109,7 +109,7 @@ function getLicensingTiers(isAr) {
           'إشعارات خلال 5 أيام عمل عند تحديث اللوائح + مراجعة ربع سنوية',
           'استخدام تجاري داخلي للبنوك والمصدرين والمستشارين',
           <>
-            استجابة ضمن اتفاقية <bdi dir="ltr">SLA</bdi> خلال يوم عمل واحد
+            نستهدف الرد خلال يوم عمل واحد
           </>,
         ],
       },
@@ -166,7 +166,7 @@ function getLicensingTiers(isAr) {
         '500 rows/req via authenticated X-API-Key header',
         'Event-driven alerts within 5 business days of statutory updates + quarterly verification',
         'Internal bank, exporter, and advisory team use',
-        'Commercial SLA response within 1 business day',
+        'Response target: 1 business day',
       ],
     },
     {

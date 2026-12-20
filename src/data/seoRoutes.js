@@ -657,7 +657,7 @@ const EN_ROUTE_DEFS = [
     outFile: 'cbam-egypt-steel/index.html',
     title: 'EU CBAM Egypt Steel Defaults (CN 7214, 7208, 7213)',
     description:
-      'Verified EU CBAM default intensities for 200 Egypt iron and steel CN codes including CN 7214 rebar, CN 7208 hot-rolled coil, and 2026-2034 ETS costs.',
+      'EU CBAM default intensities for 200 Egypt iron and steel CN codes including CN 7214 rebar, CN 7208 hot-rolled coil, and 2026-2034 ETS costs.',
     titleAr: 'معاملات CBAM للصلب المصري (CN 7214 و7208 و7213)',
     descriptionAr:
       'معاملات الكربون الافتراضية لآلية CBAM الأوروبية لعدد 200 كود جمركي للحديد والصلب المصري تشمل حديد التسليح واللفائف وحاسبة تكاليف 2026-2034.',

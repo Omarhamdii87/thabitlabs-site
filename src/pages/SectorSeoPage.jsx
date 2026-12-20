@@ -323,7 +323,7 @@ export default function SectorSeoPage({ path }) {
                 </span>
               </div>
               <div className="tl-stat-card">
-                <span className="tl-stat-label">{t.statMarkup}</span>
+                <span className="tl-stat-label">{t.statMarkup(year)}</span>
                 <span className="tl-stat-num tl-stat-num--emerald">
                   <bdi dir="ltr">{Math.round(calc.markup * 100)}%</bdi>
                 </span>

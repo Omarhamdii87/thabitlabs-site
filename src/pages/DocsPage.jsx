@@ -302,8 +302,8 @@ export default function DocsPage() {
             <div>
               <h2>
                 {isAr
-                  ? 'حزم التطوير الرسمية بدون تبعيات خارجية (Python وJavaScript)'
-                  : 'Official Zero-Dependency SDKs (Python & JavaScript)'}
+                  ? <>حزم تطوير بدون تبعيات خارجية (<bdi dir="ltr">Python</bdi> و<bdi dir="ltr">JavaScript</bdi>)</>
+                  : 'Zero-dependency SDKs (Python and JavaScript)'}
               </h2>
               <p>
                 {isAr
