@@ -35,6 +35,7 @@ export default function LegalPage({ doc = 'terms' }) {
             {breadcrumb}
             <h1>{t.privacyTitle}</h1>
             <p>{t.effective}</p>
+            <p>{t.privacyUpdated}</p>
           </div>
         </section>
 
@@ -56,7 +57,10 @@ export default function LegalPage({ doc = 'terms' }) {
                   </p>
                   <h2>3. التخزين والتتبع</h2>
                   <p>
-                    لا نبيع البيانات الشخصية ولا نستخدم أدوات تتبع إعلانية تابعة لأطراف ثالثة. تُحفظ تفضيلات المظهر واللغة وموافقة ملفات الارتباط محلياً في متصفحك فقط، بينما تدير Cloudflare سجلات الاستضافة والأمان الأساسية.
+                    لا نبيع البيانات الشخصية ولا نستخدم أدوات تتبع إعلانية تابعة لأطراف ثالثة. تُحفظ تفضيلات المظهر واللغة وموافقة ملفات الارتباط محلياً في متصفحك فقط، بينما تدير Cloudflare سجلات الاستضافة والأمان الأساسية. تُحمَّل الخطوط من <bdi dir="ltr">thabitlabs.com</bdi> نفسه، فلا يذهب أي طلب إلى مزود خطوط خارجي.
+                  </p>
+                  <p>
+                    إذا فعّلت التحليلات الاختيارية من إعدادات ملفات الارتباط، نحمّل أداة Cloudflare Web Analytics التي تحصي مشاهدات الصفحات وأوقات التحميل دون ملفات ارتباط ودون بناء ملف تعريفي عنك. تبقى معطلة حتى توافق عليها، ويسري إيقافها من إعدادات ملفات الارتباط بدءاً من الصفحة التالية التي تفتحها.
                   </p>
                   <h2>4. الاحتفاظ بالبيانات والحقوق</h2>
                   <p>
@@ -107,7 +111,14 @@ export default function LegalPage({ doc = 'terms' }) {
                     We do not sell personal data and do not deploy third-party advertising
                     trackers. Theme, language, and consent preferences are stored solely in
                     your browser local storage. Essential edge hosting and security logs are
-                    handled by Cloudflare.
+                    handled by Cloudflare. Fonts are served from thabitlabs.com itself, so no
+                    request goes to a font provider.
+                  </p>
+                  <p>
+                    If you switch on optional analytics in the cookie settings, we load
+                    Cloudflare Web Analytics, which counts page views and load times without
+                    cookies and without building a profile of you. It stays off until you opt
+                    in, and switching it off in the cookie settings takes effect from the next page you load.
                   </p>
 
                   <h2>4. Data Retention and Rights</h2>

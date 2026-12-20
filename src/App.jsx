@@ -1,4 +1,5 @@
 import React from 'react';
+import './styles/fonts.css';
 import './styles/tokens.css';
 import './pages/pages.css';
 import {

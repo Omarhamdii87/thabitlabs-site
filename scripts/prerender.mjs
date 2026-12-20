@@ -109,9 +109,6 @@ for (const route of SEO_ROUTES) {
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=16">
   ${route.enPath === '/' ? '<link rel="preload" as="image" href="/hero-visual.webp" fetchpriority="high">' : ''}
   ${route.enPath === '/about' ? '<link rel="preload" as="image" href="/about-observatory.webp" fetchpriority="high">' : ''}
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
   ${cssTags}
   ${CRITICAL_CSS}
   <script type="application/ld+json">${ldJson}</script>

@@ -13,6 +13,11 @@
   "dependencies": {
     "@astryxdesign/core": "^0.7.18",
     "@astryxdesign/theme-neutral": "^0.7.18",
+    "@fontsource-variable/jetbrains-mono": "^5.3.1",
+    "@fontsource-variable/newsreader": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@fontsource-variable/space-grotesk": "^5.3.1",
+    "@fontsource/ibm-plex-sans-arabic": "^5.3.1",
     "@stylexjs/stylex": "^0.19.2",
     "lucide-react": "^1.87.0",
     "react": "^19.3.1",
