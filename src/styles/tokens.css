@@ -14,7 +14,7 @@
   --backdrop: rgba(4, 6, 9, 0.74);
   --ink: #F3F6FA;
   --muted: #93A1B5;
-  --subtle: #66758A;
+  --subtle: #7C8BA0;
 
   --amber: #E5A93C;
   --amber-hover: #F2BC57;
@@ -281,7 +281,7 @@ time,
 
 /* ---------- Arabic RTL Craft (unslop/references/rtl.md) ---------- */
 
-html[dir="rtl"] *:not(code):not(pre):not(kbd):not(.mono) {
+html[dir="rtl"] *:not(code):not(pre):not(kbd) {
   letter-spacing: 0 !important;
 }
 
@@ -531,6 +531,15 @@ html[dir="rtl"] .icon-directional {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
+}
+
+@media (max-width: 420px) {
+  .tl-header-actions {
+    gap: var(--space-1);
+  }
+  .tl-header-actions .tl-icon-btn {
+    padding: 0 var(--space-2);
+  }
 }
 
 @media (max-width: 900px) {
