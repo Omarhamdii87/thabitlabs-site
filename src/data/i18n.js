@@ -227,6 +227,7 @@ export const COPY = {
     },
     legal: {
       effective: 'Effective: 4 December 2026. Issued by Thabit Labs LLC (New Mexico, USA | Entity ID 0008148065).',
+      privacyUpdated: 'Last updated: 20 December 2026 (self-hosted fonts; optional analytics explained).',
       termsTitle: 'Terms of Service',
       privacyTitle: 'Privacy Policy',
       refundTitle: 'Refund & Cancellation Policy',
@@ -396,7 +397,7 @@ export const COPY = {
       identityDesc:
         'شركة ذات مسؤولية محدودة مسجلة في ولاية نيو مكسيكو بالولايات المتحدة (رقم الكيان 0008148065، سارية منذ 4 ديسمبر 2026)، تعمل رقمياً لخدمة أسواق الشرق الأوسط والعالم.',
       legalEntityLabel: 'الكيان القانوني',
-      legalEntityVal: 'Thabit Labs LLC (نيو مكسيكو، الولايات المتحدة | 0008148065)',
+      legalEntityVal: 'Thabit Labs LLC، نيو مكسيكو، الولايات المتحدة، رقم الكيان 0008148065',
       officeLabel: 'المكتب المسجل',
       footprintLabel: 'النطاق التشغيلي',
       footprintVal: 'البنية التحتية لبيانات التمويل المناخي في الشرق الأوسط والعالم',
@@ -459,7 +460,8 @@ export const COPY = {
       copiedBrief: 'تم نسخ الملخص',
     },
     legal: {
-      effective: 'تاريخ السريان: 4 ديسمبر 2026. صادرة عن Thabit Labs LLC (نيو مكسيكو، الولايات المتحدة | 0008148065).',
+      effective: 'تاريخ السريان: 4 ديسمبر 2026. صادرة عن شركة Thabit Labs LLC، نيو مكسيكو، الولايات المتحدة، رقم الكيان 0008148065.',
+      privacyUpdated: 'آخر تحديث: 20 ديسمبر 2026 (الخطوط مستضافة ذاتياً، وتوضيح التحليلات الاختيارية).',
       termsTitle: 'شروط الخدمة',
       privacyTitle: 'سياسة الخصوصية',
       refundTitle: 'سياسة الاسترداد والإلغاء',
