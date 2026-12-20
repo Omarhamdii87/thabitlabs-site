@@ -226,7 +226,6 @@ export function GridStackFigure({
           className="hl-play"
           onClick={togglePlay}
           aria-pressed={playing}
-          aria-label={playing ? (isAr ? 'إيقاف الجولة' : 'Pause reconciliation tour') : (isAr ? 'تشغيل الجولة' : 'Play reconciliation tour')}
         >
           {playing ? (isAr ? 'إيقاف الجولة' : 'Pause tour') : (isAr ? 'تشغيل الجولة' : 'Play tour')}
         </button>

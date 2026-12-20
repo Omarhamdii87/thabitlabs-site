@@ -475,7 +475,7 @@ export default function DataNotePage() {
                   {copiedApi ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ الأمر' : 'Copy cURL')}
                 </button>
               </div>
-              <pre className="tl-code-block" style={{ marginBlockEnd: 'var(--space-4)' }}>
+              <pre tabIndex={0} className="tl-code-block" style={{ marginBlockEnd: 'var(--space-4)' }}>
                 {`curl -s "${sampleApiUrl}"`}
               </pre>
               <div className="tl-actions">

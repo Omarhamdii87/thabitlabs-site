@@ -236,7 +236,7 @@ export function GridSpreadWaterfallChart({
         <svg
           className="chart-svg"
           viewBox={`0 0 ${SVG_W} ${svgH}`}
-          role="img"
+          role="group"
           aria-label={chartTitle}
           style={{
             width: '100%',

@@ -609,11 +609,12 @@ export function Layout({ children, currentPath = '/' }) {
                 type="button"
                 className="tl-icon-btn"
                 onClick={openCmdk}
-                aria-label={t.searchAria}
+                title={t.searchAria}
+                aria-keyshortcuts="Control+K"
               >
                 <Search size={15} aria-hidden="true" />
                 <span className="tl-cmdk-label">{t.searchBtn}</span>
-                <kbd className="tl-kbd">
+                <kbd className="tl-kbd" aria-hidden="true">
                   <bdi dir="ltr">Ctrl K</bdi>
                 </kbd>
               </button>
@@ -635,10 +636,10 @@ export function Layout({ children, currentPath = '/' }) {
                 type="button"
                 className="tl-icon-btn"
                 onClick={toggleLang}
-                aria-label={t.langAria}
+                title={t.langAria}
               >
                 <Globe size={15} aria-hidden="true" />
-                <span>{t.langToggle}</span>
+                <span lang={lang === 'ar' ? 'en' : 'ar'}>{t.langToggle}</span>
               </button>
 
               <button
@@ -805,9 +806,11 @@ export function Layout({ children, currentPath = '/' }) {
               </div>
             </div>
 
-            <div className="tl-footer-masthead" aria-hidden="true">
-              {t.footerMasthead}
-            </div>
+            <div
+              className="tl-footer-masthead"
+              aria-hidden="true"
+              data-text={t.footerMasthead}
+            />
 
             <div className="tl-footer-bottom">
               <span>{t.footerNote}</span>

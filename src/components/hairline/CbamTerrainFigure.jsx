@@ -274,7 +274,6 @@ export function CbamTerrainFigure({
           className="hl-play"
           onClick={togglePlay}
           aria-pressed={playing}
-          aria-label={playing ? (isAr ? 'إيقاف الجولة' : 'Pause terrain tour') : (isAr ? 'تشغيل الجولة' : 'Play terrain tour')}
         >
           {playing ? (isAr ? 'إيقاف الجولة' : 'Pause tour') : (isAr ? 'تشغيل الجولة' : 'Play tour')}
         </button>
