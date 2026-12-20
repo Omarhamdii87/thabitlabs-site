@@ -20,10 +20,11 @@
 | `egypt_grid_factors` | 17 | 5,834 | https://thabitlabs.com/data/egypt_grid_factors.json | /api/v1/grid-factor | `70ae1dbbdb9cd241d5c5143018862172ba716f98abf6a3cbc65e7d59c33865fd` |
 | `egypt_electricity_regulations` | 149 (46 verified OCR/image, 103 indexed) | 71,454 | https://thabitlabs.com/data/egypt_electricity_regulations.json | /api/v1/regulations | `8c60779748aa45ce59249ec50f0ac2b114e73c5db916f94cddd4d16ac4f2bb0a` |
 
-## 2. Complete Bilingual Route Directory (30 Pre-Rendered Static URLs)
+## 2. Complete Bilingual Route Directory (32 Pre-Rendered Static URLs)
 | Page | English Canonical URL (`lang="en" dir="ltr"`) | Arabic Canonical URL (`lang="ar" dir="rtl"`) |
 |---|---|---|
 | Platform & Quant Workbench | https://thabitlabs.com/ | https://thabitlabs.com/ar/ |
+| Data Note #01 (CBAM & Grid Spread) | https://thabitlabs.com/notes/cbam-egypt-2026 | https://thabitlabs.com/ar/notes/cbam-egypt-2026 |
 | Methodology, Worked Case & Trust Ledger | https://thabitlabs.com/methodology | https://thabitlabs.com/ar/methodology |
 | About Thabit Labs | https://thabitlabs.com/about | https://thabitlabs.com/ar/about |
 | Brand Identity & Design System | https://thabitlabs.com/brand | https://thabitlabs.com/ar/brand |

@@ -140,7 +140,7 @@ html[data-theme="light"] {
 
   --line: rgba(11, 15, 20, 0.10);
   --line-strong: rgba(11, 15, 20, 0.22);
-  --card-hover-border: rgba(158, 99, 7, 0.42);
+  --card-hover-border: rgba(142, 87, 5, 0.42);
   --monolith-flank: #D8D3C6;
 
   --hero-scrim-start: rgba(246, 243, 236, 0.95);
@@ -151,10 +151,10 @@ html[data-theme="light"] {
   --mono-scrim-end: rgba(246, 243, 236, 0.22);
   --proof-scrim: rgba(11, 15, 20, 0.46);
   --grid-line: rgba(11, 15, 20, 0.07);
-  --grid-line-accent: rgba(158, 99, 7, 0.24);
+  --grid-line-accent: rgba(142, 87, 5, 0.24);
   --chart-grid: rgba(11, 15, 20, 0.09);
-  --chart-area-top: rgba(158, 99, 7, 0.18);
-  --chart-area-bottom: rgba(158, 99, 7, 0.02);
+  --chart-area-top: rgba(142, 87, 5, 0.18);
+  --chart-area-bottom: rgba(142, 87, 5, 0.02);
 
   --code-bg: #0D1117;
   --code-ink: #E6EDF3;

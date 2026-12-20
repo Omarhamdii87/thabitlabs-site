@@ -534,8 +534,8 @@ export default function MethodologyPage() {
                   <CheckCircle2 size={16} aria-hidden="true" />
                   <span>
                     {isAr
-                      ? 'اتفاقية الخدمة التجارية: استجابة خلال يوم عمل واحد لمشتركي باقة Pro وإشعارات ربع سنوية عند تحديث جداول CBAM أو تقارير الشبكة.'
-                      : 'Commercial SLA: 1-business-day response target for Pro Data & API subscribers plus quarterly primary-source update notices.'}
+                      ? 'اتفاقية الخدمة التجارية: استجابة خلال يوم عمل واحد لمشتركي باقة Pro وتنبيهات خلال 5 أيام عمل عند صدور تحديث رسمي بالإضافة إلى المراجعة الربع سنوية.'
+                      : 'Commercial SLA: 1-business-day response target for Pro Data & API subscribers plus event-driven alerts within 5 business days of statutory updates and quarterly verification.'}
                   </span>
                 </li>
                 <li>

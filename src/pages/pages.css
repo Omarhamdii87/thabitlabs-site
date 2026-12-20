@@ -444,7 +444,9 @@ html[dir="rtl"] .waterfall-bar-fill {
   outline-offset: 2px;
 }
 
-.tl-tab[aria-selected="true"] {
+.tl-tab[aria-selected="true"],
+.tl-tab[aria-pressed="true"],
+.tl-tab.is-active {
   background-color: var(--amber);
   color: var(--amber-ink);
   border-color: var(--amber);

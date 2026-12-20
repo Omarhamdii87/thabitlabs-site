@@ -91,10 +91,10 @@ const SWATCHES = [
     id: 'brass-deep',
     nameEn: 'Deep Brass',
     nameAr: 'النحاس العميق',
-    hex: '#9E6307',
+    hex: '#8E5705',
     cssVar: '--amber (light)',
     chipMod: 'brass-deep',
-    roleEn: 'Light-mode high-contrast brass (WCAG AA >= 5.2:1)',
+    roleEn: 'Light-mode high-contrast brass (WCAG AA >= 5.3:1)',
     roleAr: 'نحاس الوضع النهاري عالي التباين لمعيار WCAG AA',
   },
   {

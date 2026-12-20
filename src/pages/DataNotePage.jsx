@@ -3,7 +3,6 @@ import {
   ArrowRight,
   Check,
   Copy,
-  Database,
   ExternalLink,
   FileText,
   ShieldCheck,

@@ -4,7 +4,7 @@
 
 ## Machine-Readable Discovery
 - Full AI Retrieval Corpus: https://thabitlabs.com/llms-full.txt
-- XML Sitemap (30 EN/AR URLs): https://thabitlabs.com/sitemap.xml
+- XML Sitemap (32 EN/AR URLs): https://thabitlabs.com/sitemap.xml
 - RSS 2.0 Syndication Feed: https://thabitlabs.com/rss.xml
 - OpenAPI 3.1 Specification (v1.2.0): https://thabitlabs.com/api/v1/openapi.json
 - AI Agent Discovery Manifest: https://thabitlabs.com/.well-known/ai-plugin.json
@@ -18,8 +18,9 @@
 - Operational Footprint: MENA & Global Climate-Finance Infrastructure (Remote / Digital-First)
 - Contact: contact@thabitlabs.com | Billing: billing@thabitlabs.com | Legal: legal@thabitlabs.com
 
-## English Routes (15 Pre-Rendered Pages)
+## English Routes (16 Pre-Rendered Pages)
 - [Platform & Quant Workbench](https://thabitlabs.com/): Interactive EU CBAM liability calculator, 2026 to 2034 cost curve, verified plant actual intensity comparison, Egypt grid waterfall reconciler, EgyptERA register, and CSV/JSON export.
+- [Data Note #01: Egypt 2026 EU CBAM Mark-Ups & Grid Spread](https://thabitlabs.com/notes/cbam-egypt-2026): Live four-sector 2026 to 2034 comparison across steel, cement, aluminium, and fertilisers plus five-series Egypt grid reconciliation.
 - [Methodology, Worked Case & Trust Ledger](https://thabitlabs.com/methodology): Exact CBAM formulas, Egypt grid boundary reconciliation, CN 7214 worked factory case, SHA-256 release changelog, data handling, SLA, and 2027 buyer-pulled MENA corridor roadmap.
 - [About Thabit Labs](https://thabitlabs.com/about): Architectural observatory monograph, primary-source provenance ledger, operational entry index, and corporate governance.
 - [Brand Identity & Design System](https://thabitlabs.com/brand): The Fixed Meridian symbol construction grid, downloadable press SVGs, colour architecture tokens, bilingual typography specimen, and editorial guardrails.
@@ -33,8 +34,9 @@
 - [EU CBAM Egypt Fertilisers Defaults](https://thabitlabs.com/cbam-egypt-fertilisers/): 27 Egypt-specific fertiliser CN codes (CN 3102 10 19 urea 1.39 tCO2e/t, CN 2814 10 00 ammonia 2.05 tCO2e/t).
 - [Egypt Grid Emission Factor](https://thabitlabs.com/egypt-grid-emission-factor/): 17 reconciled series comparing EEHC 2024/25 official 380.86 gCO2/kWh against UNFCCC IFI and Ember 563.23 gCO2e/kWh (+47.9% spread).
 
-## Arabic RTL Routes (15 Pre-Rendered Pages)
+## Arabic RTL Routes (16 Pre-Rendered Pages)
 - [المنصة ومنصة التحليل الكمي](https://thabitlabs.com/ar/)
+- [مذكرة البيانات 01: تكلفة CBAM وفارق الشبكة المصرية](https://thabitlabs.com/ar/notes/cbam-egypt-2026)
 - [المنهجية والحالة التطبيقية وسجل الثقة](https://thabitlabs.com/ar/methodology)
 - [عن ثابت لابز](https://thabitlabs.com/ar/about)
 - [الهوية البصرية ونظام التصميم](https://thabitlabs.com/ar/brand)
@@ -64,5 +66,5 @@
 
 ## Licensing
 - **Open-Core (USD 0)**: Public CC BY 4.0 JSON snapshots, browser workbench, and public read-only Edge API tier with attribution to Thabit Labs LLC and primary official sources.
-- **Pro Data & API Licence (USD 1,900 / year)**: Internal commercial licence for banks, DFIs, exporters, and advisory teams (500 rows/req X-API-Key, quarterly primary-source refreshes, 1-business-day SLA; gated sandbox key available on request).
-- **Enterprise Redistribution (From USD 12,000 / year)**: Third-party SaaS embedding, white-label rights, priority MENA corridor modules, and dedicated SLAs.
+- **Pro Data & API Licence (USD 1,900 / year)**: Internal commercial licence for banks, DFIs, exporters, and advisory teams (500 rows/req X-API-Key, event-driven alerts within 5 business days of statutory updates + quarterly verification, 1-business-day response target; gated sandbox key available on request).
+- **Enterprise Redistribution (From USD 12,000 / year)**: Third-party SaaS embedding, white-label rights, Egypt live today (v1.2.0) + up to 2 buyer-selected MENA corridors scoped within 60 days, and direct engineering support.

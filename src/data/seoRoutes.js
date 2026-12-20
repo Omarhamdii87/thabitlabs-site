@@ -874,7 +874,7 @@ const EN_ROUTE_DEFS = [
   },
   {
     path: '/notes/cbam-egypt-2026',
-    outFile: 'notes/cbam-egypt-2026/index.html',
+    outFile: 'notes/cbam-egypt-2026.html',
     title: 'Data Note #01: Egypt 2026 EU CBAM Mark-Ups & Grid Spread | Thabit Labs',
     description:
       'Primary-source analysis of 2026-2034 EU CBAM default mark-ups across Egyptian steel, cement, aluminium, and fertilisers plus the +47.9% Egypt grid emission factor spread.',
