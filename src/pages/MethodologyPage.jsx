@@ -461,13 +461,13 @@ export default function MethodologyPage() {
             </span>
           </div>
 
-          <div className="tl-card" style={{ marginBlockEnd: 'var(--space-6)' }}>
-            <div
-              className="tl-table-wrap"
-              tabIndex={0}
-              role="region"
-              aria-label={isAr ? 'سجل إصدارات ثابت لابز' : 'Thabit Labs release changelog'}
-            >
+          <div
+            className="tl-table-wrap"
+            style={{ marginBlockEnd: 'var(--space-6)' }}
+            tabIndex={0}
+            role="region"
+            aria-label={isAr ? 'سجل إصدارات ثابت لابز' : 'Thabit Labs release changelog'}
+          >
               <table className="tl-table">
                 <thead>
                   <tr>
@@ -488,7 +488,6 @@ export default function MethodologyPage() {
                   ))}
                 </tbody>
               </table>
-            </div>
           </div>
 
           <div className="tl-grid-3">

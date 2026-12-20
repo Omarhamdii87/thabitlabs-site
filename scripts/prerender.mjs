@@ -31,7 +31,7 @@ const cssTags = (entryChunk.css || [])
   .map((href) => `<link rel="stylesheet" href="/${href}">`)
   .join('\n  ');
 const CRITICAL_CSS =
-  '<style>/* Hallmark v2.0.0 | theme: obsidian-solar | genre: modern-minimal */\nhtml,body{overflow-x:clip}:focus-visible{outline:2px solid var(--amber);outline-offset:2px}button:active,a:active{transform:translateY(1px)}button:disabled,input:disabled{opacity:.5;cursor:not-allowed}</style>';
+  '<style>/* Hallmark v2.0.0 | theme: obsidian-solar | genre: modern-minimal */\nhtml,body{overflow-x:clip}:focus-visible{outline:2px solid var(--amber);outline-offset:2px}button:active,a:active{transform:translateY(1px)}button:disabled,input:disabled{background-color:var(--surface);border-color:var(--line);color:var(--subtle);cursor:not-allowed}</style>';
 
 const { render, SEO_ROUTES, SITE_URL } = await import(ssrEntryUrl);
 

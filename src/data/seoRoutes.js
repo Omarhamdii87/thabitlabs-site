@@ -872,6 +872,52 @@ const EN_ROUTE_DEFS = [
       };
     },
   },
+  {
+    path: '/notes/cbam-egypt-2026',
+    outFile: 'notes/cbam-egypt-2026/index.html',
+    title: 'Data Note #01: Egypt 2026 EU CBAM Mark-Ups & Grid Spread | Thabit Labs',
+    description:
+      'Primary-source analysis of 2026-2034 EU CBAM default mark-ups across Egyptian steel, cement, aluminium, and fertilisers plus the +47.9% Egypt grid emission factor spread.',
+    titleAr: 'مذكرة البيانات 01: تكلفة CBAM للصادرات المصرية وفارق الشبكة | ثابت لابز',
+    descriptionAr:
+      'تحليل من المصادر الأولية لنسب الإضافة الافتراضية في CBAM الأوروبية للصلب والأسمنت والألمنيوم والأسمدة المصرية مع مطابقة فارق الشبكة الكهربائية +47.9%.',
+    jsonLd: (lang) => {
+      const isAr = lang === 'ar';
+      const p = isAr ? '/ar/notes/cbam-egypt-2026' : '/notes/cbam-egypt-2026';
+      return {
+        '@context': 'https://schema.org',
+        '@graph': [
+          ORG_LD,
+          makeBreadcrumb([
+            { name: isAr ? 'المنصة' : 'Platform', path: isAr ? '/ar/' : '/' },
+            { name: isAr ? 'مذكرة البيانات 01' : 'Data Note #01', path: p },
+          ]),
+          {
+            '@type': 'Article',
+            headline: isAr
+              ? 'مذكرة البيانات 01: كيف تشوه نسب الإضافة الافتراضية وفارق معامل الشبكة تسعير CBAM لمصر'
+              : 'Data Note #01: Why Default Mark-Ups and Grid Proxies Misprice Egypt 2026 EU CBAM Exposure',
+            inLanguage: lang,
+            datePublished: '2026-12-20',
+            dateModified: '2026-12-20',
+            url: `${SITE_URL}${p}`,
+            author: { '@id': `${SITE_URL}/#organization` },
+            publisher: { '@id': `${SITE_URL}/#organization` },
+            isAccessibleForFree: true,
+          },
+          makeDatasetLd(
+            'cbam_egypt_2026',
+            isAr ? 'مجموعة بيانات CBAM لمصر (260 كوداً جمركياً)' : 'Egypt EU CBAM Default Register (260 CN Codes)',
+            isAr
+              ? 'جداول المفوضية الأوروبية الكاملة للصادرات المصرية عبر 5 قطاعات مع نسب الإضافة 2026-2034.'
+              : 'Compiled European Commission default emissions across 260 CN codes and 5 sectors with 2026-2034 statutory phase-in schedules.',
+            p,
+            lang
+          ),
+        ],
+      };
+    },
+  },
 ];
 
 export const SEO_ROUTES = [
@@ -905,6 +951,7 @@ const HTML_PRETTY_SLUGS = new Set([
   '/docs',
   '/datasets',
   '/methodology',
+  '/notes/cbam-egypt-2026',
   '/contact',
   '/terms',
   '/privacy',

@@ -14,7 +14,7 @@
   --backdrop: rgba(4, 6, 9, 0.74);
   --ink: #F3F6FA;
   --muted: #93A1B5;
-  --subtle: #66758A;
+  --subtle: #7E8FA6;
 
   --amber: #E5A93C;
   --amber-hover: #F2BC57;
@@ -54,7 +54,7 @@
   --specimen-basalt: #0F151E;
   --specimen-sandstone: #F6F3EC;
   --specimen-brass: #E5A93C;
-  --specimen-brass-deep: #9E6307;
+  --specimen-brass-deep: #8E5705;
   --specimen-emerald: #1BC47D;
   --specimen-ink-light: #F3F6FA;
   --specimen-ink-dark: #0B0F14;
@@ -72,6 +72,7 @@
   --font-display: 'Space Grotesk', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
   --font-editorial: 'Newsreader', Georgia, 'Times New Roman', serif;
   --font-body: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', system-ui, -apple-system, sans-serif;
+  --font-arabic: 'IBM Plex Sans Arabic', system-ui, sans-serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
   /* 4px spacing scale */
@@ -121,17 +122,17 @@ html[data-theme="light"] {
   --backdrop: rgba(11, 15, 20, 0.48);
   --ink: #0B0F14;
   --muted: #4C5868;
-  --subtle: #647182;
+  --subtle: #566273;
 
-  --amber: #9E6307;
-  --amber-hover: #825104;
+  --amber: #8E5705;
+  --amber-hover: #744603;
   --amber-ink: #FFFFFF;
-  --amber-soft: rgba(158, 99, 7, 0.10);
-  --amber-border: rgba(158, 99, 7, 0.32);
+  --amber-soft: rgba(142, 87, 5, 0.10);
+  --amber-border: rgba(142, 87, 5, 0.32);
 
-  --emerald: #0E8A5E;
-  --emerald-soft: rgba(14, 138, 94, 0.10);
-  --emerald-border: rgba(14, 138, 94, 0.30);
+  --emerald: #0A754F;
+  --emerald-soft: rgba(10, 117, 79, 0.10);
+  --emerald-border: rgba(10, 117, 79, 0.30);
 
   --danger: #C93D26;
   --danger-soft: rgba(201, 61, 38, 0.10);
@@ -1153,6 +1154,100 @@ html[dir="rtl"] .tl-footer-masthead {
     width: 100%;
     justify-content: flex-start;
   }
+}
+
+/* ---------- Arabic RTL Typography Lock & Static Hairline SSR Styles ---------- */
+
+html[dir="rtl"] {
+  --font-display: var(--font-arabic);
+  --font-body: var(--font-arabic);
+}
+
+:where(.hl-stage) {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 5 / 4;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  background: var(--bg);
+  color: var(--ink);
+  overflow: hidden;
+}
+
+:where(.hl-svg) {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+:where(.hl-svg path, .hl-svg polygon, .hl-svg ellipse, .hl-svg line) {
+  fill: var(--bg);
+  stroke: var(--muted);
+  stroke-width: 0.95;
+  vector-effect: non-scaling-stroke;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+  transition: stroke 240ms cubic-bezier(0.5, 0, 0.1, 1);
+}
+
+:where(.hl-svg .nf) { fill: none; }
+:where(.hl-svg .fo) { stroke: none; }
+:where(.hl-svg .sil) { stroke: var(--ink); }
+:where(.hl-svg .hi) { stroke: var(--amber); stroke-width: 1.35; }
+:where(.hl-svg .lo) { stroke: var(--line); }
+:where(.hl-svg .dash) { stroke-dasharray: 1 3; }
+:where(.hl-svg .dot) { stroke: none; fill: var(--amber); transition: fill 240ms cubic-bezier(0.5, 0, 0.1, 1); }
+:where(.hl-svg .dot.m) { fill: var(--ink); }
+:where(.hl-svg .dot.off) { fill: var(--line); }
+
+:where(.hl-hud) {
+  position: absolute;
+  inset-block-end: 10px;
+  inset-inline: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  pointer-events: none;
+}
+
+:where(.hl-read) {
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+:where(.hl-play) {
+  pointer-events: auto;
+  appearance: none;
+  background: var(--bg);
+  color: var(--muted);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  min-height: 36px;
+  padding: 0 var(--space-3);
+  font-family: var(--font-mono, monospace);
+  font-size: 11px;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
+}
+
+:where(.hl-play:hover, .hl-play[aria-pressed="true"]) {
+  color: var(--ink);
+  border-color: var(--amber);
+}
+
+:where(.hl-play:focus-visible) {
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
 }
 
 /* ---------- Reduced Motion ---------- */

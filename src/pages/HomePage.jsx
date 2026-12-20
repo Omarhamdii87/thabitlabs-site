@@ -677,31 +677,12 @@ export default function HomePage() {
                   href={localizeRoute(ROUTES.docs, lang)}
                   label={t.ctaSecondary}
                 />
-              </div>
-              <div className="tl-grid-3" style={{ marginBlockStart: 'var(--space-2)' }}>
-                <div className="tl-stat-card">
-                  <div className="tl-stat-label">{t.statCbamLabel}</div>
-                  <div className="tl-stat-num">
-                    <bdi dir="ltr">260</bdi>
-                  </div>
-                  <div className="tl-stat-sub">{t.statCbamSub}</div>
-                </div>
-                <div className="tl-stat-card">
-                  <div className="tl-stat-label">{t.statGridLabel}</div>
-                  <div className="tl-stat-num tl-stat-num--amber">
-                    <bdi dir="ltr">380.86</bdi>
-                  </div>
-                  <div className="tl-stat-sub">{t.statGridSub}</div>
-                </div>
-                <div className="tl-stat-card">
-                  <div className="tl-stat-label">{t.statRegsLabel}</div>
-                  <div className="tl-stat-num tl-stat-num--emerald">
-                    <bdi dir="ltr">149</bdi>
-                  </div>
-                  <div className="tl-stat-sub">
-                    {t.statRegsSub(verifiedCount, 149 - verifiedCount)}
-                  </div>
-                </div>
+                <a
+                  className="tl-btn tl-btn-ghost"
+                  href={localizeRoute(ROUTES.dataNote01, lang)}
+                >
+                  {isAr ? 'مذكرة البيانات 01' : 'Data Note 01'}
+                </a>
               </div>
             </div>
 
@@ -730,28 +711,28 @@ export default function HomePage() {
             aria-label={isAr ? 'مؤشرات المصادر الأولية المباشرة' : 'Primary-source live telemetry'}
           >
             <span className="tl-telemetry-item">
-              <span>{isAr ? 'الشبكة الرسمية' : 'EEHC'}</span>
-              <span className="tl-telemetry-val--amber">
-                <bdi dir="ltr">380.86 gCO2/kWh</bdi>
+              <span className="tl-telemetry-val">
+                <bdi dir="ltr">260</bdi>
               </span>
+              <span>{isAr ? 'كود CBAM (61 لمصر)' : 'CBAM CN Codes (61 EG)'}</span>
             </span>
             <span className="tl-telemetry-item">
-              <span>{isAr ? 'حديد التسليح' : 'CN 7214'}</span>
-              <span className="tl-telemetry-val">
-                <bdi dir="ltr">3.996 tCO2e/t</bdi>
+              <span>{isAr ? 'الشبكة الرسمية' : 'EEHC Grid'}</span>
+              <span className="tl-telemetry-val--amber">
+                <bdi dir="ltr">380.86 gCO2/kWh</bdi>
               </span>
             </span>
             <span className="tl-telemetry-item">
               <span className="tl-telemetry-val--emerald">
                 <bdi dir="ltr">149</bdi>
               </span>
-              <span>{isAr ? 'وثيقة رسمية من EgyptERA' : 'EgyptERA PDFs'}</span>
+              <span>{isAr ? 'وثيقة EgyptERA' : 'EgyptERA PDFs'}</span>
             </span>
             <span className="tl-telemetry-item">
               <span className="tl-telemetry-val">
                 <bdi dir="ltr">5</bdi>
               </span>
-              <span>{isAr ? 'واجهات برمجية طرفية' : 'Edge APIs'}</span>
+              <span>{isAr ? 'واجهات طرفية' : 'Edge APIs'}</span>
             </span>
           </div>
         </div>
@@ -844,7 +825,7 @@ export default function HomePage() {
                 <AstryxButton
                   variant="secondary"
                   href={localizeRoute(ROUTES.about, lang)}
-                  label={isAr ? 'اقرأ دراسة المرصد الكاملة' : 'Read the Observatory Monograph'}
+                  label={isAr ? 'دراسة المرصد' : 'Observatory Monograph'}
                 />
                 <AstryxButton
                   variant="ghost"
@@ -1015,7 +996,7 @@ export default function HomePage() {
                     aria-pressed={cbamMode === 'portfolio'}
                     onClick={() => setCbamMode('portfolio')}
                   >
-                    {isAr ? 'محفظة مصنع متعددة الأكواد' : 'Multi-CN Factory Portfolio'}
+                    {isAr ? 'محفظة المصنع' : 'Factory Portfolio'}
                   </button>
                 </div>
                 <span className="portfolio-mode-hint">

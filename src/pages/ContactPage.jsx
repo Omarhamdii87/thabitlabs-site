@@ -106,7 +106,7 @@ function getLicensingTiers(isAr) {
           <>
             حد <bdi dir="ltr">500</bdi> صف لكل طلب عبر ترويسة <bdi dir="ltr">X-API-Key</bdi>
           </>,
-          'إشعارات ربع سنوية بتحديثات المصادر الأولية',
+          'إشعارات خلال 5 أيام عمل عند تحديث اللوائح + مراجعة ربع سنوية',
           'استخدام تجاري داخلي للبنوك والمصدرين والمستشارين',
           <>
             استجابة ضمن اتفاقية <bdi dir="ltr">SLA</bdi> خلال يوم عمل واحد
@@ -128,7 +128,7 @@ function getLicensingTiers(isAr) {
           </>,
           'حقوق العلامة البيضاء وإعادة التوزيع التجاري',
           <>
-            وحدات مخصصة لأسواق <bdi dir="ltr">MENA</bdi> والخليج والمشرق
+            مصر متاحة اليوم (<bdi dir="ltr">v1.2.0</bdi>) + ممرين إضافيين من اختيار المشتري خلال 60 يوماً
           </>,
           'دعم هندسي مخصص وفوترة مؤسسية مباشرة',
         ],
@@ -164,7 +164,7 @@ function getLicensingTiers(isAr) {
       quota: '500 rows/req',
       features: [
         '500 rows/req via authenticated X-API-Key header',
-        'Quarterly primary-source refresh notifications',
+        'Event-driven alerts within 5 business days of statutory updates + quarterly verification',
         'Internal bank, exporter, and advisory team use',
         'Commercial SLA response within 1 business day',
       ],
@@ -181,7 +181,7 @@ function getLicensingTiers(isAr) {
       features: [
         'Third-party SaaS embedding and API syndication',
         'White-label rights and commercial redistribution',
-        'Custom MENA jurisdictions and grid datasets',
+        'Egypt live today (v1.2.0) + up to 2 buyer-selected MENA corridors scoped within 60 days',
         'Dedicated engineering support and wire invoicing',
       ],
     },
@@ -382,6 +382,16 @@ export default function ContactPage() {
                   <dt className="tl-stat-label">{t.deskFootprint}</dt>
                   <dd style={{ margin: 0, color: 'var(--muted)' }}>
                     {t.deskFootprintVal}
+                  </dd>
+                </div>
+                <div style={{ paddingBlockStart: 'var(--space-4)', borderBlockStart: '1px solid var(--line)' }}>
+                  <dt className="tl-stat-label">
+                    {isAr ? 'المشتريات والامتثال (بدون بيانات شخصية)' : 'Procurement & Zero-PII Compliance'}
+                  </dt>
+                  <dd style={{ margin: 0, color: 'var(--muted)', fontSize: '0.875rem', lineHeight: 1.55 }}>
+                    {isAr
+                      ? 'بيانات تنظيمية وحكومية عامة بنسبة 100% دون أي بيانات شخصية (لا تتطلب اتفاقية معالجة بيانات GDPR DPA). تصدر الفواتير بالدولار الأمريكي للعملاء الدوليين مع جاهزية نموذج IRS Form W-8BEN للمشترين الأمريكيين.'
+                      : '100% public statutory and utility filings with zero personal data (no GDPR DPA required). USD invoicing for international B2B entities, with signed IRS Form W-8BEN ready for US AP portals and reverse-charge invoicing for EU/UK buyers.'}
                   </dd>
                 </div>
               </dl>

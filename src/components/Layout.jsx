@@ -77,6 +77,7 @@ const COPY = {
     footerLegalHeading: 'Legal and Trust',
     footerConnectHeading: 'Resources',
     footerBrand: 'Brand System',
+    footerDataNote: 'Data Note #01',
     footerMasthead: 'THABIT LABS',
     footerPrivacy: 'Privacy Policy',
     footerTerms: 'Terms of Service',
@@ -142,6 +143,7 @@ const COPY = {
     footerLegalHeading: 'السياسات والثقة',
     footerConnectHeading: 'الموارد',
     footerBrand: 'الهوية البصرية',
+    footerDataNote: 'مذكرة البيانات 01',
     footerMasthead: 'ثابت لابز',
     footerPrivacy: 'سياسة الخصوصية',
     footerTerms: 'شروط الاستخدام',
@@ -170,9 +172,7 @@ export function ThabitMark({ className = 'tl-mark' }) {
         width="64"
         height="64"
         rx="14"
-        fill="var(--bg)"
-        stroke="var(--amber-border)"
-        strokeWidth="2"
+        fill="var(--specimen-obsidian)"
       />
       <rect x="13" y="13" width="38" height="8" rx="1.5" fill="var(--amber)" />
       <path
@@ -712,6 +712,14 @@ export function Layout({ children, currentPath = '/' }) {
                       </a>
                     </li>
                   ))}
+                  <li>
+                    <a
+                      href={localizeRoute(ROUTES.dataNote01, lang)}
+                      className="tl-footer-link"
+                    >
+                      {t.footerDataNote}
+                    </a>
+                  </li>
                   <li>
                     <a
                       href={localizeRoute(ROUTES.brand, lang)}

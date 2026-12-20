@@ -18,6 +18,7 @@ export const ROUTES = {
   home: '/',
   datasets: '/datasets',
   methodology: '/methodology',
+  dataNote01: '/notes/cbam-egypt-2026',
   docs: '/docs',
   about: '/about',
   brand: '/brand',

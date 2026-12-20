@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { ExternalLink, Play } from 'lucide-react';
+import { Check, Copy, ExternalLink, Play } from 'lucide-react';
 import {
   AstryxBreadcrumbs,
   AstryxButton,
@@ -107,6 +107,15 @@ export default function DocsPage() {
     )
   );
   const [snippetTab, setSnippetTab] = useState('curl');
+  const [copiedSnippet, setCopiedSnippet] = useState(false);
+
+  const handleCopySnippet = () => {
+    if (typeof navigator !== 'undefined' && navigator.clipboard) {
+      navigator.clipboard.writeText(snippets[snippetTab] || '').catch(() => {});
+    }
+    setCopiedSnippet(true);
+    setTimeout(() => setCopiedSnippet(false), 1800);
+  };
 
   const selected = ENDPOINTS.find((e) => e.key === activeKey) || ENDPOINTS[0];
   const fullUrlPath = `${selected.path}${customQuery}`;
@@ -530,6 +539,14 @@ console.log("9-year cash preserved EUR:", res.meta.cumulative_avoidable_markup_e
                     {tab.label}
                   </button>
                 ))}
+                <button
+                  type="button"
+                  className="tl-btn tl-btn-sm tl-btn-secondary"
+                  onClick={handleCopySnippet}
+                >
+                  {copiedSnippet ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
+                  <span>{copiedSnippet ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ' : 'Copy')}</span>
+                </button>
               </div>
             </div>
             <pre className="tl-code-block" dir="ltr">

@@ -14,6 +14,7 @@ import BrandPage from './pages/BrandPage.jsx';
 import DocsPage from './pages/DocsPage.jsx';
 import DatasetsPage from './pages/DatasetsPage.jsx';
 import MethodologyPage from './pages/MethodologyPage.jsx';
+import DataNotePage from './pages/DataNotePage.jsx';
 import ContactPage from './pages/ContactPage.jsx';
 import LegalPage from './pages/LegalPage.jsx';
 import SectorSeoPage from './pages/SectorSeoPage.jsx';
@@ -24,6 +25,7 @@ function resolvePage(basePath) {
   if (basePath === '/docs' || basePath === '/docs.html') return <DocsPage />;
   if (basePath === '/datasets' || basePath === '/datasets.html') return <DatasetsPage />;
   if (basePath === '/methodology' || basePath === '/methodology.html') return <MethodologyPage />;
+  if (basePath === '/notes/cbam-egypt-2026' || basePath === '/notes/cbam-egypt-2026.html') return <DataNotePage />;
   if (basePath === '/contact' || basePath === '/contact.html') return <ContactPage />;
   if (basePath === '/terms' || basePath === '/terms.html') return <LegalPage doc="terms" />;
   if (basePath === '/privacy' || basePath === '/privacy.html') return <LegalPage doc="privacy" />;
