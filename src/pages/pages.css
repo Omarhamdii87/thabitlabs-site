@@ -1503,6 +1503,23 @@ html[dir="rtl"] .tl-scrubber-fill {
   font-size: 0.8125rem;
 }
 
+.portfolio-cell-actual {
+  min-width: 108px;
+  max-width: 124px;
+}
+
+.portfolio-actual-input {
+  min-height: 40px;
+  font-size: 0.8125rem;
+}
+
+.portfolio-footnote {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+
 .portfolio-val-strong {
   font-weight: 600;
   color: var(--ink);

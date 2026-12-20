@@ -1,8 +1,8 @@
 export const COPY = {
   en: {
     home: {
-      h1: 'Primary-Source MENA Climate Data Infrastructure',
-      lead: 'EU CBAM defaults checked against the source texts, reconciled grid factors, and EgyptERA registers.',
+      h1: 'EU CBAM & MENA Climate Data',
+      lead: 'CBAM cost per CN code, Egypt grid factors, and 149 decrees.',
       ctaPrimary: 'Open Quant Workbench',
       ctaSecondary: 'Explore Edge API',
       statCbamLabel: 'EU CBAM CN Codes',
@@ -12,7 +12,7 @@ export const COPY = {
       statRegsLabel: 'EgyptERA PDFs',
       statRegsSub: (v, i) => `${v} checked against the PDF, ${i} indexed`,
       heroCaption: 'Interactive isometric intensity profile synced to the workbench',
-      proofTitle: 'Architectural Evidence & Primary Reconciliation',
+      proofTitle: 'Primary-Source Reconciliation & Cost Impact',
       proofLead:
         'Published official baselines reconciled against secondary global proxies across power grids and heavy industry.',
       proofGridBadge: 'Reconciled Grid Series',
@@ -89,15 +89,15 @@ export const COPY = {
       ],
       tierOpenCta: 'Download Datasets',
       tierProTitle: 'Pro Data & API',
-      tierProPrice: 'Annual USD',
+      tierProPrice: 'USD 1,900 / yr',
       tierProItems: [
         'Internal commercial licence for banks, DFIs, and exporters',
-        'Higher Cloudflare Edge API quotas and API key issuance',
-        'Scheduled regulatory and EU CBAM table refresh notices',
+        '500 rows/req X-API-Key tier with gated sandbox evaluation key',
+        'Quarterly primary-source refresh notices and a 1-business-day response target',
       ],
-      tierProCta: 'Request Pro Licence',
+      tierProCta: 'Request Pro or Sandbox Key',
       tierEntTitle: 'Enterprise Redistribution',
-      tierEntPrice: 'Custom SOW',
+      tierEntPrice: 'From USD 12,000 / yr',
       tierEntItems: [
         'Third-party SaaS embedding and white-label rights',
         'Custom GCC and Levant grid or CBAM country modules',
@@ -161,9 +161,9 @@ export const COPY = {
       pause: 'Pause',
       identityTitle: 'Corporate Identity',
       identityDesc:
-        'Thabit Labs LLC is a New Mexico limited liability company in formation (effective 1 January 2027), operating remotely across MENA and global climate-finance markets.',
+        'Thabit Labs LLC is a New Mexico limited liability company (Entity ID 0008148065, effective 4 December 2026), operating remotely across MENA and global climate-finance markets.',
       legalEntityLabel: 'Legal Entity',
-      legalEntityVal: 'Thabit Labs LLC (in formation, New Mexico, USA)',
+      legalEntityVal: 'Thabit Labs LLC (New Mexico, USA | Entity ID 0008148065)',
       officeLabel: 'Registered Office',
       footprintLabel: 'Operational Footprint',
       footprintVal: 'MENA & Global Climate-Finance Infrastructure',
@@ -175,7 +175,7 @@ export const COPY = {
     },
     docs: {
       h1: 'Edge REST API Reference',
-      lead: 'Four read-only JSON endpoints deployed on Cloudflare Edge with OpenAPI 3.1 schema.',
+      lead: 'Five read-only JSON endpoints deployed on Cloudflare Edge with OpenAPI 3.1 schema (v1.2.0).',
       ctaBuilder: 'Open Request Builder',
       caption: 'Edge telemetry ripple triggers on every executed request',
       builderTitle: 'Interactive Live Edge Request Builder',
@@ -226,7 +226,7 @@ export const COPY = {
       copiedBrief: 'Copied Brief',
     },
     legal: {
-      effective: 'Effective: 1 January 2027. Issued by Thabit Labs LLC (New Mexico, USA).',
+      effective: 'Effective: 4 December 2026. Issued by Thabit Labs LLC (New Mexico, USA | Entity ID 0008148065).',
       termsTitle: 'Terms of Service',
       privacyTitle: 'Privacy Policy',
       refundTitle: 'Refund & Cancellation Policy',
@@ -234,8 +234,8 @@ export const COPY = {
   },
   ar: {
     home: {
-      h1: 'بيانات التمويل المناخي لمنطقة الشرق الأوسط',
-      lead: 'معاملات CBAM الأوروبية، ومعاملات شبكة الكهرباء المصرية، وسجل اللوائح التنظيمية.',
+      h1: 'بيانات CBAM الأوروبية والمناخ من المصادر الأولية',
+      lead: 'حساب تكلفة CBAM لكل كود جمركي للسلع المصرية، ومعاملات الشبكة الموحدة، و149 وثيقة رسمية لجهاز تنظيم الكهرباء.',
       ctaPrimary: 'افتح منصة الحساب',
       ctaSecondary: 'توثيق الواجهة البرمجية',
       statCbamLabel: 'أكواد CBAM الأوروبية',
@@ -322,15 +322,15 @@ export const COPY = {
       ],
       tierOpenCta: 'تحميل مجموعات البيانات',
       tierProTitle: 'ترخيص Pro للبيانات والواجهة',
-      tierProPrice: 'اشتراك سنوي بالدولار',
+      tierProPrice: '1,900 دولار / سنوياً',
       tierProItems: [
         'ترخيص تجاري داخلي للبنوك ومؤسسات التمويل التنموي والمصدرين',
-        'حصص استخدام أعلى ومفاتيح وصول خاصة عبر Cloudflare Edge',
-        'إشعارات دورية بتحديثات اللوائح وجداول CBAM الأوروبية',
+        'حد 500 صف/طلب عبر مفتاح X-API-Key مع مفتاح تجربة مخصص عند الطلب',
+        'إشعارات ربع سنوية بتحديثات المصادر واتفاقية استجابة خلال يوم عمل واحد',
       ],
-      tierProCta: 'طلب ترخيص Pro',
+      tierProCta: 'طلب ترخيص Pro أو مفتاح تجربة',
       tierEntTitle: 'إعادة التوزيع المؤسسي',
-      tierEntPrice: 'نطاق عمل مخصص',
+      tierEntPrice: 'بدءاً من 12,000 دولار / سنوياً',
       tierEntItems: [
         'حقوق الدمج داخل منصات SaaS وإعادة التوزيع للغير',
         'وحدات مخصصة لشبكات الكهرباء ومعاملات دول الخليج والمشرق',
@@ -394,9 +394,9 @@ export const COPY = {
       pause: 'إيقاف مؤقت',
       identityTitle: 'الهوية المؤسسية',
       identityDesc:
-        'شركة ذات مسؤولية محدودة قيد التأسيس في ولاية نيو مكسيكو بالولايات المتحدة (سارية اعتباراً من 1 يناير 2027)، تعمل رقمياً لخدمة أسواق الشرق الأوسط والعالم.',
+        'شركة ذات مسؤولية محدودة مسجلة في ولاية نيو مكسيكو بالولايات المتحدة (رقم الكيان 0008148065، سارية منذ 4 ديسمبر 2026)، تعمل رقمياً لخدمة أسواق الشرق الأوسط والعالم.',
       legalEntityLabel: 'الكيان القانوني',
-      legalEntityVal: 'Thabit Labs LLC (قيد التأسيس، نيو مكسيكو، الولايات المتحدة)',
+      legalEntityVal: 'Thabit Labs LLC (نيو مكسيكو، الولايات المتحدة | 0008148065)',
       officeLabel: 'المكتب المسجل',
       footprintLabel: 'النطاق التشغيلي',
       footprintVal: 'البنية التحتية لبيانات التمويل المناخي في الشرق الأوسط والعالم',
@@ -408,7 +408,7 @@ export const COPY = {
     },
     docs: {
       h1: 'توثيق الواجهة البرمجية الطرفية',
-      lead: 'أربع نقاط نهاية سريعة للقراءة فقط على Cloudflare Edge متوافقة مع مواصفة OpenAPI 3.1.',
+      lead: 'خمس نقاط نهاية سريعة للقراءة فقط على Cloudflare Edge متوافقة مع مواصفة OpenAPI 3.1 (الإصدار 1.2.0).',
       ctaBuilder: 'تجربة الطلب المباشر',
       caption: 'تتفاعل الموجة مع كل طلب يتم تنفيذه أدناه',
       builderTitle: 'منشئ الطلبات المباشر',
@@ -459,7 +459,7 @@ export const COPY = {
       copiedBrief: 'تم نسخ الملخص',
     },
     legal: {
-      effective: 'تاريخ السريان: 1 يناير 2027. صادرة عن Thabit Labs LLC (نيو مكسيكو، الولايات المتحدة).',
+      effective: 'تاريخ السريان: 4 ديسمبر 2026. صادرة عن Thabit Labs LLC (نيو مكسيكو، الولايات المتحدة | 0008148065).',
       termsTitle: 'شروط الخدمة',
       privacyTitle: 'سياسة الخصوصية',
       refundTitle: 'سياسة الاسترداد والإلغاء',

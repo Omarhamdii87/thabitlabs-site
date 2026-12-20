@@ -178,7 +178,7 @@ export default function AboutPage() {
                   href={localizeRoute('/egypt-grid-emission-factor/', lang)}
                   endContent={<ArrowUpRight size={16} className="icon-directional" aria-hidden="true" />}
                 >
-                  {isAr ? 'افحص تسوية الـ 17 سلسلة للشبكة' : 'Inspect the 17-Series Grid Reconciliation'}
+                  {isAr ? 'افحص تسوية السلاسل السبع عشرة للشبكة' : 'Inspect the 17-Series Grid Reconciliation'}
                 </AstryxButton>
               </div>
             </div>
@@ -222,7 +222,7 @@ export default function AboutPage() {
             </h2>
             <p className="tl-body-muted">
               {isAr
-                ? 'كل سجل من الـ 426 سجلاً مرتبط بوثيقة حكومية أو تنظيمية رسمية ومنشور مع بصمة SHA-256.'
+                ? 'كل سجل من السجلات البالغ عددها 426 سجلاً مرتبط بوثيقة حكومية أو تنظيمية رسمية ومنشور مع بصمة SHA-256.'
                 : 'Every one of our 426 records traces back to an official authority publication with public SHA-256 verification.'}
             </p>
           </div>
@@ -308,14 +308,14 @@ export default function AboutPage() {
               </h3>
               <p className="tl-body-muted" style={{ marginBlockEnd: 'var(--space-4)' }}>
                 {isAr
-                  ? 'ثابت لابز (Thabit Labs LLC) شركة برمجيات وبنية بيانات مناخية مستقلة قيد التأسيس في ولاية نيو مكسيكو بالولايات المتحدة الأمريكية، ويسري تأسيسها اعتبارًا من 1 يناير 2027.'
-                  : 'Thabit Labs LLC is an independent software and climate-data publisher in formation in the State of New Mexico, United States, with an effective date of 1 January 2027.'}
+                  ? 'ثابت لابز (Thabit Labs LLC) شركة برمجيات وبنية بيانات مناخية مستقلة مسجلة في ولاية نيو مكسيكو بالولايات المتحدة الأمريكية (رقم الكيان 0008148065، سارية منذ 4 ديسمبر 2026).'
+                  : 'Thabit Labs LLC is an independent software and climate-data publisher registered in the State of New Mexico, United States (Entity ID 0008148065, effective 4 December 2026).'}
               </p>
               <dl className="tl-dl">
                 <div className="tl-dl-row">
                   <dt>{isAr ? 'الكيان القانوني' : 'Legal Entity'}</dt>
                   <dd>
-                    <bdi dir="ltr">Thabit Labs LLC (in formation, New Mexico, USA)</bdi>
+                    <bdi dir="ltr">Thabit Labs LLC (New Mexico, USA | Entity ID 0008148065)</bdi>
                   </dd>
                 </div>
                 <div className="tl-dl-row">
@@ -357,7 +357,7 @@ export default function AboutPage() {
                   <span>
                     {isAr
                       ? 'مصادر أولية رسمية فقط، مع كشف صريح بين السجلات الموثقة (46) والمفهرسة (103).'
-                      : 'Primary official filings only, with transparent separation between audited (46) and indexed (103) circulars.'}
+                      : 'Primary official filings only, with transparent separation between verified (46) and indexed (103) circulars.'}
                   </span>
                 </li>
                 <li>

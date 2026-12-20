@@ -1,5 +1,5 @@
 /**
- * Official zero-dependency ESM client for the Thabit Labs Edge REST API v1.1.
+ * Official zero-dependency ESM client for the Thabit Labs Edge REST API v1.2.
  * Compatible with Node.js 18+, Cloudflare Workers, Deno, Bun, and modern browsers.
  *
  * Documentation: https://thabitlabs.com/docs
@@ -122,14 +122,26 @@ export function createThabitClient({
       return request("/api/v1/cbam", params);
     },
 
-    /** Compute the 9-year (2026 to 2034) EU CBAM EUR schedule and avoidable mark-up penalty. */
-    cbamCalc({ cn = "72142000", tonnes = 10000, etsEur, ets_eur } = {}) {
+    /** Compute the 9-year (2026 to 2034) EU CBAM EUR schedule, EU ETS scenarios, and verified plant actuals comparison. */
+    cbamCalc({
+      cn = "72142000",
+      tonnes = 10000,
+      etsEur,
+      ets_eur,
+      actualIntensity,
+      actual_intensity,
+    } = {}) {
       const resolvedEtsEur = etsEur ?? ets_eur ?? 75;
-      return request("/api/v1/cbam-calc", {
+      const resolvedActual = actualIntensity ?? actual_intensity;
+      const params = {
         cn: String(cn).trim(),
         tonnes,
         ets_eur: resolvedEtsEur,
-      });
+      };
+      if (resolvedActual !== undefined && resolvedActual !== null && resolvedActual !== "") {
+        params.actual_intensity = resolvedActual;
+      }
+      return request("/api/v1/cbam-calc", params);
     },
 
     /** Retrieve reconciled Egypt electricity grid emission factor series. */

@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /**
  * Official zero-dependency Model Context Protocol (MCP) stdio JSON-RPC 2.0 server
- * for the Thabit Labs MENA Climate Data Platform Edge REST API v1.1.
+ * for the Thabit Labs MENA Climate Data Platform Edge REST API v1.2.
  *
  * Compatible with Node.js 18+ and MCP clients (Claude Desktop, Cursor, Antigravity).
  * Never writes diagnostic logs to stdout; stdout is reserved strictly for JSON-RPC frames.
@@ -111,6 +111,11 @@ export const TOOLS = Object.freeze([
           type: "number",
           minimum: 0,
           description: "EU ETS carbon price in EUR per tCO2e (default: 75).",
+        },
+        actual_intensity: {
+          type: "number",
+          minimum: 0,
+          description: "Optional verified plant emission intensity in tCO2e per tonne to compare against statutory defaults.",
         },
       },
       required: ["cn"],
@@ -240,6 +245,7 @@ export function createMcpHandler(client) {
           cn: args.cn,
           tonnes: args.tonnes,
           ets_eur: args.ets_eur,
+          actual_intensity: args.actual_intensity,
         });
       case "thabit_grid_factor":
         return api.gridFactor({

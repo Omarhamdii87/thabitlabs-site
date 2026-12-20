@@ -1,0 +1,33 @@
+{
+  "name": "@thabitlabs/mcp-server",
+  "version": "1.2.0",
+  "description": "Zero-dependency Model Context Protocol (MCP 2024-11-05) stdio server for live read-only EU CBAM schedules, Egypt electricity grid emission factors, and EgyptERA regulations.",
+  "type": "module",
+  "bin": {
+    "thabit-mcp-server": "./thabit-mcp-server.mjs"
+  },
+  "files": [
+    "thabit-mcp-server.mjs",
+    "server.json"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "mcp",
+    "model-context-protocol",
+    "cbam",
+    "climate-finance",
+    "emission-factors",
+    "egypt",
+    "mena"
+  ],
+  "author": "Thabit Labs LLC <contact@thabitlabs.com>",
+  "license": "MIT",
+  "homepage": "https://thabitlabs.com/docs#mcp",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Omarhamdii87/thabitlabs-site.git",
+    "directory": "sdks/mcp"
+  }
+}

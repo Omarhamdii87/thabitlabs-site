@@ -104,7 +104,7 @@ const SWATCHES = [
     hex: '#1BC47D',
     cssVar: '--emerald',
     chipMod: 'emerald',
-    roleEn: 'Audited primary-source status and avoided CBAM penalties',
+    roleEn: 'Verified primary-source status and avoided CBAM penalties',
     roleAr: 'حالة التوثيق الأولي والوفورات المؤكدة في CBAM',
   },
 ];

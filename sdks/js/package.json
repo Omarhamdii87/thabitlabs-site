@@ -1,0 +1,33 @@
+{
+  "name": "@thabitlabs/sdk",
+  "version": "1.2.0",
+  "description": "Zero-dependency JavaScript ESM SDK for the Thabit Labs EU CBAM, Egypt grid emission factor, and EgyptERA regulatory Edge API.",
+  "type": "module",
+  "main": "./thabitlabs.mjs",
+  "exports": {
+    ".": "./thabitlabs.mjs"
+  },
+  "files": [
+    "thabitlabs.mjs"
+  ],
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "keywords": [
+    "cbam",
+    "climate-finance",
+    "carbon-accounting",
+    "emission-factors",
+    "egypt",
+    "mena",
+    "esg"
+  ],
+  "author": "Thabit Labs LLC <contact@thabitlabs.com>",
+  "license": "MIT",
+  "homepage": "https://thabitlabs.com/docs",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Omarhamdii87/thabitlabs-site.git",
+    "directory": "sdks/js"
+  }
+}

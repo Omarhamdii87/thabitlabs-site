@@ -114,7 +114,7 @@ test("tools/list exposes all 5 read-only Thabit Labs tools with valid JSON schem
   const cbamCalc = res.result.tools.find((t) => t.name === "thabit_cbam_calc");
   assert.deepEqual(
     Object.keys(cbamCalc.inputSchema.properties).sort(),
-    ["cn", "ets_eur", "tonnes"]
+    ["actual_intensity", "cn", "ets_eur", "tonnes"]
   );
   assert.deepEqual(cbamCalc.inputSchema.required, ["cn"]);
 

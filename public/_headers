@@ -29,6 +29,16 @@
 
 /data/*
   Cache-Control: public, max-age=300, stale-while-revalidate=60
+  X-Robots-Tag: noindex, follow
+
+/.well-known/*
+  X-Robots-Tag: noindex
+
+/rss.xml
+  X-Robots-Tag: noindex, follow
+
+/llms-full.txt
+  X-Robots-Tag: noindex, follow
 
 /figure.html
   X-Frame-Options: SAMEORIGIN

@@ -235,7 +235,7 @@ export default function LegalPage({ doc = 'terms' }) {
             {isAr ? (
               <>
                 <p>
-                  تنظم شروط الخدمة هذه وصولك واستخدامك للمواقع وحاسبات الويب والواجهات البرمجية ومجموعات البيانات المنظمة والمخرجات التحليلية التي تقدمها شركة <strong>Thabit Labs LLC</strong>، وهي شركة ذات مسؤولية محدودة قيد التأسيس في ولاية نيو مكسيكو بالولايات المتحدة (سارية اعتباراً من 1 يناير 2027).
+                  تنظم شروط الخدمة هذه وصولك واستخدامك للمواقع وحاسبات الويب والواجهات البرمجية ومجموعات البيانات المنظمة والمخرجات التحليلية التي تقدمها شركة <strong>Thabit Labs LLC</strong>، وهي شركة ذات مسؤولية محدودة مسجلة في ولاية نيو مكسيكو بالولايات المتحدة (رقم الكيان <bdi dir="ltr">0008148065</bdi>، سارية منذ 4 ديسمبر 2026).
                 </p>
                 <h2>1. طبيعة الخدمات</h2>
                 <p>
@@ -283,7 +283,7 @@ export default function LegalPage({ doc = 'terms' }) {
                 <p>
                   These Terms of Service govern your access to and use of the websites, web
                   calculators, APIs, structured datasets, and analytical deliverables provided
-                  by <strong>Thabit Labs LLC</strong>, a New Mexico limited liability company in formation (effective 1 January 2027).
+                  by <strong>Thabit Labs LLC</strong>, a New Mexico limited liability company (Entity ID 0008148065, effective 4 December 2026).
                 </p>
 
                 <h2>1. Nature of Services</h2>

@@ -30,6 +30,7 @@ const COPY = {
     nav: [
       { key: 'home', label: 'Platform', href: ROUTES.home },
       { key: 'datasets', label: 'Datasets', href: ROUTES.datasets },
+      { key: 'methodology', label: 'Methodology', href: ROUTES.methodology },
       { key: 'docs', label: 'API Docs', href: ROUTES.docs },
       { key: 'about', label: 'About', href: ROUTES.about },
       { key: 'contact', label: 'Contact', href: ROUTES.contact },
@@ -85,7 +86,7 @@ const COPY = {
     footerRss: 'RSS Feed',
     footerApi: 'API Manifest',
     footerNote:
-      'Thabit Labs LLC (in formation, New Mexico, USA; effective 1 January 2027). Open datasets published under CC BY 4.0.',
+      'Thabit Labs LLC, a New Mexico limited liability company (Entity ID 0008148065). Open datasets published under CC BY 4.0.',
   },
   ar: {
     skip: 'الانتقال إلى المحتوى الرئيسي',
@@ -94,6 +95,7 @@ const COPY = {
     nav: [
       { key: 'home', label: 'المنصة', href: ROUTES.home },
       { key: 'datasets', label: 'البيانات', href: ROUTES.datasets },
+      { key: 'methodology', label: 'المنهجية', href: ROUTES.methodology },
       { key: 'docs', label: 'توثيق الواجهة', href: ROUTES.docs },
       { key: 'about', label: 'عن الشركة', href: ROUTES.about },
       { key: 'contact', label: 'تواصل معنا', href: ROUTES.contact },
@@ -149,7 +151,7 @@ const COPY = {
     footerRss: 'خلاصة RSS',
     footerApi: 'بيان البيانات',
     footerNote:
-      'شركة Thabit Labs LLC (قيد التأسيس في ولاية نيو مكسيكو، الولايات المتحدة، اعتباراً من 1 يناير 2027). البيانات المفتوحة برخصة CC BY 4.0.',
+      'شركة Thabit Labs LLC، شركة ذات مسؤولية محدودة مسجلة في ولاية نيو مكسيكو، الولايات المتحدة (رقم الكيان 0008148065). البيانات المفتوحة برخصة CC BY 4.0.',
   },
 };
 

@@ -48,7 +48,9 @@ export function CbamTerrainFigure({
   intensity = 2.6,
   onSelectSector,
   className = '',
+  lang = 'en',
 }) {
+  const isAr = lang === 'ar';
   const onSelectRef = useRef(onSelectSector);
   onSelectRef.current = onSelectSector;
   const initialSectorRef = useRef(activeSector);
@@ -155,7 +157,7 @@ export function CbamTerrainFigure({
 
       function retarget() {
         let focus = over;
-        let label = 'rest';
+        let label = '';
 
         if (!focus && pinnedSector && SECTOR_MAP[pinnedSector]) {
           const cfg = SECTOR_MAP[pinnedSector];
@@ -185,7 +187,7 @@ export function CbamTerrainFigure({
           read.textContent = label;
         } else {
           want = peak;
-          read.textContent = 'rest';
+          read.textContent = '';
         }
 
         for (const c of cols) {
@@ -221,7 +223,7 @@ export function CbamTerrainFigure({
       );
 
       bag.add(() => svg.replaceChildren());
-      read.textContent = 'rest';
+      read.textContent = '';
       B.wake();
 
       return {
@@ -266,17 +268,15 @@ export function CbamTerrainFigure({
         aria-label="Isometric CBAM carbon intensity terrain across industrial sectors"
       />
       <div className="hl-hud">
-        <span className="hl-read" ref={readRef} aria-live="polite">
-          rest
-        </span>
+        <span className="hl-read" ref={readRef} aria-live="polite"></span>
         <button
           type="button"
           className="hl-play"
           onClick={togglePlay}
           aria-pressed={playing}
-          aria-label={playing ? 'Pause terrain tour' : 'Play terrain tour'}
+          aria-label={playing ? (isAr ? 'إيقاف الجولة' : 'Pause terrain tour') : (isAr ? 'تشغيل الجولة' : 'Play terrain tour')}
         >
-          {playing ? 'Pause' : 'Play'}
+          {playing ? (isAr ? 'إيقاف الجولة' : 'Pause tour') : (isAr ? 'تشغيل الجولة' : 'Play tour')}
         </button>
       </div>
     </div>

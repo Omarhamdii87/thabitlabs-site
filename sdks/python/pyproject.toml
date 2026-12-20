@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "thabitlabs"
+version = "1.2.0"
+description = "Zero-dependency Python 3.9+ SDK for the Thabit Labs EU CBAM, Egypt grid emission factor, and EgyptERA regulatory Edge API."
+readme = "../../README.md"
+license = { text = "MIT" }
+authors = [{ name = "Thabit Labs LLC", email = "contact@thabitlabs.com" }]
+requires-python = ">=3.9"
+keywords = ["cbam", "climate-finance", "carbon-accounting", "emission-factors", "egypt", "mena", "esg"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Financial and Insurance Industry",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Topic :: Scientific/Engineering :: Atmospheric Science",
+]
+
+[project.urls]
+Homepage = "https://thabitlabs.com"
+Documentation = "https://thabitlabs.com/docs"
+Repository = "https://github.com/Omarhamdii87/thabitlabs-site"
+
+[tool.setuptools]
+py-modules = ["thabitlabs"]

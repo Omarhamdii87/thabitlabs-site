@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Thabit Labs MENA Climate & Carbon Data API",
-    "version": "1.1.0",
-    "description": "Edge REST API serving audited Egypt and MENA EU CBAM CN-code defaults, reconciled EEHC/IFI/Ember electricity grid emission factors, and primary EgyptERA electricity regulations.",
+    "version": "1.2.0",
+    "description": "Edge REST API serving checksummed Egypt and MENA EU CBAM CN-code defaults, reconciled EEHC/IFI/Ember electricity grid emission factors, and primary EgyptERA electricity regulations.",
     "contact": {
       "name": "Thabit Labs LLC",
       "email": "contact@thabitlabs.com",
@@ -50,13 +50,14 @@
     },
     "/api/v1/cbam-calc": {
       "get": {
-        "summary": "Compute full 9-year (2026 to 2034) EU CBAM EUR liability schedule and avoidable default mark-up penalty for any CN code",
+        "summary": "Compute full 9-year (2026 to 2034) EU CBAM EUR liability schedule, Low/Base/High EU ETS scenarios, and verified plant actuals comparison for any CN code",
         "parameters": [
           { "name": "cn", "in": "query", "schema": { "type": "string", "default": "72142000" }, "description": "8-digit CN code or prefix" },
           { "name": "tonnes", "in": "query", "schema": { "type": "number", "default": 10000 }, "description": "Annual export volume in tonnes" },
-          { "name": "ets_eur", "in": "query", "schema": { "type": "number", "default": 75 }, "description": "EU ETS carbon price in EUR/tCO2e" }
+          { "name": "ets_eur", "in": "query", "schema": { "type": "number", "default": 75 }, "description": "EU ETS carbon price in EUR/tCO2e (illustrative, user-adjustable)" },
+          { "name": "actual_intensity", "in": "query", "schema": { "type": "number" }, "description": "Optional verified plant emission intensity in tCO2e/t to compare against statutory defaults" }
         ],
-        "responses": { "200": { "description": "Year-by-year 2026 to 2034 default vs verified actuals EUR schedule and cumulative penalty savings" } }
+        "responses": { "200": { "description": "Year-by-year 2026 to 2034 default vs verified actuals EUR schedule, EU ETS Low/Base/High scenarios, and cumulative savings" } }
       }
     },
     "/api/v1/grid-factor": {

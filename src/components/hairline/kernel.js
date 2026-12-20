@@ -3,7 +3,7 @@
  * HL: everything a figure may call. Read this index; the code under it is the
  * package's src/core, unchanged, and a figure should not need to read it.
  *
- * Every figure is drawn in a 400 Ã— 320 viewBox. World space is x/y on the
+ * Every figure is drawn in a 400 x 320 viewBox. World space is x/y on the
  * ground and z up. Plates are filled with the ground colour and painted back
  * to front, so a nearer one covers a farther one: append in that order. At
  * the default camera, Cam(45, 0.5, S), +x runs down to the right and +y down

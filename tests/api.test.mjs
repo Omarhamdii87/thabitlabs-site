@@ -72,14 +72,45 @@ test("GET /api/v1/regulations searches Arabic titles across 149 EgyptERA PDFs", 
   assert.ok(body.data[0].source_url.startsWith("https://egyptera.org/"));
 });
 
-test("GET /api/v1/cbam-calc returns 9-year schedule and A+ security headers", async () => {
+test("GET /api/v1/cbam-calc returns 9-year schedule, EU ETS scenarios, and A+ security headers", async () => {
   const res = await invoke(cbamCalcGet, "/api/v1/cbam-calc?cn=72142000&tonnes=10000&ets_eur=75");
   assert.equal(res.status, 200);
+  assert.equal(res.headers.get("X-Thabit-API-Version"), "1.2.0");
   assert.ok((res.headers.get("Strict-Transport-Security") || "").includes("max-age=31536000"));
   assert.equal(res.headers.get("X-Content-Type-Options"), "nosniff");
   assert.equal(res.headers.get("X-Frame-Options"), "DENY");
   const body = await res.json();
   assert.equal(body.schedule.length, 9);
   assert.equal(body.schedule[4].year, 2030);
+  assert.equal(body.ets_scenarios.length, 3);
+  assert.equal(body.ets_scenarios[0].ets_eur, 55);
+  assert.equal(body.ets_scenarios[2].ets_eur, 100);
+  assert.equal(body.meta.custom_actual_intensity_applied, false);
   assert.ok(body.meta.cumulative_avoidable_markup_eur > 0);
+});
+
+test("GET /api/v1/cbam-calc models custom verified plant actual_intensity accurately", async () => {
+  const res = await invoke(
+    cbamCalcGet,
+    "/api/v1/cbam-calc?cn=72142000&tonnes=10000&ets_eur=75&actual_intensity=2.10"
+  );
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.meta.custom_actual_intensity_applied, true);
+  assert.equal(body.meta.actual_intensity_tco2e_per_t, 2.1);
+  assert.ok(body.meta.cumulative_2026_2034_actuals_eur < body.meta.cumulative_2026_2034_no_markup_eur);
+  assert.ok(body.meta.cumulative_avoidable_markup_eur > 9000000);
+});
+
+test("GET /api/v1/cbam-calc preserves explicit zero tonnes and zero ets_eur", async () => {
+  const res = await invoke(
+    cbamCalcGet,
+    "/api/v1/cbam-calc?cn=72142000&tonnes=0&ets_eur=0&actual_intensity=0"
+  );
+  assert.equal(res.status, 200);
+  const body = await res.json();
+  assert.equal(body.meta.tonnes, 0);
+  assert.equal(body.meta.ets_eur, 0);
+  assert.equal(body.meta.actual_intensity_tco2e_per_t, 0);
+  assert.equal(body.meta.cumulative_2026_2034_default_eur, 0);
 });
