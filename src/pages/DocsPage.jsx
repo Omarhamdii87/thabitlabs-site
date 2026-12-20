@@ -238,7 +238,7 @@ export default function DocsPage() {
                     key={ep.key}
                     type="button"
                     className="tl-tab"
-                    aria-selected={activeKey === ep.key}
+                    aria-pressed={activeKey === ep.key}
                     onClick={() => selectEndpoint(ep)}
                     style={{ justifyContent: 'space-between', width: '100%' }}
                   >
@@ -288,7 +288,7 @@ export default function DocsPage() {
                   <bdi dir="ltr">{fullUrlPath}</bdi>
                 </span>
               </div>
-              <pre className="tl-code-block" dir="ltr" style={{ maxHeight: '360px' }}>
+              <pre tabIndex={0} className="tl-code-block" dir="ltr" style={{ maxHeight: '360px' }}>
                 {responseText}
               </pre>
             </div>
@@ -329,7 +329,7 @@ export default function DocsPage() {
                   ? 'تعتمد على المكتبة القياسية فقط (urllib.request وjson). توفر الفئة ThabitClient لجميع نقاط النهاية الخمس.'
                   : 'Uses urllib.request and json from the Python standard library only. Exposes ThabitClient with health, cbam, cbam_calc, grid_factor, and regulations.'}
               </p>
-              <pre className="tl-code-block" dir="ltr" style={{ marginBlockEnd: 'var(--space-4)' }}>
+              <pre tabIndex={0} className="tl-code-block" dir="ltr" style={{ marginBlockEnd: 'var(--space-4)' }}>
 {`from thabitlabs import ThabitClient
 client = ThabitClient()
 res = client.cbam_calc(cn="72142000", tonnes=10000, ets_eur=75, actual_intensity=2.10)
@@ -361,7 +361,7 @@ print("9-year cash preserved EUR:", res["meta"]["cumulative_avoidable_markup_eur
                   ? 'تعتمد على fetch الأصلية في Node.js 18+ وCloudflare Workers والمتصفح. تصدر الدالة createThabitClient لجميع نقاط النهاية الخمس.'
                   : 'Uses native fetch in Node.js 18+, Cloudflare Workers, and browsers. Exports createThabitClient with health, cbam, cbamCalc, gridFactor, and regulations.'}
               </p>
-              <pre className="tl-code-block" dir="ltr" style={{ marginBlockEnd: 'var(--space-4)' }}>
+              <pre tabIndex={0} className="tl-code-block" dir="ltr" style={{ marginBlockEnd: 'var(--space-4)' }}>
 {`import { createThabitClient } from "./sdks/js/thabitlabs.mjs";
 const client = createThabitClient();
 const res = await client.cbamCalc({ cn: "72142000", tonnes: 10000, etsEur: 75, actualIntensity: 2.10 });
@@ -421,7 +421,7 @@ console.log("9-year cash preserved EUR:", res.meta.cumulative_avoidable_markup_e
                   ? 'أضف المقطع التالي إلى ملف إعداد خوادم MCP. يقرأ الخادم اختيارياً متغيري البيئة THABIT_API_KEY وTHABIT_BASE_URL ويعمل على الفئة المفتوحة بدون مفتاح.'
                   : 'Add the block below to your MCP client configuration. Optional THABIT_API_KEY and THABIT_BASE_URL environment variables are supported; public read-only queries work with no key.'}
               </p>
-              <pre className="tl-code-block" dir="ltr" style={{ marginBlockEnd: 'var(--space-4)' }}>
+              <pre tabIndex={0} className="tl-code-block" dir="ltr" style={{ marginBlockEnd: 'var(--space-4)' }}>
 {`{
   "mcpServers": {
     "thabit-labs": {
@@ -533,7 +533,7 @@ console.log("9-year cash preserved EUR:", res.meta.cumulative_avoidable_markup_e
                     key={tab.id}
                     type="button"
                     className="tl-tab"
-                    aria-selected={snippetTab === tab.id}
+                    aria-pressed={snippetTab === tab.id}
                     onClick={() => setSnippetTab(tab.id)}
                   >
                     {tab.label}
@@ -549,7 +549,7 @@ console.log("9-year cash preserved EUR:", res.meta.cumulative_avoidable_markup_e
                 </button>
               </div>
             </div>
-            <pre className="tl-code-block" dir="ltr">
+            <pre tabIndex={0} className="tl-code-block" dir="ltr">
               {snippets[snippetTab]}
             </pre>
           </div>

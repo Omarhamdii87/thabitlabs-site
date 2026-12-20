@@ -284,7 +284,6 @@ export function EdgeRippleFigure({
           className="hl-play"
           onClick={togglePlay}
           aria-pressed={playing}
-          aria-label={playing ? (isAr ? 'إيقاف الجولة' : 'Pause edge ripple tour') : (isAr ? 'تشغيل الجولة' : 'Play edge ripple tour')}
         >
           {playing ? (isAr ? 'إيقاف الجولة' : 'Pause tour') : (isAr ? 'تشغيل الجولة' : 'Play tour')}
         </button>

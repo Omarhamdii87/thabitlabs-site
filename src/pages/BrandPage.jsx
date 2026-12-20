@@ -600,11 +600,6 @@ export default function BrandPage() {
                   type="button"
                   className="brand-swatch"
                   onClick={() => handleCopySwatch(swatch)}
-                  aria-label={
-                    isAr
-                      ? `نسخ اللون ${swatch.nameAr} ${swatch.hex}`
-                      : `Copy ${swatch.nameEn} ${swatch.hex} ${swatch.cssVar}`
-                  }
                 >
                   <span className={`brand-swatch-chip brand-swatch-chip--${swatch.chipMod}`}>
                     <span

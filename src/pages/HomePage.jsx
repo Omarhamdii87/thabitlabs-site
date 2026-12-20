@@ -1266,7 +1266,7 @@ export default function HomePage() {
                         {isAr
                           ? 'تقدير تحليلي لدعم القرار وليس استشارة قانونية أو ضريبية أو تدقيقاً معتمداً. لتجنب علاوات 10% إلى 30% قبل مبيعات الشهادات في 1 فبراير 2027، راجع '
                           : 'Decision-support estimate only; not legal, tax, or accredited verification advice. To replace +10% to +30% default mark-ups ahead of 1 Feb 2027 certificate sales, review '}
-                        <a href={localizeRoute(ROUTES.methodology, lang) + '#worked-case'}>
+                        <a href={localizeRoute(ROUTES.methodology, lang) + '#worked-case'} style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}>
                           {isAr ? 'دليل التحقق والمثال التطبيقي' : 'the worked verification guide'}
                         </a>
                         .

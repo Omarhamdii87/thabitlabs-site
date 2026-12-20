@@ -377,7 +377,7 @@ export function CbamCostCurveChart({
         <svg
           className="chart-svg"
           viewBox={`0 0 ${CHART_W} ${CHART_H}`}
-          role="img"
+          role="group"
           aria-label={chartTitle}
           style={{
             width: '100%',
@@ -549,7 +549,7 @@ export function CbamCostCurveChart({
                 />
 
                 {/* Year X-axis tick label */}
-                <text
+                <text aria-hidden="true"
                   x={pt.x}
                   y={PAD.top + PLOT_H + 22}
                   textAnchor="middle"
@@ -561,7 +561,7 @@ export function CbamCostCurveChart({
                 </text>
 
                 {/* Phase-in sub-label on X-axis */}
-                <text
+                <text aria-hidden="true"
                   x={pt.x}
                   y={PAD.top + PLOT_H + 36}
                   textAnchor="middle"
