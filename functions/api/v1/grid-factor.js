@@ -20,6 +20,9 @@ export async function onRequestGet(context) {
         dataset: grid.dataset,
         country: grid.country,
         recommended_baseline_id: grid.recommended_baseline_id,
+        recommended_baseline_in_results: rows.some(
+          (row) => row.series_id === grid.recommended_baseline_id
+        ),
         total_matches: rows.length,
         tier,
       },

@@ -64,6 +64,28 @@ test("GET /api/v1/grid-factor returns EEHC 2024/25 official printed 380.86 g/kWh
   assert.equal(body.data[0].t_per_mwh, 0.38086);
 });
 
+test("grid metadata distinguishes the dataset baseline from the filtered rows", async () => {
+  const cases = [
+    ["", 17, true],
+    ["?period=2024%2F25&boundary=generation", 5, true],
+    ["?series_id=eehc_printed_2024_25", 1, true],
+    ["?source=ember", 6, false],
+    ["?boundary=lifecycle", 6, false],
+    ["?series_id=ember_lifecycle_2025", 1, false],
+    ["?series_id=eehc_printed_2024_25&boundary=lifecycle", 0, false],
+  ];
+  for (const [query, count, included] of cases) {
+    const response = await invoke(gridGet, "/api/v1/grid-factor" + query);
+    assert.equal(response.status, 200, query);
+    const { meta, data } = await response.json();
+    assert.equal(meta.recommended_baseline_id, "eehc_printed_2024_25", query);
+    assert.equal(data.length, count, query);
+    assert.equal(meta.total_matches, count, query);
+    assert.equal(meta.recommended_baseline_in_results, included, query);
+    assert.equal(data.some(row => row.series_id === meta.recommended_baseline_id), included, query);
+  }
+});
+
 test("GET /api/v1/regulations searches Arabic titles across 149 EgyptERA PDFs", async () => {
   const res = await invoke(regsGet, "/api/v1/regulations?q=" + encodeURIComponent("اتفاقية"));
   assert.equal(res.status, 200);

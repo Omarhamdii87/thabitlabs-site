@@ -36,6 +36,12 @@ Production repository for **[Thabit Labs LLC](https://thabitlabs.com/)** (New Me
 - **Egypt Fertilisers Defaults (27 Egypt-specific CN codes):** [/cbam-egypt-fertilisers/](https://thabitlabs.com/cbam-egypt-fertilisers/) | [/ar/cbam-egypt-fertilisers/](https://thabitlabs.com/ar/cbam-egypt-fertilisers/)
 - **Egypt Grid Emission Factor (17 Reconciled Series):** [/egypt-grid-emission-factor/](https://thabitlabs.com/egypt-grid-emission-factor/) | [/ar/egypt-grid-emission-factor/](https://thabitlabs.com/ar/egypt-grid-emission-factor/)
 
+### Selecting a grid factor
+
+For `GET /api/v1/grid-factor`, `meta.recommended_baseline_id` identifies the dataset's default generation series. Check `meta.recommended_baseline_in_results` before looking for it in `data`. A query for `?boundary=lifecycle` returns lifecycle factors and sets this flag to `false`. An empty result also returns `false`.
+
+To request a specific factor, filter by `series_id` and verify its period, gases and boundary. If no rows match, report that gap instead of substituting the default. For older responses without the flag, check whether any returned `series_id` matches the recommended ID.
+
 ## Official Zero-Dependency SDKs (Python & JavaScript)
 
 Both official SDKs wrap all five Edge REST API v1.2 endpoints (`health`, `cbam`, `cbam-calc`, `grid-factor`, and `regulations`) with optional `X-API-Key` commercial Pro authentication and zero external packages.
