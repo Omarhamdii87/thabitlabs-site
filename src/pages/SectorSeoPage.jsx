@@ -122,8 +122,8 @@ export default function SectorSeoPage({ path }) {
           row.direct,
           row.indirect ?? 'N/A',
           row.total,
-          Math.round(c26.liabilityEur),
-          Math.round(c30.liabilityEur),
+          c26.liabilityEur.toFixed(2),
+          c30.liabilityEur.toFixed(2),
         ];
       })
     );
