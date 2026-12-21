@@ -69,7 +69,31 @@
           { "name": "period", "in": "query", "schema": { "type": "string" } },
           { "name": "boundary", "in": "query", "schema": { "type": "string", "enum": ["generation", "lifecycle"] } }
         ],
-        "responses": { "200": { "description": "Reconciled emission factor series with exact boundary metadata" } }
+        "responses": {
+          "200": {
+            "description": "The recommended baseline belongs to the dataset. Filters may exclude it, even when other rows match.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["meta", "data"],
+                  "properties": {
+                    "meta": {
+                      "type": "object",
+                      "required": ["recommended_baseline_id", "recommended_baseline_in_results", "total_matches"],
+                      "properties": {
+                        "recommended_baseline_id": { "type": "string", "description": "Dataset-wide series ID, independent of filters." },
+                        "recommended_baseline_in_results": { "type": "boolean", "description": "True only if data contains the recommended series. False for empty results." },
+                        "total_matches": { "type": "integer", "minimum": 0 }
+                      }
+                    },
+                    "data": { "type": "array", "items": { "type": "object" } }
+                  }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/api/v1/regulations": {
