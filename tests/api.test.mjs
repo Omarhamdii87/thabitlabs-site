@@ -161,3 +161,61 @@ test("GET /api/v1/cbam-calc preserves explicit zero tonnes and zero ets_eur", as
   assert.equal(body.meta.actual_intensity_tco2e_per_t, 0);
   assert.equal(body.meta.cumulative_2026_2034_default_eur, 0);
 });
+
+test("Calculator explains ambiguous prefixes instead of choosing the first product", async () => {
+  const res = await invoke(cbamCalcGet, "/api/v1/cbam-calc?cn=7214");
+  assert.equal(res.status, 400);
+  const body = await res.json();
+  assert.equal(body.parameter, "cn");
+  assert.equal(body.match_count, 5);
+  assert.ok(body.matches.includes("72142000"));
+  assert.ok(!body.schedule);
+  assert.equal((await invoke(cbamCalcGet, "/api/v1/cbam-calc?cn=99999999")).status, 404);
+});
+
+test("Calculator keeps exact codes, spaced codes, unique prefixes and omitted defaults", async () => {
+  for (const [query, code] of [["", "72142000"], ["cn=7601", "7601"], ["cn=7214%2020%2000", "72142000"], ["cn=721420", "72142000"]]) {
+    const res = await invoke(cbamCalcGet, "/api/v1/cbam-calc?" + query);
+    assert.equal(res.status, 200);
+    const body = await res.json();
+    assert.equal(body.meta.code_digits, code);
+    assert.equal(body.meta.tonnes, 10000);
+    assert.equal(body.meta.ets_eur, 75);
+  }
+});
+
+test("Calculator rejects malformed, ambiguous and duplicate inputs before producing costs", async () => {
+  for (const query of ["cn=", "cn=ABC", "cn=7214&cn=7601", "tonnes=1,000", "actual_intensity=1,85",
+    "ets_eur=75EUR", "tonnes=2&tonnes=3", "ets_eur=-1", "actual_intensity=-2", "tonnes= ",
+    "tonnes=1e999", "actual_intensity=NaN", "ets_eur=0x10", "tonnes=1e307&ets_eur=1e308"]) {
+    const res = await invoke(cbamCalcGet, "/api/v1/cbam-calc?" + query);
+    assert.equal(res.status, 400, query);
+    assert.ok(!(await res.json()).schedule, query);
+  }
+});
+
+test("Calculator distinguishes a reference comparison from an entered zero", async () => {
+  for (const [param, expected] of [["", "base_default"], ["&actual_intensity=0", "user_input"]]) {
+    const res = await invoke(cbamCalcGet, "/api/v1/cbam-calc?cn=7601" + param);
+    const { meta } = await res.json();
+    assert.equal(meta.comparison_source, expected);
+    assert.equal(meta.route, "(K)");
+    assert.equal(meta.benchmark_adjustment_applied, false);
+    assert.match(meta.disclaimer, /phase-in/i);
+  }
+});
+
+test("Annual and cumulative estimates reconcile with every matching price scenario", async () => {
+  for (const price of [55, 75, 100]) {
+    const res = await invoke(cbamCalcGet, "/api/v1/cbam-calc?cn=7601&tonnes=1.23&actual_intensity=2.5&ets_eur=" + price);
+    const { meta, schedule, ets_scenarios } = await res.json();
+    const scenario = ets_scenarios.find((s) => s.ets_eur === price);
+    for (const [key, column] of [["default", "default_cost_eur"], ["actuals", "verified_actuals_cost_eur"], ["no_markup", "default_without_markup_cost_eur"]]) {
+      const total = "cumulative_2026_2034_" + key + "_eur";
+      assert.equal(scenario[total], meta[total]);
+      assert.equal(meta[total], +schedule.reduce((sum, r) => sum + r[column], 0).toFixed(2));
+    }
+    assert.equal(scenario.cumulative_savings_vs_default_eur, meta.cumulative_avoidable_markup_eur);
+    assert.ok(meta.cumulative_avoidable_markup_eur < 0);
+  }
+});

@@ -51,14 +51,19 @@
     },
     "/api/v1/cbam-calc": {
       "get": {
-        "summary": "Compute full 9-year (2026 to 2034) EU CBAM EUR liability schedule, Low/Base/High EU ETS scenarios, and verified plant actuals comparison for any CN code",
+        "summary": "Estimate annual costs from 2026 to 2034 using illustrative phase-in shares",
+        "description": "Use each parameter once. Omit optional numbers to select defaults. Use decimal points without grouping separators. The estimate excludes benchmark-based free allocation. The comparison_source field identifies user_input or base_default. Legacy actuals fields show this comparison without independent verification. A negative difference means the comparison costs more than the default.",
         "parameters": [
-          { "name": "cn", "in": "query", "schema": { "type": "string", "default": "72142000" }, "description": "8-digit CN code or prefix" },
-          { "name": "tonnes", "in": "query", "schema": { "type": "number", "default": 10000 }, "description": "Annual export volume in tonnes" },
-          { "name": "ets_eur", "in": "query", "schema": { "type": "number", "default": 75 }, "description": "EU ETS carbon price in EUR/tCO2e (illustrative, user-adjustable)" },
-          { "name": "actual_intensity", "in": "query", "schema": { "type": "number" }, "description": "Optional verified plant emission intensity in tCO2e/t to compare against statutory defaults" }
+          { "name": "cn", "in": "query", "schema": { "type": "string", "default": "72142000" }, "description": "Exact published code or unique prefix. Spaces are accepted. Ambiguous prefixes return up to ten matching codes." },
+          { "name": "tonnes", "in": "query", "schema": { "type": "number", "minimum": 0, "default": 10000 }, "description": "Annual export volume in tonnes" },
+          { "name": "ets_eur", "in": "query", "schema": { "type": "number", "minimum": 0, "default": 75 }, "description": "EU ETS carbon price in EUR/tCO2e (illustrative, user-adjustable)" },
+          { "name": "actual_intensity", "in": "query", "schema": { "type": "number", "minimum": 0 }, "description": "Optional user-supplied emission intensity in tCO2e/t to compare against statutory defaults" }
         ],
-        "responses": { "200": { "description": "Year-by-year 2026 to 2034 default vs verified actuals EUR schedule, EU ETS Low/Base/High scenarios, and cumulative savings" } }
+        "responses": {
+          "200": { "description": "Annual estimates, comparison source and three price scenarios" },
+          "400": { "description": "Invalid or repeated input, ambiguous product prefix or calculation outside the supported range" },
+          "404": { "description": "No matching product in the published register" }
+        }
       }
     },
     "/api/v1/grid-factor": {
