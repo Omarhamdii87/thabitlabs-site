@@ -27,63 +27,7 @@ function markupFor(sector, year) {
   return 0.3;
 }
 
-function computeTotalsForEts(row, tonnes, actualIntensity, etsEur) {
-  let cumulativeDefaultEur = 0;
-  let cumulativeNoMarkupEur = 0;
-  let cumulativeActualsEur = 0;
-
-  for (const { year, phase_in } of YEARS) {
-    const markup = markupFor(row.sector, year);
-    const defaultIntensity = +(row.total * (1 + markup)).toFixed(4);
-    const defaultCostEur = +(defaultIntensity * tonnes * phase_in * etsEur).toFixed(2);
-    const noMarkupCostEur = +(row.total * tonnes * phase_in * etsEur).toFixed(2);
-    const actualsCostEur = +(actualIntensity * tonnes * phase_in * etsEur).toFixed(2);
-    cumulativeDefaultEur += defaultCostEur;
-    cumulativeNoMarkupEur += noMarkupCostEur;
-    cumulativeActualsEur += actualsCostEur;
-  }
-
-  return {
-    ets_eur: etsEur,
-    cumulative_2026_2034_default_eur: +cumulativeDefaultEur.toFixed(2),
-    cumulative_2026_2034_no_markup_eur: +cumulativeNoMarkupEur.toFixed(2),
-    cumulative_2026_2034_actuals_eur: +cumulativeActualsEur.toFixed(2),
-    cumulative_savings_vs_default_eur: +(cumulativeDefaultEur - cumulativeActualsEur).toFixed(2),
-  };
-}
-
-function parseNonNegative(raw, fallback) {
-  if (raw === null || raw.trim() === "") return fallback;
-  const n = parseFloat(raw);
-  return Number.isFinite(n) && n >= 0 ? n : fallback;
-}
-
-export async function onRequestGet(context) {
-  const url = new URL(context.request.url);
-  const rawCn = (url.searchParams.get("cn") || "72142000").replace(/\s+/g, "");
-  const tonnes = parseNonNegative(url.searchParams.get("tonnes"), 10000);
-  const etsEur = parseNonNegative(url.searchParams.get("ets_eur"), 75);
-  const rawActual = url.searchParams.get("actual_intensity");
-
-  const row =
-    cbam.codes.find((r) => (r.code_digits || "") === rawCn) ||
-    cbam.codes.find((r) => (r.code_digits || "").startsWith(rawCn));
-
-  if (!row || typeof row.total !== "number") {
-    return new Response(
-      JSON.stringify({
-        error: "CN code not found in compiled EU CBAM 2026 register.",
-        hint: "Try ?cn=72142000&tonnes=10000&ets_eur=75&actual_intensity=2.10",
-      }),
-      { status: 404, headers: { "Content-Type": "application/json; charset=utf-8" } }
-    );
-  }
-
-  const parsedActual =
-    rawActual !== null && rawActual.trim() !== "" ? parseFloat(rawActual) : NaN;
-  const customActualProvided = Number.isFinite(parsedActual) && parsedActual >= 0;
-  const actualIntensity = customActualProvided ? +parsedActual.toFixed(4) : row.total;
-
+function project(row, tonnes, actualIntensity, etsEur) {
   let cumulativeDefaultEur = 0;
   let cumulativeNoMarkupEur = 0;
   let cumulativeActualsEur = 0;
@@ -115,11 +59,76 @@ export async function onRequestGet(context) {
     };
   });
 
-  const etsScenarios = ETS_SCENARIOS.map((sc) => ({
-    key: sc.key,
-    label: sc.label,
-    ...computeTotalsForEts(row, tonnes, actualIntensity, sc.ets_eur),
+  return {
+    schedule,
+    totals: {
+      ets_eur: etsEur,
+      cumulative_2026_2034_default_eur: +cumulativeDefaultEur.toFixed(2),
+      cumulative_2026_2034_no_markup_eur: +cumulativeNoMarkupEur.toFixed(2),
+      cumulative_2026_2034_actuals_eur: +cumulativeActualsEur.toFixed(2),
+      cumulative_savings_vs_default_eur: +(cumulativeDefaultEur - cumulativeActualsEur).toFixed(2),
+    },
+  };
+}
+
+function badInput(parameter, error, extra = {}) {
+  return Response.json({ error, parameter, ...extra }, { status: 400 });
+}
+
+// Only omission selects a default. Do not interpret a thousands separator as a decimal.
+function readNumber(params, key, fallback) {
+  if (!params.has(key)) return fallback;
+  const raw = params.get(key).trim();
+  if (!/^[+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)) return NaN;
+  return Number(raw);
+}
+
+export async function onRequestGet(context) {
+  const params = new URL(context.request.url).searchParams;
+  for (const key of ["cn", "tonnes", "ets_eur", "actual_intensity"]) {
+    if (params.getAll(key).length > 1) return badInput(key, "Supply each parameter once.");
+  }
+
+  const rawCn = (params.get("cn") ?? "72142000").replace(/\s+/g, "");
+  if (!/^\d+$/.test(rawCn)) return badInput("cn", "Use a product code with digits and optional spaces.");
+  let row = cbam.codes.find((item) => item.code_digits === rawCn);
+  if (!row) {
+    const matches = cbam.codes.filter((item) => item.code_digits.startsWith(rawCn));
+    if (matches.length > 1) {
+      return badInput("cn", "This prefix matches several products. Supply a more specific code.", {
+        match_count: matches.length,
+        matches: matches.slice(0, 10).map((item) => item.code_digits),
+      });
+    }
+    row = matches[0];
+  }
+  if (!row || typeof row.total !== "number") {
+    return Response.json({
+      error: "CN code not found in compiled EU CBAM 2026 register.",
+      hint: "Try ?cn=72142000&tonnes=10000&ets_eur=75&actual_intensity=2.10",
+    }, { status: 404 });
+  }
+
+  const tonnes = readNumber(params, "tonnes", 10000);
+  const etsEur = readNumber(params, "ets_eur", 75);
+  const parsedActual = readNumber(params, "actual_intensity", row.total);
+  for (const [key, n] of Object.entries({ tonnes, ets_eur: etsEur, actual_intensity: parsedActual })) {
+    if (!Number.isFinite(n)) {
+      return badInput(key, "Use a non-negative number with a decimal point and no grouping separators.");
+    }
+  }
+  const customActualProvided = params.has("actual_intensity");
+  const actualIntensity = +parsedActual.toFixed(4);
+
+  // Use the same annual rounding for the chosen price and the three comparison prices.
+  const { schedule, totals } = project(row, tonnes, actualIntensity, etsEur);
+  const etsScenarios = ETS_SCENARIOS.map(({ key, label, ets_eur }) => ({
+    key, label, ...project(row, tonnes, actualIntensity, ets_eur).totals,
   }));
+  const results = [totals, ...etsScenarios, ...schedule];
+  if (results.some((entry) => Object.values(entry).some((n) => typeof n === "number" && !Number.isFinite(n)))) {
+    return badInput("calculation", "Inputs exceed the supported calculation range.");
+  }
 
   return new Response(
     JSON.stringify(
@@ -131,6 +140,9 @@ export async function onRequestGet(context) {
           sector: row.sector,
           description: row.description,
           egypt_specific: Boolean(row.egypt_specific),
+          route: row.route,
+          benchmark_adjustment_applied: false,
+          comparison_source: customActualProvided ? "user_input" : "base_default",
           base_intensity_tco2e_per_t: row.total,
           actual_intensity_tco2e_per_t: actualIntensity,
           custom_actual_intensity_applied: customActualProvided,
@@ -138,12 +150,12 @@ export async function onRequestGet(context) {
           ets_eur: etsEur,
           ets_source:
             "Illustrative EU ETS EUA range (EEX / ICE benchmark reference; user-adjustable via ets_eur).",
-          cumulative_2026_2034_default_eur: +cumulativeDefaultEur.toFixed(2),
-          cumulative_2026_2034_no_markup_eur: +cumulativeNoMarkupEur.toFixed(2),
-          cumulative_2026_2034_actuals_eur: +cumulativeActualsEur.toFixed(2),
-          cumulative_avoidable_markup_eur: +(cumulativeDefaultEur - cumulativeActualsEur).toFixed(2),
+          cumulative_2026_2034_default_eur: totals.cumulative_2026_2034_default_eur,
+          cumulative_2026_2034_no_markup_eur: totals.cumulative_2026_2034_no_markup_eur,
+          cumulative_2026_2034_actuals_eur: totals.cumulative_2026_2034_actuals_eur,
+          cumulative_avoidable_markup_eur: totals.cumulative_savings_vs_default_eur,
           disclaimer:
-            "Decision-support analytical estimate only; not legal, tax, customs, or accredited statutory verification advice.",
+            "Illustrative phase-in estimate only. It excludes the benchmark-based free allocation adjustment. Comparison figures use the base default unless you supply an intensity. The API does not verify plant data or determine certificates due.",
         },
         ets_scenarios: etsScenarios,
         schedule,
