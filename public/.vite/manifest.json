@@ -1,6 +1,6 @@
 {
-  "_data-compiled-kJ_nB-H-.js": {
-    "file": "assets/v9/data-compiled-kJ_nB-H-.js",
+  "_data-compiled-C0GSrbJd.js": {
+    "file": "assets/v9/data-compiled-C0GSrbJd.js",
     "name": "data-compiled"
   },
   "_rolldown-runtime-BLXQ4ufn.js": {
@@ -30,7 +30,7 @@
     ]
   },
   "index.html": {
-    "file": "assets/v9/index-C1v13cpM.js",
+    "file": "assets/v9/index-DDwKLGQZ.js",
     "name": "index",
     "src": "index.html",
     "isEntry": true,
@@ -39,7 +39,7 @@
       "_vendor-astryx-BBYo4rqb.js",
       "_vendor-react-B6MJ0SFy.js",
       "_vendor-icons-DXHBMZqT.js",
-      "_data-compiled-kJ_nB-H-.js"
+      "_data-compiled-C0GSrbJd.js"
     ],
     "css": [
       "assets/v9/index-yrTOYztj.css"

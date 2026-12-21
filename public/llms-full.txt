@@ -10,13 +10,13 @@
 - Billing & Invoices: billing@thabitlabs.com
 - Legal & Security: legal@thabitlabs.com
 - Open-Core Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
-- Integrity Manifest: https://thabitlabs.com/data/manifest.json (built_at: 2026-12-19T21:28:21Z)
+- Integrity Manifest: https://thabitlabs.com/data/manifest.json (built_at: 2026-12-21T19:36:38Z)
 - Total Compiled Primary-Source Records: 426 (260 EU CBAM CN codes + 17 Egypt grid emission factor series + 149 EgyptERA regulatory PDFs)
 
 ### SHA-256 Dataset Integrity Checksums
 | Dataset | Records | Bytes | Static URL | API Endpoint | SHA-256 |
 |---|---:|---:|---|---|---|
-| `cbam_egypt_2026` | 260 (61 Egypt-specific) | 114,255 | https://thabitlabs.com/data/cbam_egypt_2026.json | /api/v1/cbam | `8ef9c2d8a92f5fcc7e9ed0a3eafd56adbc5ac15d2f4aa4a75f8d2b7d5287c78e` |
+| `cbam_egypt_2026` | 260 (61 Egypt-specific) | 114,786 | https://thabitlabs.com/data/cbam_egypt_2026.json | /api/v1/cbam | `6d97625d39c0d93ac1a2fd335a49d7fc1a082b569185a6f9af177543c0e3f4a6` |
 | `egypt_grid_factors` | 17 | 5,834 | https://thabitlabs.com/data/egypt_grid_factors.json | /api/v1/grid-factor | `70ae1dbbdb9cd241d5c5143018862172ba716f98abf6a3cbc65e7d59c33865fd` |
 | `egypt_electricity_regulations` | 149 (46 verified OCR/image, 103 indexed) | 71,454 | https://thabitlabs.com/data/egypt_electricity_regulations.json | /api/v1/regulations | `8c60779748aa45ce59249ec50f0ac2b114e73c5db916f94cddd4d16ac4f2bb0a` |
 

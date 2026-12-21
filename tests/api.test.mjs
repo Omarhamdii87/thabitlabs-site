@@ -1,4 +1,8 @@
 import test from "node:test";
+import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import cbam from "../functions/_data/cbam_egypt_2026.js";
+import manifest from "../functions/_data/manifest.js";
 import assert from "node:assert/strict";
 import { onRequest as middleware } from "../functions/api/v1/_middleware.js";
 import { onRequestGet as healthGet } from "../functions/api/v1/health.js";
@@ -28,6 +32,27 @@ test("GET /api/v1/health returns ok with exact dataset counts and CORS headers",
   assert.equal(body.datasets.cbam_egypt_2026.records, 260);
   assert.equal(body.datasets.egypt_grid_factors.records, 17);
   assert.equal(body.datasets.egypt_electricity_regulations.records, 149);
+});
+
+test("CBAM lookup preserves benchmark indicators including grade alternatives and blanks", async () => {
+  for (const [q, route] of [["7601", "(K)"], ["72142000", "(C)"], ["7205", "(C)/(F)"], ["2507008080", ""]]) {
+    const response = await invoke(cbamGet, `/api/v1/cbam?q=${q}`);
+    assert.equal(response.status, 200);
+    const { data } = await response.json();
+    assert.equal(data.find((row) => row.code_digits === q)?.route, route, q);
+  }
+});
+
+test("CBAM download matches the API dataset and its published manifest", () => {
+  const bytes = readFileSync(new URL("../public/data/cbam_egypt_2026.json", import.meta.url));
+  const entry = manifest.datasets.cbam_egypt_2026;
+  assert.deepEqual(JSON.parse(bytes), cbam);
+  assert.equal(entry.bytes, bytes.length);
+  assert.equal(entry.sha256, createHash("sha256").update(bytes).digest("hex"));
+  assert.equal(cbam.codes.filter((row) => row.route).length, 169);
+  const references = readFileSync(new URL("../public/llms-full.txt", import.meta.url), "utf8");
+  assert.ok(references.includes(entry.sha256), "Update the download checksum in llms-full.txt");
+  assert.deepEqual(JSON.parse(readFileSync(new URL("../public/data/manifest.json", import.meta.url))), manifest);
 });
 
 test("GET /api/v1/cbam filters Egypt-specific defaults and computes 2030 EUR liability", async () => {

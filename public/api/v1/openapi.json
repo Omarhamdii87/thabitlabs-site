@@ -36,6 +36,7 @@
     "/api/v1/cbam": {
       "get": {
         "summary": "Search 260 EU CBAM CN/TARIC codes with Egypt-specific defaults and live liability calculation",
+        "description": "The route field gives the benchmark indicator from the selected default table. For example, Egypt 7601 returns (K). Where the table lists alternatives, both appear, as in (C)/(F). An empty string means the table supplies no indicator. The code cannot establish which process a supplier used.",
         "parameters": [
           { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Search CN code, digits, or product description" },
           { "name": "sector", "in": "query", "schema": { "type": "string" }, "description": "Filter by sector (Steel, Aluminium, Cement, Fertilisers)" },

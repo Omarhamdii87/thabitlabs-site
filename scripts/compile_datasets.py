@@ -5,7 +5,7 @@ import pathlib
 from datetime import datetime, timezone
 
 LOM = pathlib.Path(r"c:\Users\user\Desktop\LOM")
-OUT_ROOT = LOM / "Revenue" / "NM_LLC_BUILD" / "thabitlabs_platform"
+OUT_ROOT = pathlib.Path(__file__).resolve().parents[1]
 PUB_DATA = OUT_ROOT / "public" / "data"
 FN_DATA = OUT_ROOT / "functions" / "_data"
 
@@ -48,7 +48,8 @@ for row in cbam_raw.get("codes", []):
         "indirect": indirect,
         "indirect_counted": bool(dv.get("indirect_counted", False)),
         "total": total,
-        "route": row.get("route") or dv.get("route") or "",
+        # Benchmark indicator from the default table, independent of the supplier's actual process.
+        "route": (row.get("production_route") or {}).get("code") or row.get("route") or dv.get("route") or "",
     })
 
 cbam_compiled = {
