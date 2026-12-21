@@ -45,7 +45,7 @@ Primary sources: European Commission CBAM default tables (Decision 2011/833/EU) 
 Coverage: 260 CN/TARIC codes across 5 sectors (Iron and steel: 200 codes, 3 Egypt-specific ferro-alloys; Cement: 8 codes, 6 Egypt-specific; Aluminium: 24 codes, 24 Egypt-specific; Fertilisers: 27 codes, 27 Egypt-specific; Hydrogen: 1 code, 1 Egypt-specific).
 
 ### Statutory EU CBAM Phase-In & Default Mark-Up Schedule
-- Phase-in percentage of embedded emissions subject to EU ETS certificate surrender:
+- Phase-in is the percentage reduction in the free benchmark share. It does not multiply gross emissions.
   - 2026: 2.5%
   - 2027: 5.0%
   - 2028: 10.0%
@@ -58,7 +58,7 @@ Coverage: 260 CN/TARIC codes across 5 sectors (Iron and steel: 200 codes, 3 Egyp
 - Default mark-up when actual verified installation data is absent:
   - Iron and steel, Cement, Aluminium, Hydrogen: +10% in 2026, +20% in 2027, +30% from 2028 onwards.
   - Fertilisers: flat +1% across 2026, 2027, and 2028 onwards.
-- Liability formula: `Estimated EUR = Total_Intensity * (1 + Markup) * Tonnes * PhaseIn * EU_ETS_EUR_per_tCO2e`.
+- Default cost equals tonnes times the price times max(0, marked intensity minus SEFA). SEFA uses the applicable Column B benchmark times the CBAM factor times CSCF under EU 2025/2620. Assumes production in the import year, before origin carbon credit. 2031 to 2033 use 2030 benchmarks and CSCF as projections. Free allocation ends in 2034. See https://eur-lex.europa.eu/eli/reg_impl/2025/2620/oj/eng and https://eur-lex.europa.eu/eli/dec_impl/2026/1862/oj/eng.
 
 ### Verbatim Benchmark Egypt CBAM CN Codes
 | CN Code | Sector | Description | Table Used | Direct (tCO2e/t) | Indirect (tCO2e/t) | Total (tCO2e/t) |
@@ -117,7 +117,7 @@ Proxy boundary spread: Ember / OWID calendar-year 2025 lifecycle series prints *
 - Endpoints:
   1. `GET /api/v1/health`: Returns Edge runtime status, API version (`1.2.0`), and live compiled record counts with SHA-256 dataset metadata.
   2. `GET /api/v1/cbam`: Query params `q` (CN code or text), `sector` (`Iron and steel`, `Cement`, `Aluminium`, `Fertilisers`, `Hydrogen`), `egypt_only` (`true`/`false`), `year` (`2026` to `2034`), `tonnes`, `ets_eur`. Example: `https://thabitlabs.com/api/v1/cbam?q=7214&year=2030&tonnes=10000&ets_eur=75`.
-  3. `GET /api/v1/cbam-calc`: Computes a deterministic 9-year (2026 to 2034) EU CBAM liability schedule, Low/Base/High EU ETS scenarios, and verified plant actuals comparison (`cn`, `tonnes`, `ets_eur`, `actual_intensity`).
+  3. `GET /api/v1/cbam-calc`: Computes a deterministic 9-year (2026 to 2034) EU CBAM liability schedule, Low/Base/High EU ETS scenarios, and intensity comparison at a fixed deduction (`cn`, `tonnes`, `ets_eur`, `actual_intensity`).
   4. `GET /api/v1/grid-factor`: Query params `series_id`, `source` (`eehc`, `ifi`, `ember`). Example: `https://thabitlabs.com/api/v1/grid-factor?source=eehc`.
   5. `GET /api/v1/regulations`: Query params `q`, `year`, `doc_type`, `limit`. Example: `https://thabitlabs.com/api/v1/regulations?q=net_metering&limit=5`.
 - Authentication: Public read-only open-core tier requires no key. Commercial Pro Data & API subscribers pass `X-API-Key` header for higher quotas and SLA support.

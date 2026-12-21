@@ -147,7 +147,7 @@ const TYPE_SPECIMENS = [
     roleAr: 'القياس الرقمي والأكواد الجمركية وبصمات SHA-256',
     weights: '400 / 500 / 600 (tabular-nums)',
     sampleClass: 'brand-type-sample--mono',
-    sample: 'CN 7214 20 00 | 3.996 tCO2e/t | EEHC 380.86 gCO2/kWh | EUR 436,064',
+    sample: 'CN 7214 20 00 | 3.996 tCO2e/t | EEHC 380.86 gCO2/kWh | 2026 SEFA 1.3299 tCO2e/t',
     dir: 'ltr',
   },
   {

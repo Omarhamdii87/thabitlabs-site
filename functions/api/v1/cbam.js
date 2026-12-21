@@ -1,26 +1,10 @@
 import { badInput, readNumber } from "../../../lib/cbam-inputs.js";
 import cbam from "../../_data/cbam_egypt_2026.js";
 
-const PHASE_IN = {
-  2026: 0.025,
-  2027: 0.05,
-  2028: 0.1,
-  2029: 0.225,
-  2030: 0.485,
-  2031: 0.61,
-  2032: 0.735,
-  2033: 0.86,
-  2034: 1.0,
-};
-
-function markupFor(sector, year) {
-  const s = (sector || "").toLowerCase();
-  if (s.includes("electricity")) return 0;
-  if (s.includes("fertiliser") || s.includes("fertilizer")) return 0.01;
-  if (year <= 2026) return 0.1;
-  if (year === 2027) return 0.2;
-  return 0.3;
-}
+import {
+  ASSUMPTIONS, PHASE_IN, allocationFields, childCodes, computeCbamLiability,
+  detailRow, getMarkupRate, round,
+} from "../../../lib/cbam-allocation.js";
 
 export async function onRequestGet(context) {
   const url = new URL(context.request.url);
@@ -49,7 +33,10 @@ export async function onRequestGet(context) {
   const reqLimit = parseInt(url.searchParams.get("limit") || String(maxLimit), 10);
   const limit = Math.min(maxLimit, Math.max(1, Number.isFinite(reqLimit) ? reqLimit : maxLimit));
 
-  let items = cbam.codes;
+  const digits = q.replace(/\s/g, "");
+  const detail = digits.length === 8 && !cbam.codes.some((row) => row.code_digits === digits)
+    ? detailRow(cbam.codes, digits) : null;
+  let items = detail ? [detail] : cbam.codes;
   if (sector) {
     items = items.filter((r) => (r.sector || "").toLowerCase().includes(sector));
   }
@@ -67,12 +54,12 @@ export async function onRequestGet(context) {
   }
 
   const totalMatches = items.length;
-  const phaseIn = PHASE_IN[year];
+
 
   const data = items.slice(0, limit).map((row) => {
-    const mk = markupFor(row.sector, year);
+    const mk = getMarkupRate(row.sector, year);
     const baseTotal = typeof row.total === "number" ? row.total : null;
-    const markedTotal = baseTotal !== null ? Number((baseTotal * (1 + mk)).toFixed(4)) : null;
+    const markedTotal = baseTotal !== null ? round(baseTotal * (1 + mk), 6) : null;
     const out = {
       ...row,
       compliance_year: year,
@@ -80,17 +67,24 @@ export async function onRequestGet(context) {
       total_with_markup_tco2e_per_t: markedTotal,
     };
     if (tonnes > 0 && markedTotal !== null) {
-      // Match the annual schedule in cbam-calc before applying price and phase-in.
-      const embedded = +(tonnes * markedTotal).toFixed(2);
-      const liabilityEur = embedded * phaseIn * etsEur;
+      const children = childCodes(row.code_digits);
+      if (children.length) {
+        out.estimate = null;
+        out.estimate_status = "requires_cn8";
+        out.cn8_options = children;
+        return out;
+      }
+      const result = computeCbamLiability({
+        code: row.code_digits, totalIntensity: row.total, sector: row.sector, year, tonnes, etsEur,
+      });
       out.estimate = {
         tonnes,
         ets_eur_per_tco2e: etsEur,
-        phase_in_share: phaseIn,
-        embedded_tco2e: embedded,
-        benchmark_adjustment_applied: false,
-        estimated_cbam_cost_eur: Number(liabilityEur.toFixed(2)),
-        cost_per_tonne_eur: Number((liabilityEur / tonnes).toFixed(2)),
+        phase_in_share: result.phaseIn,
+        embedded_tco2e: round(result.embeddedEmissions, 8),
+        ...allocationFields(result),
+        estimated_cbam_cost_eur: result.liabilityEur,
+        cost_per_tonne_eur: round(result.netIntensity * etsEur),
       };
     }
     return out;
@@ -112,6 +106,7 @@ export async function onRequestGet(context) {
         returned: data.length,
         limit_applied: limit,
         tier,
+        ...(tonnes > 0 ? { allocation_method: ASSUMPTIONS } : {}),
       },
       data,
     }),

@@ -154,7 +154,7 @@ class ThabitClient:
         ets_eur: float = 75,
         actual_intensity: Optional[float] = None,
     ) -> dict[str, Any]:
-        """Compute the 9-year (2026 to 2034) EU CBAM EUR schedule, EU ETS scenarios, and verified plant actuals comparison."""
+        """Compute the 9-year (2026 to 2034) EU CBAM EUR schedule, EU ETS scenarios, and intensity comparison at fixed default allocation."""
         params: dict[str, Any] = {
             "cn": str(cn).strip(),
             "tonnes": tonnes,

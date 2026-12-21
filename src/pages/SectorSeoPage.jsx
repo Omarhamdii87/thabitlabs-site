@@ -1,3 +1,5 @@
+import AllocationNote from '../components/AllocationNote.jsx';
+import { PRICING_CODES } from '../data/seoRoutes.js';
 import React, { useMemo, useState } from 'react';
 import { FileSpreadsheet } from 'lucide-react';
 import {
@@ -30,7 +32,7 @@ export default function SectorSeoPage({ path }) {
 
   const sectorCodes = useMemo(() => {
     if (cfg.isGridPage) return [];
-    const all = DATASETS.cbam.codes.filter((c) => c.sector === cfg.sectorFilter);
+    const all = PRICING_CODES.filter((c) => c.sector === cfg.sectorFilter);
     const featured = [];
     const rest = [];
     for (const row of all) {
@@ -62,7 +64,7 @@ export default function SectorSeoPage({ path }) {
   const calc = useMemo(() => {
     if (!currentCode) return null;
     return computeCbamLiability({
-      totalIntensity: currentCode.total || 0,
+      code: currentCode.code_digits, totalIntensity: currentCode.total || 0,
       sector: currentCode.sector,
       year,
       tonnes,
@@ -100,14 +102,14 @@ export default function SectorSeoPage({ path }) {
       ['CN Code', 'Category', 'Table', 'Direct (tCO2e/t)', 'Indirect (tCO2e/t)', 'Total (tCO2e/t)', '2026 Cost 10kt (EUR)', '2030 Cost 10kt (EUR)'],
       sectorCodes.map((row) => {
         const c26 = computeCbamLiability({
-          totalIntensity: row.total,
+          code: row.code_digits, totalIntensity: row.total,
           sector: row.sector,
           year: 2026,
           tonnes: 10000,
           etsEur,
         });
         const c30 = computeCbamLiability({
-          totalIntensity: row.total,
+          code: row.code_digits, totalIntensity: row.total,
           sector: row.sector,
           year: 2030,
           tonnes: 10000,
@@ -328,7 +330,7 @@ export default function SectorSeoPage({ path }) {
                   <bdi dir="ltr">{Math.round(calc.markup * 100)}%</bdi>
                 </span>
                 <span className="tl-stat-sub">
-                  {t.statPhaseIn((calc.phaseIn * 100).toFixed(1))}
+                  {isAr ? 'معامل التخصيص' : 'CBAM factor'} {Number((calc.cbamFactor * 100).toFixed(1))}%
                 </span>
               </div>
             </div>
@@ -402,7 +404,7 @@ export default function SectorSeoPage({ path }) {
                   />
                 </div>
               </div>
-
+            <AllocationNote result={calc} isAr={isAr} />
               <CbamCostCurveChart
                 cnCode={currentCode.cn_code}
                 intensity={currentCode.total || 0}
@@ -427,7 +429,7 @@ export default function SectorSeoPage({ path }) {
                 </button>
                 <a
                   className="tl-btn tl-btn-secondary"
-                  href={`${localizeRoute(ROUTES.home, lang)}?cn=${currentCode.code_digits}&year=${year}&tonnes=${tonnes}#workbench`}
+                  href={`${localizeRoute(ROUTES.home, lang)}?cn=${currentCode.code_digits}&year=${year}&tonnes=${tonnes}&ets=${etsEur}#workbench`}
                 >
                   {t.openWorkbench}
                 </a>
@@ -450,14 +452,14 @@ export default function SectorSeoPage({ path }) {
                 <tbody>
                   {tableRows.map((row) => {
                     const c26 = computeCbamLiability({
-                      totalIntensity: row.total,
+                      code: row.code_digits, totalIntensity: row.total,
                       sector: row.sector,
                       year: 2026,
                       tonnes: 10000,
                       etsEur,
                     });
                     const c30 = computeCbamLiability({
-                      totalIntensity: row.total,
+                      code: row.code_digits, totalIntensity: row.total,
                       sector: row.sector,
                       year: 2030,
                       tonnes: 10000,

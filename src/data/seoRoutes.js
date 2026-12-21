@@ -1,3 +1,4 @@
+import { pricingCodes } from '../../lib/cbam-allocation.js';
 import cbamData from '../../public/data/cbam_egypt_2026.json';
 import gridData from '../../public/data/egypt_grid_factors.json';
 import regsData from '../../public/data/egypt_electricity_regulations.json';
@@ -12,41 +13,9 @@ export const DATASETS = {
   manifest: manifestData,
 };
 
-export const CBAM_PHASE_IN = {
-  2026: 0.025,
-  2027: 0.05,
-  2028: 0.1,
-  2029: 0.225,
-  2030: 0.485,
-  2031: 0.61,
-  2032: 0.735,
-  2033: 0.86,
-  2034: 1.0,
-};
+export { PHASE_IN as CBAM_PHASE_IN, computeCbamLiability, getMarkupRate } from '../../lib/cbam-allocation.js';
+export const PRICING_CODES = pricingCodes(cbamData.codes);
 
-export function getMarkupRate(sector, year) {
-  if (sector === 'Fertilisers') return 0.01;
-  if (year <= 2026) return 0.1;
-  if (year === 2027) return 0.2;
-  return 0.3;
-}
-
-export function computeCbamLiability({ totalIntensity, sector, year, tonnes, etsEur = 75 }) {
-  const phaseIn = CBAM_PHASE_IN[year] ?? 0.025;
-  const markup = getMarkupRate(sector, year);
-  const effectiveIntensity = totalIntensity * (1 + markup);
-  const embeddedEmissions = effectiveIntensity * tonnes;
-  const chargeableEmissions = embeddedEmissions * phaseIn;
-  const liabilityEur = chargeableEmissions * etsEur;
-  return {
-    phaseIn,
-    markup,
-    effectiveIntensity,
-    embeddedEmissions,
-    chargeableEmissions,
-    liabilityEur,
-  };
-}
 
 const ORG_LD = {
   '@type': 'Organization',
@@ -114,7 +83,7 @@ export const SECTOR_CONFIGS = {
     faqs: [
       {
         q: 'Which EU CBAM default table applies to Egypt CN 7214 steel rebar?',
-        a: 'In the compiled European Commission default dataset, CN 7214 20 00 rebar falls under the Other countries and territories table at 3.996 tCO2e per tonne direct emissions, before the 2026 to 2028 phase-in mark-up.',
+        a: 'In the compiled European Commission default dataset, CN 7214 20 00 rebar falls under the Other countries and territories table at 3.996 tCO2e per tonne direct emissions, before the 2026 to 2028 default mark-up.',
       },
       {
         q: 'Which iron and steel CN codes have Egypt-specific EU defaults?',
@@ -122,7 +91,7 @@ export const SECTOR_CONFIGS = {
       },
       {
         q: 'How does the CBAM mark-up affect steel importers from 2026 to 2034?',
-        a: 'Importers relying on default intensities face a 10% mark-up in 2026, 20% in 2027, and 30% from 2028 onwards, multiplied by the EU ETS phase-in schedule from 2.5% in 2026 to 100% in 2034.',
+        a: 'Importers relying on default intensities face a 10% mark-up in 2026, 20% in 2027, and 30% from 2028 onwards. Deduct the applicable free allocation per tonne from the marked intensity before pricing the remaining emissions.',
       },
     ],
     faqsAr: [
@@ -136,7 +105,7 @@ export const SECTOR_CONFIGS = {
       },
       {
         q: 'كيف تؤثر نسبة الإضافة الافتراضية على واردات الصلب بين 2026 و2034؟',
-        a: 'تُطبق نسبة إضافة 10% في 2026 و20% في 2027 و30% اعتباراً من 2028 على المعاملات الافتراضية، مضروبة في جدول التطبيق التدريجي لنظام تداول الانبعاثات الأوروبي من 2.5% حتى 100% في 2034.',
+        a: 'تُطبق نسبة إضافة 10% في 2026 و20% في 2027 و30% اعتباراً من 2028 على المعاملات الافتراضية. نخصم التخصيص المجاني للطن من الكثافة بعد الإضافة ثم نحسب تكلفة الانبعاثات المتبقية.',
       },
     ],
   },
@@ -506,7 +475,7 @@ const EN_ROUTE_DEFS = [
             isAr ? 'معاملات CBAM الأوروبية لمصر 2026' : 'EU CBAM Egypt Defaults 2026',
             isAr
               ? '260 كوداً جمركياً منها 61 معاملاً افتراضياً خاصاً بمصر وجدول التطبيق التدريجي 2026-2034.'
-              : '260 EU CBAM CN codes including 61 Egypt-specific default emission intensities and 2026-2034 phase-in mark-up schedules.',
+              : '260 EU CBAM CN codes including 61 Egypt-specific default emission intensities and 2026-2034 default mark-up schedules.',
             dsPath,
             lang
           ),

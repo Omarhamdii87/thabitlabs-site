@@ -200,8 +200,8 @@ test("Calculator distinguishes a reference comparison from an entered zero", asy
     const { meta } = await res.json();
     assert.equal(meta.comparison_source, expected);
     assert.equal(meta.route, "(K)");
-    assert.equal(meta.benchmark_adjustment_applied, false);
-    assert.match(meta.disclaimer, /phase-in/i);
+    assert.equal(meta.benchmark_adjustment_applied, true);
+    assert.match(meta.disclaimer, /2025\/2620/i);
   }
 });
 
@@ -249,6 +249,82 @@ test("Lookup and schedule give the same annual default estimate for fractional t
     const { data: [{ estimate }] } = await res.json();
     assert.equal(estimate.embedded_tco2e, year.default_embedded_tco2e);
     assert.equal(estimate.estimated_cbam_cost_eur, year.default_cost_eur);
-    assert.equal(estimate.benchmark_adjustment_applied, false);
+    assert.equal(estimate.benchmark_adjustment_applied, true);
   }
+});
+
+// Independent examples from 2025/2620, Annex points 4-5 and the corrected
+// 2025/2621 default tables. Unit deduction precedes the price multiplication.
+test("Egypt 7601 and rebar use Column B, not the phase-in share of gross emissions", async () => {
+  const request = async (cn, tonnes) =>
+    (await invoke(cbamCalcGet, "/api/v1/cbam-calc?cn=" + cn + "&tonnes=" + tonnes + "&ets_eur=75")).json();
+  const al = await request("7601", 1000);
+  const y = al.schedule[0];
+  assert.equal(y.benchmark_tco2e_per_t, 1.423);
+  assert.equal(y.cbam_factor, 0.975);
+  assert.equal(y.sefa_tco2e_per_t, 1.387425);
+  assert.equal(y.free_allocation_tco2e, 1387.425);
+  assert.equal(y.chargeable_tco2e, 669.575);
+  assert.equal(y.default_cost_eur, 50218.13);
+  const steel = await request("72142000", 10000);
+  assert.equal(steel.schedule[0].benchmark_tco2e_per_t, 1.364);
+  assert.equal(steel.schedule[0].default_cost_eur, 2299275);
+  assert.equal(steel.schedule[4].cbam_factor, 0.515);
+  assert.equal(steel.schedule[4].allocation_status, "published");
+  assert.equal(steel.schedule[5].allocation_status, "projection");
+  assert.equal(steel.schedule[8].free_allocation_tco2e, 0);
+  assert.equal(steel.schedule[8].default_cost_eur, 3896100);
+  assert.equal((await request("2507008080", 1000)).schedule[0].default_cost_eur, 0);
+});
+
+test("Benchmark matching respects TARIC, CN8 detail and the 2028 change", async () => {
+  const get = async (cn) => (await invoke(cbamCalcGet, "/api/v1/cbam-calc?cn=" + cn)).json();
+  const grouped = await get("731815");
+  assert.ok(grouped.matches.includes("73181535"));
+  const detail = await get("73181535");
+  assert.equal(detail.meta.default_code, "731815");
+  assert.equal(detail.schedule[1].benchmark_tco2e_per_t, 1.154);
+  assert.equal(detail.schedule[2].benchmark_tco2e_per_t, 1.116);
+  assert.equal((await get("73181520")).schedule[2].benchmark_tco2e_per_t, 1.364);
+  assert.equal((await get("2523100010")).schedule[0].benchmark_tco2e_per_t, 0.859);
+  assert.equal((await get("2523100090")).schedule[0].benchmark_tco2e_per_t, 0.666);
+  assert.equal((await get("72052100")).schedule[2].benchmark_tco2e_per_t, 1.298);
+  assert.equal((await get("31021012")).schedule[0].markup_pct, 1);
+  const parent = await (await invoke(cbamGet, "/api/v1/cbam?q=7205&tonnes=500")).json();
+  const unresolved = parent.data.find((r) => r.code_digits === "7205");
+  assert.equal(unresolved.estimate, null);
+  assert.ok(unresolved.cn8_options.includes("72052100"));
+});
+
+test("Operator SEFA is explicit, year-specific and separate from Column B", async () => {
+  const url = "/api/v1/cbam-calc?cn=7601&tonnes=1000&ets_eur=75&actual_intensity=1.6";
+  const { schedule } = await (await invoke(cbamCalcGet, url + "&actual_sefa_2026=1.4")).json();
+  assert.equal(schedule[0].comparison_cost_eur, 15000);
+  assert.equal(schedule[0].default_cost_eur, 50218.13);
+  assert.equal(schedule[1].comparison_basis, "fixed_default_sefa_sensitivity");
+  assert.equal((await invoke(cbamCalcGet, url + "&actual_sefa_2034=1")).status, 400);
+  assert.equal((await invoke(cbamCalcGet, "/api/v1/cbam-calc?actual_sefa_2026=1")).status, 400);
+});
+
+test("All priced search rows and CN8 alternatives agree with the annual calculator", async () => {
+  const query = async (q) => (await invoke(cbamGet, "/api/v1/cbam?year=2028&tonnes=1000&ets_eur=75&q=" + q)).json();
+  const prices = async (code) => (await invoke(cbamCalcGet, "/api/v1/cbam-calc?tonnes=1000&ets_eur=75&cn=" + code)).json();
+  const { default: register } = await import("../functions/_data/cbam_egypt_2026.js");
+  let unresolved = 0;
+  for (const { code_digits: code } of register.codes) {
+    const row = (await query(code)).data.find((item) => item.code_digits === code);
+    if (row.estimate === null) {
+      unresolved++;
+      assert.equal(row.estimate_status, "requires_cn8");
+      assert.ok(row.cn8_options.length > 1);
+    }
+    for (const child of row.cn8_options || [code]) {
+      const priced = child === code ? row : (await query(child)).data[0];
+      const annual = (await prices(child)).schedule[2];
+      assert.equal(priced.code_digits, child);
+      assert.equal(priced.estimate.sefa_tco2e_per_t, annual.sefa_tco2e_per_t);
+      assert.equal(priced.estimate.estimated_cbam_cost_eur, annual.default_cost_eur);
+    }
+  }
+  assert.equal(unresolved, 8);
 });

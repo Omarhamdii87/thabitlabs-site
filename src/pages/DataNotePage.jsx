@@ -1,3 +1,5 @@
+import AllocationNote from '../components/AllocationNote.jsx';
+import { comparisonCost } from '../../lib/cbam-allocation.js';
 import React, { useMemo, useState } from 'react';
 import {
   ArrowRight,
@@ -24,8 +26,8 @@ const SECTOR_BENCHMARKS = [
     labelAr: 'حديد التسليح',
     tonnes: 10000,
     actualIntensity: 2.1,
-    actualNoteEn: 'Illustrative verified EAF plant',
-    actualNoteAr: 'مصنع قوس كهربائي مدقق (توضيحي)',
+    actualNoteEn: 'Illustrative EAF plant',
+    actualNoteAr: 'مصنع قوس كهربائي (توضيحي)',
     href: ROUTES.sectorSteel,
   },
   {
@@ -34,8 +36,8 @@ const SECTOR_BENCHMARKS = [
     labelAr: 'الأسمنت البورتلاندي الرمادي',
     tonnes: 25000,
     actualIntensity: 0.78,
-    actualNoteEn: 'Illustrative verified blended plant',
-    actualNoteAr: 'مصنع أسمنت مدقق (توضيحي)',
+    actualNoteEn: 'Illustrative blended plant',
+    actualNoteAr: 'مصنع أسمنت (توضيحي)',
     href: ROUTES.sectorCement,
   },
   {
@@ -44,8 +46,8 @@ const SECTOR_BENCHMARKS = [
     labelAr: 'الألمنيوم الخام',
     tonnes: 5000,
     actualIntensity: 1.55,
-    actualNoteEn: 'Illustrative verified smelter',
-    actualNoteAr: 'مصهر ألمنيوم مدقق (توضيحي)',
+    actualNoteEn: 'Illustrative smelter',
+    actualNoteAr: 'مصهر ألمنيوم (توضيحي)',
     href: ROUTES.sectorAluminium,
   },
   {
@@ -54,8 +56,8 @@ const SECTOR_BENCHMARKS = [
     labelAr: 'اليوريا الصلبة',
     tonnes: 20000,
     actualIntensity: 1.15,
-    actualNoteEn: 'Illustrative verified gas-fed plant',
-    actualNoteAr: 'مصنع أسمدة مدقق (توضيحي)',
+    actualNoteEn: 'Illustrative gas-fed plant',
+    actualNoteAr: 'مصنع أسمدة (توضيحي)',
     href: ROUTES.sectorFertilisers,
   },
 ];
@@ -155,14 +157,14 @@ export default function DataNotePage() {
 
       for (const y of YEARS) {
         const res = computeCbamLiability({
-          totalIntensity: code.total,
+          code: code.code_digits, totalIntensity: code.total,
           sector: code.sector,
           year: y,
           tonnes: item.tonnes,
           etsEur,
         });
-        const baseCost = code.total * item.tonnes * res.phaseIn * etsEur;
-        const actualCost = item.actualIntensity * item.tonnes * res.phaseIn * etsEur;
+        const baseCost = res.noMarkupEur;
+        const actualCost = comparisonCost(item.actualIntensity, res.sefa, item.tonnes, etsEur);
         cumDefault += res.liabilityEur;
         cumBase += baseCost;
         cumActual += actualCost;
@@ -221,7 +223,7 @@ export default function DataNotePage() {
           <p>
             {isAr
               ? 'تحليل كمي من المصادر الأولية لتكلفة آلية تعديل حدود الكربون الأوروبية عبر أربعة قطاعات تصديرية مصرية بين 2026 و2034، ومطابقة فارق +47.9% بين التقرير الرسمي للشركة القابضة للكهرباء والتقديرات العالمية.'
-              : 'Primary-source quantitative brief comparing statutory 2026 to 2034 EU CBAM default mark-ups against verified plant actuals across four Egyptian export sectors, plus a five-series reconciliation of the +47.9% Egypt electricity grid emission factor spread.'}
+              : 'Primary-source quantitative brief comparing statutory 2026 to 2034 EU CBAM default mark-ups against illustrative intensities across four Egyptian export sectors, plus a five-series reconciliation of the +47.9% Egypt electricity grid emission factor spread.'}
           </p>
 
           <div className="note-meta-strip">
@@ -236,8 +238,8 @@ export default function DataNotePage() {
         <div className="tl-container">
           <blockquote className="note-thesis-quote">
             {isAr
-              ? 'تضاعف نسب الإضافة القانونية (+10% إلى +30%) والاعتماد على تقديرات عالمية للشبكة (+47.9% فوق الرقم الرسمي للشركة القابضة) تكلفة الامتثال المالي على المستوردين الأوروبيين والمصدرين المصريين ما لم تُربط النماذج ببيانات المصادر الأولية والانبعاثات الفعلية المدققة.'
-              : 'Escalating statutory mark-ups (+10% to +30%) and secondary electricity grid proxies (+47.9% above the official EEHC generation baseline) systematically distort EU importer budgets and Egyptian exporter margins unless credit and treasury models anchor to primary-source tables and verified plant actuals.'}
+              ? 'يتغير الخصم بحسب المنتج والسنة. نثبت الخصم عند مقارنة كثافة الانبعاثات ونفصل بين أثر الإضافة وتغير الكثافة.'
+              : 'The deduction depends on the product and year. Holding it fixed separates the effect of the default mark-up from the effect of changing intensity.'}
           </blockquote>
 
           <div className="tl-grid-2">
@@ -247,8 +249,8 @@ export default function DataNotePage() {
               </h2>
               <p className="note-prose" style={{ marginBlockEnd: 0 }}>
                 {isAr
-                  ? 'عندما يفتقر المستورد الأوروبي إلى بيانات انبعاثات فعلية مدققة من المصنع، تضيف لائحة المفوضية الأوروبية نسبة إضافة قانونية قدرها +10% في 2026، و+20% في 2027، و+30% من 2028 فصاعداً على الصلب والألمنيوم والأسمنت (و+1% على الأسمدة)، بالتوازي مع ارتفاع نسبة التطبيق التدريجي لنظام ETS من 2.5% في 2026 إلى 100% في 2034.'
-                  : 'When an EU importer lacks verified plant-level emissions from an Egyptian mill, European Commission default intensities carry an escalating statutory mark-up of +10% in 2026, +20% in 2027, and +30% from 2028 onwards for steel, aluminium, and cement (+1% for fertilisers), compounding alongside the EU ETS phase-in from 2.5% in 2026 to 100% in 2034.'}
+                  ? 'تضاف 10% في 2026 و20% في 2027 و30% من 2028 إلى القيم الافتراضية للصلب والألمنيوم والأسمنت. النسبة للأسمدة 1%. ثم نخصم التخصيص المجاني لكل طن.'
+                  : 'Steel, aluminium and cement carry a 10% default mark-up in 2026, 20% in 2027 and 30% from 2028. Fertilisers carry 1%. The applicable free allocation is deducted after the mark-up.'}
               </p>
             </div>
             <div className="tl-card">
@@ -295,7 +297,7 @@ export default function DataNotePage() {
               ))}
             </div>
           </div>
-
+          <AllocationNote isAr={isAr} />
           {rebarRow && (
             <div className="tl-grid-3" style={{ marginBlockEnd: 'var(--space-6)' }}>
               <div className="tl-kpi-cell">
@@ -311,7 +313,7 @@ export default function DataNotePage() {
               </div>
               <div className="tl-kpi-cell">
                 <span className="tl-stat-label">
-                  {isAr ? 'تكلفة الانبعاثات الفعلية المدققة (2.10 طن/طن)' : 'Verified EAF Actuals (2.100 tCO2e/t)'}
+                  {isAr ? 'تكلفة المقارنة (2.10 طن/طن)' : 'Comparison (2.100 tCO2e/t)'}
                 </span>
                 <span className="tl-stat-num">
                   <bdi dir="ltr">{fmtEur(rebarRow.cumActual)}</bdi>
@@ -322,7 +324,7 @@ export default function DataNotePage() {
               </div>
               <div className="tl-kpi-cell">
                 <span className="tl-stat-label">
-                  {isAr ? 'السيولة المحفوظة (2026 إلى 2034)' : '9-Year Cash Preserved (CN 7214)'}
+                  {isAr ? 'فرق التكلفة (2026 إلى 2034)' : '9-Year Difference (CN 7214)'}
                 </span>
                 <span className="tl-stat-num tl-stat-num--emerald">
                   <bdi dir="ltr">{fmtEur(rebarRow.cashPreserved)}</bdi>
@@ -352,8 +354,8 @@ export default function DataNotePage() {
                   <th>{isAr ? 'الحجم السنوي' : 'Annual Volume'}</th>
                   <th>{isAr ? 'الأساس / الفعلي' : 'Base / Actual (tCO2e/t)'}</th>
                   <th>{isAr ? 'تكلفة الافتراضي + الإضافة (9 سنوات)' : '9-Yr Default + Mark-Up'}</th>
-                  <th>{isAr ? 'تكلفة الفعلي المدقق (9 سنوات)' : '9-Yr Verified Actuals'}</th>
-                  <th>{isAr ? 'السيولة المحفوظة' : 'Cash Preserved'}</th>
+                  <th>{isAr ? 'تكلفة المقارنة (9 سنوات)' : '9-Yr Comparison'}</th>
+                  <th>{isAr ? 'فرق التكلفة' : 'Difference'}</th>
                 </tr>
               </thead>
               <tbody>
