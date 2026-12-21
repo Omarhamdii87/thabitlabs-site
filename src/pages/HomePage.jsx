@@ -1,5 +1,5 @@
 import AllocationNote from '../components/AllocationNote.jsx';
-import { comparisonCost, allocationFields, ASSUMPTIONS, detailRow } from '../../lib/cbam-allocation.js';
+import { comparisonCost, allocationFields, ASSUMPTIONS, detailRow, round } from '../../lib/cbam-allocation.js';
 import { PRICING_CODES } from '../data/seoRoutes.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -445,8 +445,8 @@ export default function HomePage() {
       Math.round(line.current.markup * 100),
       line.safeTonnes,
       line.code.total,
-      line.current.actualIntensity.toFixed(3),
-      line.current.effectiveIntensity.toFixed(3),
+      line.current.actualIntensity,
+      line.current.effectiveIntensity,
       etsEur,
       line.current.liabilityEur.toFixed(2),
       line.current.verifiedActualsEur.toFixed(2),
@@ -587,7 +587,7 @@ export default function HomePage() {
           (res.phaseIn * 100).toFixed(1),
           Math.round(res.markup * 100),
           currentCode.total,
-          res.effectiveIntensity.toFixed(3),
+          res.effectiveIntensity,
           tonnes,
           allocationFields(res).chargeable_tco2e,
           etsEur,
@@ -621,9 +621,9 @@ export default function HomePage() {
           table_used: line.code.table_used,
           tonnes: line.safeTonnes,
           base_intensity_tco2e_per_t: line.code.total,
-          actual_intensity_tco2e_per_t: Number(line.current.actualIntensity.toFixed(3)),
+          actual_intensity_tco2e_per_t: line.current.actualIntensity,
           has_custom_actual: line.current.hasCustomActual,
-          effective_intensity_tco2e_per_t: Number(line.current.effectiveIntensity.toFixed(3)),
+          effective_intensity_tco2e_per_t: line.current.effectiveIntensity,
           markup_rate: line.current.markup,
           ...allocationFields(line.current), default_cbam_eur: Number(line.current.liabilityEur.toFixed(2)),
           comparison_cost_eur: Number(line.current.verifiedActualsEur.toFixed(2)),
@@ -647,12 +647,14 @@ export default function HomePage() {
       direct_tco2e_per_t: currentCode.direct,
       indirect_tco2e_per_t: currentCode.indirect,
       default_total_tco2e_per_t: currentCode.total,
+      effective_intensity_tco2e_per_t: calc.effectiveIntensity,
       markup_rate: calc.markup,
-      ...allocationFields(calc), allocation_method: ASSUMPTIONS, phase_in_rate: calc.phaseIn,
-      embedded_emissions_tco2e: Number(calc.embeddedEmissions.toFixed(2)),
+      ...allocationFields(calc),
+      allocation_method: ASSUMPTIONS, phase_in_rate: calc.phaseIn,
+      embedded_emissions_tco2e: round(calc.embeddedEmissions, 8),
       chargeable_emissions_tco2e: allocationFields(calc).chargeable_tco2e,
       estimated_cbam_eur: Number(calc.liabilityEur.toFixed(2)),
-      actual_intensity_tco2e_per_t: Number(verifiedComparison.actualIntensity.toFixed(3)),
+      actual_intensity_tco2e_per_t: verifiedComparison.actualIntensity,
       has_custom_actual: verifiedComparison.hasCustom,
       cumulative_2026_2034_default_eur: Number(verifiedComparison.cumDefaultEur.toFixed(2)),
       cumulative_2026_2034_comparison_difference_eur: Number(verifiedComparison.cumSavingEur.toFixed(2)),
@@ -1141,7 +1143,7 @@ export default function HomePage() {
                     <div className="tl-kpi-cell">
                       <span className="tl-stat-label">{t.kpiEffLabel}</span>
                       <span className="tl-stat-num">
-                        <bdi dir="ltr">{calc.effectiveIntensity.toFixed(3)} tCO2e/t</bdi>
+                        <bdi dir="ltr">{calc.effectiveIntensity} tCO2e/t</bdi>
                       </span>
                       <span className="tl-stat-sub">
                         {t.kpiEffSub(currentCode.total, Math.round(calc.markup * 100))}
@@ -1660,7 +1662,7 @@ export default function HomePage() {
                             <td className="mono">
                               <div>
                                 <bdi dir="ltr">
-                                  {line.current.effectiveIntensity.toFixed(3)} tCO2e/t
+                                  {line.current.effectiveIntensity} tCO2e/t
                                 </bdi>
                               </div>
                               <div className="portfolio-sub-num">
