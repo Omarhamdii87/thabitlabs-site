@@ -1,23 +1,8 @@
 import React, { useEffect, useMemo, useState } from 'react';
 
-const PHASE_IN_SCHEDULE = [
-  { year: 2026, phaseIn: 0.025 },
-  { year: 2027, phaseIn: 0.05 },
-  { year: 2028, phaseIn: 0.1 },
-  { year: 2029, phaseIn: 0.225 },
-  { year: 2030, phaseIn: 0.485 },
-  { year: 2031, phaseIn: 0.61 },
-  { year: 2032, phaseIn: 0.735 },
-  { year: 2033, phaseIn: 0.86 },
-  { year: 2034, phaseIn: 1.0 },
-];
+import { PHASE_IN, computeCbamLiability } from '../../../lib/cbam-allocation.js';
 
-function getDefaultMarkup(year, sector) {
-  if (sector === 'Fertilisers') return 0.01;
-  if (year <= 2026) return 0.1;
-  if (year === 2027) return 0.2;
-  return 0.3;
-}
+const PHASE_IN_SCHEDULE = Object.entries(PHASE_IN).map(([year, phaseIn]) => ({ year: Number(year), phaseIn }));
 
 function formatCompactEur(amount) {
   const abs = Math.abs(amount);
@@ -92,12 +77,11 @@ export function CbamCostCurveChart({
 
   const points = useMemo(() => {
     return PHASE_IN_SCHEDULE.map((item, idx) => {
-      const markup = getDefaultMarkup(item.year, sector);
-      const effectiveIntensity = safeIntensity * (1 + markup);
-      const embeddedTco2e = effectiveIntensity * safeTonnes;
-      const chargeableTco2e = embeddedTco2e * item.phaseIn;
-      const liabilityEur = chargeableTco2e * safeEts;
-      const actualLiabilityEur = safeIntensity * safeTonnes * item.phaseIn * safeEts;
+      const res = computeCbamLiability({
+        code: cnCode, totalIntensity: safeIntensity, year: item.year, tonnes: safeTonnes, sector, etsEur: safeEts,
+      });
+      const { markup, effectiveIntensity, embeddedEmissions: embeddedTco2e,
+        chargeableEmissions: chargeableTco2e, liabilityEur, noMarkupEur: actualLiabilityEur } = res;
       const markupPenaltyEur = Math.max(0, liabilityEur - actualLiabilityEur);
 
       return {
@@ -113,7 +97,7 @@ export function CbamCostCurveChart({
         markupPenaltyEur,
       };
     });
-  }, [safeIntensity, safeTonnes, safeEts, sector]);
+  }, [cnCode, safeIntensity, safeTonnes, safeEts, sector]);
 
   const maxY = useMemo(() => {
     const peak = points.reduce((acc, p) => Math.max(acc, p.liabilityEur), 0);
@@ -289,7 +273,7 @@ export function CbamCostCurveChart({
                 borderTop: '2px dashed var(--emerald)',
               }}
             />
-            {isAr ? 'الفعلي الموثق (0% إضافة)' : 'Verified actuals (0% mark-up)'}
+            {isAr ? 'الأساس بنفس الخصم' : 'Base at the same deduction'}
           </span>
         </div>
       </div>
@@ -439,7 +423,7 @@ export function CbamCostCurveChart({
           {/* Token-only soft fill under default curve */}
           <path d={defaultAreaPath} fill="var(--amber-soft)" stroke="none" />
 
-          {/* Verified actuals baseline (0% mark-up) */}
+          {/* Unmarked base baseline (0% mark-up) */}
           <path
             d={actualLinePath}
             fill="none"
@@ -516,7 +500,7 @@ export function CbamCostCurveChart({
                   fill="transparent"
                 />
 
-                {/* Verified actuals subtle dot */}
+                {/* Unmarked base subtle dot */}
                 <circle
                   cx={pt.x}
                   cy={pt.yActual}
@@ -598,16 +582,16 @@ export function CbamCostCurveChart({
               <strong className="mono" style={{ color: 'var(--emerald)' }}>
                 <bdi dir="ltr">{`EUR ${formatWhole(activePoint.markupPenaltyEur)}`}</bdi>
               </strong>{' '}
-              يمكن تفاديها ببيانات المصنع الفعلية الموثقة.
+              عند ثبات الخصم.
             </>
           ) : (
             <>
-              Default mark-up penalty in{' '}
+              Default mark-up difference in{' '}
               <bdi dir="ltr" className="mono">{activePoint.year}</bdi>:{' '}
               <strong className="mono" style={{ color: 'var(--emerald)' }}>
                 <bdi dir="ltr">{`EUR ${formatWhole(activePoint.markupPenaltyEur)}`}</bdi>
               </strong>{' '}
-              avoidable via verified plant actuals.
+              at the same deduction.
             </>
           )}
         </span>

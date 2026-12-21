@@ -36,7 +36,7 @@
     "/api/v1/cbam": {
       "get": {
         "summary": "Search 260 EU CBAM CN/TARIC codes with Egypt-specific defaults and optional cost estimates",
-        "description": "The route field gives the benchmark indicator from the selected default table. For example, Egypt 7601 returns (K). Where the table lists alternatives, both appear, as in (C)/(F). An empty string means the table supplies no indicator. The code cannot establish which process a supplier used. The optional estimate applies an illustrative phase-in share and excludes benchmark-based free allocation. Use a decimal point without thousands separators. Omit tonnes or set it to zero to search without a cost estimate.",
+        "description": "The route field gives the benchmark indicator from the selected default table. For example, Egypt 7601 returns (K). Where the table lists alternatives, both appear, as in (C)/(F). An empty string means the table supplies no indicator. The code cannot establish which process a supplier used. Default cost equals tonnes times the price times max(0, marked intensity minus SEFA). SEFA uses the applicable Column B benchmark times the CBAM factor times CSCF under EU 2025/2620. Assumes production in the import year, before origin carbon credit. 2031 to 2033 use 2030 benchmarks and CSCF as projections. Free allocation ends in 2034. Groups with different benchmarks return estimate null and cn8_options. Query one of those codes for a price. Use a decimal point without thousands separators. Omit tonnes or set it to zero to search without a cost estimate.",
         "parameters": [
           { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Search CN code, digits, or product description" },
           { "name": "sector", "in": "query", "schema": { "type": "string" }, "description": "Filter by sector (Steel, Aluminium, Cement, Fertilisers)" },
@@ -54,13 +54,22 @@
     },
     "/api/v1/cbam-calc": {
       "get": {
-        "summary": "Estimate annual costs from 2026 to 2034 using illustrative phase-in shares",
-        "description": "Use each parameter once. Omit optional numbers to select defaults. Use decimal points without grouping separators. The estimate excludes benchmark-based free allocation. The comparison_source field identifies user_input or base_default. Legacy actuals fields show this comparison without independent verification. A negative difference means the comparison costs more than the default.",
+        "summary": "Estimate annual costs from 2026 to 2034 after default free allocation",
+        "description": "Use each parameter once. Omit optional numbers to select defaults. Use decimal points without grouping separators. Default cost equals tonnes times the price times max(0, marked intensity minus SEFA). SEFA uses the applicable Column B benchmark times the CBAM factor times CSCF under EU 2025/2620. Assumes production in the import year, before origin carbon credit. 2031 to 2033 use 2030 benchmarks and CSCF as projections. Free allocation ends in 2034. Choose the full CN8 for mixed groups. With actual_intensity alone, comparison_cost_eur holds default SEFA fixed. Add actual_sefa_YYYY for an operator figure for that year only. The comparison_basis field distinguishes the two cases. The comparison_source field identifies user_input or base_default. Legacy actuals fields show this comparison without independent verification. A negative difference means the comparison costs more than the default.",
         "parameters": [
-          { "name": "cn", "in": "query", "schema": { "type": "string", "default": "72142000" }, "description": "Exact published code or unique prefix. Spaces are accepted. Ambiguous prefixes return up to ten matching codes." },
+          { "name": "cn", "in": "query", "schema": { "type": "string", "default": "72142000" }, "description": "Exact published code, supported CN8 or unique prefix. Spaces are accepted. Ambiguous prefixes return up to ten matching codes." },
           { "name": "tonnes", "in": "query", "schema": { "type": "number", "minimum": 0, "default": 10000 }, "description": "Annual export volume in tonnes" },
           { "name": "ets_eur", "in": "query", "schema": { "type": "number", "minimum": 0, "default": 75 }, "description": "EU ETS carbon price in EUR/tCO2e (illustrative, user-adjustable)" },
-          { "name": "actual_intensity", "in": "query", "schema": { "type": "number", "minimum": 0 }, "description": "Optional user-supplied emission intensity in tCO2e/t to compare against statutory defaults" }
+          { "name": "actual_intensity", "in": "query", "schema": { "type": "number", "minimum": 0 }, "description": "Optional user-supplied emission intensity in tCO2e/t to compare against statutory defaults" },
+          {"name": "actual_sefa_2026", "schema": {"type": "number", "minimum": 0}, "description": "Operator SEFA for 2026 in tCO2e/t after adjustment. Requires actual_intensity.", "in": "query"},
+          {"name": "actual_sefa_2027", "schema": {"type": "number", "minimum": 0}, "description": "Operator SEFA for 2027 in tCO2e/t after adjustment. Requires actual_intensity.", "in": "query"},
+          {"name": "actual_sefa_2028", "schema": {"type": "number", "minimum": 0}, "description": "Operator SEFA for 2028 in tCO2e/t after adjustment. Requires actual_intensity.", "in": "query"},
+          {"name": "actual_sefa_2029", "schema": {"type": "number", "minimum": 0}, "description": "Operator SEFA for 2029 in tCO2e/t after adjustment. Requires actual_intensity.", "in": "query"},
+          {"name": "actual_sefa_2030", "schema": {"type": "number", "minimum": 0}, "description": "Operator SEFA for 2030 in tCO2e/t after adjustment. Requires actual_intensity.", "in": "query"},
+          {"name": "actual_sefa_2031", "schema": {"type": "number", "minimum": 0}, "description": "Operator SEFA for 2031 in tCO2e/t after adjustment. Requires actual_intensity.", "in": "query"},
+          {"name": "actual_sefa_2032", "schema": {"type": "number", "minimum": 0}, "description": "Operator SEFA for 2032 in tCO2e/t after adjustment. Requires actual_intensity.", "in": "query"},
+          {"name": "actual_sefa_2033", "schema": {"type": "number", "minimum": 0}, "description": "Operator SEFA for 2033 in tCO2e/t after adjustment. Requires actual_intensity.", "in": "query"},
+          {"name": "actual_sefa_2034", "schema": {"type": "number", "minimum": 0, "maximum": 0}, "description": "Operator SEFA for 2034 in tCO2e/t after adjustment. Requires actual_intensity.", "in": "query"}
         ],
         "responses": {
           "200": { "description": "Annual estimates, comparison source and three price scenarios" },

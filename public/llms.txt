@@ -53,7 +53,7 @@
 ## Edge REST API v1.2 Endpoints (HSTS + nosniff + CORS)
 - `GET https://thabitlabs.com/api/v1/health`: Edge runtime status, API version, and live record counts.
 - `GET https://thabitlabs.com/api/v1/cbam`: Query 260 EU CBAM CN codes and calculate EUR liability (`q`, `sector`, `egypt_only`, `year`, `tonnes`, `ets_eur`).
-- `GET https://thabitlabs.com/api/v1/cbam-calc`: Compute full 9-year (2026 to 2034) EU CBAM EUR liability schedule, Low/Base/High EU ETS scenarios, and verified plant actuals comparison (`cn`, `tonnes`, `ets_eur`, `actual_intensity`).
+- `GET https://thabitlabs.com/api/v1/cbam-calc`: Compute full 9-year (2026 to 2034) EU CBAM EUR liability schedule, Low/Base/High EU ETS scenarios, and intensity comparison at a fixed deduction (`cn`, `tonnes`, `ets_eur`, `actual_intensity`).
 - `GET https://thabitlabs.com/api/v1/grid-factor`: Query 17 reconciled Egypt electricity grid emission factor series (`series_id`, `source`).
 - `GET https://thabitlabs.com/api/v1/regulations`: Search 149 EgyptERA official PDFs (`q`, `year`, `doc_type`, `limit`).
 

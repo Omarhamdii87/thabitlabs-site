@@ -86,7 +86,7 @@ console.log("Avoidable mark-up EUR:", res.meta.cumulative_avoidable_markup_eur);
 ### Exposed Read-Only MCP Tools
 - `thabit_health`: Edge runtime status, API version, active tier, and compiled record counts.
 - `thabit_cbam_search` (`q`, `sector`, `egypt_only`, `year`, `tonnes`, `ets_eur`, `limit`): Search 260 EU CBAM CN codes and calculate single-year EUR liability.
-- `thabit_cbam_calc` (`cn`, `tonnes`, `ets_eur`, `actual_intensity`): Compute the 9-year (2026 to 2034) EU CBAM EUR schedule, EU ETS Low/Base/High scenarios, and verified plant actuals comparison.
+- `thabit_cbam_calc` (`cn`, `tonnes`, `ets_eur`, `actual_intensity`): Compute the 9-year (2026 to 2034) EU CBAM EUR schedule, EU ETS Low/Base/High scenarios, and intensity comparison at a fixed deduction.
 - `thabit_grid_factor` (`series_id`, `source`, `period`, `boundary`): Retrieve 17 reconciled Egypt electricity grid emission factor series.
 - `thabit_egypt_regulations` (`q`, `year`, `limit`): Search 149 indexed EgyptERA circulars, model contracts, and regulatory PDFs.
 
@@ -149,3 +149,18 @@ python -m unittest sdks/python/test_sdk.py  # Runs zero-dependency Python 3.9+ S
 - **Registered Office:** 1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
 - **Academic Citation:** Machine-readable Citation File Format v1.2.0 metadata is published in [`CITATION.cff`](CITATION.cff) (Thabit Labs LLC, `v1.2.0`, CC BY 4.0).
 - **Licensing:** Open-core datasets under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); commercial Pro Data & API (`USD 1,900/yr`) and Enterprise Redistribution (`from USD 12,000/yr`) licences via [contact@thabitlabs.com](mailto:contact@thabitlabs.com).
+
+## CBAM calculation and scope
+
+Default cost equals tonnes times the price times max(0, marked intensity minus SEFA). SEFA uses the applicable Column B benchmark times the CBAM factor times CSCF under EU 2025/2620. Assumes production in the import year, before origin carbon credit. 2031 to 2033 use 2030 benchmarks and CSCF as projections. Free allocation ends in 2034.
+
+For 1,000 t of Egyptian CN 7601 produced and imported in 2026 at EUR 75/tCO2e, the marked intensity is 1.87 × 1.10 = 2.057. The deduction per tonne is 1.423 × 0.975 × 1 = 1.387425. This leaves 669.575 tCO2e or EUR 50,218.13. The phase-in percentage is for reference only.
+
+Eight headings require a narrower product code. The search endpoint lists cn8_options where a price would be ambiguous. The calculator rejects the unresolved heading. Use the complete TARIC code for split cement products. For an intensity comparison the default deduction stays fixed unless the operator supplies actual_sefa_YYYY in tCO2e/t with actual_intensity for that year. Actual allocation needs the operator's production and precursor data under Annex point 3. The API does not verify it.
+
+* [EU 2025/2620, Annex points 3 to 5](https://eur-lex.europa.eu/eli/reg_impl/2025/2620/oj/eng)
+* [Default corrections under EU 2026/1740](https://eur-lex.europa.eu/eli/reg_impl/2026/1740/oj/eng)
+* [CSCF for 2026 to 2030](https://eur-lex.europa.eu/eli/dec_impl/2026/1862/oj/eng)
+* [Commission guidance and workbooks](https://taxation-customs.ec.europa.eu/carbon-border-adjustment-mechanism/cbam-legislation-and-guidance_en)
+
+Regenerate lib/cbam-benchmarks.js with `python scripts/compile_benchmarks.py path/to/CBAM_Benchmarks.xlsx` using openpyxl. The compiler checks the source digest and records the workbook rows for both benchmark periods.

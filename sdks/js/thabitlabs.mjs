@@ -122,7 +122,7 @@ export function createThabitClient({
       return request("/api/v1/cbam", params);
     },
 
-    /** Compute the 9-year (2026 to 2034) EU CBAM EUR schedule, EU ETS scenarios, and verified plant actuals comparison. */
+    /** Compute the 9-year (2026 to 2034) EU CBAM EUR schedule, EU ETS scenarios, and intensity comparison at fixed default allocation. */
     cbamCalc({
       cn = "72142000",
       tonnes = 10000,

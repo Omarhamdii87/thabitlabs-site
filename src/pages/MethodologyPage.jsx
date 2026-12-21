@@ -1,3 +1,5 @@
+import AllocationNote from '../components/AllocationNote.jsx';
+import { comparisonCost } from '../../lib/cbam-allocation.js';
 import React, { useMemo } from 'react';
 import {
   CheckCircle2,
@@ -105,14 +107,14 @@ export default function MethodologyPage() {
     const baseIntensity = workedCode.total || 3.996;
     return [2026, 2027, 2030, 2034].map((yr) => {
       const def = computeCbamLiability({
-        totalIntensity: baseIntensity,
+        code: workedCode.code_digits, totalIntensity: baseIntensity,
         sector: workedCode.sector,
         year: yr,
         tonnes: WORKED_TONNES,
         etsEur: 75,
       });
-      const noMarkupEur = baseIntensity * WORKED_TONNES * def.phaseIn * 75;
-      const actualEur = WORKED_ACTUAL_INTENSITY * WORKED_TONNES * def.phaseIn * 75;
+      const noMarkupEur = def.noMarkupEur;
+      const actualEur = comparisonCost(WORKED_ACTUAL_INTENSITY, def.sefa, WORKED_TONNES, 75);
       return {
         year: yr,
         phaseInPct: +(def.phaseIn * 100).toFixed(1),
@@ -134,15 +136,15 @@ export default function MethodologyPage() {
       let actualTotal = 0;
       for (const yr of CBAM_YEARS) {
         const def = computeCbamLiability({
-          totalIntensity: baseIntensity,
+          code: workedCode.code_digits, totalIntensity: baseIntensity,
           sector: workedCode.sector,
           year: yr,
           tonnes: WORKED_TONNES,
           etsEur: sc.etsEur,
         });
         defaultTotal += def.liabilityEur;
-        noMarkupTotal += baseIntensity * WORKED_TONNES * def.phaseIn * sc.etsEur;
-        actualTotal += WORKED_ACTUAL_INTENSITY * WORKED_TONNES * def.phaseIn * sc.etsEur;
+        noMarkupTotal += def.noMarkupEur;
+        actualTotal += comparisonCost(WORKED_ACTUAL_INTENSITY, def.sefa, WORKED_TONNES, sc.etsEur);
       }
       return {
         ...sc,
@@ -230,8 +232,14 @@ export default function MethodologyPage() {
               </p>
               <p className="mono" style={{ fontSize: '0.8125rem', marginBlockEnd: 0 }}>
                 <bdi dir="ltr">
-                  Liability = Tonnes x Intensity x (1 + Mark-up) x PhaseIn x ETS
+                  EUR = max(0, marked intensity - SEFA) × tonnes × price
                 </bdi>
+              </p>
+              <p className="tl-body-muted">
+                {isAr ? 'الخصم لكل طن هو معيار العمود ب حسب الرمز والمنشأ والمسار والسنة مضروباً في معامل الآلية ومعامل التصحيح.' : 'SEFA is the Column B benchmark for the code, origin, route and year multiplied by the CBAM factor and the cross-sectoral correction factor (CSCF).'}{' '}
+                <a href="https://eur-lex.europa.eu/eli/reg_impl/2025/2620/oj/eng">EU 2025/2620</a>,{' '}
+                <a href="https://eur-lex.europa.eu/eli/reg_impl/2026/1740/oj/eng">EU 2026/1740</a>,{' '}
+                <a href="https://eur-lex.europa.eu/eli/dec_impl/2026/1862/oj/eng">CSCF 2026/1862</a>.
               </p>
             </article>
 
@@ -272,8 +280,8 @@ export default function MethodologyPage() {
             <div>
               <h2>
                 {isAr
-                  ? '2. حالة تطبيقية محسوبة: قبل وبعد الانبعاثات الفعلية الموثقة'
-                  : '2. Worked Factory Case: Before vs After Verified Actuals'}
+                ? '2. مثال حديد التسليح عند ثبات الخصم'
+                : '2. Rebar cost at two intensities with the same deduction'}
               </h2>
               <p>
                 {isAr
@@ -286,7 +294,11 @@ export default function MethodologyPage() {
               label={isAr ? 'سيناريو توضيحي قابل للتحقق' : 'Illustrative Scenario'}
             />
           </div>
-
+          <h3>{isAr ? 'حساب الخصم في 2026' : '2026 deduction per tonne'}</h3>
+          <AllocationNote isAr={isAr} result={computeCbamLiability({
+            code: workedCode.code_digits, totalIntensity: workedCode.total,
+            sector: workedCode.sector, year: 2026, tonnes: WORKED_TONNES,
+          })} />
           <div className="tl-card" style={{ marginBlockEnd: 'var(--space-6)' }}>
             <div className="portfolio-kpi-grid" style={{ marginBlockEnd: 'var(--space-6)' }}>
               <div className="portfolio-kpi-cell">
@@ -322,7 +334,7 @@ export default function MethodologyPage() {
 
               <div className="portfolio-kpi-cell portfolio-kpi-cell--emerald">
                 <span className="tl-stat-label">
-                  {isAr ? 'مصنع موثق توضيحي (2.10 طن/طن)' : 'Illustrative Verified Plant (2.10 tCO2e/t)'}
+                {isAr ? 'كثافة المقارنة (2.10 طن/طن)' : 'Comparison at 2.10 tCO2e/t'}
                 </span>
                 <span className="tl-stat-num tl-stat-num--emerald">
                   <bdi dir="ltr">
@@ -330,7 +342,7 @@ export default function MethodologyPage() {
                   </bdi>
                 </span>
                 <span className="tl-stat-sub">
-                  {isAr ? 'إجمالي الوفورات 9 سنوات: ' : 'Total 9-year cash preserved: '}
+                {isAr ? 'فرق تسع سنوات ' : 'Nine-year difference '}
                   <bdi dir="ltr">
                     EUR {Math.round(baseScenario.totalSaving).toLocaleString('en-GB')}
                   </bdi>
@@ -366,7 +378,7 @@ export default function MethodologyPage() {
                     <th>{isAr ? 'التطبيق التدريجي' : 'Phase-in'}</th>
                     <th>{isAr ? 'العلاوة القانونية' : 'Mark-up'}</th>
                     <th>{isAr ? 'تكلفة الافتراضي (EUR)' : 'Default + Mark-up (EUR)'}</th>
-                    <th>{isAr ? 'فعلية توضيحية 2.10 (EUR)' : 'Verified 2.10 (EUR)'}</th>
+                    <th>{isAr ? 'مقارنة 2.10 (EUR)' : 'Comparison 2.10 (EUR)'}</th>
                     <th>{isAr ? 'الوفورات السنوية (EUR)' : 'Annual Saving (EUR)'}</th>
                   </tr>
                 </thead>

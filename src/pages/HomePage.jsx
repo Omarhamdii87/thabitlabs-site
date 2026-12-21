@@ -1,3 +1,6 @@
+import AllocationNote from '../components/AllocationNote.jsx';
+import { comparisonCost, allocationFields, ASSUMPTIONS, detailRow } from '../../lib/cbam-allocation.js';
+import { PRICING_CODES } from '../data/seoRoutes.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   Check,
@@ -96,7 +99,7 @@ const SECTOR_HUBS = [
     titleAr: 'المنهجية والحالة التطبيقية',
     statEn: 'SHA-256 Ledger',
     statAr: 'سجل SHA-256',
-    descEn: 'Formulas, CN 7214 before/after verified actuals case, changelog, and SLA.',
+    descEn: 'Formulas, CN 7214 fixed-deduction case, changelog, and SLA.',
     descAr: 'المعادلات ومثال مصنع CN 7214 وسجل الإصدارات واتفاقية مستوى الخدمة.',
   },
 ];
@@ -109,12 +112,12 @@ const CBAM_YEARS = Object.keys(CBAM_PHASE_IN).map(Number);
 const MAX_PORTFOLIO_LINES = 10;
 
 const CBAM_CODE_MAP = new Map(
-  DATASETS.cbam.codes.map((c) => [c.code_digits, c])
+  PRICING_CODES.map((c) => [c.code_digits, c])
 );
 
 const CBAM_SECTOR_GROUPS = DATASETS.cbam.counts.sectors.map((sectorName) => ({
   sector: sectorName,
-  codes: DATASETS.cbam.codes.filter((c) => c.sector === sectorName),
+  codes: PRICING_CODES.filter((c) => c.sector === sectorName),
 }));
 
 const PORTFOLIO_FALLBACK_SEEDS = [
@@ -128,7 +131,7 @@ const PORTFOLIO_FALLBACK_SEEDS = [
 ];
 
 function findPortfolioCode(predicate) {
-  return DATASETS.cbam.codes.find(predicate) || DATASETS.cbam.codes[0];
+  return PRICING_CODES.find(predicate) || PRICING_CODES[0];
 }
 
 function buildInitialPortfolioRows() {
@@ -156,13 +159,13 @@ function computeLineYearBreakdown(code, targetYear, rowTonnes, targetEts, custom
   const hasCustomActual = Number.isFinite(parsedActual) && parsedActual >= 0;
   const actualIntensity = hasCustomActual ? parsedActual : baseIntensity;
   const res = computeCbamLiability({
-    totalIntensity: baseIntensity,
+    code: code.code_digits, totalIntensity: baseIntensity,
     sector: code.sector,
     year: targetYear,
     tonnes: safeTonnes,
     etsEur: targetEts,
   });
-  const verifiedActualsEur = actualIntensity * safeTonnes * res.phaseIn * targetEts;
+  const verifiedActualsEur = comparisonCost(actualIntensity, res.sefa, safeTonnes, targetEts);
   const avoidablePenaltyEur = res.liabilityEur - verifiedActualsEur;
   return {
     ...res,
@@ -201,7 +204,8 @@ export default function HomePage() {
   const [activeGridKey, setActiveGridKey] = useState('eehc');
   const [regQuery, setRegQuery] = useState('');
   const [regFilter, setRegFilter] = useState('all');
-
+  const [specificCode, setSpecificCode] = useState(null);
+  const [unresolved, setUnresolved] = useState('');
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
@@ -216,15 +220,19 @@ export default function HomePage() {
 
     if (cnParam) {
       const digits = cnParam.replace(/\s+/g, '');
-      const match = DATASETS.cbam.codes.find(
+      const match = PRICING_CODES.find(
         (c) => c.code_digits === digits || c.cn_code.replace(/\s+/g, '') === digits
-      );
+      ) || detailRow(DATASETS.cbam.codes, digits);
       if (match) {
+        if (!PRICING_CODES.includes(match)) setSpecificCode(match);
         setSector(match.sector);
         setSelectedCn(match.code_digits);
+      } else {
+        setUnresolved(digits);
+        return;
       }
     }
-    if (yearParam >= 2026 && yearParam <= 2034) setYear(yearParam);
+    if (Number.isInteger(yearParam) && yearParam >= 2026 && yearParam <= 2034) setYear(yearParam);
     if (tonnesParam > 0 && Number.isFinite(tonnesParam)) setTonnes(tonnesParam);
     if (etsParam > 0 && Number.isFinite(etsParam)) setEtsEur(etsParam);
     if (actualParam !== null && actualParam.trim() !== '' && Number.isFinite(Number(actualParam)) && Number(actualParam) >= 0) {
@@ -233,22 +241,25 @@ export default function HomePage() {
   }, []);
 
   const sectorCodes = useMemo(
-    () => DATASETS.cbam.codes.filter((c) => c.sector === sector),
-    [sector]
+    () => {
+      const rows = PRICING_CODES.filter((c) => c.sector === sector);
+      return specificCode?.sector === sector ? [...rows, specificCode] : rows;
+    },
+    [sector, specificCode]
   );
 
   const currentCode = useMemo(() => {
     return (
       sectorCodes.find((c) => c.code_digits === selectedCn) ||
       sectorCodes[0] ||
-      DATASETS.cbam.codes[0]
+      PRICING_CODES[0]
     );
   }, [sectorCodes, selectedCn]);
 
   const calc = useMemo(
     () =>
       computeCbamLiability({
-        totalIntensity: currentCode.total || 0,
+        code: currentCode.code_digits, totalIntensity: currentCode.total || 0,
         sector: currentCode.sector,
         year,
         tonnes,
@@ -261,21 +272,21 @@ export default function HomePage() {
     const parsed = actualIntensityInput.trim() !== '' ? Number(actualIntensityInput) : NaN;
     const hasCustom = Number.isFinite(parsed) && parsed >= 0;
     const actualIntensity = hasCustom ? parsed : currentCode.total || 0;
-    const selectedActualEur = actualIntensity * tonnes * calc.phaseIn * etsEur;
+    const selectedActualEur = comparisonCost(actualIntensity, calc.sefa, tonnes, etsEur);
     const selectedSavingEur = calc.liabilityEur - selectedActualEur;
 
     let cumDefaultEur = 0;
     let cumActualEur = 0;
     for (const yr of CBAM_YEARS) {
       const yrRes = computeCbamLiability({
-        totalIntensity: currentCode.total || 0,
+        code: currentCode.code_digits, totalIntensity: currentCode.total || 0,
         sector: currentCode.sector,
         year: yr,
         tonnes,
         etsEur,
       });
       cumDefaultEur += yrRes.liabilityEur;
-      cumActualEur += actualIntensity * tonnes * yrRes.phaseIn * etsEur;
+      cumActualEur += comparisonCost(actualIntensity, yrRes.sefa, tonnes, etsEur);
     }
 
     return {
@@ -299,7 +310,7 @@ export default function HomePage() {
     let cumulativeSavingsEur = 0;
 
     const lines = portfolioRows.map((row, idx) => {
-      const code = CBAM_CODE_MAP.get(row.codeDigits) || DATASETS.cbam.codes[0];
+      const code = CBAM_CODE_MAP.get(row.codeDigits) || PRICING_CODES[0];
       const safeTonnes = Math.max(0, Number(row.tonnes) || 0);
       const current = computeLineYearBreakdown(code, year, safeTonnes, etsEur, row.actualIntensity);
 
@@ -383,7 +394,7 @@ export default function HomePage() {
     let pickedCode = null;
     let pickedTonnes = 5000;
     for (const seed of PORTFOLIO_FALLBACK_SEEDS) {
-      const candidate = DATASETS.cbam.codes.find(seed.match);
+      const candidate = PRICING_CODES.find(seed.match);
       if (candidate && !used.has(candidate.code_digits)) {
         pickedCode = candidate;
         pickedTonnes = seed.tonnes;
@@ -392,8 +403,8 @@ export default function HomePage() {
     }
     if (!pickedCode) {
       pickedCode =
-        DATASETS.cbam.codes.find((c) => !used.has(c.code_digits)) ||
-        DATASETS.cbam.codes[0];
+        PRICING_CODES.find((c) => !used.has(c.code_digits)) ||
+        PRICING_CODES[0];
     }
     const newId = `pf-${nextPortfolioSeq}`;
     setPortfolioRows((prev) => {
@@ -414,14 +425,15 @@ export default function HomePage() {
       'Mark-Up %',
       'Annual Export Tonnes',
       'Base Intensity (tCO2e/t)',
-      'Verified Actual Intensity (tCO2e/t)',
+      'Comparison Intensity (tCO2e/t)',
       'Effective Default Intensity (tCO2e/t)',
       'EU ETS (EUR/t)',
       'Default CBAM Cost (EUR)',
-      'Verified Actuals Cost (EUR)',
-      'Cash Preserved vs Default (EUR)',
+      'Comparison Cost (EUR)',
+      'Default Minus Comparison (EUR)',
       'Cumulative 2026-2034 Default Cost (EUR)',
-      'Cumulative 2026-2034 Cash Preserved (EUR)',
+      'Cumulative 2026-2034 Comparison Difference (EUR)',
+      'Column B (tCO2e/t)', 'CBAM factor', 'CSCF', 'SEFA (tCO2e/t)', 'Deduction (tCO2e)', 'Allocation basis',
     ];
     const rows = portfolioSummary.lines.map((line) => [
       line.lineNumber,
@@ -441,6 +453,8 @@ export default function HomePage() {
       line.current.avoidablePenaltyEur.toFixed(2),
       line.lineCumDefaultEur.toFixed(2),
       line.lineCumSavingsEur.toFixed(2),
+      line.current.benchmark, line.current.cbamFactor, line.current.cscf, line.current.sefa,
+      allocationFields(line.current).free_allocation_tco2e, line.current.status,
     ]);
     rows.push([
       'TOTAL',
@@ -460,13 +474,15 @@ export default function HomePage() {
       portfolioSummary.selectedPenaltyEur.toFixed(2),
       portfolioSummary.cumulativeDefaultEur.toFixed(2),
       portfolioSummary.cumulativeSavingsEur.toFixed(2),
+      '', '', '', '', '', '2031 to 2033 use 2030 inputs. Fixed SEFA sensitivity.',
     ]);
     downloadCsv(`thabit-cbam-portfolio-${year}.csv`, headers, rows);
   };
 
   const handleSectorChange = (nextSector) => {
+    setUnresolved('');
     setSector(nextSector);
-    const first = DATASETS.cbam.codes.find((c) => c.sector === nextSector);
+    const first = PRICING_CODES.find((c) => c.sector === nextSector);
     if (first) setSelectedCn(first.code_digits);
   };
 
@@ -554,10 +570,11 @@ export default function HomePage() {
         'Chargeable tCO2e',
         'EU ETS (EUR/t)',
         'Estimated CBAM Cost (EUR)',
+        'Column B (tCO2e/t)', 'CBAM factor', 'CSCF', 'SEFA (tCO2e/t)', 'Deduction (tCO2e)', 'Allocation basis',
       ],
       years.map((y) => {
         const res = computeCbamLiability({
-          totalIntensity: currentCode.total || 0,
+          code: currentCode.code_digits, totalIntensity: currentCode.total || 0,
           sector: currentCode.sector,
           year: y,
           tonnes,
@@ -572,9 +589,11 @@ export default function HomePage() {
           currentCode.total,
           res.effectiveIntensity.toFixed(3),
           tonnes,
-          res.chargeableEmissions.toFixed(2),
+          allocationFields(res).chargeable_tco2e,
           etsEur,
           res.liabilityEur.toFixed(2),
+          res.benchmark, res.cbamFactor, res.cscf, res.sefa,
+          allocationFields(res).free_allocation_tco2e, res.status,
         ];
       })
     );
@@ -587,14 +606,14 @@ export default function HomePage() {
         generated_at: new Date().toISOString(),
         mode: 'multi_cn_portfolio',
         compliance_year: year,
-        phase_in_rate: CBAM_PHASE_IN[year] ?? 0.025,
+        allocation_method: ASSUMPTIONS, phase_in_rate: CBAM_PHASE_IN[year] ?? 0.025,
         ets_eur: etsEur,
         total_tonnes: portfolioSummary.totalTonnes,
         selected_year_default_cbam_eur: Number(portfolioSummary.selectedDefaultEur.toFixed(2)),
-        selected_year_verified_actuals_eur: Number(portfolioSummary.selectedActualsEur.toFixed(2)),
-        selected_year_cash_preserved_eur: Number(portfolioSummary.selectedPenaltyEur.toFixed(2)),
+        selected_year_comparison_cost_eur: Number(portfolioSummary.selectedActualsEur.toFixed(2)),
+        selected_year_comparison_difference_eur: Number(portfolioSummary.selectedPenaltyEur.toFixed(2)),
         cumulative_2026_2034_default_eur: Number(portfolioSummary.cumulativeDefaultEur.toFixed(2)),
-        cumulative_2026_2034_cash_preserved_eur: Number(portfolioSummary.cumulativeSavingsEur.toFixed(2)),
+        cumulative_2026_2034_comparison_difference_eur: Number(portfolioSummary.cumulativeSavingsEur.toFixed(2)),
         lines: portfolioSummary.lines.map((line) => ({
           line: line.lineNumber,
           cn_code: line.code.cn_code,
@@ -606,11 +625,11 @@ export default function HomePage() {
           has_custom_actual: line.current.hasCustomActual,
           effective_intensity_tco2e_per_t: Number(line.current.effectiveIntensity.toFixed(3)),
           markup_rate: line.current.markup,
-          default_cbam_eur: Number(line.current.liabilityEur.toFixed(2)),
-          verified_actuals_eur: Number(line.current.verifiedActualsEur.toFixed(2)),
-          cash_preserved_eur: Number(line.current.avoidablePenaltyEur.toFixed(2)),
+          ...allocationFields(line.current), default_cbam_eur: Number(line.current.liabilityEur.toFixed(2)),
+          comparison_cost_eur: Number(line.current.verifiedActualsEur.toFixed(2)),
+          comparison_difference_eur: Number(line.current.avoidablePenaltyEur.toFixed(2)),
           cumulative_2026_2034_default_eur: Number(line.lineCumDefaultEur.toFixed(2)),
-          cumulative_2026_2034_cash_preserved_eur: Number(line.lineCumSavingsEur.toFixed(2)),
+          cumulative_2026_2034_comparison_difference_eur: Number(line.lineCumSavingsEur.toFixed(2)),
         })),
       });
       return;
@@ -629,14 +648,14 @@ export default function HomePage() {
       indirect_tco2e_per_t: currentCode.indirect,
       default_total_tco2e_per_t: currentCode.total,
       markup_rate: calc.markup,
-      phase_in_rate: calc.phaseIn,
+      ...allocationFields(calc), allocation_method: ASSUMPTIONS, phase_in_rate: calc.phaseIn,
       embedded_emissions_tco2e: Number(calc.embeddedEmissions.toFixed(2)),
-      chargeable_emissions_tco2e: Number(calc.chargeableEmissions.toFixed(2)),
+      chargeable_emissions_tco2e: allocationFields(calc).chargeable_tco2e,
       estimated_cbam_eur: Number(calc.liabilityEur.toFixed(2)),
       actual_intensity_tco2e_per_t: Number(verifiedComparison.actualIntensity.toFixed(3)),
       has_custom_actual: verifiedComparison.hasCustom,
       cumulative_2026_2034_default_eur: Number(verifiedComparison.cumDefaultEur.toFixed(2)),
-      cumulative_2026_2034_cash_preserved_eur: Number(verifiedComparison.cumSavingEur.toFixed(2)),
+      cumulative_2026_2034_comparison_difference_eur: Number(verifiedComparison.cumSavingEur.toFixed(2)),
     });
   };
 
@@ -800,12 +819,12 @@ export default function HomePage() {
                 </div>
                 <div className="tl-thesis-stat-block">
                   <span className="tl-thesis-stat-giant tl-thesis-stat-giant--emerald">
-                    <bdi dir="ltr">EUR 3.65M</bdi>
+                <bdi dir="ltr">1.3299</bdi>
                   </span>
                   <span className="tl-thesis-stat-caption">
                     {isAr
-                      ? 'غرامة الزيادة الافتراضية القابلة للتجنب (2026 إلى 2034) لصادرات 10,000 طن سنوياً من حديد CN 7214 بسعر 75 يورو.'
-                      : 'Avoidable 2026 to 2034 default mark-up penalty on 10,000 t/yr Egypt CN 7214 rebar at EUR 75/t ETS.'}
+                  ? 'طن مكافئ للطن خصم التخصيص المجاني لحديد التسليح في 2026. المعيار 1.364 مضروباً في 97.5% لفئة 7214 20 00.'
+                  : 'tCO2e/t of free allocation in 2026 for rebar CN 7214 20 00 at the default benchmark of 1.364 and a CBAM factor of 97.5%.'}
                   </span>
                 </div>
               </div>
@@ -1017,7 +1036,12 @@ export default function HomePage() {
                   )}
                 </span>
               </div>
-
+              {unresolved && (
+                <p role="alert" className="tl-card">
+                  {isAr ? 'تعذر تسعير الرمز' : 'No estimate for'} <bdi>{unresolved}</bdi>.{' '}
+                  {isAr ? 'تظهر بيانات المثال. اختر رمزاً محدداً من القائمة.' : 'Showing the sample. Select a specific product below.'}
+                </p>
+              )}
               {cbamMode === 'single' ? (
                 <>
                   <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
@@ -1047,7 +1071,7 @@ export default function HomePage() {
                         id="wb-cn"
                         className="tl-select"
                         value={currentCode.code_digits}
-                        onChange={(e) => setSelectedCn(e.target.value)}
+                        onChange={(e) => { setSelectedCn(e.target.value); setUnresolved(''); }}
                       >
                         {sectorCodes.map((c) => (
                           <option key={c.code_digits} value={c.code_digits}>
@@ -1110,7 +1134,7 @@ export default function HomePage() {
                         </bdi>
                       </span>
                       <span className="tl-stat-sub">
-                        {t.kpiChargeableSub((calc.phaseIn * 100).toFixed(1))}
+                          {isAr ? 'بعد خصم التخصيص المجاني' : 'After free allocation'}
                       </span>
                     </div>
 
@@ -1132,7 +1156,7 @@ export default function HomePage() {
                       <span className="tl-stat-sub">{currentCode.category}</span>
                     </div>
                   </div>
-
+                  <AllocationNote result={calc} isAr={isAr} />
                   <div style={{ marginBlockEnd: 'var(--space-6)' }}>
                     <CbamCostCurveChart
                       cnCode={currentCode.cn_code}
@@ -1191,8 +1215,8 @@ export default function HomePage() {
                     <div className="tl-field">
                       <label className="tl-label" htmlFor="wb-actual">
                         {isAr
-                          ? 'كثافة مصنعك الفعلية الموثقة (اختياري، tCO2e/t)'
-                          : 'Verified Plant Actual Intensity (optional, tCO2e/t)'}
+                          ? 'كثافة بديلة للمقارنة (اختيارية، طن مكافئ لكل طن)'
+                          : 'Comparison intensity (optional, tCO2e/t)'}
                       </label>
                       <div style={{ display: 'flex', gap: 'var(--space-2)', alignItems: 'center', flexWrap: 'wrap' }}>
                         <input
@@ -1220,7 +1244,7 @@ export default function HomePage() {
                       <span className="tl-stat-sub">
                         {isAr ? (
                           <>
-                            وفر 2026 إلى 2034 التراكمي:{' '}
+                            فرق التكلفة التراكمي من 2026 إلى 2034:{' '}
                             <strong className="mono" style={{ color: 'var(--emerald)' }}>
                               <bdi dir="ltr">
                                 EUR {Math.round(verifiedComparison.cumSavingEur).toLocaleString('en-GB')}
@@ -1234,7 +1258,7 @@ export default function HomePage() {
                           </>
                         ) : (
                           <>
-                            2026 to 2034 cash preserved:{' '}
+                            2026 to 2034 difference:{' '}
                             <strong className="mono" style={{ color: 'var(--emerald)' }}>
                               <bdi dir="ltr">
                                 EUR {Math.round(verifiedComparison.cumSavingEur).toLocaleString('en-GB')}
@@ -1242,7 +1266,7 @@ export default function HomePage() {
                             </strong>{' '}
                             (
                             {verifiedComparison.hasCustom
-                              ? `at ${verifiedComparison.actualIntensity} tCO2e/t actuals`
+                              ? `at ${verifiedComparison.actualIntensity} tCO2e/t`
                               : 'removing statutory mark-up alone'}
                             )
                           </>
@@ -1264,8 +1288,8 @@ export default function HomePage() {
                       </span>
                       <span className="tl-stat-sub" style={{ color: 'var(--ink)' }}>
                         {isAr
-                          ? 'تقدير تحليلي لدعم القرار وليس استشارة قانونية أو ضريبية أو تدقيقاً معتمداً. لتجنب علاوات 10% إلى 30% قبل مبيعات الشهادات في 1 فبراير 2027، راجع '
-                          : 'Decision-support estimate only; not legal, tax, or accredited verification advice. To replace +10% to +30% default mark-ups ahead of 1 Feb 2027 certificate sales, review '}
+                        ? 'يعتمد التقدير على القيم الافتراضية. راجع '
+                        : 'This screening estimate uses default benchmarks. See '}
                         <a href={localizeRoute(ROUTES.methodology, lang) + '#worked-case'} style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}>
                           {isAr ? 'دليل التحقق والمثال التطبيقي' : 'the worked verification guide'}
                         </a>
@@ -1384,7 +1408,7 @@ export default function HomePage() {
                       </button>
                     </div>
                   </div>
-
+                  <AllocationNote isAr={isAr} />
                   <div className="portfolio-kpi-grid">
                     <div className="portfolio-kpi-cell">
                       <span className="tl-stat-label">
@@ -1420,11 +1444,11 @@ export default function HomePage() {
                       <span className="tl-stat-label">
                         {isAr ? (
                           <>
-                            تكلفة الانبعاثات الفعلية (<bdi dir="ltr">{year}</bdi>)
+                            تكلفة المقارنة (<bdi dir="ltr">{year}</bdi>)
                           </>
                         ) : (
                           <>
-                            <bdi dir="ltr">{year}</bdi> Verified Actuals Cost
+                            <bdi dir="ltr">{year}</bdi> Comparison Cost
                           </>
                         )}
                       </span>
@@ -1434,40 +1458,7 @@ export default function HomePage() {
                         </bdi>
                       </span>
                       <span className="tl-stat-sub">
-                        {portfolioSummary.hasAnyCustomActual ? (
-                          isAr ? (
-                            <>
-                              انبعاثات فعلية مخصصة عند تطبيق تدريجي{' '}
-                              <bdi dir="ltr">
-                                {((CBAM_PHASE_IN[year] ?? 0.025) * 100).toFixed(1)}%
-                              </bdi>
-                            </>
-                          ) : (
-                            <>
-                              Custom plant actuals at{' '}
-                              <bdi dir="ltr">
-                                {((CBAM_PHASE_IN[year] ?? 0.025) * 100).toFixed(1)}%
-                              </bdi>{' '}
-                              phase-in, zero mark-up
-                            </>
-                          )
-                        ) : isAr ? (
-                          <>
-                            التطبيق التدريجي{' '}
-                            <bdi dir="ltr">
-                              {((CBAM_PHASE_IN[year] ?? 0.025) * 100).toFixed(1)}%
-                            </bdi>{' '}
-                            دون نسبة إضافة
-                          </>
-                        ) : (
-                          <>
-                            Base intensity at{' '}
-                            <bdi dir="ltr">
-                              {((CBAM_PHASE_IN[year] ?? 0.025) * 100).toFixed(1)}%
-                            </bdi>{' '}
-                            phase-in, zero mark-up
-                          </>
-                        )}
+                          {isAr ? 'للمقارنة مع ثبات الخصم' : 'Comparison at a fixed deduction'}
                       </span>
                     </div>
 
@@ -1479,7 +1470,7 @@ export default function HomePage() {
                           </>
                         ) : (
                           <>
-                            <bdi dir="ltr">{year}</bdi> Cash Preserved vs Default
+                            <bdi dir="ltr">{year}</bdi> Default Minus Comparison
                           </>
                         )}
                       </span>
@@ -1494,8 +1485,8 @@ export default function HomePage() {
                             ? 'تجنب علاوة الافتراضي زائد خفض كثافة المصنع'
                             : 'Statutory mark-up avoided plus plant intensity saving'
                           : isAr
-                            ? 'وفر سنوي مباشر عبر التحقق من الانبعاثات الفعلية'
-                            : 'Annual mark-up saving from verified plant actuals'}
+                            ? 'فرق التكلفة عند ثبات الخصم'
+                            : 'Annual difference at the same deduction'}
                       </span>
                     </div>
 
@@ -1509,7 +1500,7 @@ export default function HomePage() {
                         ) : (
                           <>
                             Cumulative <bdi dir="ltr">2026</bdi> to <bdi dir="ltr">2034</bdi>{' '}
-                            Cash Preserved
+                            Cost Difference
                           </>
                         )}
                       </span>
@@ -1526,7 +1517,7 @@ export default function HomePage() {
                           </>
                         ) : (
                           <>
-                            Total cash preserved across{' '}
+                            Total difference across{' '}
                             <bdi dir="ltr">{portfolioSummary.lines.length}</bdi> CN lines
                           </>
                         )}
@@ -1542,8 +1533,8 @@ export default function HomePage() {
                           <th>{isAr ? 'الأطنان السنوية' : 'Annual Tonnes'}</th>
                           <th>
                             {isAr
-                              ? 'الكثافة الفعلية للمصنع (اختياري)'
-                              : 'Verified Actual (tCO2e/t)'}
+                              ? 'كثافة المقارنة (اختياري)'
+                              : 'Comparison (tCO2e/t)'}
                           </th>
                           <th>{isAr ? 'الافتراضي مع الإضافة' : 'Default + Mark-Up'}</th>
                           <th>
@@ -1564,7 +1555,7 @@ export default function HomePage() {
                               </>
                             ) : (
                               <>
-                                <bdi dir="ltr">{year}</bdi> Cash Preserved
+                                <bdi dir="ltr">{year}</bdi> Cost Difference
                               </>
                             )}
                           </th>
@@ -1649,8 +1640,8 @@ export default function HomePage() {
                             <td className="portfolio-cell-actual">
                               <label className="portfolio-sr-only" htmlFor={`pf-actual-${line.id}`}>
                                 {isAr
-                                  ? `الكثافة الفعلية الموثقة للبند ${line.lineNumber}`
-                                  : `Verified actual intensity for line ${line.lineNumber}`}
+                                  ? `كثافة المقارنة للبند ${line.lineNumber}`
+                                  : `Comparison intensity for line ${line.lineNumber}`}
                               </label>
                               <input
                                 id={`pf-actual-${line.id}`}
@@ -1683,7 +1674,7 @@ export default function HomePage() {
                                 </bdi>
                               </div>
                               <div className="portfolio-sub-num">
-                                {isAr ? 'فعلي ' : 'Actuals '}
+                                {isAr ? 'مقارنة ' : 'Comparison '}
                                 <bdi dir="ltr">
                                   EUR{' '}
                                   {Math.round(line.current.verifiedActualsEur).toLocaleString(
@@ -1777,7 +1768,7 @@ export default function HomePage() {
                               </bdi>
                             </div>
                             <div className="portfolio-sub-num">
-                              {isAr ? 'فعلي ' : 'Actuals '}
+                              {isAr ? 'مقارنة ' : 'Comparison '}
                               <bdi dir="ltr">
                                 EUR{' '}
                                 {Math.round(portfolioSummary.selectedActualsEur).toLocaleString(
@@ -1814,8 +1805,8 @@ export default function HomePage() {
 
                   <p className="portfolio-footnote">
                     {isAr
-                      ? 'تقدير تحليلي لدعم القرار فقط وليس استشارة قانونية أو جمركية أو تحققاً قانونياً معتمداً. ترك خانة الكثافة الفعلية فارغة يحسب تجنب علاوة الافتراضي (10% إلى 30%) فقط عند كثافة الأساس.'
-                      : 'Decision-support analytical estimate only; not legal, customs, or accredited statutory verification advice. Leaving Verified Actual blank models avoiding only the statutory 10% to 30% mark-up at the Commission base intensity.'}
+                      ? 'ترك الكثافة فارغة يقارن بالقيمة الأساسية دون إضافة مع ثبات الخصم.'
+                      : 'Leave intensity blank to compare with the unmarked base at the same deduction. These estimates are for screening only.'}
                   </p>
                 </div>
               )}
