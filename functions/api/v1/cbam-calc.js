@@ -1,3 +1,4 @@
+import { badInput, readNumber } from "../../../lib/cbam-inputs.js";
 import cbam from "../../_data/cbam_egypt_2026.js";
 
 const YEARS = [
@@ -69,18 +70,6 @@ function project(row, tonnes, actualIntensity, etsEur) {
       cumulative_savings_vs_default_eur: +(cumulativeDefaultEur - cumulativeActualsEur).toFixed(2),
     },
   };
-}
-
-function badInput(parameter, error, extra = {}) {
-  return Response.json({ error, parameter, ...extra }, { status: 400 });
-}
-
-// Only omission selects a default. Do not interpret a thousands separator as a decimal.
-function readNumber(params, key, fallback) {
-  if (!params.has(key)) return fallback;
-  const raw = params.get(key).trim();
-  if (!/^[+]?(?:\d+(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(raw)) return NaN;
-  return Number(raw);
 }
 
 export async function onRequestGet(context) {

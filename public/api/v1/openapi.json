@@ -35,18 +35,21 @@
     },
     "/api/v1/cbam": {
       "get": {
-        "summary": "Search 260 EU CBAM CN/TARIC codes with Egypt-specific defaults and live liability calculation",
-        "description": "The route field gives the benchmark indicator from the selected default table. For example, Egypt 7601 returns (K). Where the table lists alternatives, both appear, as in (C)/(F). An empty string means the table supplies no indicator. The code cannot establish which process a supplier used.",
+        "summary": "Search 260 EU CBAM CN/TARIC codes with Egypt-specific defaults and optional cost estimates",
+        "description": "The route field gives the benchmark indicator from the selected default table. For example, Egypt 7601 returns (K). Where the table lists alternatives, both appear, as in (C)/(F). An empty string means the table supplies no indicator. The code cannot establish which process a supplier used. The optional estimate applies an illustrative phase-in share and excludes benchmark-based free allocation. Use a decimal point without thousands separators. Omit tonnes or set it to zero to search without a cost estimate.",
         "parameters": [
           { "name": "q", "in": "query", "schema": { "type": "string" }, "description": "Search CN code, digits, or product description" },
           { "name": "sector", "in": "query", "schema": { "type": "string" }, "description": "Filter by sector (Steel, Aluminium, Cement, Fertilisers)" },
           { "name": "egypt_only", "in": "query", "schema": { "type": "boolean" }, "description": "Filter to the 61 Egypt-specific default entries" },
-          { "name": "year", "in": "query", "schema": { "type": "integer", "default": 2026 }, "description": "Compliance year (2026-2034) applying official default mark-ups" },
-          { "name": "tonnes", "in": "query", "schema": { "type": "number" }, "description": "Optional export volume in tonnes for live EUR cost calculation" },
-          { "name": "ets_eur", "in": "query", "schema": { "type": "number", "default": 75 }, "description": "EU ETS price in EUR/tCO2e" },
+          { "name": "year", "in": "query", "schema": { "type": "integer", "minimum": 2026, "maximum": 2034, "default": 2026 }, "description": "Compliance year (2026-2034) applying official default mark-ups" },
+          { "name": "tonnes", "in": "query", "schema": { "type": "number", "minimum": 0 }, "description": "Optional export volume in tonnes for live EUR cost calculation" },
+          { "name": "ets_eur", "in": "query", "schema": { "type": "number", "minimum": 0, "default": 75 }, "description": "EU ETS price in EUR/tCO2e" },
           { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 25 } }
         ],
-        "responses": { "200": { "description": "Matching CN codes with mark-ups and optional EUR estimate" } }
+        "responses": {
+          "200": { "description": "Matching CN codes with mark-ups and optional EUR estimate" },
+          "400": { "description": "Invalid or repeated estimate parameter or unsupported compliance year" }
+        }
       }
     },
     "/api/v1/cbam-calc": {

@@ -1,3 +1,4 @@
+import { badInput, readNumber } from "../../../lib/cbam-inputs.js";
 import cbam from "../../_data/cbam_egypt_2026.js";
 
 const PHASE_IN = {
@@ -26,9 +27,22 @@ export async function onRequestGet(context) {
   const q = (url.searchParams.get("q") || "").trim().toLowerCase();
   const sector = (url.searchParams.get("sector") || "").trim().toLowerCase();
   const egyptOnly = url.searchParams.get("egypt_only") === "true";
-  const year = Math.min(2034, Math.max(2026, parseInt(url.searchParams.get("year") || "2026", 10) || 2026));
-  const tonnes = parseFloat(url.searchParams.get("tonnes") || "0");
-  const etsEur = parseFloat(url.searchParams.get("ets_eur") || "75");
+  const params = url.searchParams;
+  for (const key of ["year", "tonnes", "ets_eur"]) {
+    if (params.getAll(key).length > 1) return badInput(key, "Supply each parameter once.");
+  }
+  const yearText = (params.get("year") ?? "2026").trim();
+  if (!Object.hasOwn(PHASE_IN, yearText)) {
+    return badInput("year", "Use a four-digit year from 2026 to 2034.");
+  }
+  const year = Number(yearText);
+  const tonnes = readNumber(params, "tonnes", 0);
+  const etsEur = readNumber(params, "ets_eur", 75);
+  for (const [key, n] of Object.entries({ tonnes, ets_eur: etsEur })) {
+    if (!Number.isFinite(n)) {
+      return badInput(key, "Use a non-negative number with a decimal point and no grouping separators.");
+    }
+  }
 
   const tier = context.data?.tier || "open_core";
   const maxLimit = context.data?.maxLimit || 25;
@@ -53,7 +67,7 @@ export async function onRequestGet(context) {
   }
 
   const totalMatches = items.length;
-  const phaseIn = PHASE_IN[year] ?? 1.0;
+  const phaseIn = PHASE_IN[year];
 
   const data = items.slice(0, limit).map((row) => {
     const mk = markupFor(row.sector, year);
@@ -66,19 +80,27 @@ export async function onRequestGet(context) {
       total_with_markup_tco2e_per_t: markedTotal,
     };
     if (tonnes > 0 && markedTotal !== null) {
-      const embedded = tonnes * markedTotal;
+      // Match the annual schedule in cbam-calc before applying price and phase-in.
+      const embedded = +(tonnes * markedTotal).toFixed(2);
       const liabilityEur = embedded * phaseIn * etsEur;
       out.estimate = {
         tonnes,
         ets_eur_per_tco2e: etsEur,
         phase_in_share: phaseIn,
-        embedded_tco2e: Number(embedded.toFixed(2)),
+        embedded_tco2e: embedded,
+        benchmark_adjustment_applied: false,
         estimated_cbam_cost_eur: Number(liabilityEur.toFixed(2)),
         cost_per_tonne_eur: Number((liabilityEur / tonnes).toFixed(2)),
       };
     }
     return out;
   });
+
+  if (data.some(({ estimate }) => estimate && Object.values(estimate).some(
+    (n) => typeof n === "number" && !Number.isFinite(n)
+  ))) {
+    return badInput("calculation", "Inputs exceed the supported calculation range.");
+  }
 
   return new Response(
     JSON.stringify({

@@ -219,3 +219,36 @@ test("Annual and cumulative estimates reconcile with every matching price scenar
     assert.ok(meta.cumulative_avoidable_markup_eur < 0);
   }
 });
+
+test("Lookup rejects invalid estimate inputs instead of guessing a year or price", async () => {
+  for (const q of ["tonnes=1%2C000", "ets_eur=75EUR", "ets_eur=-1", "year=2026x", "year=2025", "year=2035",
+    "year=2026&year=2027", "tonnes=", "tonnes=1&tonnes=2", "tonnes=1e307&ets_eur=1e308"]) {
+    const res = await invoke(cbamGet, "/api/v1/cbam?q=7601&" + q);
+    assert.equal(res.status, 400, q);
+    assert.ok(!(await res.json()).data);
+  }
+});
+
+test("Search preserves multiple matches, default year, and explicit zeroes", async () => {
+  const response = await invoke(cbamGet, "/api/v1/cbam?q=7214&tonnes=0");
+  const { data } = await response.json();
+  assert.equal(data.length, 5);
+  assert.ok(data.every((r) => r.compliance_year === 2026 && !r.estimate));
+  const zero = await invoke(cbamGet, "/api/v1/cbam?q=7601&tonnes=1&ets_eur=0");
+  const { data: [row] } = await zero.json();
+  assert.equal(row.estimate.estimated_cbam_cost_eur, 0);
+  assert.equal(row.estimate.ets_eur_per_tco2e, 0);
+});
+
+test("Lookup and schedule give the same annual default estimate for fractional tonnes", async () => {
+  const params = "tonnes=1.23&ets_eur=75";
+  const calc = await invoke(cbamCalcGet, "/api/v1/cbam-calc?cn=7601&" + params);
+  const { schedule } = await calc.json();
+  for (const year of schedule) {
+    const res = await invoke(cbamGet, "/api/v1/cbam?q=7601&year=" + year.year + "&" + params);
+    const { data: [{ estimate }] } = await res.json();
+    assert.equal(estimate.embedded_tco2e, year.default_embedded_tco2e);
+    assert.equal(estimate.estimated_cbam_cost_eur, year.default_cost_eur);
+    assert.equal(estimate.benchmark_adjustment_applied, false);
+  }
+});
