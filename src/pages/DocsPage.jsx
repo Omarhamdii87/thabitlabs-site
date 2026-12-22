@@ -304,6 +304,10 @@ export default function DocsPage() {
                 {isAr
                   ? 'أضف ملفاً واحداً يعتمد على المكتبات القياسية في Python 3.9+ أو Node.js 18+ أو Cloudflare Workers أو المتصفح للاستعلام عن جميع نقاط النهاية الخمس مع دعم مفتاح X-API-Key الاختياري.'
                   : 'Drop a single standard-library file into Python 3.9+, Node.js 18+, Cloudflare Workers, or browsers to query all five Edge API endpoints with optional X-API-Key authentication.'}
+                {' '}
+                <a href={localizeRoute(ROUTES.contact, lang) + '?topic=sandbox#enquiry-builder'}>
+                  {isAr ? 'اطلب مفتاحاً للبيئة التجريبية' : 'Request a sandbox API key'}
+                </a>
               </p>
             </div>
             <span className="tl-pill tl-pill-emerald mono">

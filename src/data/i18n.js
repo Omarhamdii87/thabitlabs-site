@@ -95,7 +95,7 @@ export const COPY = {
         '500 rows/req X-API-Key tier with gated sandbox evaluation key',
         'Event-driven alerts within 5 business days of statutory updates + quarterly verification and a 1-business-day response target',
       ],
-      tierProCta: 'Request API Key',
+      tierProCta: 'Enquire about Pro',
       tierEntTitle: 'Enterprise Redistribution',
       tierEntPrice: 'From USD 12,000 / yr',
       tierEntItems: [
@@ -103,7 +103,7 @@ export const COPY = {
         'Egypt live today (v1.2.0) + up to 2 buyer-selected MENA corridors scoped within 60 days',
         'Direct engineering support and commercial USD wire or invoice billing',
       ],
-      tierEntCta: 'Contact Licensing Desk',
+      tierEntCta: 'Enquire about redistribution',
     },
     sector: {
       breadcrumbHome: 'Platform',
@@ -329,7 +329,7 @@ export const COPY = {
         'حد 500 صف/طلب عبر مفتاح X-API-Key مع مفتاح تجربة مخصص عند الطلب',
         'تنبيهات خلال 5 أيام عمل عند صدور تحديث رسمي بالإضافة إلى المراجعة الربع سنوية',
       ],
-      tierProCta: 'طلب مفتاح API',
+      tierProCta: 'استفسر عن ترخيص Pro',
       tierEntTitle: 'إعادة التوزيع المؤسسي',
       tierEntPrice: 'بدءاً من 12,000 دولار / سنوياً',
       tierEntItems: [
@@ -337,7 +337,7 @@ export const COPY = {
         'بيانات مصر متاحة اليوم (v1.2.0) مع إمكانية إضافة حتى ممرين إقليميين حسب طلب المشتري خلال 60 يوماً',
         'اتفاقية مستوى خدمة مباشرة مع فواتير تجارية بالدولار أو التحويل البنكي',
       ],
-      tierEntCta: 'التواصل مع مكتب التراخيص',
+      tierEntCta: 'استفسر عن إعادة التوزيع',
     },
     sector: {
       breadcrumbHome: 'المنصة',

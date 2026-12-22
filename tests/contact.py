@@ -73,6 +73,37 @@ with sync_playwright() as pw:
                     p.locator(button).first.click()
                     fallback.wait_for()
                     assert fallback.input_value().strip()
+            if width == 390:
+                topic = p.locator('#inq-topic')
+                for route, key in [('', 'enterprise'), ('', 'pro'), ('docs', 'sandbox')]:
+                    p.goto(root + prefix + route + '?ref=private')
+                    target = prefix + 'contact?topic=' + key + '#enquiry-builder'
+                    p.locator('a[href="' + target + '"]').first.click()
+                    p.wait_for_url(root + target)
+                    p.wait_for_function("k => document.querySelector('#inq-topic')?.value === k", arg=key)
+                    assert 'private' not in p.url
+                    assert topic.bounding_box()['y'] < 860
+                    p.go_back()
+                    p.go_forward()
+                    p.wait_for_function("k => document.querySelector('#inq-topic')?.value === k", arg=key)
+                for query in ['billing', 'legal', 'bogus', 'open&topic=pro', '%ZZ', '']:
+                    p.goto(root + prefix + 'contact?topic=' + query + '#enquiry-builder')
+                    p.wait_for_url(root + prefix + 'contact#enquiry-builder')
+                    assert topic.input_value() == 'pro'
+                p.goto(root + prefix + 'contact?topic=open&org=private#enquiry-builder')
+                p.wait_for_url(root + prefix + 'contact?topic=open#enquiry-builder')
+                assert topic.input_value() == 'open'
+                assert not p.locator('#inq-org').input_value()
+                p.locator('#inq-org').fill('Demo Co')
+                p.locator('#inq-scope').fill('Private details')
+                topic.select_option('enterprise')
+                p.locator('header button:has(span[lang])').first.click()
+                other = '/ar/' if prefix == '/' else '/'
+                p.wait_for_url(root + other + 'contact?topic=enterprise#enquiry-builder')
+                assert topic.input_value() == 'enterprise'
+                assert p.locator('#inq-scope').input_value() == 'Private details'
+                topic.select_option('legal')
+                assert p.url == root + other + 'contact#enquiry-builder'
             assert not errors, errors
             print(prefix, width, 'passed', flush=True)
             p.close()
