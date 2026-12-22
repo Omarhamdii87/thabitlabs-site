@@ -65,11 +65,11 @@ function pickOgImage(route) {
   return `${SITE_URL}/og/home-en.png?v=16`;
 }
 
-const homeLocales = Object.fromEntries(SEO_ROUTES.filter(r => r.enPath === '/').map(r => [r.lang, {
+const localePair = path => Object.fromEntries(SEO_ROUTES.filter(r => r.enPath === path).map(r => [r.lang, {
   title: r.title, description: r.description, url: SITE_URL + r.path,
   image: pickOgImage(r), schema: r.jsonLd(),
 }]));
-const localeData = JSON.stringify(homeLocales).replace(/</g, '\\u003c');
+const localeData = path => JSON.stringify(localePair(path)).replace(/</g, '\\u003c');
 
 for (const route of SEO_ROUTES) {
   const appHtml = render(route.path);
@@ -119,7 +119,7 @@ for (const route of SEO_ROUTES) {
 </head>
 <body>
   <div id="root">${appHtml}</div>
-  ${route.enPath === '/' ? `<script id="workbench-locales" type="application/json">${localeData}</script>` : ''}
+  ${['/', '/contact'].includes(route.enPath) ? `<script id="workbench-locales" type="application/json">${localeData(route.enPath)}</script>` : ''}
   ${jsTag}
 </body>
 </html>

@@ -1,3 +1,4 @@
+import { useCopy, ManualCopy } from '../components/useCopy.jsx';
 import React, { useState } from 'react';
 import { Check, Copy, ExternalLink, Play } from 'lucide-react';
 import {
@@ -107,15 +108,7 @@ export default function DocsPage() {
     )
   );
   const [snippetTab, setSnippetTab] = useState('curl');
-  const [copiedSnippet, setCopiedSnippet] = useState(false);
-
-  const handleCopySnippet = () => {
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(snippets[snippetTab] || '').catch(() => {});
-    }
-    setCopiedSnippet(true);
-    setTimeout(() => setCopiedSnippet(false), 1800);
-  };
+  const clipboard = useCopy();
 
   const selected = ENDPOINTS.find((e) => e.key === activeKey) || ENDPOINTS[0];
   const fullUrlPath = `${selected.path}${customQuery}`;
@@ -169,6 +162,8 @@ export default function DocsPage() {
     sheets: `// Google Sheets -> Extensions -> Apps Script -> paste & save, then call =THABIT_CBAM("72142000", 10000, 75, 2.10)\nfunction THABIT_CBAM(cn, tonnes, etsEur, actualIntensity) {\n  var url = "https://thabitlabs.com/api/v1/cbam-calc?cn=" + encodeURIComponent(cn || "72142000")\n    + "&tonnes=" + (tonnes || 10000)\n    + "&ets_eur=" + (etsEur || 75)\n    + (actualIntensity !== undefined && actualIntensity !== "" ? "&actual_intensity=" + actualIntensity : "");\n  var payload = JSON.parse(UrlFetchApp.fetch(url).getContentText());\n  var rows = [["Year", "Phase-In %", "Mark-Up %", "Default Cost (EUR)", "Comparison (EUR)", "Comparison Difference (EUR)"]];\n  payload.schedule.forEach(function (r) {\n    rows.push([r.year, r.phase_in_pct, r.markup_pct, r.default_cost_eur, r.verified_actuals_cost_eur, r.avoidable_markup_penalty_eur]);\n  });\n  return rows;\n}`,
   };
 
+  const snippet = snippets[snippetTab];
+  const copiedSnippet = clipboard.copied(snippet);
   return (
     <>
       <section className="tl-page-head">
@@ -542,14 +537,15 @@ console.log("9-year comparison difference EUR:", res.meta.cumulative_avoidable_m
                 <button
                   type="button"
                   className="tl-btn tl-btn-sm tl-btn-secondary"
-                  onClick={handleCopySnippet}
+                  aria-live="polite" onClick={() => clipboard.copy(snippet)}
                 >
                   {copiedSnippet ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
                   <span>{copiedSnippet ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ' : 'Copy')}</span>
                 </button>
               </div>
             </div>
-            <pre tabIndex={0} className="tl-code-block" dir="ltr">
+            {clipboard.blocked(snippet) && <ManualCopy text={snippet} ar={isAr} />}
+              <pre tabIndex={0} className="tl-code-block" dir="ltr">
               {snippets[snippetTab]}
             </pre>
           </div>

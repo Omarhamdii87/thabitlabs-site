@@ -1,3 +1,4 @@
+import { useCopy, ManualCopy } from '../components/useCopy.jsx';
 import React, { useState } from 'react';
 import { ArrowDown, Check, Copy, Mail } from 'lucide-react';
 import { AstryxBreadcrumbs } from '../components/AstryxPrimitives.jsx';
@@ -7,6 +8,7 @@ import { getCopy } from '../data/i18n.js';
 const TOPICS = [
   {
     id: 'open',
+    short: ['Open Core', 'البيانات المفتوحة'],
     to: 'contact@thabitlabs.com',
     labelEn: 'Open Core (USD 0) Attribution & Datasets',
     labelAr: 'النواة المفتوحة (0 دولار) ومجموعات البيانات',
@@ -14,6 +16,7 @@ const TOPICS = [
   },
   {
     id: 'sandbox',
+    short: ['API sandbox', 'تجربة الواجهة البرمجية'],
     to: 'contact@thabitlabs.com',
     labelEn: 'Gated Sandbox X-API-Key Evaluation',
     labelAr: 'طلب مفتاح تجربة مخصص للواجهة البرمجية (Sandbox)',
@@ -21,6 +24,7 @@ const TOPICS = [
   },
   {
     id: 'pro',
+    short: ['Pro Data & API', 'ترخيص Pro'],
     to: 'contact@thabitlabs.com',
     labelEn: 'Pro Data & API Commercial Licence (USD 1,900/yr)',
     labelAr: 'ترخيص Pro التجاري للبيانات والواجهة (1,900 دولار/سنوياً)',
@@ -28,6 +32,7 @@ const TOPICS = [
   },
   {
     id: 'enterprise',
+    short: ['Enterprise redistribution', 'إعادة التوزيع المؤسسي'],
     to: 'contact@thabitlabs.com',
     labelEn: 'Enterprise Redistribution Licence (From USD 12,000/yr)',
     labelAr: 'ترخيص إعادة التوزيع المؤسسي (بدءاً من 12,000 دولار/سنوياً)',
@@ -35,6 +40,7 @@ const TOPICS = [
   },
   {
     id: 'custom',
+    short: ['Custom analysis', 'تحليل مخصص'],
     to: 'contact@thabitlabs.com',
     labelEn: 'Custom CBAM / Grid Analytical Package',
     labelAr: 'حزمة تحليلية مخصصة لآلية CBAM أو الشبكة',
@@ -42,6 +48,7 @@ const TOPICS = [
   },
   {
     id: 'billing',
+    short: ['Billing and renewals', 'الفواتير والتجديد'],
     to: 'billing@thabitlabs.com',
     labelEn: 'Billing, Invoice, or Renewal Request',
     labelAr: 'طلب فاتورة أو تجديد اشتراك أو فوترة',
@@ -49,6 +56,7 @@ const TOPICS = [
   },
   {
     id: 'legal',
+    short: ['Legal and data sources', 'الشؤون القانونية ومصادر البيانات'],
     to: 'legal@thabitlabs.com',
     labelEn: 'Legal & Data Provenance Notice',
     labelAr: 'إشعار قانوني أو توثيق مصادر البيانات',
@@ -197,46 +205,35 @@ export default function ContactPage() {
   const [topicId, setTopicId] = useState('pro');
   const [org, setOrg] = useState('');
   const [scope, setScope] = useState('');
-  const [copied, setCopied] = useState(false);
+  const clipboard = useCopy();
 
   const topic =
     TOPICS.find((item) => item.id === topicId) ||
     TOPICS.find((item) => item.id === 'pro') ||
     TOPICS[0];
-  const fullSubject = org.trim() ? `${topic.subject}: ${org.trim()}` : topic.subject;
+  const subject = isAr ? topic.labelAr : topic.subject;
+  const fullSubject = org.trim() ? `${subject}: ${org.trim()}` : subject;
   const bodyLines = [
-    `Organisation: ${org.trim() || '(not specified)'}`,
-    `Enquiry Type: ${topic.labelEn}`,
+    isAr ? 'مرحبًا بفريق ثابت لابز،' : 'Hello Thabit Labs,',
     '',
-    'Scope / Notes:',
-    scope.trim() || '(please outline target CN sectors, seat count, or API call volume)',
-  ].join('\n');
-
+    isAr ? `أود الاستفسار عن: ${topic.labelAr}` : `My enquiry concerns ${topic.labelEn}.`,
+    ...(org.trim() ? [isAr ? `الجهة: ${org.trim()}` : `Organisation: ${org.trim()}`] : []),
+    '',
+    scope.trim(),
+  ].join('\n').trim();
+  const brief = isAr
+    ? `إلى: ${topic.to}\nالموضوع: ${fullSubject}\n\n${bodyLines}`
+    : `To: ${topic.to}\nSubject: ${fullSubject}\n\n${bodyLines}`;
+  const copied = clipboard.copied(brief);
   const mailtoHref = `mailto:${topic.to}?subject=${encodeURIComponent(
     fullSubject
   )}&body=${encodeURIComponent(bodyLines)}`;
 
   const handleSelectTier = (nextTopicId) => {
     setTopicId(nextTopicId);
-    if (typeof document !== 'undefined') {
-      const builderEl = document.getElementById('enquiry-builder');
-      if (builderEl && typeof builderEl.scrollIntoView === 'function') {
-        builderEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
-      }
-      const selectEl = document.getElementById('inq-topic');
-      if (selectEl && typeof selectEl.focus === 'function') {
-        selectEl.focus({ preventScroll: true });
-      }
-    }
-  };
-
-  const copyBrief = () => {
-    const text = `To: ${topic.to}\nSubject: ${fullSubject}\n\n${bodyLines}`;
-    if (typeof navigator !== 'undefined' && navigator.clipboard) {
-      navigator.clipboard.writeText(text).catch(() => {});
-    }
-    setCopied(true);
-    setTimeout(() => setCopied(false), 1800);
+    const select = document.getElementById('inq-topic');
+    select?.focus({ preventScroll: true });
+    select?.scrollIntoView({ block: 'center', behavior: 'instant' });
   };
 
   return (
@@ -254,6 +251,10 @@ export default function ContactPage() {
           </div>
           <h1>{t.h1}</h1>
           <p className="tl-editorial-lead">{t.lead}</p>
+          <div className="tl-actions" style={{marginBlockStart: 18}}>
+            <a className="tl-btn tl-btn-primary" href="#enquiry-builder">{isAr ? 'اكتب استفسارك' : 'Write an enquiry'}</a>
+            <a className="tl-btn tl-btn-secondary" href="#contact-desks">{isAr ? 'عناوين البريد' : 'Email addresses'}</a>
+          </div>
         </div>
       </section>
 
@@ -262,17 +263,14 @@ export default function ContactPage() {
           <div className="tl-section-head">
             <div>
               <h2 id="licensing-tiers-heading">
-                {isAr ? 'مصفوفة التراخيص التجارية' : 'Commercial Licensing Tiers'}
+                {isAr ? 'قارن التراخيص' : 'Compare licences'}
               </h2>
               <p>
                 {isAr
-                  ? 'قارن بين النواة المفتوحة والتراخيص التجارية، ثم اختر الباقة لتجهيز مسودة الاستفسار أدناه.'
-                  : 'Compare Open Core, Pro Data & API, and Enterprise Redistribution, then select a tier to pre-fill the enquiry builder below.'}
+                  ? 'اختر الترخيص لبدء مسودة يمكنك تعديلها قبل الإرسال.'
+                  : 'Choose a licence to start a draft. You can change it before sending.'}
               </p>
             </div>
-            <span className="tl-pill tl-pill-amber">
-              {isAr ? 'تراخيص مفتوحة وتجارية' : 'Open Core & Commercial'}
-            </span>
           </div>
 
           <div className="tier-matrix-grid">
@@ -338,10 +336,79 @@ export default function ContactPage() {
         </div>
       </section>
 
-      <section className="tl-section" id="enquiry-builder">
+      <section className="tl-section">
         <div className="tl-container">
           <div className="tl-grid-2">
-            <div className="tl-card">
+            <div className="tl-card" id="enquiry-builder" style={{scrollMarginTop: 92, minWidth: 0}}>
+              <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-4)' }}>
+                <h2>{t.builderTitle}</h2>
+                <span className="tl-pill tl-pill-emerald">{t.localDraftBadge}</span>
+              </div>
+
+              <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
+                <div className="tl-field">
+                  <label className="tl-label" htmlFor="inq-topic">
+                    {t.topicLabel}
+                  </label>
+                  <select
+                    id="inq-topic"
+                    className="tl-select"
+                    value={topicId}
+                    onChange={(e) => setTopicId(e.target.value)}
+                  >
+                    {TOPICS.map((item) => (
+                      <option key={item.id} value={item.id}>
+                        {item.short[isAr ? 1 : 0]}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+
+                <div className="tl-field">
+                  <label className="tl-label" htmlFor="inq-org">
+                    {t.orgLabel}
+                  </label>
+                  <input
+                    id="inq-org" dir="auto"
+                    className="tl-input"
+                    type="text"
+                    placeholder={t.orgPlaceholder}
+                    value={org}
+                    onChange={(e) => setOrg(e.target.value)}
+                  />
+                </div>
+
+                <div className="tl-field">
+                  <label className="tl-label" htmlFor="inq-scope">
+                    {t.scopeLabel}
+                  </label>
+                  <textarea
+                    id="inq-scope" dir="auto"
+                    className="tl-textarea"
+                    placeholder={t.scopePlaceholder}
+                    value={scope}
+                    onChange={(e) => setScope(e.target.value)}
+                  />
+                </div>
+
+                <p className="tl-body-muted" aria-live="polite">
+                  {isAr ? 'تُفتح المسودة في تطبيق البريد. راجعها قبل إرسالها إلى ' : 'Review the draft in your email app before sending to '}
+                  <bdi dir="ltr">{topic.to}</bdi>
+                </p>
+                <div className="tl-actions">
+                  <a className="tl-btn tl-btn-primary" href={mailtoHref}>
+                    <Mail size={16} aria-hidden="true" />
+                    <span>{t.openMail}</span>
+                  </a>
+                  <button type="button" className="tl-btn tl-btn-secondary" aria-live="polite" onClick={() => clipboard.copy(brief)}>
+                    {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                    <span>{copied ? t.copiedBrief : t.copyBrief}</span>
+                  </button>
+                </div>
+                {clipboard.blocked(brief) && <ManualCopy text={brief} ar={isAr} />}
+              </div>
+            </div>
+            <div className="tl-card" id="contact-desks" style={{scrollMarginTop: 92, minWidth: 0}}>
               <h2>{t.desksTitle}</h2>
               <p style={{ marginBlockStart: 'var(--space-2)' }}>{t.desksLead}</p>
 
@@ -378,89 +445,9 @@ export default function ContactPage() {
                     </bdi>
                   </dd>
                 </div>
-                <div>
-                  <dt className="tl-stat-label">{t.deskFootprint}</dt>
-                  <dd style={{ margin: 0, color: 'var(--muted)' }}>
-                    {t.deskFootprintVal}
-                  </dd>
-                </div>
-                <div style={{ paddingBlockStart: 'var(--space-4)', borderBlockStart: '1px solid var(--line)' }}>
-                  <dt className="tl-stat-label">
-                    {isAr ? 'المشتريات والامتثال (بدون بيانات شخصية)' : 'Procurement & Zero-PII Compliance'}
-                  </dt>
-                  <dd style={{ margin: 0, color: 'var(--muted)', fontSize: '0.875rem', lineHeight: 1.55 }}>
-                    {isAr
-                      ? 'بيانات تنظيمية وحكومية عامة بنسبة 100% دون أي بيانات شخصية (لا تتطلب اتفاقية معالجة بيانات GDPR DPA). تصدر الفواتير بالدولار الأمريكي للعملاء الدوليين مع جاهزية نموذج IRS Form W-8BEN للمشترين الأمريكيين.'
-                      : '100% public statutory and utility filings with zero personal data (no GDPR DPA required). USD invoicing for international B2B entities, with signed IRS Form W-8BEN ready for US AP portals and reverse-charge invoicing for EU/UK buyers.'}
-                  </dd>
-                </div>
               </dl>
             </div>
 
-            <div className="tl-card">
-              <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-4)' }}>
-                <h2>{t.builderTitle}</h2>
-                <span className="tl-pill tl-pill-emerald">{t.localDraftBadge}</span>
-              </div>
-
-              <div style={{ display: 'grid', gap: 'var(--space-4)' }}>
-                <div className="tl-field">
-                  <label className="tl-label" htmlFor="inq-topic">
-                    {t.topicLabel}
-                  </label>
-                  <select
-                    id="inq-topic"
-                    className="tl-select"
-                    value={topicId}
-                    onChange={(e) => setTopicId(e.target.value)}
-                  >
-                    {TOPICS.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {isAr ? item.labelAr : item.labelEn}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                <div className="tl-field">
-                  <label className="tl-label" htmlFor="inq-org">
-                    {t.orgLabel}
-                  </label>
-                  <input
-                    id="inq-org"
-                    className="tl-input"
-                    type="text"
-                    placeholder={t.orgPlaceholder}
-                    value={org}
-                    onChange={(e) => setOrg(e.target.value)}
-                  />
-                </div>
-
-                <div className="tl-field">
-                  <label className="tl-label" htmlFor="inq-scope">
-                    {t.scopeLabel}
-                  </label>
-                  <textarea
-                    id="inq-scope"
-                    className="tl-textarea"
-                    placeholder={t.scopePlaceholder}
-                    value={scope}
-                    onChange={(e) => setScope(e.target.value)}
-                  />
-                </div>
-
-                <div className="tl-actions">
-                  <a className="tl-btn tl-btn-primary" href={mailtoHref}>
-                    <Mail size={16} aria-hidden="true" />
-                    <span>{t.openMail}</span>
-                  </a>
-                  <button type="button" className="tl-btn tl-btn-secondary" onClick={copyBrief}>
-                    {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                    <span>{copied ? t.copiedBrief : t.copyBrief}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
           </div>
         </div>
       </section>

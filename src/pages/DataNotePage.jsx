@@ -1,3 +1,4 @@
+import { useCopy, ManualCopy } from '../components/useCopy.jsx';
 import AllocationNote from '../components/AllocationNote.jsx';
 import { comparisonCost } from '../../lib/cbam-allocation.js';
 import React, { useMemo, useState } from 'react';
@@ -139,7 +140,7 @@ export default function DataNotePage() {
   const { lang } = useApp();
   const isAr = lang === 'ar';
   const [etsEur, setEtsEur] = useState(75);
-  const [copiedApi, setCopiedApi] = useState(false);
+  const clipboard = useCopy();
 
   const codeMap = useMemo(
     () => new Map(DATASETS.cbam.codes.map((c) => [c.code_digits, c])),
@@ -190,15 +191,8 @@ export default function DataNotePage() {
   const manifest = DATASETS.manifest;
   const sampleApiUrl = `https://thabitlabs.com/api/v1/cbam-calc?cn=72142000&tonnes=10000&ets_eur=${etsEur}&actual_intensity=2.10`;
 
-  const handleCopyApi = async () => {
-    try {
-      await navigator.clipboard.writeText(`curl -s "${sampleApiUrl}"`);
-      setCopiedApi(true);
-      window.setTimeout(() => setCopiedApi(false), 1800);
-    } catch {
-      // Ignore clipboard error in headless contexts
-    }
-  };
+  const command = `curl -s "${sampleApiUrl}"`;
+  const copiedApi = clipboard.copied(command);
 
   return (
     <>
@@ -472,11 +466,12 @@ export default function DataNotePage() {
             <div className="tl-card">
               <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-3)' }}>
                 <h3>{isAr ? 'تحقق من كل رقم عبر الواجهة البرمجية' : 'Verify Every Figure via Live Edge API'}</h3>
-                <button type="button" className="tl-tab" onClick={handleCopyApi}>
+                <button type="button" className="tl-tab" aria-live="polite" onClick={() => clipboard.copy(command)}>
                   {copiedApi ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
                   {copiedApi ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ الأمر' : 'Copy cURL')}
                 </button>
               </div>
+              {clipboard.blocked(command) && <ManualCopy text={command} ar={isAr} />}
               <pre tabIndex={0} className="tl-code-block" style={{ marginBlockEnd: 'var(--space-4)' }}>
                 {`curl -s "${sampleApiUrl}"`}
               </pre>
