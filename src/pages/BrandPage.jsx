@@ -1,3 +1,4 @@
+import { useCopy, ManualCopy } from '../components/useCopy.jsx';
 import React, { useState } from 'react';
 import {
   Check,
@@ -387,30 +388,13 @@ export default function BrandPage() {
   const { lang } = useApp();
   const isAr = lang === 'ar';
   const [symbolMode, setSymbolMode] = useState('obsidian');
-  const [copiedId, setCopiedId] = useState(null);
+  const clipboard = useCopy();
 
   const breadcrumbs = [
     { label: isAr ? 'المنصة' : 'Platform', href: localizeRoute(ROUTES.home, lang) },
     { label: isAr ? 'عن ثابت لابز' : 'About', href: localizeRoute(ROUTES.about, lang) },
     { label: isAr ? 'الهوية البصرية' : 'Brand System', current: true },
   ];
-
-  async function handleCopySwatch(swatch) {
-    const payload = `${swatch.hex} (${swatch.cssVar})`;
-    try {
-      if (typeof navigator !== 'undefined' && navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(payload);
-      }
-    } catch {
-      // Clipboard fallback ignored cleanly in restricted contexts
-    }
-    setCopiedId(swatch.id);
-    if (typeof window !== 'undefined') {
-      window.setTimeout(() => {
-        setCopiedId((prev) => (prev === swatch.id ? null : prev));
-      }, 2200);
-    }
-  }
 
   const canvasClass =
     symbolMode === 'sandstone'
@@ -593,13 +577,14 @@ export default function BrandPage() {
 
           <div className="brand-swatch-grid">
             {SWATCHES.map((swatch) => {
-              const isCopied = copiedId === swatch.id;
+              const payload = `${swatch.hex} (${swatch.cssVar})`;
+              const isCopied = clipboard.copied(payload);
               return (
+                <React.Fragment key={swatch.id}>
                 <button
-                  key={swatch.id}
                   type="button"
                   className="brand-swatch"
-                  onClick={() => handleCopySwatch(swatch)}
+                  onClick={() => clipboard.copy(payload)}
                 >
                   <span className={`brand-swatch-chip brand-swatch-chip--${swatch.chipMod}`}>
                     <span
@@ -622,7 +607,7 @@ export default function BrandPage() {
                       ) : (
                         <>
                           <Copy size={13} aria-hidden="true" />
-                          <span>{isAr ? 'نسخ' : 'Copy'}</span>
+                          <span>{clipboard.blocked(payload) ? (isAr ? 'تعذّر النسخ' : 'Copy failed') : (isAr ? 'نسخ' : 'Copy')}</span>
                         </>
                       )}
                     </span>
@@ -640,6 +625,8 @@ export default function BrandPage() {
                     </span>
                   </span>
                 </button>
+                {clipboard.blocked(payload) && <ManualCopy text={payload} ar={isAr} />}
+                </React.Fragment>
               );
             })}
           </div>

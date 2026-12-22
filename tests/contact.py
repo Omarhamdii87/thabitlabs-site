@@ -1,0 +1,80 @@
+"""Exercise both language routes without sending mail or using the system clipboard."""
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from pathlib import Path
+from threading import Thread
+from urllib.parse import urlsplit, parse_qs, unquote
+import os
+from playwright.sync_api import sync_playwright
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        path = urlsplit(self.path).path
+        if Path(path.lstrip('/') + '.html').is_file():
+            self.path = path + '.html'
+        super().do_GET()
+
+    def log_message(self, *args):
+        pass
+
+
+os.chdir(Path(__file__).resolve().parents[1] / "public")
+http = ThreadingHTTPServer(('127.0.0.1', 0), Handler)
+Thread(target=http.serve_forever, daemon=True).start()
+root = 'http://127.0.0.1:' + str(http.server_port)
+with sync_playwright() as pw:
+    b = pw.chromium.launch(channel="chrome")
+    for prefix in ['/', '/ar/']:
+        for width in [320, 390, 1440]:
+            p = b.new_page(viewport={'width':width, 'height':860}, reduced_motion='reduce')
+            p.set_default_timeout(5500)
+            errors = []
+            p.on('pageerror', lambda e: errors.append(str(e)))
+            p.add_init_script("""Object.defineProperty(navigator, 'clipboard', {value: {
+                writeText: async text => {
+                  if (!window.allowWrite) throw new Error('access denied');
+                  window.savedBrief = text;
+                }
+            }});""")
+            p.goto(root + prefix + 'contact')
+            p.locator('[data-select-tier="enterprise"]').click()
+            p.locator('#inq-org').fill('Demo Co')
+            p.locator('#inq-scope').fill('A & B + 50%')
+            for path in [prefix, '/ar/' if prefix == '/' else '/', prefix]:
+                if p.url != root + path + 'contact':
+                    p.locator('header button:has(span[lang])').first.click()
+                p.wait_for_url(root + path + 'contact')
+                assert p.locator('#inq-topic').input_value() == 'enterprise'
+                assert p.locator('#inq-org').input_value() == 'Demo Co'
+                assert p.locator('#inq-scope').input_value() == 'A & B + 50%'
+                assert p.locator('link[rel="canonical"]').get_attribute('href') == 'https://thabitlabs.com' + path + 'contact'
+                assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+                assert p.evaluate("!JSON.stringify([localStorage,sessionStorage]).includes('Demo Co')")
+                mail = urlsplit(p.locator('#enquiry-builder a[href^="mailto:"]').get_attribute('href'))
+                body = parse_qs(mail.query)['body'][0]
+                assert ('مرحبًا' in body) == (path == '/ar/')
+                assert 'A & B + 50%' in body
+            cta = p.locator('#enquiry-builder button[aria-live]')
+            cta.click()
+            fallback = p.locator('textarea[readonly]')
+            fallback.wait_for()
+            text = fallback.input_value()
+            assert body in text and 'Demo Co' in text
+            p.evaluate('window.allowWrite=true')
+            cta.click()
+            fallback.wait_for(state='detached')
+            assert p.evaluate('window.savedBrief') == text
+            for key in ['billing','legal']:
+                p.locator('#inq-topic').select_option(key)
+                assert p.locator('#enquiry-builder a[href^="mailto:"]').get_attribute('href').startswith('mailto:'+key+'@thabitlabs.com?')
+            if width == 390:
+                for route, button in [('docs','button[aria-live="polite"]'), ('brand','.brand-swatch'), ('notes/cbam-egypt-2026','button[aria-live="polite"]')]:
+                    p.goto(root + prefix + route)
+                    p.locator(button).first.click()
+                    fallback.wait_for()
+                    assert fallback.input_value().strip()
+            assert not errors, errors
+            print(prefix, width, 'passed', flush=True)
+            p.close()
+    b.close()
+http.shutdown()
