@@ -18,7 +18,7 @@ import {
   CbamCostCurveChart,
   GridSpreadWaterfallChart,
 } from '../components/charts/index.js';
-import { CbamTerrainFigure } from '../components/hairline/index.js';
+import Shipment from './Shipment.jsx';
 import { ROUTES, localizeRoute, useApp } from '../context/AppContext.jsx';
 import { getCopy } from '../data/i18n.js';
 import {
@@ -31,22 +31,6 @@ import {
   downloadJson,
   triggerAuditPrint,
 } from '../utils/exportData.js';
-
-const SECTOR_TO_HAIRLINE = {
-  'Iron and steel': 'steel',
-  Cement: 'cement',
-  Aluminium: 'aluminium',
-  Fertilisers: 'fertilisers',
-  Hydrogen: 'hydrogen',
-};
-
-const HAIRLINE_TO_SECTOR = {
-  steel: 'Iron and steel',
-  cement: 'Cement',
-  aluminium: 'Aluminium',
-  fertilisers: 'Fertilisers',
-  hydrogen: 'Hydrogen',
-};
 
 const SECTOR_HUBS = [
   {
@@ -252,7 +236,7 @@ export default function HomePage() {
     }
     if (Number.isInteger(yearParam) && yearParam >= 2026 && yearParam <= 2034) setYear(yearParam);
     if (tonnesParam > 0 && Number.isFinite(tonnesParam)) setTonnes(tonnesParam);
-    if (etsParam > 0 && Number.isFinite(etsParam)) setEtsEur(etsParam);
+    if (params.get('ets')?.trim() && etsParam >= 0 && Number.isFinite(etsParam)) setEtsEur(etsParam);
     if (actualParam !== null && actualParam.trim() !== '' && Number.isFinite(Number(actualParam)) && Number(actualParam) >= 0) {
       setActualIntensityInput(actualParam.trim());
     }
@@ -504,9 +488,19 @@ export default function HomePage() {
     if (first) setSelectedCn(first.code_digits);
   };
 
-  const handleHairlineSelect = (hlSector) => {
-    const mapped = HAIRLINE_TO_SECTOR[hlSector];
-    if (mapped) handleSectorChange(mapped);
+  const openShipment = () => {
+    chooseTool('cbam');
+    setCbamMode('single');
+  };
+
+  const selectShipment = (cn) => {
+    const next = CBAM_CODE_MAP.get(cn);
+    if (!next) return;
+    if (currentCode.code_digits !== cn) setActualIntensityInput('');
+    setSector(next.sector);
+    setSelectedCn(cn);
+    setUnresolved('');
+    openShipment();
   };
 
   const copyDeepLink = async () => {
@@ -712,7 +706,7 @@ export default function HomePage() {
               <h1>{t.h1}</h1>
               <p className="tl-hero-lead">{t.lead}</p>
               <div className="tl-actions">
-                <AstryxButton variant="primary" href="#workbench" onClick={() => chooseTool('cbam')} label={t.ctaPrimary} />
+                <AstryxButton variant="primary" href="#workbench" onClick={openShipment} label={t.ctaPrimary} />
                 <a className="tl-source-note" href={localizeRoute(ROUTES.dataNote01, lang)}>
                   {isAr ? 'مصدر البيانات' : 'Data note'}
                   <ArrowRight size={16} aria-hidden="true" />
@@ -720,22 +714,9 @@ export default function HomePage() {
               </div>
             </div>
 
-            <div className="tl-hero-visual">
-              <CbamTerrainFigure
-                lang={lang}
-                activeSector={SECTOR_TO_HAIRLINE[sector] || 'steel'}
-                intensity={currentCode.total || 2.6}
-                onSelectSector={handleHairlineSelect}
-              />
-              <div className="tl-hero-caption">
-                <span>{t.heroCaption}</span>
-                <span className="mono">
-                  <bdi dir="ltr">
-                    CN {currentCode.cn_code} ({currentCode.total} tCO2e/t)
-                  </bdi>
-                </span>
-              </div>
-            </div>
+            <Shipment ar={isAr} code={currentCode} calc={calc} year={year} setYear={setYear}
+              tonnes={tonnes} etsEur={etsEur} select={selectShipment} unresolved={unresolved}
+              open={openShipment} />
           </div>
 
           <nav className="tl-tool-index" aria-label={isAr ? 'أدوات البيانات' : 'Data tools'}>

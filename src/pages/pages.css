@@ -73,8 +73,8 @@
   .tl-hero .tl-hero-copy { gap: 12px; }
   .tl-hero .tl-actions { gap: 4px 8px; }
   .tl-hero .tl-hero-lead { font-size: 1rem; }
-  .tl-hero .tl-hero-visual { order: 1; margin-block-start: 20px; }
-  .tl-hero .hl-stage svg.hl-svg { height: 200px; }
+  .tl-hero .tl-hero-visual { margin-block-start: 20px; }
+
   .tl-tool-index { margin-block-start: 20px; }
   .tl-tool-index a { padding: 12px 8px; font-size: .9375rem; }
   .tl-tool-index small { font-size: .8125rem; }
@@ -2606,3 +2606,44 @@ html[dir="rtl"] .note-thesis-quote {
     transform: none;
   }
 }
+
+.bill {
+  display: grid;
+  grid-template-columns: minmax(0,1fr);
+  gap: 9px;
+  padding: clamp(14px, 2vw, 28px);
+  border: 1px solid var(--amber-border);
+  background: linear-gradient(165deg, var(--amber-soft), transparent 42%), var(--surface);
+  border-radius: 16px;
+  font-size: .9rem;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+  container-type: inline-size;
+}
+.bill-options, .bill-row, .bill-year {display:flex; gap: 4px 10px; align-items:center; justify-content:space-between; flex-wrap:wrap}
+.bill-options {gap:4px}
+.bill-options button {
+  flex:1 1 auto;
+  border:1px solid var(--line-strong);
+  border-radius:6px;
+  background:var(--bg);
+  color:var(--ink);
+  min-height:44px;
+  padding:4px 8px;
+  font:inherit;
+  cursor:pointer;
+}
+.bill-options button[aria-pressed=true] {background:var(--amber); color:var(--amber-ink)}
+.bill-options button:hover {border-color:var(--amber)}
+.bill-row {font-size:.85rem}
+.bill-ship {width:100%;color:var(--amber)}
+.bill-total {display:block;width:fit-content;max-width:100%;font-size:clamp(1.45rem,10.8cqi,3.6rem);line-height:1.32;letter-spacing:-.055em;color:var(--ink)}
+.bill-year {font-weight:600}
+.bill-year input {flex:1; min-width:70px; width:0; height:44px; margin:0; accent-color:var(--amber);cursor:pointer}
+.bill-bar {background:repeating-linear-gradient(110deg,var(--line-strong) 0 2px,transparent 2px 5px); height:10px}
+.bill-bar i {display:block; height:100%; background:var(--amber);transform-origin:left}
+.bill-bar:dir(rtl) i {transform-origin:right}
+.bill-bar + div span:first-child {color:var(--amber)}
+.bill small {color:var(--muted);font-size:.815rem;line-height:1.5;border-block-start:1px solid var(--line-strong);padding-block-start:9px}
+@media(prefers-reduced-motion:no-preference){.bill-bar i {transition:transform .28s ease-out}}
+@container (max-width: 322px) {.bill-options button {font-size:.8rem; padding-inline:4px}}
