@@ -370,12 +370,10 @@ const EN_ROUTE_DEFS = [
   {
     path: '/about',
     outFile: 'about.html',
-    title: 'About Thabit Labs | Fixed Truth for Emerging Industry',
-    description:
-      'Architectural monograph, primary-source provenance ledger, operational entry index, and corporate governance for Thabit Labs LLC (New Mexico, USA).',
-    titleAr: 'عن ثابت لابز | الحقيقة الثابتة للصناعة الصاعدة',
-    descriptionAr:
-      'منهجية التوثيق الأولي وسجل المراجع الرسمية والهوية المؤسسية لشركة Thabit Labs LLC (نيو مكسيكو، الولايات المتحدة) لبناء بنية بيانات التمويل المناخي.',
+    title: 'About Thabit Labs | Electricity and CBAM data for Egypt',
+    description: 'Compare electricity emissions in Egypt using EEHC and Ember data. Explore CBAM tools for exporters, inspect sources and contact Thabit Labs LLC.',
+    titleAr: 'عن ثابت لابز | بيانات الكهرباء والكربون في مصر',
+    descriptionAr: 'قارن بين تقديرات انبعاثات الكهرباء في مصر، وتعرّف على أدوات حساب تكلفة الكربون للمصدّرين ومصادر البيانات وطرق التواصل مع ثابت لابز.',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
       return {

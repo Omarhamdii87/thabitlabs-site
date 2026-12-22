@@ -1,424 +1,111 @@
-import React from 'react';
-import { ArrowUpRight, CheckCircle2, Palette } from 'lucide-react';
-import {
-  AstryxBadge,
-  AstryxBreadcrumbs,
-  AstryxButton,
-} from '../components/AstryxPrimitives.jsx';
+import React, { useState } from 'react';
+import { ArrowRight } from 'lucide-react';
+import { DATASETS } from '../data/seoRoutes.js';
 import { ROUTES, localizeRoute, useApp } from '../context/AppContext.jsx';
 
-const PROVENANCE_ROWS = [
-  {
-    sourceEn: 'European Commission CBAM Default Tables',
-    sourceAr: 'جداول المعاملات الافتراضية للمفوضية الأوروبية (CBAM)',
-    scopeEn: '260 CN/TARIC codes (61 Egypt-specific defaults + 2026 to 2028+ mark-ups)',
-    scopeAr: '260 كوداً جمركياً (61 معاملاً خاصاً بمصر + علاوات 2026 إلى 2028+)',
-    statusEn: 'Verified Primary',
-    statusAr: 'مصدر أولي موثق',
-    tone: 'emerald',
-  },
-  {
-    sourceEn: 'EEHC 2024/25 Official Reports',
-    sourceAr: 'التقارير الرسمية للشركة القابضة لكهرباء مصر 2024/25',
-    scopeEn: 'Official printed 380.86 gCO2/kWh generation baseline across 240,091.4 GWh',
-    scopeAr: 'خط الأساس الرسمي المطبوع 380.86 جم/ك.و.س عبر إجمالي توليد 240,091.4 جيجاوات ساعة',
-    statusEn: 'Verified Primary',
-    statusAr: 'مصدر أولي موثق',
-    tone: 'emerald',
-  },
-  {
-    sourceEn: 'UNFCCC IFI & Ember',
-    sourceAr: 'بيانات UNFCCC IFI وتقارير Ember العالمية',
-    scopeEn: 'Combined margin (411 / 483 gCO2/kWh) and lifecycle (563.23 gCO2e/kWh) boundaries exposing the +47.9% proxy spread',
-    scopeAr: 'حدود الهامش المركب (411 و483) ودورة الحياة (563.23 جم/ك.و.س) لكشف فجوة +47.9% في البدائل العالمية',
-    statusEn: 'Reconciled',
-    statusAr: 'مطابق منهجياً',
-    tone: 'emerald',
-  },
-  {
-    sourceEn: 'EgyptERA Official Circulars & Model Contracts',
-    sourceAr: 'الكتب الدورية والعقود النموذجية لجهاز تنظيم مرفق الكهرباء (EgyptERA)',
-    scopeEn: '149 Arabic/English PDFs covering net metering, P2P wheeling, tariffs, and storage controls',
-    scopeAr: '149 وثيقة عربية وإنجليزية تغطي صافي القياس والاتفاقيات الثنائية والتعريفات وتخزين الطاقة',
-    statusEn: '46 Verified / 103 Indexed',
-    statusAr: '46 موثقة / 103 مفهرسة',
-    tone: 'amber',
-  },
-];
+const factors = ['eehc_printed_2024_25', 'ember_lifecycle_2025'].map(
+  id => DATASETS.grid.series.find(row => row.series_id === id).g_per_kwh
+);
 
-const ENTRY_INDEX = [
-  {
-    num: '01',
-    titleEn: 'Industrial Exporters',
-    titleAr: 'المصدرون الصناعيون',
-    descEn: 'Steel, cement, aluminium, and fertiliser plants modelling EU CBAM certificates from 2026 to 2034.',
-    descAr: 'مصانع الحديد والأسمنت والألمنيوم والأسمدة لحساب التزامات CBAM الأوروبية من 2026 حتى 2034.',
-    metricEn: 'Rebar deduction of 1.3299 tCO2e/t in 2026',
-    metricAr: 'خصم حديد التسليح 1.3299 طن مكافئ للطن في 2026',
-    ctaEn: 'Steel CBAM Model',
-    ctaAr: 'نموذج الصلب',
-    href: '/cbam-egypt-steel/',
-  },
-  {
-    num: '02',
-    titleEn: 'Banks & DFI Credit Desks',
-    titleAr: 'البنوك ومكاتب الائتمان التنموي',
-    descEn: 'Commercial lenders and development finance teams reconciling Scope 2 baselines and EgyptERA solar rules.',
-    descAr: 'البنوك التجارية ومؤسسات التمويل التنموي لتوحيد خط أساس النطاق 2 ولوائح الطاقة الشمسية.',
-    metricEn: '380.86 gCO2/kWh EEHC baseline',
-    metricAr: 'خط أساس EEHC عند 380.86 جم/ك.و.س',
-    ctaEn: 'Egypt Grid Spread',
-    ctaAr: 'فجوة الشبكة المصرية',
-    href: '/egypt-grid-emission-factor/',
-  },
-  {
-    num: '03',
-    titleEn: 'ESG Platforms & AI Agents',
-    titleAr: 'منصات ESG والوكلاء الأذكياء',
-    descEn: 'Carbon accounting software, ERP pipelines, and autonomous retrieval agents consuming checksummed JSON endpoints.',
-    descAr: 'منصات محاسبة الكربون وأنظمة ERP والوكلاء البرمجيون عبر واجهات JSON موثقة على حافة الشبكة.',
-    metricEn: '5 Edge APIs + SDKs + MCP',
-    metricAr: '5 واجهات Edge + حزم SDK + خادم MCP',
-    ctaEn: 'Open API Docs',
-    ctaAr: 'توثيق الواجهة',
-    href: ROUTES.docs,
-  },
-];
+// Crossarms, insulators and conductors are drawn as one engraving.
+function Transmission() {
+  return (
+    <svg viewBox="0 0 520 130" className="about-lines" fill="none" stroke="currentColor" aria-hidden="true">
+      <defs>
+        <pattern id="solar-hatch" width="4" height="4" patternUnits="userSpaceOnUse">
+          <path d="M0 1H4" strokeWidth="2" />
+        </pattern>
+        <g id="support">
+          <path d="M-27 120L-11 65L-5 20L0 1L5 20L11 65L27 120M-32 120H32M-26 119L19 95L-12 69L9 50L-6 30L5 19H-5L6 30L-9 50L12 69L-19 95L26 119" />
+          <path d="M-41 32L-6 20H6L41 32H-41L-25 25L-20 32L-13 23L-7 32M-51 54L-9 42H9L51 54H-51L-33 49L-25 54L-17 45L-11 54M-14 76H14M-20 97H20" />
+          <path strokeWidth="4" strokeDasharray="1 1.5" d="M-39 32v8M39 32v8M-49 54v8M49 54v8" />
+        </g>
+      </defs>
+      <circle cx="366" cy="63" r="54" fill="url(#solar-hatch)" stroke="none" opacity=".6" />
+      <g strokeWidth=".75">
+        <path d="M0 120H520M64 125H338M422 125H505M0 107L70 112L100 108L195 118L309 109L367 114L482 102L520 108" opacity=".5" />
+        <path d="M0 69Q46 88 90 77Q200 93 277 43Q385 94 520 31M0 55Q68 89 131 77Q250 95 355 43Q432 81 520 55M0 87Q45 100 85 89Q181 106 267 65Q387 110 520 57M0 80Q74 97 136 89Q262 104 365 65Q429 100 520 79" />
+      </g>
+      <use href="#support" transform="translate(111 55) scale(.54)" />
+      <use href="#support" transform="translate(316 3)" strokeWidth="1.3" />
+    </svg>
+  );
+}
 
 export default function AboutPage() {
   const { lang } = useApp();
-  const isAr = lang === 'ar';
-
-  const breadcrumbs = [
-    { label: isAr ? 'المنصة' : 'Platform', href: localizeRoute(ROUTES.home, lang) },
-    { label: isAr ? 'عن ثابت لابز' : 'About', current: true },
+  const [mwh, setMwh] = useState(1000);
+  const t = (en, ar) => lang === 'ar' ? ar : en;
+  const url = route => localizeRoute(route, lang);
+  const grid = url(ROUTES.home) + '?tool=grid&mwh=' + mwh + '#workbench';
+  const choices = [
+    [ROUTES.sectorSteel, t('Steel exports', 'صادرات الصلب'), t('Estimate EU carbon costs by customs code', 'قدّر تكلفة الكربون الأوروبية حسب البند الجمركي')],
+    [ROUTES.sectorGrid, t('Egypt’s grid', 'شبكة كهرباء مصر'), t('Compare generation, project and lifecycle factors', 'قارن بين معاملات التوليد والمشروعات ودورة الحياة')],
+    [ROUTES.docs, t('For developers', 'للمطورين'), t('Run a sample API request', 'جرّب طلباً على واجهة البرمجة')],
   ];
-
   return (
-    <div className="tl-page">
-      {/* Act I: Full-Bleed Twilight Observatory Manifesto Hero */}
-      <section className="mono-hero">
-        <img
-          src="/about-observatory.webp"
-          alt={
-            isAr
-              ? 'مرصد معماري من البازلت والنحاس المعاير عند الغسق الصحراوي يمثل المرجع الثابت لثابت لابز'
-              : 'Twilight desert architectural observatory monolith in dark basalt and calibrated brass representing Thabit Labs'
-          }
-          className="mono-hero-img"
-          width="1600"
-          height="900"
-          loading="eager"
-          decoding="async"
-        />
-        <div className="tl-container">
-          <div className="mono-hero-inner">
-            <AstryxBreadcrumbs items={breadcrumbs} />
-            <h1 className="mono-hero-title">
-              {isAr ? 'الحقيقة الثابتة للصناعة الصاعدة' : 'Fixed truth for emerging industry.'}
-            </h1>
-            <p className="tl-editorial-lead">
-              {isAr
-                ? 'بنية بيانات التمويل المناخي للأسواق الصاعدة انطلاقاً من الوثائق الرسمية الأولية.'
-                : 'Primary-source climate-finance data infrastructure built from official national filings and Edge APIs.'}
-            </p>
-            <div className="mono-etymology">
-              <div className="mono-etymology-term">
-                {isAr
-                  ? 'ثابت (Thabit): المرجع المعاير حين تتقلب التقديرات'
-                  : 'ثابت (Thabit): what holds fixed and calibrated when everything around it shifts'}
-              </div>
-              <p className="mono-etymology-body">
-                {isAr
-                  ? 'في العربية، يشير الجذر «ثابت» إلى النقطة المرجعية الراسخة التي لا تنجرف مع التقديرات العشوائية. في أسواق التمويل المناخي وآلية تعديل حدود الكربون الأوروبية، يصنع هذا المرجع الثابت الفارق بين تسعير دقيق وغرامات بملايين اليورو.'
-                  : 'In Arabic, thabit names what holds fixed and calibrated when estimates drift. For exporters facing European border carbon costs and banks underwriting transition credit, a fixed primary-source meridian turns regulatory exposure into checkable arithmetic.'}
-              </p>
-            </div>
+    <div className="tl-container about-page">
+      <section className="about-intro">
+        <div>
+          <p className="about-label">{t('About Thabit Labs', 'عن ثابت لابز')}</p>
+          <h1>{t('Which emissions figure belongs in your report?', 'أي رقم للانبعاثات تضعه في تقريرك؟')}</h1>
+          <p className="tl-hero-lead">{t(
+            'Thabit Labs builds tools for Egyptian exporters and the teams financing them. Check what an emissions factor covers, trace it to its source and test how it changes your estimate.',
+            'نبني في ثابت لابز أدوات للمصدّرين في مصر والجهات التي تموّلهم. تحقّق مما يشمله معامل الانبعاثات، وارجع إلى مصدره، ثم اختبر أثره على تقديراتك.'
+          )}</p>
+          <div className="tl-actions">
+            <a className="tl-btn tl-btn-primary" href={url(ROUTES.home) + '#workbench'}>{t('Estimate CBAM costs', 'احسب تكلفة الكربون')}</a>
+            <a href={url(ROUTES.methodology)}>{t('How we calculate', 'طريقة الحساب')}</a>
           </div>
         </div>
-      </section>
-
-      {/* Act II: Asymmetric Magazine Investigative Spread */}
-      <section className="tl-section">
-        <div className="tl-container">
-          <div className="mono-spread">
-            <div className="mono-spread-copy">
-              <h2 className="tl-h2">
-                <span className="brand-section-num">01</span>{' '}
-                {isAr
-                  ? 'لماذا تشوّه البدائل العالمية تسعير الكربون الصناعي'
-                  : 'Why global proxy databases distort emerging-market carbon pricing'}
-              </h2>
-              <div className="tl-thesis-stat-block">
-                <div className="tl-thesis-stat-giant">
-                  <bdi dir="ltr">+47.9%</bdi>
-                </div>
-                <div className="tl-thesis-stat-caption">
-                  {isAr
-                    ? 'الفجوة بين البدائل العالمية لدورة الحياة (563.23 جم/ك.و.س) وخط الأساس الرسمي للشركة القابضة لكهرباء مصر 2024/25 (380.86 جم/ك.و.س).'
-                    : 'Boundary spread between global lifecycle proxies (563.23 gCO2e/kWh) and the official EEHC 2024/25 generation baseline (380.86 gCO2/kWh).'}
-                </div>
-              </div>
-              <blockquote className="tl-editorial-quote">
-                {isAr
-                  ? 'عندما يعتمد المصنع أو البنك على جداول بديلة لدورة الحياة بدل التقارير الوطنية الأولية للانبعاثات المباشرة، يرتفع معامل النطاق الثاني بفارق يقارب النصف نتيجة اختلاف حدود القياس، بينما تفرض علاوات CBAM الافتراضية الأوروبية زيادات متدرجة (+10% في 2026، و+20% في 2027، و+30% من 2028) على الصادرات التي تفتقر إلى بيانات فعلية موثقة.'
-                  : 'When an exporter or credit desk applies a global lifecycle proxy instead of official direct generation filings, Egyptian Scope 2 figures diverge by nearly half across boundaries. Under EU CBAM, missing verified plant actuals triggers statutory default mark-ups stepping up from +10% (2026) to +20% (2027) and +30% (2028+).'}
-                <cite className="tl-editorial-quote-cite">
-                  <bdi dir="ltr">
-                    {isAr
-                      ? 'المصدر: التقرير السنوي للشركة القابضة للكهرباء 2024/25 (ص 30) وجداول المفوضية الأوروبية CBAM'
-                      : 'Sources: EEHC Annual Report 2024/25 (p.30), Ember 2025 CSV, EU CBAM Default Tables'}
-                  </bdi>
-                </cite>
-              </blockquote>
-              <div>
-                <AstryxButton
-                  variant="secondary"
-                  size="md"
-                  href={localizeRoute('/egypt-grid-emission-factor/', lang)}
-                  endContent={<ArrowUpRight size={16} className="icon-directional" aria-hidden="true" />}
-                >
-                  {isAr ? 'افحص تسوية السلاسل السبع عشرة للشبكة' : 'Inspect the 17-Series Grid Reconciliation'}
-                </AstryxButton>
-              </div>
-            </div>
-
-            <figure className="mono-spread-figure">
-              <img
-                src="/about-heliostat.webp"
-                alt={
-                  isAr
-                    ? 'دراسة معمارية لمرايا هليوستات شمسية في الصحراء تمثل المعايرة الدقيقة لبيانات الشبكة الكهربائية'
-                    : 'Architectural study of calibrated desert solar heliostat mirrors illustrating grid emission reconciliation'
-                }
-                className="mono-spread-img"
-                width="1200"
-                height="900"
-                loading="lazy"
-                decoding="async"
-              />
-              <figcaption className="mono-spread-caption">
-                <span>
-                  {isAr
-                    ? 'لوحة 02: مصفوفة المعايرة الشمسية وحدود القياس الوطنية'
-                    : 'Plate 02: Calibrated heliostat geometry and national boundary reconciliation'}
-                </span>
-                <span className="mono">
-                  <bdi dir="ltr">380.86 vs 563.23 gCO2/kWh</bdi>
-                </span>
-              </figcaption>
-            </figure>
-          </div>
-        </div>
-      </section>
-
-      {/* Act III: Hairline Provenance Ledger & 3-Row Operational Entry Index */}
-      <section className="tl-section tl-section-tight">
-        <div className="tl-container">
-          <div className="tl-section-head">
-            <h2 className="tl-h2">
-              <span className="brand-section-num">02</span>{' '}
-              {isAr ? 'سجل المراجع الأولية والتحقق' : 'Primary-Source Provenance Ledger'}
-            </h2>
-            <p className="tl-body-muted">
-              {isAr
-                ? 'كل سجل من السجلات البالغ عددها 426 سجلاً مرتبط بوثيقة حكومية أو تنظيمية رسمية ومنشور مع بصمة SHA-256.'
-                : 'Every one of our 426 records traces back to an official authority publication with public SHA-256 verification.'}
-            </p>
-          </div>
-
-          <div className="tl-table-wrap" tabIndex={0}>
-            <table className="tl-table">
-              <thead>
-                <tr>
-                  <th>{isAr ? 'الجهة الرسمية / المصدر' : 'Primary Authority'}</th>
-                  <th>{isAr ? 'النطاق المجمّع' : 'Compiled Scope'}</th>
-                  <th>{isAr ? 'مستوى التحقق' : 'Verification Status'}</th>
-                </tr>
-              </thead>
-              <tbody>
-                {PROVENANCE_ROWS.map((row, idx) => (
-                  <tr key={idx}>
-                    <td style={{ fontWeight: 600 }}>{isAr ? row.sourceAr : row.sourceEn}</td>
-                    <td>{isAr ? row.scopeAr : row.scopeEn}</td>
-                    <td>
-                      <AstryxBadge tone={row.tone}>
-                        {isAr ? row.statusAr : row.statusEn}
-                      </AstryxBadge>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </section>
-
-      <section className="tl-section tl-section-tight">
-        <div className="tl-container">
-          <div className="tl-section-head">
-            <h2 className="tl-h2">
-              <span className="brand-section-num">03</span>{' '}
-              {isAr ? 'فهرس المسارات التشغيلية' : 'Operational Entry Index'}
-            </h2>
-            <p className="tl-body-muted">
-              {isAr
-                ? 'ادخل مباشرة إلى النموذج الكمي أو السلسلة الموحدة أو الواجهة البرمجية المطابقة لدورك المؤسسي.'
-                : 'Enter directly into the live model, reconciled baseline, or Edge API built for your institutional desk.'}
-            </p>
-          </div>
-
-          <ul className="mono-index-list">
-            {ENTRY_INDEX.map((item) => (
-              <li key={item.num}>
-                <a className="mono-index-row" href={localizeRoute(item.href, lang)}>
-                  <span className="mono-index-num">{item.num}</span>
-                  <div>
-                    <div className="mono-index-title">{isAr ? item.titleAr : item.titleEn}</div>
-                    <div className="mono-index-desc">{isAr ? item.descAr : item.descEn}</div>
-                  </div>
-                  <div className="mono-index-metric">
-                    <bdi dir="ltr">{isAr ? item.metricAr : item.metricEn}</bdi>
-                  </div>
-                  <span className="mono-index-cta">
-                    <span>{isAr ? item.ctaAr : item.ctaEn}</span>
-                    <ArrowUpRight size={16} className="icon-directional" aria-hidden="true" />
-                  </span>
-                </a>
-              </li>
+        <figure className="about-grid">
+          <figcaption>{t('Electricity in Egypt', 'الكهرباء في مصر')}</figcaption>
+          <Transmission />
+          <div className="about-picker" role="group" aria-label={t('Electricity use in MWh', 'استهلاك الكهرباء بالميجاوات ساعة')}>
+            {[10,100,1000].map(n => (
+              <button type="button" key={n} aria-pressed={mwh === n} onClick={() => setMwh(n)}><bdi>{n.toLocaleString('en-GB')} MWh</bdi></button>
             ))}
-          </ul>
-        </div>
-      </section>
-
-      {/* Act IV: Corporate Governance & Brand Pressroom */}
-      <section className="tl-section">
-        <div className="tl-container">
-          <div className="tl-section-head">
-            <h2 className="tl-h2">
-              <span className="brand-section-num">04</span>{' '}
-              {isAr ? 'الحوكمة المؤسسية وغرفة الهوية البصرية' : 'Corporate Governance & Brand Pressroom'}
-            </h2>
           </div>
-
-          <div className="tl-grid-2" style={{ marginBlockEnd: 'var(--space-8)' }}>
-            <div className="tl-card">
-              <h3 className="tl-h3" style={{ marginBlockEnd: 'var(--space-3)' }}>
-                {isAr ? 'الهوية المؤسسية والمقر المسجل' : 'Corporate Identity & Registered Office'}
-              </h3>
-              <p className="tl-body-muted" style={{ marginBlockEnd: 'var(--space-4)' }}>
-                {isAr
-                  ? 'ثابت لابز (Thabit Labs LLC) شركة برمجيات وبنية بيانات مناخية مستقلة مسجلة في ولاية نيو مكسيكو بالولايات المتحدة الأمريكية (رقم الكيان 0008148065، سارية منذ 4 ديسمبر 2026).'
-                  : 'Thabit Labs LLC is an independent software and climate-data publisher registered in the State of New Mexico, United States (Entity ID 0008148065, effective 4 December 2026).'}
-              </p>
-              <dl className="tl-dl">
-                <div className="tl-dl-row">
-                  <dt>{isAr ? 'الكيان القانوني' : 'Legal Entity'}</dt>
-                  <dd>
-                    <bdi dir="ltr">Thabit Labs LLC (New Mexico, USA | Entity ID 0008148065)</bdi>
-                  </dd>
+          <div aria-live="polite" aria-atomic="true">
+            {factors.map((factor, i) => (
+              <div className="about-reading" key={factor}>
+                <div>
+                  <span>{i ? t('Lifecycle', 'دورة الحياة') : t('Direct generation', 'التوليد المباشر')}</span>
+                  <strong><bdi>{Number((factor*mwh/1000).toFixed(4))} tCO₂{i ? 'e' : ''}</bdi></strong>
                 </div>
-                <div className="tl-dl-row">
-                  <dt>{isAr ? 'المقر المسجل' : 'Registered Office'}</dt>
-                  <dd className="mono">
-                    <bdi dir="ltr">1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA</bdi>
-                  </dd>
-                </div>
-                <div className="tl-dl-row">
-                  <dt>{isAr ? 'النطاق التشغيلي' : 'Operational Footprint'}</dt>
-                  <dd>
-                    {isAr
-                      ? 'بنية بيانات التمويل المناخي لمنطقة الشرق الأوسط والعالم (تشغيل رقمي عن بُعد)'
-                      : 'MENA & Global Climate-Finance Infrastructure (Remote / Digital-First)'}
-                  </dd>
-                </div>
-                <div className="tl-dl-row">
-                  <dt>{isAr ? 'المكاتب التجارية والقانونية' : 'Commercial & Legal Desks'}</dt>
-                  <dd className="mono">
-                    <a href="mailto:contact@thabitlabs.com">
-                      <bdi dir="ltr">contact@thabitlabs.com</bdi>
-                    </a>
-                    {' | '}
-                    <a href="mailto:legal@thabitlabs.com">
-                      <bdi dir="ltr">legal@thabitlabs.com</bdi>
-                    </a>
-                  </dd>
-                </div>
-              </dl>
-            </div>
-
-            <div className="tl-card">
-              <h3 className="tl-h3" style={{ marginBlockEnd: 'var(--space-3)' }}>
-                {isAr ? 'مبادئ الهندسة والحوكمة' : 'Engineering & Governance Guarantees'}
-              </h3>
-              <ul className="tl-check-list">
-                <li>
-                  <CheckCircle2 size={16} aria-hidden="true" />
-                  <span>
-                    {isAr
-                      ? 'مصادر أولية رسمية فقط، مع كشف صريح بين السجلات الموثقة (46) والمفهرسة (103).'
-                      : 'Primary official filings only, with transparent separation between verified (46) and indexed (103) circulars.'}
-                  </span>
-                </li>
-                <li>
-                  <CheckCircle2 size={16} aria-hidden="true" />
-                  <span>
-                    {isAr
-                      ? 'بصمات SHA-256 منشورة علناً في /data/manifest.json لكل إصدار بيانات.'
-                      : 'Public SHA-256 checksums published in /data/manifest.json on every dataset release.'}
-                  </span>
-                </li>
-                <li>
-                  <CheckCircle2 size={16} aria-hidden="true" />
-                  <span>
-                    {isAr
-                      ? 'تنفيذ محلي بالكامل داخل المتصفح دون متتبعات إعلانية أو جمع مدخلات المصانع.'
-                      : 'Zero advertising trackers and zero factory input telemetry; browser calculations run locally.'}
-                  </span>
-                </li>
-                <li>
-                  <CheckCircle2 size={16} aria-hidden="true" />
-                  <span>
-                    {isAr
-                      ? 'برمجيات دعم قرار مرجعية، وليست استشارة قانونية أو ضريبية أو تدقيقاً إلزامياً.'
-                      : 'Decision-support analytical software; statutory CBAM filings require accredited verification.'}
-                  </span>
-                </li>
-              </ul>
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 'var(--space-3)', marginBlockStart: 'var(--space-5)' }}>
-                <AstryxButton variant="primary" size="sm" href={localizeRoute(ROUTES.datasets, lang)}>
-                  {isAr ? 'افحص ملفات SHA-256' : 'Inspect SHA-256 Datasets'}
-                </AstryxButton>
-                <AstryxButton variant="secondary" size="sm" href={localizeRoute(ROUTES.contact, lang)}>
-                  {isAr ? 'تواصل مع مكتب التراخيص' : 'Contact Licensing Desk'}
-                </AstryxButton>
+                <div className="about-scale" aria-hidden="true"><div style={{width: ((factor * mwh / 1000) / 600 * 100) + '%'}} /></div>
+                <small><bdi>{i ? 'Ember / OWID 2025' : 'EEHC 2024/25 · p. 30'} · {factor} gCO₂{i ? 'e' : ''}/kWh</bdi></small>
               </div>
-            </div>
+            ))}
           </div>
-
-          <div className="mono-gateway-card">
-            <div style={{ maxWidth: '58ch' }}>
-              <h3 className="tl-h3" style={{ marginBlockEnd: 'var(--space-2)' }}>
-                {isAr
-                  ? 'خط الزوال الثابت: نظام الهوية البصرية والملفات الصحفية'
-                  : 'The Fixed Meridian: Brand Identity & Design System'}
-              </h3>
-              <p className="tl-body-muted" style={{ marginBlockEnd: 0 }}>
-                {isAr
-                  ? 'افحص هندسة الشعار على شبكة الإنشاء، حمّل ملفات SVG الرسمية للعربية والإنجليزية، وانسخ رموز الألوان ومعايير الطباعة ثنائية اللغة.'
-                  : 'Inspect the Split-Meridian Monolith on its geometric construction grid, download official EN and Arabic press SVGs, copy colour tokens, and review bilingual type rules.'}
-              </p>
-            </div>
-            <AstryxButton
-              variant="primary"
-              size="lg"
-              href={localizeRoute(ROUTES.brand, lang)}
-              icon={<Palette size={18} aria-hidden="true" />}
-              endContent={<ArrowUpRight size={16} className="icon-directional" aria-hidden="true" />}
-            >
-              {isAr ? 'استكشف الهوية البصرية ونظام التصميم' : 'Explore the Brand Identity & Design System'}
-            </AstryxButton>
-          </div>
+          <p>{t('The meter reading is the same. The first figure counts CO₂ at the power plant. The second includes other gases and stages of the electricity lifecycle. The years also differ.',
+            'قراءة العدّاد واحدة. الرقم الأول يحسب ثاني أكسيد الكربون عند التوليد. والثاني يشمل غازات أخرى ومراحل من دورة حياة الكهرباء. وتختلف سنة القياس أيضاً.')}</p>
+          <a href={grid}>{t('Compare all 17 series', 'قارن بين السلاسل الـ17')} <ArrowRight size={16} className="icon-directional" aria-hidden="true" /></a>
+        </figure>
+      </section>
+      <nav className="about-choices" aria-label={t('Explore the data', 'استكشف البيانات')}>
+        {choices.map(([route, title, detail]) => (
+          <a key={route} href={url(route)}>
+            <strong>{title}</strong><span>{detail}</span>
+            <ArrowRight size={18} className="icon-directional" aria-hidden="true" />
+          </a>
+        ))}
+      </nav>
+      <section className="about-company">
+        <div>
+          <h2>{t('Sources and reuse', 'المصادر وإعادة الاستخدام')}</h2>
+          <p>{t('Download the tables and check the source notes before using a figure. Estimates help you plan. They do not verify a plant’s actual emissions.',
+            'نزّل الجداول وراجع ملاحظات المصدر قبل استخدام أي رقم. التقديرات تساعدك على التخطيط ولا تثبت الانبعاثات الفعلية للمصنع.')}</p>
+          <a href={url(ROUTES.datasets)}>{t('Download the data', 'نزّل البيانات')}</a>
+          <a href={url(ROUTES.contact)}>{t('Ask about licensing', 'استفسر عن الترخيص')}</a>
+        </div>
+        <div>
+          <h2>{t('Registered office', 'المقر المسجل')}</h2>
+          <p>{t('Thabit Labs LLC registered in New Mexico on 4 December 2026.', 'سُجّلت شركة Thabit Labs LLC في نيو مكسيكو في 4 ديسمبر 2026.')} {t('Entity ID', 'رقم الكيان')} <bdi>0008148065</bdi></p>
+          <p><bdi dir="ltr">1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA</bdi></p>
+          <a href="mailto:contact@thabitlabs.com"><bdi>contact@thabitlabs.com</bdi></a>
+          <a href="mailto:legal@thabitlabs.com"><bdi>legal@thabitlabs.com</bdi></a>
+          <a href={url(ROUTES.brand)}>{t('Logos and press files', 'الشعارات وملفات الصحافة')}</a>
         </div>
       </section>
     </div>

@@ -1945,75 +1945,44 @@ html[dir="rtl"] .mono-etymology-term {
   font-variant-numeric: tabular-nums;
 }
 
-/* Reborn /about Architectural Observatory Monograph (.mono-*) */
-
-.mono-hero {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  min-height: 540px;
-  display: flex;
-  align-items: center;
-  background-color: var(--bg);
-  border-block-end: 1px solid var(--line);
-  padding-block: var(--space-16) var(--space-12);
+.about-intro,.about-company {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(28px,6vw,112px);padding-block:clamp(36px,4vw,78px)}
+.about-intro {align-items:center}
+.about-intro h1 {font-size:clamp(2.1rem,4.4vw,4.5rem);text-wrap:balance;margin-block:16px 24px}
+.about-intro .tl-actions {margin-block-start:24px;gap:18px}
+.about-intro .tl-btn-primary {display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;color:var(--amber-ink);background:var(--amber);border-radius:6px;font-weight:600}
+.about-label,.about-grid>a {display:flex;align-items:center;gap:10px;font-weight:600;color:var(--amber);margin:0}
+.about-label::before {content:"";height:2px;width:32px;background:currentColor}
+.about-grid {margin:0;padding:clamp(14px,2vw,32px);background:linear-gradient(160deg,var(--amber-soft),transparent 54%),var(--surface);border:1px solid var(--amber-border);border-radius:12px}
+.about-grid figcaption {font-weight:600;font-size:1.2rem}
+.about-lines {display:block;width:100%;color:var(--amber);margin-block:8px 14px}
+.about-picker {display:flex;gap:4px}
+.about-picker button {flex:1;line-height:1.3;min-height:44px;font-size:.88rem;background:var(--bg);color:var(--ink);border:1px solid var(--line-strong);border-radius:5px;padding-inline:2px;cursor:pointer}
+.about-picker button[aria-pressed=true] {color:var(--amber-ink);background:var(--amber)}
+.about-picker button:hover {border-color:var(--amber)}
+.about-reading {margin-block-start:16px;font-variant-numeric:tabular-nums}
+.about-reading>div:first-child {display:flex;justify-content:space-between;align-items:baseline;gap:4px;flex-wrap:wrap}
+.about-reading strong {font-size:1.2rem}
+.about-scale {background:var(--line);height:9px;margin-block:5px}
+.about-scale div {height:100%;background:var(--amber)}
+.about-reading+div .about-scale div {background:repeating-linear-gradient(115deg,var(--ink) 0 2px,transparent 2px 4px)}
+.about-reading small,.about-company p,.about-grid p,.about-choices span {color:var(--muted);line-height:1.55}
+.about-grid p {font-size:.92rem;margin-block:16px}
+.about-choices a {border-block-start:1px solid var(--line-strong);display:grid;grid-template-columns:30% 1fr auto;gap:16px;align-items:center;padding-block:24px;color:var(--ink)}
+.about-choices strong {font-size:1.2rem}
+.about-choices svg,.about-choices a:hover strong {color:var(--amber)}
+.about-company {border-block-start:1px solid var(--line-strong)}
+.about-company h2 {font-size:1.5rem}
+.about-company a {display:inline-flex;align-items:center;min-height:44px;margin-inline-end:18px}
+@media(max-width:880px){
+  .about-intro,.about-company {grid-template-columns:minmax(0,1fr)}
+  .about-choices a {grid-template-columns:1fr auto;gap:6px}
+  .about-choices span {grid-column:1}
+  .about-choices svg {grid-area:1/2/3/3}
 }
-
-.mono-hero-img {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  z-index: 0;
-}
-
-.mono-hero::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  background: linear-gradient(
-    102deg,
-    var(--mono-scrim-start) 0%,
-    var(--mono-scrim-mid) 52%,
-    var(--mono-scrim-end) 100%
-  );
-  pointer-events: none;
-}
-
-html[dir="rtl"] .mono-hero::after {
-  background: linear-gradient(
-    258deg,
-    var(--mono-scrim-start) 0%,
-    var(--mono-scrim-mid) 52%,
-    var(--mono-scrim-end) 100%
-  );
-}
-
-.mono-hero > .tl-container {
-  position: relative;
-  z-index: 2;
-}
-
-.mono-hero-inner {
-  position: relative;
-  z-index: 2;
-  max-width: 660px;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  min-width: 0;
-}
-
-.mono-hero-title {
-  font-family: var(--font-display);
-  font-size: clamp(2.5rem, 5.2vw, 4.25rem);
-  font-weight: 700;
-  line-height: 1.04;
-  letter-spacing: -0.03em;
-  color: var(--ink);
+@media(max-width:400px){
+  .about-picker button {font-size:.77rem}
+  .about-reading,.about-reading strong {font-size:.88rem}
+  .about-intro .tl-actions {gap:14px;font-size:.9rem}
 }
 
 .mono-etymology {
@@ -2046,134 +2015,6 @@ html[dir="rtl"] .mono-etymology {
   font-size: 0.9375rem;
   line-height: 1.6;
   color: var(--ink);
-}
-
-.mono-spread {
-  display: grid;
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
-  gap: var(--space-10);
-  align-items: center;
-}
-
-.mono-spread-copy {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-5);
-  min-width: 0;
-}
-
-.mono-spread-figure {
-  margin: 0;
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-3);
-  min-width: 0;
-}
-
-.mono-spread-img {
-  width: 100%;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: var(--radius-md);
-  border: 1px solid var(--line);
-  background-color: var(--bg-2);
-}
-
-.mono-spread-caption {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  gap: var(--space-2);
-  padding-block-start: var(--space-2);
-  border-block-start: 1px solid var(--line);
-  font-family: var(--font-body);
-  font-size: 0.8125rem;
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-
-.mono-index-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  border-block-start: 1px solid var(--line-strong);
-}
-
-.mono-index-row {
-  display: grid;
-  grid-template-columns: 56px minmax(0, 1.35fr) minmax(0, 1fr) auto;
-  gap: var(--space-4);
-  align-items: center;
-  padding-block: var(--space-5);
-  padding-inline: var(--space-3);
-  border-block-end: 1px solid var(--line);
-  color: var(--ink);
-  text-decoration: none;
-  min-height: 72px;
-  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
-}
-
-.mono-index-row:hover {
-  background-color: var(--surface);
-  border-block-end-color: var(--amber-border);
-  text-decoration: none;
-}
-
-.mono-index-row:focus-visible {
-  outline: 2px solid var(--amber);
-  outline-offset: -2px;
-}
-
-.mono-index-num {
-  font-family: var(--font-mono);
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--amber);
-  font-variant-numeric: tabular-nums;
-}
-
-.mono-index-title {
-  font-family: var(--font-display);
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.mono-index-desc {
-  margin-block-start: 2px;
-  font-size: 0.875rem;
-  color: var(--muted);
-}
-
-.mono-index-metric {
-  font-family: var(--font-mono);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  color: var(--emerald);
-  font-variant-numeric: tabular-nums;
-}
-
-.mono-index-cta {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 36px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--amber);
-  white-space: nowrap;
-}
-
-.mono-gateway-card {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-6);
-  padding: var(--space-8);
-  border-radius: var(--radius-lg);
-  border: 1px solid var(--amber-border);
-  background-color: var(--surface);
 }
 
 /* Interactive /brand Design System (.brand-*) */
@@ -2546,7 +2387,6 @@ html[dir="rtl"] .note-thesis-quote {
 
 @media (max-width: 960px) {
   .tl-thesis-spread,
-  .mono-spread,
   .brand-type-row,
   .brand-dodont-grid {
     grid-template-columns: minmax(0, 1fr);
@@ -2562,15 +2402,6 @@ html[dir="rtl"] .note-thesis-quote {
     grid-column: span 2;
   }
 
-  .mono-index-row {
-    grid-template-columns: 44px minmax(0, 1fr);
-    gap: var(--space-2) var(--space-3);
-  }
-
-  .mono-index-metric,
-  .mono-index-cta {
-    grid-column: 2;
-  }
 }
 
 @media (max-width: 640px) {
@@ -2585,14 +2416,6 @@ html[dir="rtl"] .note-thesis-quote {
     grid-column: auto;
   }
 
-  .mono-hero {
-    min-height: 460px;
-    padding-block: var(--space-12) var(--space-10);
-  }
-
-  .mono-gateway-card {
-    padding: var(--space-5);
-  }
 
   .brand-grid-canvas {
     min-height: 260px;
