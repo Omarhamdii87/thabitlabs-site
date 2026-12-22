@@ -2075,7 +2075,7 @@ export default function HomePage() {
               </div>
               <AstryxButton
                 variant="primary"
-                href={localizeRoute(ROUTES.contact, lang)}
+                href={localizeRoute(ROUTES.contact, lang) + "?topic=pro#enquiry-builder"}
                 label={t.tierProCta}
               />
             </div>
@@ -2097,7 +2097,7 @@ export default function HomePage() {
               </div>
               <AstryxButton
                 variant="secondary"
-                href={localizeRoute(ROUTES.contact, lang)}
+                href={localizeRoute(ROUTES.contact, lang) + "?topic=enterprise#enquiry-builder"}
                 label={t.tierEntCta}
               />
             </div>

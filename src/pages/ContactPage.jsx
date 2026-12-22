@@ -1,5 +1,5 @@
 import { useCopy, ManualCopy } from '../components/useCopy.jsx';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowDown, Check, Copy, Mail } from 'lucide-react';
 import { AstryxBreadcrumbs } from '../components/AstryxPrimitives.jsx';
 import { ROUTES, localizeRoute, useApp } from '../context/AppContext.jsx';
@@ -196,6 +196,15 @@ function getLicensingTiers(isAr) {
   ];
 }
 
+// Only public product choices may be carried in deep links. Keep draft text in memory.
+const LINK_TOPICS = new Set(['open', 'pro', 'enterprise', 'sandbox']);
+
+function setLinkedTopic(id) {
+  const query = LINK_TOPICS.has(id) ? '?topic=' + id : '';
+  const anchor = location.hash === '#enquiry-builder' ? location.hash : '';
+  history.replaceState(history.state, '', location.pathname + query + anchor);
+}
+
 export default function ContactPage() {
   const { lang } = useApp();
   const isAr = lang === 'ar';
@@ -206,6 +215,24 @@ export default function ContactPage() {
   const [org, setOrg] = useState('');
   const [scope, setScope] = useState('');
   const clipboard = useCopy();
+
+  useEffect(() => {
+    function readTopic() {
+      const ids = new URLSearchParams(location.search).getAll('topic');
+      if (!ids.length) return;
+      const id = ids.length === 1 && LINK_TOPICS.has(ids[0]) ? ids[0] : null;
+      setLinkedTopic(id);
+      setTopicId(id || 'pro');
+    }
+    readTopic();
+    window.addEventListener('popstate', readTopic);
+    return () => window.removeEventListener('popstate', readTopic);
+  }, []);
+
+  function chooseTopic(id) {
+    setTopicId(id);
+    if (new URLSearchParams(location.search).has('topic')) setLinkedTopic(id);
+  }
 
   const topic =
     TOPICS.find((item) => item.id === topicId) ||
@@ -230,7 +257,7 @@ export default function ContactPage() {
   )}&body=${encodeURIComponent(bodyLines)}`;
 
   const handleSelectTier = (nextTopicId) => {
-    setTopicId(nextTopicId);
+    chooseTopic(nextTopicId);
     const select = document.getElementById('inq-topic');
     select?.focus({ preventScroll: true });
     select?.scrollIntoView({ block: 'center', behavior: 'instant' });
@@ -354,7 +381,7 @@ export default function ContactPage() {
                     id="inq-topic"
                     className="tl-select"
                     value={topicId}
-                    onChange={(e) => setTopicId(e.target.value)}
+                    onChange={(e) => chooseTopic(e.target.value)}
                   >
                     {TOPICS.map((item) => (
                       <option key={item.id} value={item.id}>
