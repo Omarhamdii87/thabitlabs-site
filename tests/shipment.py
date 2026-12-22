@@ -34,6 +34,22 @@ with sync_playwright() as pw:
             p.locator('.bill-year input').press('End')
             assert p.locator('#wb-year').input_value()=='2034'
             assert '2030' in p.locator('.bill small').inner_text()
+            p.locator('.bill-options button').nth(1).click()
+            p.locator('#wb-tonnes').fill('12345')
+            amount = p.locator('.bill-total').inner_text()
+            original_title = p.title()
+            for path in ['/ar/' if l == '/' else '/', l]:
+                p.locator('header button:has(span[lang])').first.click()
+                language = 'ar' if path == '/ar/' else 'en'
+                p.wait_for_function('lang => document.documentElement.lang === lang', arg=language)
+                assert p.url == 'http://127.0.0.1:' + str(http.server_port) + path, p.url
+                assert p.locator('link[rel=canonical]').get_attribute('href') == 'https://thabitlabs.com' + path
+                assert p.locator('meta[property="og:title"]').get_attribute('content') == p.title()
+                assert (p.title() == original_title) == (path == l)
+                assert p.locator('.bill-total').inner_text() == amount
+                assert p.locator('#wb-tonnes').input_value() == '12345'
+                assert p.locator('#wb-year').input_value() == '2034'
+                assert p.locator('.bill-options button').nth(1).get_attribute('aria-pressed') == 'true'
             p.goto(url+'?cn=99999999')
             p.locator('.bill-total').wait_for(state='detached')
             p.goto(url+'?cn=7601&ets=0')

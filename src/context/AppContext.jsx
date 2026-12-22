@@ -111,6 +111,28 @@ export function localizeRoute(path, lang) {
   return lang === 'ar' ? toArabicPath(path) : toEnglishPath(path);
 }
 
+// The home workbench can change language without losing a private calculation.
+// Keep its metadata in sync with the canonical, server-rendered page.
+function switchWorkbenchLanguage(lang, target) {
+  const source = document.getElementById('workbench-locales');
+  if (!source) return false;
+  const meta = JSON.parse(source.textContent)[lang];
+  if (!meta) return false;
+  window.history.replaceState(window.history.state, '', target);
+  document.title = meta.title;
+  document.querySelector('link[rel="canonical"]').href = meta.url;
+  document.querySelector('meta[name="description"]').content = meta.description;
+  document.querySelector('script[type="application/ld+json"]').textContent = JSON.stringify(meta.schema);
+  for (const field of ['title', 'description', 'image']) {
+    document.querySelector(`meta[property="og:${field}"]`).content = meta[field];
+    document.querySelector(`meta[name="twitter:${field}"]`).content = meta[field];
+  }
+  document.querySelector('meta[property="og:url"]').content = meta.url;
+  document.querySelector('meta[property="og:locale"]').content = lang === 'ar' ? 'ar_EG' : 'en_GB';
+  document.querySelector('meta[property="og:locale:alternate"]').content = lang === 'ar' ? 'en_GB' : 'ar_EG';
+  return true;
+}
+
 function readStoredTheme(initialTheme) {
   if (!isBrowser()) return initialTheme;
   try {
@@ -229,6 +251,7 @@ export function AppProvider({
     const targetPath = localizeRoute(currentFull, nextLang);
     const currentCanonical = `${cleanPathname(window.location.pathname)}${window.location.search}${window.location.hash}`;
     if (targetPath && targetPath !== currentCanonical) {
+      if (switchWorkbenchLanguage(nextLang, targetPath)) return;
       window.location.href = targetPath;
     }
   }, []);
