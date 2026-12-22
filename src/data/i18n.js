@@ -1,17 +1,17 @@
 export const COPY = {
   en: {
     home: {
-      h1: 'EU CBAM & MENA Climate Data',
-      lead: 'CBAM cost per CN code, Egypt grid factors, and 149 decrees.',
-      ctaPrimary: 'Open Quant Workbench',
-      ctaSecondary: 'Explore Edge API',
+      h1: 'CBAM costs for Egyptian exports',
+      lead: 'Choose a customs code and shipment size to estimate EU carbon costs. Compare the default with your own emissions data.',
+      ctaPrimary: 'Calculate CBAM cost',
+      ctaSecondary: 'Read API docs',
       statCbamLabel: 'EU CBAM CN Codes',
       statCbamSub: '61 Egypt-specific defaults',
       statGridLabel: 'EEHC 2024/25 Baseline',
       statGridSub: 'gCO2/kWh (17 series)',
       statRegsLabel: 'EgyptERA PDFs',
       statRegsSub: (v, i) => `${v} checked against the PDF, ${i} indexed`,
-      heroCaption: 'Interactive isometric intensity profile synced to the workbench',
+      heroCaption: 'Selected emissions intensity',
       proofTitle: 'Primary-Source Reconciliation & Cost Impact',
       proofLead:
         'Published official baselines reconciled against secondary global proxies across power grids and heavy industry.',
@@ -25,10 +25,10 @@ export const COPY = {
       proofIndustryDesc:
         '260 European Commission CN codes with escalating 10% to 30% default mark-ups and 2026 to 2034 EU ETS certificate phase-in schedules.',
       proofIndustryCta: 'Open Egypt Steel Benchmark',
-      wbTitle: 'Live Quant Workbench',
+      wbTitle: 'Calculate and compare',
       wbLead:
-        'Run local browser calculations across compiled EU CBAM tables, Egypt grid series, and 149 EgyptERA circulars.',
-      shareLink: 'Share Deep Link',
+        'Choose a tool. Calculations run in your browser.',
+      shareLink: 'Copy calculation link',
       linkCopied: 'Link Copied',
       exportCsv: 'Export CSV',
       exportJson: 'Export JSON',
@@ -235,9 +235,9 @@ export const COPY = {
   },
   ar: {
     home: {
-      h1: 'بيانات CBAM الأوروبية والمناخ من المصادر الأولية',
-      lead: 'حساب تكلفة CBAM لكل كود جمركي للسلع المصرية، ومعاملات الشبكة الموحدة، و149 وثيقة رسمية لجهاز تنظيم الكهرباء.',
-      ctaPrimary: 'افتح منصة الحساب',
+      h1: 'تكلفة الكربون على الصادرات المصرية',
+      lead: 'اختر البند الجمركي ووزن الشحنة لتقدير تكلفة الكربون عند التصدير إلى الاتحاد الأوروبي. قارن المعامل الافتراضي ببيانات انبعاثاتك.',
+      ctaPrimary: 'احسب تكلفة CBAM',
       ctaSecondary: 'توثيق الواجهة البرمجية',
       statCbamLabel: 'أكواد CBAM الأوروبية',
       statCbamSub: '61 معاملاً خاصاً بمصر',
@@ -245,7 +245,7 @@ export const COPY = {
       statGridSub: 'جم/ك.و.س (17 سلسلة)',
       statRegsLabel: 'لوائح جهاز الكهرباء',
       statRegsSub: (v, i) => `${v} مراجعة على الملف الأصلي، ${i} مفهرسة`,
-      heroCaption: 'نموذج كثافة الانبعاثات التفاعلي مرتبط مباشرة بمنصة الحساب',
+      heroCaption: 'كثافة الانبعاثات للبند المحدد',
       proofTitle: 'التوثيق الأولي ومطابقة المصادر الرسمية',
       proofLead:
         'مقارنة الأرقام الوطنية الرسمية مع التقديرات العالمية عبر شبكات الكهرباء والصناعات الثقيلة.',
@@ -259,9 +259,9 @@ export const COPY = {
       proofIndustryDesc:
         '260 كوداً جمركياً من جداول المفوضية الأوروبية مع زيادات افتراضية بين 10% و30% وجدول التطبيق التدريجي حتى 2034.',
       proofIndustryCta: 'فتح مرجع الصلب المصري',
-      wbTitle: 'منصة التحليل الكمي المباشر',
+      wbTitle: 'الحساب والمقارنة',
       wbLead:
-        'حساب فوري لالتزامات CBAM ومقارنة معاملات الشبكة والبحث في سجل جهاز تنظيم الكهرباء محلياً في المتصفح.',
+        'اختر أداة. تتم الحسابات داخل متصفحك.',
       shareLink: 'نسخ الرابط المباشر',
       linkCopied: 'تم النسخ',
       exportCsv: 'تصدير CSV',

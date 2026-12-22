@@ -3,6 +3,7 @@ import { comparisonCost, allocationFields, ASSUMPTIONS, detailRow, round } from 
 import { PRICING_CODES } from '../data/seoRoutes.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
+  ArrowRight,
   Check,
   Copy,
   Download,
@@ -17,7 +18,7 @@ import {
   CbamCostCurveChart,
   GridSpreadWaterfallChart,
 } from '../components/charts/index.js';
-import { CbamTerrainFigure } from '../components/hairline/index.js';
+import Shipment from './Shipment.jsx';
 import { ROUTES, localizeRoute, useApp } from '../context/AppContext.jsx';
 import { getCopy } from '../data/i18n.js';
 import {
@@ -30,22 +31,6 @@ import {
   downloadJson,
   triggerAuditPrint,
 } from '../utils/exportData.js';
-
-const SECTOR_TO_HAIRLINE = {
-  'Iron and steel': 'steel',
-  Cement: 'cement',
-  Aluminium: 'aluminium',
-  Fertilisers: 'fertilisers',
-  Hydrogen: 'hydrogen',
-};
-
-const HAIRLINE_TO_SECTOR = {
-  steel: 'Iron and steel',
-  cement: 'Cement',
-  aluminium: 'Aluminium',
-  fertilisers: 'Fertilisers',
-  hydrogen: 'Hydrogen',
-};
 
 const SECTOR_HUBS = [
   {
@@ -195,7 +180,17 @@ export default function HomePage() {
   const [tonnes, setTonnes] = useState(10000);
   const [etsEur, setEtsEur] = useState(75);
   const [actualIntensityInput, setActualIntensityInput] = useState('');
-  const [copiedLink, setCopiedLink] = useState(false);
+  const [shareStatus, setShareStatus] = useState('');
+  useEffect(() => {
+    if (!shareStatus) return;
+    const timer = setTimeout(() => setShareStatus(''), 2400);
+    return () => clearTimeout(timer);
+  }, [shareStatus]);
+
+  const chooseTool = (tool) => {
+    setActiveTab(tool);
+    setShareStatus('');
+  };
 
   const [portfolioRows, setPortfolioRows] = useState(buildInitialPortfolioRows);
   const [nextPortfolioSeq, setNextPortfolioSeq] = useState(4);
@@ -209,6 +204,13 @@ export default function HomePage() {
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const params = new URLSearchParams(window.location.search);
+    const tool = params.get('tool');
+    if (tool === 'grid' || tool === 'regs') {
+      setActiveTab(tool);
+      const mwh = Number(params.get('mwh'));
+      if (tool === 'grid' && Number.isFinite(mwh) && mwh >= 1) setGridMwh(mwh);
+      return;
+    }
     const cnParam = params.get('cn');
     const modeParam = params.get('mode');
     const yearParam = Number(params.get('year'));
@@ -234,7 +236,7 @@ export default function HomePage() {
     }
     if (Number.isInteger(yearParam) && yearParam >= 2026 && yearParam <= 2034) setYear(yearParam);
     if (tonnesParam > 0 && Number.isFinite(tonnesParam)) setTonnes(tonnesParam);
-    if (etsParam > 0 && Number.isFinite(etsParam)) setEtsEur(etsParam);
+    if (params.get('ets')?.trim() && etsParam >= 0 && Number.isFinite(etsParam)) setEtsEur(etsParam);
     if (actualParam !== null && actualParam.trim() !== '' && Number.isFinite(Number(actualParam)) && Number(actualParam) >= 0) {
       setActualIntensityInput(actualParam.trim());
     }
@@ -486,34 +488,46 @@ export default function HomePage() {
     if (first) setSelectedCn(first.code_digits);
   };
 
-  const handleHairlineSelect = (hlSector) => {
-    const mapped = HAIRLINE_TO_SECTOR[hlSector];
-    if (mapped) handleSectorChange(mapped);
+  const openShipment = () => {
+    chooseTool('cbam');
+    setCbamMode('single');
   };
 
-  const copyDeepLink = () => {
-    if (typeof window === 'undefined') return;
-    const url = new URL(window.location.href);
-    if (cbamMode === 'portfolio') {
-      url.searchParams.set('mode', 'portfolio');
-    } else {
-      url.searchParams.delete('mode');
-      url.searchParams.set('cn', currentCode.code_digits);
-      url.searchParams.set('tonnes', String(tonnes));
-      if (actualIntensityInput.trim() !== '') {
-        url.searchParams.set('actual', actualIntensityInput.trim());
+  const selectShipment = (cn) => {
+    const next = CBAM_CODE_MAP.get(cn);
+    if (!next) return;
+    if (currentCode.code_digits !== cn) setActualIntensityInput('');
+    setSector(next.sector);
+    setSelectedCn(cn);
+    setUnresolved('');
+    openShipment();
+  };
+
+  const copyDeepLink = async () => {
+    // Build from the public path only. Never forward unrelated query strings,
+    // free-text searches, portfolio rows or a previous tool's inputs.
+    const url = new URL(window.location.pathname, window.location.origin);
+    url.hash = 'workbench';
+    if (activeTab === 'cbam') {
+      url.searchParams.set('year', String(year));
+      url.searchParams.set('ets', String(etsEur));
+      if (cbamMode === 'portfolio') {
+        url.searchParams.set('mode', 'portfolio');
       } else {
-        url.searchParams.delete('actual');
+        url.searchParams.set('cn', currentCode.code_digits);
+        url.searchParams.set('tonnes', String(tonnes));
+        if (actualIntensityInput.trim()) url.searchParams.set('actual', actualIntensityInput.trim());
       }
+    } else {
+      url.searchParams.set('tool', activeTab);
+      if (activeTab === 'grid') url.searchParams.set('mwh', String(gridMwh));
     }
-    url.searchParams.set('year', String(year));
-    url.searchParams.set('ets', String(etsEur));
-    window.history.replaceState({}, '', url.toString());
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(url.toString()).catch(() => {});
+    try {
+      await navigator.clipboard.writeText(url.href);
+      setShareStatus('copied');
+    } catch {
+      setShareStatus('error');
     }
-    setCopiedLink(true);
-    setTimeout(() => setCopiedLink(false), 1800);
   };
 
   const handleExportCsv = () => {
@@ -685,77 +699,48 @@ export default function HomePage() {
 
   return (
     <>
-      <section className="tl-hero hero-editorial-backdrop">
+      <section className="tl-hero">
         <div className="tl-container">
           <div className="tl-hero-grid">
             <div className="tl-hero-copy">
               <h1>{t.h1}</h1>
               <p className="tl-hero-lead">{t.lead}</p>
               <div className="tl-actions">
-                <AstryxButton variant="primary" href="#workbench" label={t.ctaPrimary} />
-                <AstryxButton
-                  variant="secondary"
-                  href={localizeRoute(ROUTES.docs, lang)}
-                  label={t.ctaSecondary}
-                />
-                <a
-                  className="tl-btn tl-btn-ghost"
-                  href={localizeRoute(ROUTES.dataNote01, lang)}
-                >
-                  {isAr ? 'مذكرة البيانات 01' : 'Data Note 01'}
+                <AstryxButton variant="primary" href="#workbench" onClick={openShipment} label={t.ctaPrimary} />
+                <a className="tl-source-note" href={localizeRoute(ROUTES.dataNote01, lang)}>
+                  {isAr ? 'مصدر البيانات' : 'Data note'}
+                  <ArrowRight size={16} aria-hidden="true" />
                 </a>
               </div>
             </div>
 
-            <div className="tl-hero-visual">
-              <div className="hero-editorial-frame">
-                <CbamTerrainFigure
-                  lang={lang}
-                  activeSector={SECTOR_TO_HAIRLINE[sector] || 'steel'}
-                  intensity={currentCode.total || 2.6}
-                  onSelectSector={handleHairlineSelect}
-                />
-              </div>
-              <div className="tl-hero-caption">
-                <span>{t.heroCaption}</span>
-                <span className="mono">
-                  <bdi dir="ltr">
-                    CN {currentCode.cn_code} ({currentCode.total} tCO2e/t)
-                  </bdi>
-                </span>
-              </div>
-            </div>
+            <Shipment ar={isAr} code={currentCode} calc={calc} year={year} setYear={setYear}
+              tonnes={tonnes} etsEur={etsEur} select={selectShipment} unresolved={unresolved}
+              open={openShipment} />
           </div>
 
-          <div
-            className="tl-telemetry-strip"
-            aria-label={isAr ? 'مؤشرات المصادر الأولية المباشرة' : 'Primary-source live telemetry'}
-          >
-            <span className="tl-telemetry-item">
-              <span className="tl-telemetry-val">
-                <bdi dir="ltr">260</bdi>
-              </span>
-              <span>{isAr ? 'كود CBAM (61 لمصر)' : 'CBAM CN Codes (61 EG)'}</span>
-            </span>
-            <span className="tl-telemetry-item">
-              <span>{isAr ? 'الشبكة الرسمية' : 'EEHC Grid'}</span>
-              <span className="tl-telemetry-val--amber">
-                <bdi dir="ltr">380.86 gCO2/kWh</bdi>
-              </span>
-            </span>
-            <span className="tl-telemetry-item">
-              <span className="tl-telemetry-val--emerald">
-                <bdi dir="ltr">149</bdi>
-              </span>
-              <span>{isAr ? 'وثيقة EgyptERA' : 'EgyptERA PDFs'}</span>
-            </span>
-            <span className="tl-telemetry-item">
-              <span className="tl-telemetry-val">
-                <bdi dir="ltr">5</bdi>
-              </span>
-              <span>{isAr ? 'واجهات طرفية' : 'Edge APIs'}</span>
-            </span>
-          </div>
+          <nav className="tl-tool-index" aria-label={isAr ? 'أدوات البيانات' : 'Data tools'}>
+            {[
+              ['datasets', isAr ? 'تصفّح البيانات' : 'Browse datasets', isAr ? '260 بنداً جمركياً' : '260 customs codes'],
+              ['grid', isAr ? 'قارن معاملات الشبكة' : 'Compare grid factors', isAr ? '17 سلسلة بيانات' : '17 grid series'],
+              ['regs', isAr ? 'ابحث في لوائح الكهرباء' : 'Search regulations', isAr ? '149 وثيقة رسمية' : '149 EgyptERA documents'],
+              ['docs', t.ctaSecondary, isAr ? '5 نقاط اتصال' : '5 API endpoints'],
+            ].map(([tool, title, detail]) => (
+              <a key={tool}
+                href={ROUTES[tool] ? localizeRoute(ROUTES[tool], lang) : `?tool=${tool}#workbench`}
+                onClick={ROUTES[tool] ? undefined : (event) => {
+                  if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  chooseTool(tool);
+                  const target = document.getElementById('workbench');
+                  target.focus({ preventScroll: true });
+                  target.scrollIntoView();
+                }}>
+                <span>{title}</span><small>{detail}</small>
+                <ArrowRight size={16} aria-hidden="true" />
+              </a>
+            ))}
+          </nav>
         </div>
       </section>
 
@@ -934,21 +919,28 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section id="workbench" className="tl-section">
+      <section id="workbench" tabIndex={-1} aria-labelledby="workbench-title" className="tl-section">
         <div className="tl-container">
           <div className="tl-section-head">
             <div>
-              <h2>{t.wbTitle}</h2>
+              <h2 id="workbench-title">{t.wbTitle}</h2>
               <p>{t.wbLead}</p>
             </div>
             <div className="tl-actions tl-no-print">
               <button type="button" className="tl-btn tl-btn-ghost" onClick={copyDeepLink}>
-                {copiedLink ? (
+                {shareStatus === 'copied' ? (
                   <Check size={16} aria-hidden="true" />
                 ) : (
                   <Copy size={16} aria-hidden="true" />
                 )}
-                <span>{copiedLink ? t.linkCopied : t.shareLink}</span>
+                <span aria-live="polite">
+                  {shareStatus === 'error' ? (isAr ? 'تعذّر النسخ' : 'Copy failed')
+                    : shareStatus === 'copied' ? t.linkCopied
+                    : activeTab === 'regs' ? (isAr ? 'انسخ رابط السجل' : 'Copy register link')
+                    : activeTab === 'grid' ? (isAr ? 'انسخ رابط استهلاك الكهرباء' : 'Copy link with MWh')
+                    : cbamMode === 'portfolio' ? (isAr ? 'انسخ السنة والسعر فقط' : 'Copy year and price only')
+                    : t.shareLink}
+                </span>
               </button>
               <button type="button" className="tl-btn tl-btn-ghost" onClick={handleExportCsv}>
                 <FileSpreadsheet size={16} aria-hidden="true" />
@@ -965,13 +957,13 @@ export default function HomePage() {
             </div>
           </div>
 
-          <div className="tl-tabs" role="tablist" aria-label="Quant Workbench Views">
+          <div className="tl-tabs" role="tablist" aria-label={isAr ? 'أدوات البيانات' : 'Data tools'}>
             <button
               type="button"
               role="tab"
               aria-selected={activeTab === 'cbam'}
               className="tl-tab"
-              onClick={() => setActiveTab('cbam')}
+              onClick={() => chooseTool('cbam')}
             >
               {t.tabCbam}
             </button>
@@ -980,7 +972,7 @@ export default function HomePage() {
               role="tab"
               aria-selected={activeTab === 'grid'}
               className="tl-tab"
-              onClick={() => setActiveTab('grid')}
+              onClick={() => chooseTool('grid')}
             >
               {t.tabGrid}
             </button>
@@ -989,7 +981,7 @@ export default function HomePage() {
               role="tab"
               aria-selected={activeTab === 'regs'}
               className="tl-tab"
-              onClick={() => setActiveTab('regs')}
+              onClick={() => chooseTool('regs')}
             >
               {t.tabRegs}
             </button>

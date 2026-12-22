@@ -107,7 +107,6 @@ for (const route of SEO_ROUTES) {
   <meta name="twitter:image" content="${ogImg}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=16">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=16">
-  ${route.enPath === '/' ? '<link rel="preload" as="image" href="/hero-visual.webp" fetchpriority="high">' : ''}
   ${route.enPath === '/about' ? '<link rel="preload" as="image" href="/about-observatory.webp" fetchpriority="high">' : ''}
   ${cssTags}
   ${CRITICAL_CSS}

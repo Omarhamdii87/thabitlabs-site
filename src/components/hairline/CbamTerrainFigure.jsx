@@ -265,7 +265,7 @@ export function CbamTerrainFigure({
         className="hl-svg"
         ref={svgRef}
         role="img"
-        aria-label="Isometric CBAM carbon intensity terrain across industrial sectors"
+        aria-label={isAr ? 'مقارنة كثافة الانبعاثات بين القطاعات الصناعية' : 'CBAM emissions intensity across industrial sectors'}
       />
       <div className="hl-hud">
         <span className="hl-read" ref={readRef} aria-live="polite"></span>
