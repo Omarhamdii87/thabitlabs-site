@@ -749,10 +749,10 @@ export default function HomePage() {
           <div className="buyer-strip-grid">
             <a className="buyer-strip-card" href={localizeRoute(ROUTES.sectorSteel, lang)}>
               <span className="buyer-strip-role">
-                {lang === 'ar' ? 'المصدرون الصناعيون' : 'Industrial Exporters'}
+                {lang === 'ar' ? 'المصدّرون' : 'Exporters'}
               </span>
               <strong className="buyer-strip-title">
-                {lang === 'ar' ? 'حساب التزام CBAM 2026 إلى 2034' : 'Model 2026 to 2034 CBAM EUR Cost'}
+                {lang === 'ar' ? 'احسب تكلفة CBAM من 2026 إلى 2034' : 'See your CBAM cost from 2026 to 2034'}
               </strong>
               <span className="buyer-strip-meta">
                 {lang === 'ar' ? 'الصلب والأسمنت والألمنيوم والأسمدة مع تصدير CSV' : 'Steel, cement, aluminium, fertilisers with CSV export'}
@@ -760,24 +760,24 @@ export default function HomePage() {
             </a>
             <a className="buyer-strip-card" href={localizeRoute(ROUTES.sectorGrid, lang)}>
               <span className="buyer-strip-role">
-                {lang === 'ar' ? 'البنوك ومؤسسات التمويل' : 'Banks & DFI Credit Teams'}
+                {lang === 'ar' ? 'البنوك ومؤسسات التمويل' : 'Banks and development lenders'}
               </span>
               <strong className="buyer-strip-title">
-                {lang === 'ar' ? 'تدقيق خط الأساس الرسمي 380.86 للشبكة' : 'Audit Egypt 380.86 Grid Baseline'}
+                {lang === 'ar' ? 'راجع معامل الشبكة الرسمي لمصر (380.86)' : 'Check Egypt’s official grid factor (380.86)'}
               </strong>
               <span className="buyer-strip-meta">
-                {lang === 'ar' ? 'كشف فجوة +47.9% في البدائل العالمية و149 لائحة رسمية' : 'Reconcile +47.9% proxy spread across 17 grid series'}
+                {lang === 'ar' ? 'تقدير Ember لدورة الحياة أعلى بنسبة 47.9%، مع مقارنة 17 سلسلة للشبكة' : 'Ember’s lifecycle estimate is 47.9% higher; 17 grid series compared'}
               </span>
             </a>
             <a className="buyer-strip-card" href={localizeRoute(ROUTES.docs, lang)}>
               <span className="buyer-strip-role">
-                {lang === 'ar' ? 'منصات ESG والفرق الهندسية' : 'ESG Software & API Teams'}
+                {lang === 'ar' ? 'فرق البرمجيات والواجهات البرمجية' : 'Software and API teams'}
               </span>
               <strong className="buyer-strip-title">
-                {lang === 'ar' ? 'اختبار 5 نقاط نهاية سريعة على الحافة' : 'Test 5 Live Cloudflare Edge APIs'}
+                {lang === 'ar' ? 'جرّب نقاط الواجهة البرمجية الخمس' : 'Try the 5 API endpoints'}
               </strong>
               <span className="buyer-strip-meta">
-                {lang === 'ar' ? 'مواصفات OpenAPI 3.1 دون مفتاح برمجي للفئة المفتوحة' : 'OpenAPI 3.1 v1.2.0 with zero API key for Open Core'}
+                {lang === 'ar' ? 'مواصفات OpenAPI 3.1 (الإصدار v1.2.0)، دون مفتاح في الفئة المجانية' : 'OpenAPI 3.1 (v1.2.0). No key needed for the free tier'}
               </span>
             </a>
           </div>
@@ -801,7 +801,7 @@ export default function HomePage() {
                   <span className="tl-thesis-stat-caption">
                     {isAr
                       ? 'فارق نطاق القياس بين تقدير Ember لدورة الحياة (563.23 جم/ك.و.س) وتقرير EEHC الرسمي للانبعاثات المباشرة (380.86 جم/ك.و.س).'
-                      : 'Lifecycle vs direct generation boundary spread: Ember 2025 lifecycle proxy (563.23 gCO2e/kWh) vs EEHC 2024/25 official direct generation factor (380.86 gCO2/kWh).'}
+                      : 'How much higher Ember’s 2025 lifecycle estimate (563.23 gCO2e/kWh) is than EEHC’s official 2024/25 figure for direct generation (380.86 gCO2/kWh). The two measure different boundaries.'}
                   </span>
                 </div>
                 <div className="tl-thesis-stat-block">
@@ -811,7 +811,7 @@ export default function HomePage() {
                   <span className="tl-thesis-stat-caption">
                     {isAr
                   ? 'طن مكافئ للطن خصم التخصيص المجاني لحديد التسليح في 2026. المعيار 1.364 مضروباً في 97.5% لفئة 7214 20 00.'
-                  : 'tCO2e/t of free allocation in 2026 for rebar CN 7214 20 00 at the default benchmark of 1.364 and a CBAM factor of 97.5%.'}
+                  : 'tCO2e/t deducted as free allocation for rebar (CN 7214 20 00) in 2026: the default benchmark of 1.364 times the 97.5% CBAM factor.'}
                   </span>
                 </div>
               </div>
@@ -819,11 +819,11 @@ export default function HomePage() {
               <blockquote className="tl-editorial-quote">
                 {isAr
                   ? 'عندما تفترق التقديرات العالمية لدورة الحياة عن التقارير الوطنية للانبعاثات المباشرة بنحو النصف، وتتصاعد علاوات CBAM القانونية على المعاملات الافتراضية من +10% (2026) إلى +20% (2027) ثم +30% (2028 وما بعدها)، تدفع الصناعة الصاعدة ثمن غياب السجلات الأولية لا ثمن الكربون الفعلي.'
-                  : 'When secondary lifecycle proxies diverge from official direct generation filings by nearly half and statutory EU CBAM default mark-ups step up from +10% (2026) to +20% (2027) and +30% (2028+), emerging industry pays for missing primary records rather than actual carbon.'}
+                  : 'Global estimates for Egypt’s grid run nearly half above the official figure, and the EU’s default mark-ups rise from 10% in 2026 to 20% in 2027 and 30% from 2028. An exporter without its own records pays for that gap, not for its actual carbon.'}
                 <cite className="tl-editorial-quote-cite">
                   {isAr
                     ? 'مرجعية ثابت لابز | تقرير الشركة القابضة 2024/25 وجداول المفوضية الأوروبية'
-                    : 'Thabit Labs Fixed Meridian Thesis | EEHC 2024/25 & EU Commission Default Tables'}
+                    : 'Thabit Labs | Sources: EEHC 2024/25 annual report and EU Commission default tables'}
                 </cite>
               </blockquote>
 
@@ -831,12 +831,12 @@ export default function HomePage() {
                 <AstryxButton
                   variant="secondary"
                   href={localizeRoute(ROUTES.about, lang)}
-                  label={isAr ? 'دراسة المرصد' : 'Observatory Monograph'}
+                  label={isAr ? 'كيف نعمل' : 'How we work'}
                 />
                 <AstryxButton
                   variant="ghost"
-                  href={localizeRoute(ROUTES.brand, lang)}
-                  label={isAr ? 'نظام الهوية البصرية' : 'Brand Design System'}
+                  href={localizeRoute(ROUTES.methodology, lang)}
+                  label={isAr ? 'اقرأ المنهجية' : 'Read the method'}
                 />
               </div>
             </div>
@@ -857,7 +857,7 @@ export default function HomePage() {
                 <div className="tl-thesis-plate-overlay">
                   <AstryxBadge
                     tone="amber"
-                    label={isAr ? 'مرجعية المعايرة الثابتة' : 'Fixed Meridian Study'}
+                    label={isAr ? 'مقارنة الشبكة' : 'Grid comparison'}
                   />
                   <span className="mono">
                     <bdi dir="ltr">EEHC 380.86 vs Ember 563.23</bdi>
