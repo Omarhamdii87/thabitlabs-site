@@ -1,3 +1,4 @@
+import { enquiryUrl } from '../components/DataAccess.jsx';
 import AllocationNote from '../components/AllocationNote.jsx';
 import { comparisonCost } from '../../lib/cbam-allocation.js';
 import React, { useMemo } from 'react';
@@ -177,7 +178,7 @@ export default function MethodologyPage() {
               <h2>
                 {isAr
                   ? '1. منهجية وحدود القياس لكل مجموعة بيانات'
-                  : '1. Per-Dataset Methodology & Boundary Notes'}
+                  : '1. What each dataset covers'}
               </h2>
               <p>
                 {isAr
@@ -426,12 +427,12 @@ export default function MethodologyPage() {
               <h2>
                 {isAr
                   ? '3. سجل الإصدارات والتحقق التشفيري (Changelog)'
-                  : '3. Public Release Changelog & Checksums'}
+                  : '3. Releases and file checksums'}
               </h2>
               <p>
                 {isAr
                   ? 'تتبع كل إصدار بيانات وواجهة برمجية لتوثيق النسخة المعتمدة في ملفات الامتثال والائتمان.'
-                  : 'Audit trail of dataset builds and API versions so compliance and credit teams can pin exact snapshot hashes.'}
+                  : 'Keep the date, version and file checksum with your calculation so a colleague can check which figures you used.'}
               </p>
             </div>
             <span className="tl-pill tl-pill-emerald">
@@ -540,6 +541,7 @@ export default function MethodologyPage() {
                 : 'Download the dataset and its manifest together. Compare the record count and checksum with the manifest. Keep the release date with your calculation.'}</p>
               <div className="tl-chapters">
                 <a href={localizeRoute(ROUTES.datasets, lang)}>{isAr ? 'ملفات البيانات' : 'Browse datasets'}</a>
+                <a href={enquiryUrl(lang, 'pro', 'cbam')}>{isAr ? 'استفسر عن تنبيهات التحديث' : 'Ask about CBAM update alerts'}</a>
                 <a href={localizeRoute('/#planned-markets', lang)}>{isAr ? 'الأسواق المخطط لها' : 'Planned markets'}</a>
               </div>
             </div>

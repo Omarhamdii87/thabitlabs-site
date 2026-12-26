@@ -1,3 +1,4 @@
+import { enquiryUrl } from '../components/DataAccess.jsx';
 import { useCopy, ManualCopy } from '../components/useCopy.jsx';
 import React, { useEffect, useState } from 'react';
 import { Check, Copy, ExternalLink, Play } from 'lucide-react';
@@ -294,6 +295,13 @@ export default function DocsPage() {
               <pre tabIndex={0} className="tl-code-block" dir="ltr" style={{ maxHeight: '360px' }}>
                 {responseText || (isAr ? 'أرسل الطلب لعرض النتيجة هنا.' : 'Send the request to see the response here.')}
               </pre>
+              <div className="tl-use-note">
+                <strong>{isAr ? 'هل تحتاج أكثر من 25 صفاً في الطلب؟' : 'Need more than 25 rows per request?'}</strong>
+                <p>{isAr ? 'اذكر التطبيق والعدد التقريبي للصفوف. لا تُدرج مفتاح الوصول أو بيانات العملاء.' : 'Tell us which application you use and the expected row count. Leave out keys and customer records.'}</p>
+                <a href={enquiryUrl(lang, 'sandbox', activeKey === 'cbam_calc' ? 'cbam' : activeKey)}>
+                  {isAr ? 'اطلب تجربة للواجهة' : 'Request a sandbox trial'}
+                </a>
+              </div>
             </div>
           </div>
         </div>

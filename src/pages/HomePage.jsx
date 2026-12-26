@@ -1,3 +1,4 @@
+import DataAccess from '../components/DataAccess.jsx';
 import AllocationNote from '../components/AllocationNote.jsx';
 import { comparisonCost, allocationFields, ASSUMPTIONS, detailRow, round } from '../../lib/cbam-allocation.js';
 import { PRICING_CODES } from '../data/seoRoutes.js';
@@ -1826,6 +1827,7 @@ export default function HomePage() {
               </p>
             </div>
           )}
+          <DataAccess lang={lang} area={activeTab === 'cbam' && cbamMode === 'portfolio' ? 'portfolio' : activeTab} />
         </div>
       </section>
 

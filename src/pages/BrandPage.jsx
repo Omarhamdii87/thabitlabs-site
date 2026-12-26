@@ -1,3 +1,4 @@
+import { enquiryUrl } from '../components/DataAccess.jsx';
 import { useCopy, ManualCopy } from '../components/useCopy.jsx';
 import React, { useState } from 'react';
 import {
@@ -562,6 +563,14 @@ export default function BrandPage() {
                 {isAr ? asset.labelAr : asset.labelEn}
               </AstryxButton>
             ))}
+          </div>
+          <div className="tl-use-note">
+            <strong>{isAr ? 'هل تقتبس رقماً في تقرير؟' : 'Citing a figure in a report?'}</strong>
+            <p>{isAr ? 'أرفق اسم ملف البيانات وتاريخ الإصدار ورابط المصدر مع الرقم.' : 'Include the dataset name, release date and source link alongside the figure.'}</p>
+            <div className="tl-chapters">
+              <a href={localizeRoute(ROUTES.datasets, lang)}>{isAr ? 'ابحث عن الملف' : 'Find the dataset'}</a>
+              <a href={enquiryUrl(lang, 'open')}>{isAr ? 'استفسر عن توثيق المصدر' : 'Ask about attribution'}</a>
+            </div>
           </div>
         </div>
       </section>

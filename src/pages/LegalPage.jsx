@@ -32,6 +32,15 @@ export default function LegalPage({ doc = 'terms' }) {
     </nav>
   );
 
+  const related = (
+    <nav className="tl-file-links" aria-label={isAr ? 'سياسات ذات صلة' : 'Related policies'}>
+      {doc !== 'privacy' && <a href={localizeRoute(ROUTES.privacy, lang)}>{t.privacyTitle}</a>}
+      {doc !== 'terms' && <a href={localizeRoute(ROUTES.terms, lang)}>{t.termsTitle}</a>}
+      {doc !== 'refund' && <a href={localizeRoute(ROUTES.refund, lang)}>{t.refundTitle}</a>}
+      <a href="#main-content">{isAr ? 'العودة إلى الأعلى' : 'Back to top'}</a>
+    </nav>
+  );
+
   const breadcrumb = (
     <div style={{ marginBlockEnd: 'var(--space-4)' }}>
       <AstryxBreadcrumbs
@@ -78,7 +87,7 @@ export default function LegalPage({ doc = 'terms' }) {
                     لا نبيع البيانات الشخصية ولا نستخدم أدوات تتبع إعلانية تابعة لأطراف ثالثة. تُحفظ تفضيلات المظهر واللغة وموافقة ملفات الارتباط محلياً في متصفحك فقط، بينما تدير Cloudflare سجلات الاستضافة والأمان الأساسية. تُحمَّل الخطوط من <bdi dir="ltr">thabitlabs.com</bdi> نفسه، فلا يذهب أي طلب إلى مزود خطوط خارجي.
                   </p>
                   <p>
-                    التحليلات اختيارية. عند الموافقة، تستخدم «إحصاءات Google» ملفات ارتباط لقياس زيارات الصفحات ونقرات تنزيل البيانات وفتح البريد، دون إرسال نص الرسالة أو بيانات الحسابات التي تدخلها. تقيس Cloudflare أداء الصفحة دون ملفات ارتباط. يمكنك سحب الموافقة من إعدادات ملفات الارتباط. يتوقف قياس Google فوراً ويتوقف قياس Cloudflare عند تحميل الصفحة التالية.
+                    يمكنك حذف مرجع الموقع واللغة ونوع الطلب من عنوان مسودة البريد قبل إرسالها. نستخدمه لفرز الرسائل الواردة. التحليلات اختيارية. عند الموافقة، تستخدم «إحصاءات Google» ملفات ارتباط لقياس زيارات الصفحات ونقرات تنزيل البيانات وفتح البريد، دون إرسال نص الرسالة أو بيانات الحسابات التي تدخلها. تقيس Cloudflare أداء الصفحة دون ملفات ارتباط. يمكنك سحب الموافقة من إعدادات ملفات الارتباط. يتوقف قياس Google فوراً ويتوقف قياس Cloudflare عند تحميل الصفحة التالية.
                   </p>
                   <h2 id="section-4">4. الاحتفاظ بالبيانات والحقوق</h2>
                   <p>
@@ -133,7 +142,7 @@ export default function LegalPage({ doc = 'terms' }) {
                     request goes to a font provider.
                   </p>
                   <p>
-                    With your permission, Google Analytics uses cookies to measure visits,
+                    We use an editable site, language and topic reference in email subjects to sort incoming requests. You can remove it before sending. With your permission, Google Analytics uses cookies to measure visits,
                     resource clicks and email enquiries started. We exclude query strings,
                     calculator inputs and message text from these events. Cloudflare Web
                     Analytics measures performance without cookies. You can withdraw consent
@@ -158,6 +167,7 @@ export default function LegalPage({ doc = 'terms' }) {
                 </>
               )}
             </article>
+            {related}
           </div>
         </section>
       </>
@@ -245,6 +255,7 @@ export default function LegalPage({ doc = 'terms' }) {
                 </>
               )}
             </article>
+            {related}
           </div>
         </section>
       </>
@@ -372,6 +383,7 @@ export default function LegalPage({ doc = 'terms' }) {
               </>
             )}
           </article>
+            {related}
         </div>
       </section>
     </>

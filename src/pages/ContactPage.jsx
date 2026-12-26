@@ -1,3 +1,4 @@
+import { subjectLabel } from '../components/DataAccess.jsx';
 import { useCopy, ManualCopy } from '../components/useCopy.jsx';
 import React, { useEffect, useState } from 'react';
 import { ArrowDown, Check, Copy, Mail } from 'lucide-react';
@@ -199,8 +200,10 @@ function getLicensingTiers(isAr) {
 // Only public product choices may be carried in deep links. Keep draft text in memory.
 const LINK_TOPICS = new Set(['open', 'pro', 'enterprise', 'sandbox']);
 
-function setLinkedTopic(id) {
-  const query = LINK_TOPICS.has(id) ? '?topic=' + id : '';
+function setLinkedTopic(id, area) {
+  const query = LINK_TOPICS.has(id)
+    ? '?topic=' + id + (subjectLabel(area, false) ? '&area=' + area : '')
+    : '';
   const anchor = location.hash === '#enquiry-builder' ? location.hash : '';
   history.replaceState(history.state, '', location.pathname + query + anchor);
 }
@@ -214,14 +217,35 @@ export default function ContactPage() {
   const [topicId, setTopicId] = useState('pro');
   const [org, setOrg] = useState('');
   const [scope, setScope] = useState('');
+  const [area, setArea] = useState('');
+  const areaName = subjectLabel(area, isAr);
+  const guide = {
+    open: ['Which file or figure are you citing, and where will the credit appear?', 'ما الملف أو الرقم الذي ستقتبس منه؟ وأين ستذكر المصدر؟'],
+    sandbox: ['Which endpoint will you test, in what application, and how many rows do you expect per request?', 'ما نقطة الاتصال التي تريد تجربتها؟ في أي تطبيق؟ وكم صفاً تحتاج لكل طلب؟'],
+    enterprise: ['Where will the figures appear, who will see them and how often will they refresh?', 'أين ستعرض الأرقام؟ من سيطّلع عليها؟ وكم مرة ستحدّثها؟'],
+    custom: ['What decision are you making? Include the period, output format and deadline.', 'ما القرار الذي تدرسه؟ حدّد الفترة وشكل النتائج والموعد المطلوب.'],
+    billing: ['Include the invoice reference. Leave out payment or bank details.', 'اذكر مرجع الفاتورة دون بيانات الدفع أو الحساب البنكي.'],
+    legal: ['Name the file and the provision you want to clarify.', 'اذكر اسم الملف والبند الذي تريد توضيحه.'],
+    pro: area === 'grid'
+      ? ['Which factor and reporting year do you use? Mention the number of sites, reporting cycle and whether you need a file or API access.', 'ما المعامل وسنة التقرير؟ اذكر عدد المواقع ودورية التقارير وهل تحتاج ملفاً أم واجهة برمجية.']
+      : area === 'regs'
+        ? ['List the regulatory topics and how often you need to check for updates.', 'حدّد موضوعات اللوائح ودورية مراجعة التحديثات.']
+        : ['What data do you use, how many records do you need and how often? A rough range is fine.', 'ما البيانات التي تستخدمها؟ ما العدد التقريبي للسجلات المطلوبة وكم مرة تحتاجها؟'],
+  }[topicId];
   const clipboard = useCopy();
 
   useEffect(() => {
     function readTopic() {
       const ids = new URLSearchParams(location.search).getAll('topic');
-      if (!ids.length) return;
+      if (!ids.length) {
+        setArea('');
+        return;
+      }
       const id = ids.length === 1 && LINK_TOPICS.has(ids[0]) ? ids[0] : null;
-      setLinkedTopic(id);
+      const areas = new URLSearchParams(location.search).getAll('area');
+      const resource = id && areas.length === 1 && subjectLabel(areas[0], false) ? areas[0] : '';
+      setArea(resource);
+      setLinkedTopic(id, resource);
       setTopicId(id || 'pro');
     }
     readTopic();
@@ -231,7 +255,8 @@ export default function ContactPage() {
 
   function chooseTopic(id) {
     setTopicId(id);
-    if (new URLSearchParams(location.search).has('topic')) setLinkedTopic(id);
+    if (!LINK_TOPICS.has(id)) setArea('');
+    if (new URLSearchParams(location.search).has('topic')) setLinkedTopic(id, area);
   }
 
   const topic =
@@ -239,11 +264,14 @@ export default function ContactPage() {
     TOPICS.find((item) => item.id === 'pro') ||
     TOPICS[0];
   const subject = isAr ? topic.labelAr : topic.subject;
-  const fullSubject = org.trim() ? `${subject}: ${org.trim()}` : subject;
+  const reference = topic.to === 'contact@thabitlabs.com'
+    ? ` [TLweb ${isAr ? 'AR' : 'EN'} ${topic.id}]` : '';
+  const fullSubject = (org.trim() ? `${subject}: ${org.trim()}` : subject) + reference;
   const bodyLines = [
     isAr ? 'مرحبًا بفريق ثابت لابز،' : 'Hello Thabit Labs,',
     '',
     isAr ? `أود الاستفسار عن: ${topic.labelAr}` : `My enquiry concerns ${topic.labelEn}.`,
+    ...(areaName ? [isAr ? `البيانات المطلوبة: ${areaName}` : `Data of interest: ${areaName}`] : []),
     ...(org.trim() ? [isAr ? `الجهة: ${org.trim()}` : `Organisation: ${org.trim()}`] : []),
     '',
     scope.trim(),
@@ -391,6 +419,12 @@ export default function ContactPage() {
                   </select>
                 </div>
 
+                {areaName && <div className="tl-draft-area">
+                  <span>{areaName}</span>
+                  <button type="button" onClick={() => { setArea(''); setLinkedTopic(topicId, ''); }}>
+                    {isAr ? 'إزالة' : 'Remove'}
+                  </button>
+                </div>}
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="inq-org">
                     {t.orgLabel}
@@ -409,10 +443,11 @@ export default function ContactPage() {
                   <label className="tl-label" htmlFor="inq-scope">
                     {t.scopeLabel}
                   </label>
-                  <textarea
+                  <p className="tl-scope-help" id="scope-help">{guide[isAr ? 1 : 0]}</p>
+                  <textarea aria-describedby="scope-help"
                     id="inq-scope" dir="auto"
                     className="tl-textarea"
-                    placeholder={t.scopePlaceholder}
+                    placeholder={isAr ? 'اكتب وصفاً موجزاً دون بيانات سرّية.' : 'Describe the use case without confidential details.'}
                     value={scope}
                     onChange={(e) => setScope(e.target.value)}
                   />

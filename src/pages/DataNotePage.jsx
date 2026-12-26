@@ -1,3 +1,4 @@
+import { enquiryUrl } from '../components/DataAccess.jsx';
 import { useCopy, ManualCopy } from '../components/useCopy.jsx';
 import AllocationNote from '../components/AllocationNote.jsx';
 import { comparisonCost } from '../../lib/cbam-allocation.js';
@@ -491,7 +492,7 @@ export default function DataNotePage() {
                   <ExternalLink size={14} aria-hidden="true" />
                 </a>
                 <a
-                  href={localizeRoute(ROUTES.docs, lang)}
+                  href={localizeRoute(ROUTES.docs, lang) + '#examples'}
                   className="tl-btn tl-btn-secondary"
                 >
                   {isAr ? 'دليل Excel وPython وMCP' : 'Excel, Python & MCP Docs'}
@@ -502,18 +503,18 @@ export default function DataNotePage() {
 
             <div className="tl-card">
               <h3 style={{ marginBlockEnd: 'var(--space-3)' }}>
-                {isAr ? 'إخلاء المسؤولية المنهجي والمشتريات' : 'Analytical Notice & Commercial Licensing'}
+                {isAr ? 'اختبر الحسابات في نظامك' : 'Test the calculation in your system'}
               </h3>
               <p className="tl-body-muted" style={{ fontSize: '0.9rem', marginBlockEnd: 'var(--space-4)' }}>
                 {isAr
-                  ? 'تُصدر هذه المذكرة لدعم القرار المالي والتحليلي فقط، ولا تُعد استشارة قانونية أو ضريبية أو جمركية أو تحققاً معتمداً وفق لوائح الاتحاد الأوروبي. لا تجمع منصة ثابت لابز أي بيانات شخصية أو أسرار مصانع، وتصدر الفواتير التجارية بالدولار عبر Thabit Labs LLC مع نموذج W-8BEN عند الطلب.'
-                  : 'This brief is published for financial and analytical decision support only; it does not constitute legal, tax, customs, or accredited EU CBAM verification advice. Thabit Labs APIs process zero personal data (no GDPR DPA required) and license annual institutional USD access via Thabit Labs LLC (New Mexico, USA) with IRS Form W-8BEN supplied on request.'}
+                  ? 'استخدم مثال حديد التسليح لاختبار طلب واحد. إذا كنت تقارن منتجات متعددة، اذكر في طلب التجربة عدد البنود ودورية الحساب. الأرقام توضيحية ولا تحل محل التحقق المعتمد أو المشورة القانونية والضريبية والجمركية.'
+                  : 'Use the rebar example to test a single request. For a larger trial, include the number of codes and how often you run the calculation. These scenarios are illustrative and do not provide accredited verification or legal, tax or customs advice.'}
               </p>
               <div className="tl-actions">
                 <AstryxButton
                   variant="primary"
-                  href={localizeRoute(ROUTES.contact, lang)}
-                  label={isAr ? 'طلب مفتاح تجربة API' : 'Request Sandbox API Key'}
+                  href={enquiryUrl(lang, 'sandbox', 'cbam')}
+                  label={isAr ? 'طلب مفتاح تجربة API' : 'Request a sandbox key'}
                 />
                 <AstryxButton
                   variant="secondary"
