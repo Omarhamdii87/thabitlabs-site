@@ -2753,3 +2753,56 @@ html[dir="rtl"] .note-thesis-quote {
 .grid-records tr[id] { scroll-margin-top:7rem; }
 .grid-records tr:target td { background:var(--amber-soft); }
 .grid-records tr:target td:first-child { border-inline-start:3px solid var(--amber); }
+
+/* Keep labels at the size the cost plot allocated for the current width. */
+.tl-cost-svg text[fill="var(--amber)"] { fill:var(--amber); }
+.tl-cost-svg text[fill="var(--ink)"] { fill:var(--ink); }
+.tl-cost-svg [aria-pressed="true"] text { font-weight:700; }
+.tl-faq-item summary, .tl-enterprise-options summary {
+  display:flex; align-items:center; justify-content:space-between; gap:1rem;
+  cursor:pointer; list-style:none; font-weight:600; line-height:1.5;
+}
+.tl-faq-item summary::after, .tl-enterprise-options summary::after {
+  content:""; flex:0 0 1rem; height:1rem;
+  background:linear-gradient(var(--amber),var(--amber)) center/100% 2px no-repeat,
+    linear-gradient(var(--amber),var(--amber)) center/2px 100% no-repeat;
+}
+.tl-faq-item[open] summary::after, .tl-enterprise-options[open] summary::after {
+  background-size:100% 2px, 0 0;
+}
+.tl-faq-item[open] { border-inline-start:3px solid var(--amber); }
+.tl-faq-item p { max-width:82ch; line-height:1.7; }
+.tl-table-tip { display:none; }
+.tl-enterprise-options { margin-top:1rem; border-block:1px solid var(--line-strong); }
+.tl-enterprise-options summary { padding-block:1rem; color:var(--ink); }
+.tl-enterprise-options summary::-webkit-details-marker { display:none; }
+.tl-enterprise-options > div { display:grid; grid-template-columns:1fr 1fr; gap:2rem; padding-block:.5rem 1.25rem; }
+.tl-enterprise-options h3 { font-size:1rem; }
+.tl-enterprise-options p { font-size:.9375rem; margin:.5rem 0 0; line-height:1.65; }
+.tl-plan-context {
+  display:flex; flex-wrap:wrap; gap:.35rem 1rem; align-items:center;
+  font-size:.875rem; color:var(--muted);
+}
+.tl-plan-context strong { color:var(--ink); }
+.tl-plan-context a { margin-inline-start:auto; text-decoration:underline; text-underline-offset:.22em; }
+.tier-card-price { text-wrap:balance; }
+#enquiry-builder .tl-section-head { display:flex; flex-wrap:wrap; align-items:center; gap:.5rem; }
+@media (max-width:900px) {
+  .tl-table-tip { display:flex; align-items:center; gap:.45rem; margin:.85rem 0 .5rem; color:var(--muted); font-size:.84rem; line-height:1.5; }
+  .tl-table-tip::before { content:"↔"; color:var(--amber); font-size:1.25rem; }
+}
+@media (max-width:640px) {
+  .chart-panel:has(.tl-cost-svg) { padding: .875rem .625rem !important; }
+  .tl-enterprise-options > div { grid-template-columns:1fr; gap:1rem; }
+  .tl-plan-context a { margin-inline-start:0; padding-block:.25rem; }
+  .tier-card { gap:1rem; padding:1.15rem; }
+  .tier-card-top { gap:.75rem; }
+  .tier-card-features { font-size:.925rem; }
+  .tl-faq-item { padding:1rem; }
+}
+
+
+@media (max-width:360px) {
+  .chart-panel:has(.tl-cost-svg) { margin-inline:-.8rem; }
+  .tl-curve-values { padding-inline:.6rem !important; }
+}

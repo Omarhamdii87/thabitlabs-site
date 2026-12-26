@@ -252,7 +252,8 @@ export default function SectorSeoPage({ path }) {
                   ))}
                 </div>
               </div>
-              <div className="tl-table-wrap grid-records" tabIndex={0} role="region"
+              <p className="tl-table-tip">{isAr ? 'مرّر الجدول أفقيًا لعرض المصادر ومعرّفات السلاسل.' : 'Scroll sideways for sources and series IDs.'}</p>
+            <div className="tl-table-wrap grid-records" tabIndex={0} role="region"
                 aria-label={isAr ? 'معاملات الكهرباء حسب الفترة' : 'Electricity factors by period'}>
                 <table className="tl-table">
                   <thead>
@@ -448,6 +449,7 @@ export default function SectorSeoPage({ path }) {
                 value={codeSearch} placeholder={currentCode.cn_code} onChange={e => { setCodeSearch(e.target.value); setExpanded(false); }} />
               <span role="status">{isAr ? `عرض ${tableRows.length} من ${matches.length} نتيجة` : `Showing ${tableRows.length} of ${matches.length} matches`}</span>
             </div>
+            <p className="tl-table-tip">{isAr ? 'مرّر الجدول أفقيًا لعرض تكاليف 2026 و2030.' : 'Scroll sideways for the 2026 and 2030 costs.'}</p>
             <div className="tl-table-wrap tl-cn-table" id="sector-prices" role="region" tabIndex={0} aria-label={t.tableTitle}>
               <table className="tl-table">
                 <thead>
