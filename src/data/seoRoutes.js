@@ -70,12 +70,10 @@ export const SECTOR_CONFIGS = {
     hairlineSector: 'steel',
     nameEn: 'EU CBAM Egypt Steel Defaults',
     nameAr: 'معاملات الكربون للصلب المصري في CBAM',
-    h1En: 'EU CBAM Egypt Steel Default Emissions',
-    h1Ar: 'انبعاثات الصلب المصري الافتراضية في CBAM',
-    leadEn:
-      '200 EU CBAM iron and steel CN codes compiled from Commission tables, including CN 7214 rebar, CN 7208 hot-rolled coil, and CN 7213 wire rod.',
-    leadAr:
-      '200 كود جمركي للحديد والصلب من جداول المفوضية الأوروبية بما في ذلك حديد التسليح واللفائف المدرفلة على الساخن.',
+    h1En: 'CBAM costs for Egyptian steel',
+    h1Ar: 'تكلفة CBAM على صادرات الصلب المصري',
+    leadEn: 'Of 200 iron and steel entries, only three have Egypt-specific defaults. For rebar, the EU fallback is 3.996 tCO₂e per tonne before the mark-up.',
+    leadAr: 'من بين 200 بند للحديد والصلب، توجد قيم خاصة بمصر لثلاثة بنود فقط. لحديد التسليح، تبلغ القيمة البديلة 3.996 طن مكافئ لكل طن قبل الزيادة.',
     featuredPrefixes: ['7214', '7208', '7213', '7202', '7209', '7210'],
     defaultCnDigits: '72142000',
     defaultTonnes: 10000,
@@ -115,12 +113,10 @@ export const SECTOR_CONFIGS = {
     hairlineSector: 'cement',
     nameEn: 'EU CBAM Egypt Cement Defaults',
     nameAr: 'معاملات الكربون للأسمنت المصري في CBAM',
-    h1En: 'EU CBAM Egypt Cement Default Emissions',
-    h1Ar: 'انبعاثات الأسمنت المصري الافتراضية في CBAM',
-    leadEn:
-      '8 cement CN codes with 6 Egypt-specific European Commission defaults covering CN 2523 clinker, white Portland cement, and grey Portland cement.',
-    leadAr:
-      '8 أكواد جمركية للأسمنت منها 6 معاملات خاصة بمصر تشمل الكلنكر والأسمنت البورتلاندي الأبيض والرمادي.',
+    h1En: 'CBAM costs for Egyptian cement',
+    h1Ar: 'تكلفة CBAM على صادرات الأسمنت المصري',
+    leadEn: 'Check the code for clinker or Portland cement. Six of eight entries have Egypt-specific values. The estimate includes electricity as well as direct emissions.',
+    leadAr: 'اختر بند الكلنكر أو الأسمنت البورتلاندي. لستة من البنود الثمانية قيم خاصة بمصر. يشمل التقدير انبعاثات الكهرباء والانبعاثات المباشرة.',
     featuredPrefixes: ['2523', '2507'],
     defaultCnDigits: '25232900',
     defaultTonnes: 25000,
@@ -160,12 +156,10 @@ export const SECTOR_CONFIGS = {
     hairlineSector: 'aluminium',
     nameEn: 'EU CBAM Egypt Aluminium Defaults',
     nameAr: 'معاملات الكربون للألمنيوم المصري في CBAM',
-    h1En: 'EU CBAM Egypt Aluminium Default Emissions',
-    h1Ar: 'انبعاثات الألمنيوم المصري الافتراضية في CBAM',
-    leadEn:
-      'All 24 EU CBAM aluminium CN codes carry Egypt-specific defaults covering CN 7601 unwrought aluminium, CN 7604 bars and profiles, and CN 7606 sheets.',
-    leadAr:
-      'جميع الأكواد الجمركية 24 للألمنيوم تحمل معاملات خاصة بمصر تشمل الألمنيوم الخام والقضبان والألواح.',
+    h1En: 'CBAM costs for Egyptian aluminium',
+    h1Ar: 'تكلفة CBAM على صادرات الألمنيوم المصري',
+    leadEn: 'Unwrought aluminium, profiles and sheets have different customs codes. Choose from 24 Egypt-specific defaults to price your shipment.',
+    leadAr: 'للألمنيوم الخام والقطاعات والألواح بنود جمركية مختلفة. اختر من بين 24 قيمة خاصة بمصر لتقدير تكلفة شحنتك.',
     featuredPrefixes: ['7601', '7604', '7606', '7605', '7607'],
     defaultCnDigits: '7601',
     defaultTonnes: 5000,
@@ -205,12 +199,10 @@ export const SECTOR_CONFIGS = {
     hairlineSector: 'fertilisers',
     nameEn: 'EU CBAM Egypt Fertilisers Defaults',
     nameAr: 'معاملات الكربون للأسمدة المصرية في CBAM',
-    h1En: 'EU CBAM Egypt Fertilisers Default Emissions',
-    h1Ar: 'انبعاثات الأسمدة المصرية الافتراضية في CBAM',
-    leadEn:
-      'All 27 EU CBAM fertiliser CN codes carry Egypt-specific defaults including CN 3102 urea, CN 2814 anhydrous ammonia, and ammonium nitrate.',
-    leadAr:
-      'جميع الأكواد 27 للأسمدة تحمل معاملات خاصة بمصر تشمل اليوريا والأمونيا اللامائية ونترات الأمونيوم.',
+    h1En: 'CBAM costs for Egyptian fertilisers',
+    h1Ar: 'تكلفة CBAM على صادرات الأسمدة المصرية',
+    leadEn: 'Compare urea, anhydrous ammonia and ammonium nitrate across 27 Egypt-specific entries. The calculator applies the 1% fertiliser mark-up.',
+    leadAr: 'قارن اليوريا والأمونيا اللامائية ونترات الأمونيوم ضمن 27 بنداً لها قيم خاصة بمصر. تطبّق الحاسبة نسبة الزيادة الخاصة بالأسمدة البالغة 1%.',
     featuredPrefixes: ['3102', '2814', '3105', '2808'],
     defaultCnDigits: '31021019',
     defaultTonnes: 20000,
@@ -249,12 +241,10 @@ export const SECTOR_CONFIGS = {
     isGridPage: true,
     nameEn: 'Egypt Grid Emission Factor',
     nameAr: 'معامل انبعاثات شبكة الكهرباء المصرية',
-    h1En: 'Egypt Grid Emission Factor Reconciled Series',
-    h1Ar: 'السلسلة الموحدة لمعامل انبعاثات شبكة الكهرباء المصرية',
-    leadEn:
-      '17 reconciled Egypt electricity grid factors comparing EEHC 2024/25 official 380.86 gCO2/kWh against UNFCCC IFI combined margins and Ember lifecycle series.',
-    leadAr:
-      '17 سلسلة موحدة لمعامل انبعاثات شبكة الكهرباء المصرية مقارنة بين التقرير الرسمي للشركة القابضة 380.86 جم/ك.و.س ومعاملات IFI وEmber.',
+    h1En: 'Which grid factor fits your calculation?',
+    h1Ar: 'أي معامل لشبكة الكهرباء المصرية يناسب حسابك؟',
+    leadEn: 'Egypt’s official 2024/25 figure measures CO₂ at the power plant. Compare it with the lifecycle estimate and project benchmarks for the same electricity use.',
+    leadAr: 'يقيس الرقم الرسمي المصري لعام 2024/25 ثاني أكسيد الكربون عند التوليد. قارنه بتقدير دورة الحياة ومعاملات المشروعات لنفس استهلاك الكهرباء.',
     datasetKey: 'egypt_grid_factors',
     faqs: [
       {

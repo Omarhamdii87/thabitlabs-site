@@ -534,12 +534,13 @@ export default function HomePage() {
     if (activeTab === 'grid') {
       downloadCsv(
         `thabit-egypt-grid-factors-${gridMwh}mwh.csv`,
-        ['Series ID', 'Source', 'Period', 'Boundary', 'gCO2/kWh', 'tCO2/MWh', `Scope 2 (${gridMwh} MWh)`],
+        ['Series ID', 'Source', 'Period', 'Boundary', 'Gases', 'g/kWh', 't/MWh', `Tonnes (${gridMwh} MWh)`],
         DATASETS.grid.series.map((row) => [
           row.series_id,
           row.source,
           row.period,
           row.boundary,
+          row.gases,
           row.g_per_kwh.toFixed(2),
           row.t_per_mwh.toFixed(5),
           Math.round(row.t_per_mwh * gridMwh),
@@ -703,6 +704,11 @@ export default function HomePage() {
         <div className="tl-container">
           <div className="tl-hero-grid">
             <div className="tl-hero-copy">
+              <div className="tl-route-label">
+                <span>{isAr ? 'مصر' : 'Egypt'}</span>
+                <ArrowRight size={18} aria-hidden="true" />
+                <span>{isAr ? 'الاتحاد الأوروبي' : 'European Union'}</span>
+              </div>
               <h1>{t.h1}</h1>
               <p className="tl-hero-lead">{t.lead}</p>
               <div className="tl-actions">
@@ -712,6 +718,16 @@ export default function HomePage() {
                   <ArrowRight size={16} aria-hidden="true" />
                 </a>
               </div>
+              <nav className="tl-sector-index" aria-label={isAr ? 'حاسبات حسب المنتج' : 'Product calculators'}>
+                {[
+                  [ROUTES.sectorSteel, 'Steel', 'الصلب'],
+                  [ROUTES.sectorCement, 'Cement', 'الأسمنت'],
+                  [ROUTES.sectorAluminium, 'Aluminium', 'الألمنيوم'],
+                  [ROUTES.sectorFertilisers, 'Fertilisers', 'الأسمدة'],
+                ].map(([path, en, ar]) => (
+                  <a key={path} href={localizeRoute(path, lang)}>{isAr ? ar : en}</a>
+                ))}
+              </nav>
             </div>
 
             <Shipment ar={isAr} code={currentCode} calc={calc} year={year} setYear={setYear}
@@ -741,181 +757,6 @@ export default function HomePage() {
               </a>
             ))}
           </nav>
-        </div>
-      </section>
-
-      <section className="tl-section-tight" aria-label={lang === 'ar' ? 'مسار المشتري السريع' : 'Quick buyer paths'}>
-        <div className="tl-container">
-          <div className="buyer-strip-grid">
-            <a className="buyer-strip-card" href={localizeRoute(ROUTES.sectorSteel, lang)}>
-              <span className="buyer-strip-role">
-                {lang === 'ar' ? 'المصدّرون' : 'Exporters'}
-              </span>
-              <strong className="buyer-strip-title">
-                {lang === 'ar' ? 'احسب تكلفة CBAM من 2026 إلى 2034' : 'See your CBAM cost from 2026 to 2034'}
-              </strong>
-              <span className="buyer-strip-meta">
-                {lang === 'ar' ? 'الصلب والأسمنت والألمنيوم والأسمدة مع تصدير CSV' : 'Steel, cement, aluminium, fertilisers with CSV export'}
-              </span>
-            </a>
-            <a className="buyer-strip-card" href={localizeRoute(ROUTES.sectorGrid, lang)}>
-              <span className="buyer-strip-role">
-                {lang === 'ar' ? 'البنوك ومؤسسات التمويل' : 'Banks and development lenders'}
-              </span>
-              <strong className="buyer-strip-title">
-                {lang === 'ar' ? 'راجع معامل الشبكة الرسمي لمصر (380.86)' : 'Check Egypt’s official grid factor (380.86)'}
-              </strong>
-              <span className="buyer-strip-meta">
-                {lang === 'ar' ? 'تقدير Ember لدورة الحياة أعلى بنسبة 46.7%، مع مقارنة 17 سلسلة للشبكة' : 'Ember’s lifecycle estimate is 46.7% higher; 17 grid series compared'}
-              </span>
-            </a>
-            <a className="buyer-strip-card" href={localizeRoute(ROUTES.docs, lang)}>
-              <span className="buyer-strip-role">
-                {lang === 'ar' ? 'فرق البرمجيات والواجهات البرمجية' : 'Software and API teams'}
-              </span>
-              <strong className="buyer-strip-title">
-                {lang === 'ar' ? 'جرّب نقاط الواجهة البرمجية الخمس' : 'Try the 5 API endpoints'}
-              </strong>
-              <span className="buyer-strip-meta">
-                {lang === 'ar' ? 'مواصفات OpenAPI 3.1 (الإصدار v1.2.0)، دون مفتاح في الفئة المجانية' : 'OpenAPI 3.1 (v1.2.0). No key needed for the free tier'}
-              </span>
-            </a>
-          </div>
-        </div>
-      </section>
-
-      <section className="tl-section-tight" aria-labelledby="proof-gallery-heading">
-        <div className="tl-container">
-          <div className="tl-thesis-spread">
-            <div className="tl-thesis-copy">
-              <div>
-                <h2 id="proof-gallery-heading">{t.proofTitle}</h2>
-                <p className="tl-editorial-lead">{t.proofLead}</p>
-              </div>
-
-              <div className="tl-thesis-stats">
-                <div className="tl-thesis-stat-block">
-                  <span className="tl-thesis-stat-giant">
-                    <bdi dir="ltr">+46.7%</bdi>
-                  </span>
-                  <span className="tl-thesis-stat-caption">
-                    {isAr
-                      ? 'فارق نطاق القياس بين تقدير Ember لدورة الحياة (558.91 جم/ك.و.س) وتقرير EEHC الرسمي للانبعاثات المباشرة (380.86 جم/ك.و.س).'
-                      : 'How much higher Ember’s 2025 lifecycle estimate (558.91 gCO2e/kWh) is than EEHC’s official 2024/25 figure for direct generation (380.86 gCO2/kWh). The two measure different boundaries.'}
-                  </span>
-                </div>
-                <div className="tl-thesis-stat-block">
-                  <span className="tl-thesis-stat-giant tl-thesis-stat-giant--emerald">
-                <bdi dir="ltr">1.3299</bdi>
-                  </span>
-                  <span className="tl-thesis-stat-caption">
-                    {isAr
-                  ? 'طن مكافئ للطن خصم التخصيص المجاني لحديد التسليح في 2026. المعيار 1.364 مضروباً في 97.5% لفئة 7214 20 00.'
-                  : 'tCO2e/t deducted as free allocation for rebar (CN 7214 20 00) in 2026: the default benchmark of 1.364 times the 97.5% CBAM factor.'}
-                  </span>
-                </div>
-              </div>
-
-              <blockquote className="tl-editorial-quote">
-                {isAr
-                  ? 'عندما تفترق التقديرات العالمية لدورة الحياة عن التقارير الوطنية للانبعاثات المباشرة بنحو النصف، وتتصاعد علاوات CBAM القانونية على المعاملات الافتراضية من +10% (2026) إلى +20% (2027) ثم +30% (2028 وما بعدها)، تدفع الصناعة الصاعدة ثمن غياب السجلات الأولية لا ثمن الكربون الفعلي.'
-                  : 'Global estimates for Egypt’s grid run nearly half above the official figure, and the EU’s default mark-ups rise from 10% in 2026 to 20% in 2027 and 30% from 2028. An exporter without its own records pays for that gap, not for its actual carbon.'}
-                <cite className="tl-editorial-quote-cite">
-                  {isAr
-                    ? 'مرجعية ثابت لابز | تقرير الشركة القابضة 2024/25 وجداول المفوضية الأوروبية'
-                    : 'Thabit Labs | Sources: EEHC 2024/25 annual report and EU Commission default tables'}
-                </cite>
-              </blockquote>
-
-              <div className="tl-actions">
-                <AstryxButton
-                  variant="secondary"
-                  href={localizeRoute(ROUTES.about, lang)}
-                  label={isAr ? 'كيف نعمل' : 'How we work'}
-                />
-                <AstryxButton
-                  variant="ghost"
-                  href={localizeRoute(ROUTES.methodology, lang)}
-                  label={isAr ? 'اقرأ المنهجية' : 'Read the method'}
-                />
-              </div>
-            </div>
-
-            <div className="tl-thesis-media">
-              <div className="tl-thesis-plate">
-                <img
-                  src="/about-heliostat.webp"
-                  alt={
-                    isAr
-                      ? 'دراسة معمارية لهليوستات معايرة الإشعاع الشمسي في ثابت لابز'
-                      : 'Architectural heliostat solar calibration study for Thabit Labs'
-                  }
-                  width="1280"
-                  height="800"
-                  loading="lazy"
-                />
-                <div className="tl-thesis-plate-overlay">
-                  <AstryxBadge
-                    tone="amber"
-                    label={isAr ? 'مقارنة الشبكة' : 'Grid comparison'}
-                  />
-                  <span className="mono">
-                    <bdi dir="ltr">EEHC 380.86 vs Ember 558.91</bdi>
-                  </span>
-                </div>
-              </div>
-
-              <div className="tl-thesis-subplates">
-                <a
-                  href={localizeRoute(ROUTES.sectorGrid, lang)}
-                  className="tl-thesis-subcard"
-                >
-                  <div className="tl-thesis-subcard-media">
-                    <img
-                      src="/bento-grid.webp"
-                      alt={t.proofGridTitle}
-                      width="1280"
-                      height="720"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="tl-thesis-subcard-body">
-                    <h3>{t.proofGridTitle}</h3>
-                    <div className="tl-thesis-subcard-meta">
-                      <span className="proof-editorial-stat--emerald">
-                        <bdi dir="ltr">380.86 gCO2/kWh</bdi>
-                      </span>
-                      <span>{t.proofGridCta}</span>
-                    </div>
-                  </div>
-                </a>
-
-                <a
-                  href={localizeRoute(ROUTES.sectorSteel, lang)}
-                  className="tl-thesis-subcard"
-                >
-                  <div className="tl-thesis-subcard-media">
-                    <img
-                      src="/bento-industry.webp"
-                      alt={t.proofIndustryTitle}
-                      width="1280"
-                      height="720"
-                      loading="lazy"
-                    />
-                  </div>
-                  <div className="tl-thesis-subcard-body">
-                    <h3>{t.proofIndustryTitle}</h3>
-                    <div className="tl-thesis-subcard-meta">
-                      <span>
-                        <bdi dir="ltr">CN 7214: 3.996</bdi>
-                      </span>
-                      <span>{t.proofIndustryCta}</span>
-                    </div>
-                  </div>
-                </a>
-              </div>
-            </div>
-          </div>
         </div>
       </section>
 
@@ -1865,7 +1706,7 @@ export default function HomePage() {
                         <td className="mono">
                           <bdi dir="ltr">{row.period}</bdi>
                         </td>
-                        <td>{row.boundary}</td>
+                        <td>{row.boundary} · <bdi dir="ltr">{row.gases === 'CO2_only' ? 'CO₂' : 'CO₂e'}</bdi></td>
                         <td className="mono">
                           <bdi dir="ltr">{row.g_per_kwh.toFixed(2)}</bdi>
                         </td>
@@ -1988,6 +1829,141 @@ export default function HomePage() {
         </div>
       </section>
 
+      <section className="tl-section-tight" aria-labelledby="proof-gallery-heading">
+        <div className="tl-container">
+          <div className="tl-thesis-spread">
+            <div className="tl-thesis-copy">
+              <div>
+                <h2 id="proof-gallery-heading">{t.proofTitle}</h2>
+                <p className="tl-editorial-lead">{t.proofLead}</p>
+              </div>
+
+              <div className="tl-thesis-stats">
+                <div className="tl-thesis-stat-block">
+                  <span className="tl-thesis-stat-giant">
+                    <bdi dir="ltr">+46.7%</bdi>
+                  </span>
+                  <span className="tl-thesis-stat-caption">
+                    {isAr
+                      ? 'فارق نطاق القياس بين تقدير Ember لدورة الحياة (558.91 جم/ك.و.س) وتقرير EEHC الرسمي للانبعاثات المباشرة (380.86 جم/ك.و.س).'
+                      : 'How much higher Ember’s 2025 lifecycle estimate (558.91 gCO2e/kWh) is than EEHC’s official 2024/25 figure for direct generation (380.86 gCO2/kWh). The two measure different boundaries.'}
+                  </span>
+                </div>
+                <div className="tl-thesis-stat-block">
+                  <span className="tl-thesis-stat-giant tl-thesis-stat-giant--emerald">
+                <bdi dir="ltr">1.3299</bdi>
+                  </span>
+                  <span className="tl-thesis-stat-caption">
+                    {isAr
+                  ? 'طن مكافئ للطن خصم التخصيص المجاني لحديد التسليح في 2026. المعيار 1.364 مضروباً في 97.5% لفئة 7214 20 00.'
+                  : 'tCO2e/t deducted as free allocation for rebar (CN 7214 20 00) in 2026: the default benchmark of 1.364 times the 97.5% CBAM factor.'}
+                  </span>
+                </div>
+              </div>
+
+              <blockquote className="tl-editorial-quote">
+                {isAr
+                  ? 'عندما تفترق التقديرات العالمية لدورة الحياة عن التقارير الوطنية للانبعاثات المباشرة بنحو النصف، وتتصاعد علاوات CBAM القانونية على المعاملات الافتراضية من +10% (2026) إلى +20% (2027) ثم +30% (2028 وما بعدها)، تدفع الصناعة الصاعدة ثمن غياب السجلات الأولية لا ثمن الكربون الفعلي.'
+                  : 'Global estimates for Egypt’s grid run nearly half above the official figure, and the EU’s default mark-ups rise from 10% in 2026 to 20% in 2027 and 30% from 2028. An exporter without its own records pays for that gap, not for its actual carbon.'}
+                <cite className="tl-editorial-quote-cite">
+                  {isAr
+                    ? 'مرجعية ثابت لابز | تقرير الشركة القابضة 2024/25 وجداول المفوضية الأوروبية'
+                    : 'Thabit Labs | Sources: EEHC 2024/25 annual report and EU Commission default tables'}
+                </cite>
+              </blockquote>
+
+              <div className="tl-actions">
+                <AstryxButton
+                  variant="secondary"
+                  href={localizeRoute(ROUTES.about, lang)}
+                  label={isAr ? 'كيف نعمل' : 'How we work'}
+                />
+                <AstryxButton
+                  variant="ghost"
+                  href={localizeRoute(ROUTES.methodology, lang)}
+                  label={isAr ? 'اقرأ المنهجية' : 'Read the method'}
+                />
+              </div>
+            </div>
+
+            <div className="tl-thesis-media">
+              <div className="tl-thesis-plate">
+                <img
+                  src="/about-heliostat.webp"
+                  alt={
+                    isAr
+                      ? 'دراسة معمارية لهليوستات معايرة الإشعاع الشمسي في ثابت لابز'
+                      : 'Architectural heliostat solar calibration study for Thabit Labs'
+                  }
+                  width="1280"
+                  height="800"
+                  loading="lazy"
+                />
+                <div className="tl-thesis-plate-overlay">
+                  <AstryxBadge
+                    tone="amber"
+                    label={isAr ? 'مقارنة الشبكة' : 'Grid comparison'}
+                  />
+                  <span className="mono">
+                    <bdi dir="ltr">EEHC 380.86 vs Ember 558.91</bdi>
+                  </span>
+                </div>
+              </div>
+
+              <div className="tl-thesis-subplates">
+                <a
+                  href={localizeRoute(ROUTES.sectorGrid, lang)}
+                  className="tl-thesis-subcard"
+                >
+                  <div className="tl-thesis-subcard-media">
+                    <img
+                      src="/bento-grid.webp"
+                      alt={t.proofGridTitle}
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="tl-thesis-subcard-body">
+                    <h3>{t.proofGridTitle}</h3>
+                    <div className="tl-thesis-subcard-meta">
+                      <span className="proof-editorial-stat--emerald">
+                        <bdi dir="ltr">380.86 gCO2/kWh</bdi>
+                      </span>
+                      <span>{t.proofGridCta}</span>
+                    </div>
+                  </div>
+                </a>
+
+                <a
+                  href={localizeRoute(ROUTES.sectorSteel, lang)}
+                  className="tl-thesis-subcard"
+                >
+                  <div className="tl-thesis-subcard-media">
+                    <img
+                      src="/bento-industry.webp"
+                      alt={t.proofIndustryTitle}
+                      width="1280"
+                      height="720"
+                      loading="lazy"
+                    />
+                  </div>
+                  <div className="tl-thesis-subcard-body">
+                    <h3>{t.proofIndustryTitle}</h3>
+                    <div className="tl-thesis-subcard-meta">
+                      <span>
+                        <bdi dir="ltr">CN 7214 20 00 · 3.996 tCO₂e/t</bdi>
+                      </span>
+                      <span>{t.proofIndustryCta}</span>
+                    </div>
+                  </div>
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <section className="tl-section-tight">
         <div className="tl-container">
           <div className="tl-section-head">
@@ -2102,6 +2078,8 @@ export default function HomePage() {
               />
             </div>
           </div>
+          <details className="tl-roadmap-details">
+            <summary>{isAr ? 'الأسواق المخطّط إضافتها في 2027 و2028' : 'Planned markets for 2027 and 2028'}</summary>
           <div className="tl-corridor-roadmap" aria-label={isAr ? 'خارطة طريق الممرات التجارية 2027 إلى 2028' : '2027 to 2028 Corridor Roadmap'}>
             <div className="tl-corridor-head">
               <strong>{isAr ? 'خارطة طريق الممرات التصديرية (2027 إلى 2028)' : '2027 to 2028 Emerging Corridor Roadmap'}</strong>
@@ -2126,6 +2104,7 @@ export default function HomePage() {
               ))}
             </div>
           </div>
+          </details>
           <p className="tl-body-muted" style={{ marginBlockStart: 'var(--space-5)', marginBlockEnd: 0, fontSize: '0.875rem' }}>
             {isAr ? (
               <>

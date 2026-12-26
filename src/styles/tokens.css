@@ -550,7 +550,7 @@ html[dir="rtl"] .icon-directional {
   }
 }
 
-@media (max-width: 900px) {
+@media (max-width: 1120px) {
   .tl-nav {
     display: none;
   }
@@ -1289,4 +1289,23 @@ html[dir="rtl"] {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+
+.tl-mobile-drawer { max-height: 60dvh; overflow-y: auto; }
+.tl-mobile-nav .tl-nav-link { min-height: 44px; }
+.tl-nav .tl-nav-link { padding-inline: 9px; white-space: nowrap; }
+@media (max-width: 720px) {
+  .tl-cookie-bar-head { display: none; }
+  .tl-cookie-bar-actions { justify-content: flex-end; }
+  .tl-cookie-bar-text { flex-basis: 100%; }
+  .tl-cookie-bar { padding-block: .5rem max(.5rem,env(safe-area-inset-bottom)); }
+}
+
+@media (max-width: 380px) {
+  .tl-header-inner { gap: 4px; }
+  .tl-brand { gap: 4px; font-size: .9rem; }
+  .tl-header-inner .tl-mark { width: 22px; height: 22px; }
+  .tl-header-actions .tl-icon-btn { padding-inline: 6px; gap: 4px; min-width: 32px; }
+  .tl-header-actions button[title] .lucide-globe { display: none; }
 }

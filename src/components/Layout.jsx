@@ -32,6 +32,7 @@ const COPY = {
       { key: 'datasets', label: 'Datasets', href: ROUTES.datasets },
       { key: 'methodology', label: 'Methodology', href: ROUTES.methodology },
       { key: 'docs', label: 'API Docs', href: ROUTES.docs },
+      { key: 'pricing', label: 'Pricing', href: '/#pricing' },
       { key: 'about', label: 'About', href: ROUTES.about },
       { key: 'contact', label: 'Contact', href: ROUTES.contact },
     ],
@@ -98,6 +99,7 @@ const COPY = {
       { key: 'datasets', label: 'البيانات', href: ROUTES.datasets },
       { key: 'methodology', label: 'المنهجية', href: ROUTES.methodology },
       { key: 'docs', label: 'توثيق الواجهة', href: ROUTES.docs },
+      { key: 'pricing', label: 'الأسعار', href: '/#pricing' },
       { key: 'about', label: 'عن الشركة', href: ROUTES.about },
       { key: 'contact', label: 'تواصل معنا', href: ROUTES.contact },
     ],
@@ -569,7 +571,18 @@ export function Layout({ children, currentPath = '/' }) {
   const t = COPY[lang] || COPY.en;
   const canonicalCurrent = toEnglishPath(currentPath);
 
+  // When the page mounts without prerendered HTML the browser can miss its fragment.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!['pricing', 'workbench', 'calculator', 'enquiry-builder'].includes(id)) return;
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, []);
+
   function isCurrent(href) {
+    if (href.includes("#")) return false;
     const normalizedHref = toEnglishPath(href);
     if (normalizedHref === '/') {
       return canonicalCurrent === '/' || canonicalCurrent === '/index.html';
@@ -647,6 +660,7 @@ export function Layout({ children, currentPath = '/' }) {
                 className="tl-icon-btn tl-mobile-toggle"
                 onClick={() => setMobileOpen((prev) => !prev)}
                 aria-expanded={mobileOpen}
+                aria-controls={mobileOpen ? "site-nav-mobile" : undefined}
                 aria-label={t.menuAria}
               >
                 {mobileOpen ? (
@@ -659,7 +673,7 @@ export function Layout({ children, currentPath = '/' }) {
           </div>
 
           {mobileOpen && (
-            <div className="tl-mobile-drawer">
+            <div className="tl-mobile-drawer" id="site-nav-mobile">
               <nav className="tl-container tl-mobile-nav" aria-label={t.navLabel}>
                 {t.nav.map((item) => (
                   <a
