@@ -267,7 +267,7 @@ export default function SectorSeoPage({ path }) {
                   </thead>
                   <tbody>
                     {gridRows.map((s) => (
-                      <tr key={s.series_id}>
+                      <tr key={s.series_id} id={`factor-${s.series_id}`}>
                         <td><bdi className="mono" dir="ltr">{s.period}</bdi><small>{gridMethod(s, isAr)}</small></td>
                         <td className="mono"><bdi dir="ltr">{s.g_per_kwh.toFixed(2)}</bdi></td>
                         <td className="mono"><bdi dir="ltr">{(s.t_per_mwh * mwh).toLocaleString('en-GB', { maximumFractionDigits: 3 })} {s.gases === 'CO2_only' ? 'CO₂' : 'CO₂e'}</bdi></td>

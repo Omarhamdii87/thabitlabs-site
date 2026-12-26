@@ -200,6 +200,7 @@ export default function HomePage() {
 
   const [gridMwh, setGridMwh] = useState(10000);
   const [activeGridKey, setActiveGridKey] = useState('eehc');
+  const [regPage, setRegPage] = useState(0);
   const [regQuery, setRegQuery] = useState('');
   const [regFilter, setRegFilter] = useState('all');
   const [specificCode, setSpecificCode] = useState(null);
@@ -685,21 +686,24 @@ export default function HomePage() {
   );
 
   const filteredRegs = useMemo(() => {
-    const q = regQuery.trim().toLowerCase();
+    const q = regQuery.trim().toLowerCase().replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632));
     return DATASETS.regs.documents
       .filter((doc) => {
         if (regFilter === 'verified' && !isVerifiedDoc(doc.verification)) return false;
         if (regFilter === 'indexed' && isVerifiedDoc(doc.verification)) return false;
         if (!q) return true;
         return (
+          String(doc.id).toLowerCase().includes(q) ||
           (doc.title_en || '').toLowerCase().includes(q) ||
           (doc.title_ar || '').toLowerCase().includes(q) ||
           (doc.topic_tags || '').toLowerCase().includes(q) ||
           String(doc.year || '').includes(q)
         );
-      })
-      .slice(0, 24);
+      });
   }, [regQuery, regFilter]);
+  const pageSize = 24;
+  const firstRecord = regPage * pageSize;
+  const shownRegs = filteredRegs.slice(firstRecord, firstRecord + pageSize);
 
   return (
     <>
@@ -1739,7 +1743,7 @@ export default function HomePage() {
                     type="search"
                     placeholder={t.regSearchPlaceholder}
                     value={regQuery}
-                    onChange={(e) => setRegQuery(e.target.value)}
+                    onChange={(e) => { setRegQuery(e.target.value); setRegPage(0); }}
                   />
                 </div>
                 <div className="tl-field">
@@ -1750,7 +1754,7 @@ export default function HomePage() {
                     id="reg-status"
                     className="tl-select"
                     value={regFilter}
-                    onChange={(e) => setRegFilter(e.target.value)}
+                    onChange={(e) => { setRegFilter(e.target.value); setRegPage(0); }}
                   >
                     <option value="all">{t.regOptAll}</option>
                     <option value="verified">{t.regOptVerified(verifiedCount)}</option>
@@ -1759,6 +1763,17 @@ export default function HomePage() {
                 </div>
               </div>
 
+              <div className="tl-actions" style={{ marginBlock: '1rem' }} id="reg-pages">
+                <span role="status">{isAr ? 'الوثائق المطابقة' : 'Matching documents'} <bdi dir="ltr">
+                  {filteredRegs.length ? `${firstRecord + 1}–${firstRecord + shownRegs.length} / ${filteredRegs.length}` : '0'}
+                </bdi></span>
+                {filteredRegs.length > pageSize && <>
+                  <button type="button" className="tl-btn tl-btn-secondary" disabled={!regPage}
+                    onClick={() => setRegPage(p => p - 1)}>{isAr ? 'السابق' : 'Previous'}</button>
+                  <button type="button" className="tl-btn tl-btn-secondary" disabled={firstRecord + pageSize >= filteredRegs.length}
+                    onClick={() => setRegPage(p => p + 1)}>{isAr ? 'التالي' : 'Next'}</button>
+                </>}
+              </div>
               <div className="tl-table-wrap">
                 <table className="tl-table">
                   <thead>
@@ -1770,7 +1785,10 @@ export default function HomePage() {
                     </tr>
                   </thead>
                   <tbody>
-                    {filteredRegs.map((doc) => {
+                    {!filteredRegs.length && <tr><td colSpan={4} role="status">
+                      {isAr ? 'لا توجد وثائق مطابقة. جرّب سنة أخرى أو غيّر حالة التحقق.' : 'No matching documents. Try a different year or verification status.'}
+                    </td></tr>}
+                    {shownRegs.map((doc) => {
                       const verified = isVerifiedDoc(doc.verification);
                       return (
                         <tr key={doc.id}>
@@ -1821,11 +1839,10 @@ export default function HomePage() {
                 </table>
               </div>
               <p style={{ marginBlockStart: 'var(--space-3)', marginBlockEnd: 0, fontSize: '0.8125rem' }}>
-                {t.regFooterPrefix(filteredRegs.length)}
-                <a href={localizeRoute(ROUTES.docs, lang)}>
+                {isAr ? 'يشمل ملف CSV جميع النتائج المطابقة. للاستعلام البرمجي جرّب ' : 'The CSV includes all matching documents. For API access, try '}
+                <a href={localizeRoute(ROUTES.docs, lang) + '?endpoint=%2Fapi%2Fv1%2Fregulations#builder'}>
                   <bdi dir="ltr">GET /api/v1/regulations</bdi>
                 </a>
-                {t.regFooterSuffix}
               </p>
             </div>
           )}

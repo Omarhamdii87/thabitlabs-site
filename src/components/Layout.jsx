@@ -210,7 +210,7 @@ function loadSearchIndex() {
             title: `${row.cn_code}: ${row.category || row.sector}`,
             subtitle: `${row.sector} | Total ${row.total} tCO2e/t (${row.table_used})`,
             searchText: `${row.cn_code} ${row.code_digits} ${row.sector} ${row.category} ${row.description} ${row.table_used}`.toLowerCase(),
-            href: `${ROUTES.datasets}?tab=cbam&q=${encodeURIComponent(row.cn_code)}`,
+            href: `${ROUTES.home}?cn=${encodeURIComponent(row.code_digits)}#workbench`,
             external: false,
           });
         }
@@ -222,9 +222,9 @@ function loadSearchIndex() {
             id: `grid-${s.series_id}`,
             kind: 'grid',
             title: `${s.series_id} (${s.period})`,
-            subtitle: `${s.g_per_kwh} gCO2/kWh | ${s.source}`,
+            subtitle: `${s.g_per_kwh} ${s.gases === "CO2_only" ? "gCO₂" : "gCO₂e"}/kWh | ${s.source}`,
             searchText: `${s.series_id} ${s.source} ${s.period} ${s.metric_type} ${s.notes} ${s.g_per_kwh}`.toLowerCase(),
-            href: `${ROUTES.datasets}?tab=grid&q=${encodeURIComponent(s.series_id)}`,
+            href: `${ROUTES.sectorGrid}#factor-${encodeURIComponent(s.series_id)}`,
             external: false,
           });
         }
@@ -278,7 +278,10 @@ function CommandPalette() {
     if (inputRef.current) {
       inputRef.current.focus();
     }
-    if (status === 'idle') {
+  }, [cmdkOpen]);
+
+  useEffect(() => {
+    if (cmdkOpen && status === 'idle') {
       setStatus('loading');
       loadSearchIndex()
         .then((items) => {
@@ -293,7 +296,7 @@ function CommandPalette() {
 
   const filtered = useMemo(() => {
     if (!records.length) return [];
-    const q = query.trim().toLowerCase();
+    const q = query.trim().toLowerCase().replace(/[٠-٩]/g, d => String(d.charCodeAt(0) - 1632));
     if (!q) return records.slice(0, 24);
     const terms = q.split(/\s+/).filter(Boolean);
     const out = [];
@@ -318,6 +321,13 @@ function CommandPalette() {
     setActiveIndex(0);
   }, [query]);
 
+  useEffect(() => {
+    if (cmdkOpen) {
+      inputRef.current?.closest('.tl-modal')?.querySelector('[aria-selected="true"]')
+        ?.scrollIntoView({ block: 'nearest' });
+    }
+  }, [activeIndex, cmdkOpen]);
+
   if (!cmdkOpen) return null;
 
   function resolveItemHref(item) {
@@ -333,7 +343,8 @@ function CommandPalette() {
       setActiveIndex((prev) =>
         filtered.length ? (prev - 1 + filtered.length) % filtered.length : 0
       );
-    } else if (e.key === 'Enter' && filtered[activeIndex]) {
+    } else if (e.key === 'Enter' && e.target === inputRef.current && filtered[activeIndex]) {
+      e.preventDefault();
       const item = filtered[activeIndex];
       const targetHref = resolveItemHref(item);
       closeCmdk();

@@ -2749,3 +2749,7 @@ html[dir="rtl"] .note-thesis-quote {
   .tl-footer-heading { margin-block-end:.4rem; }
   .tl-footer { padding-block:2rem 1.5rem; }
 }
+
+.grid-records tr[id] { scroll-margin-top:7rem; }
+.grid-records tr:target td { background:var(--amber-soft); }
+.grid-records tr:target td:first-child { border-inline-start:3px solid var(--amber); }
