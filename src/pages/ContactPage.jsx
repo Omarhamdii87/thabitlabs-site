@@ -66,132 +66,52 @@ const TOPICS = [
 ];
 
 function getLicensingTiers(isAr) {
-  if (isAr) {
-    return [
-      {
-        id: 'open',
-        topicId: 'open',
-        featured: false,
-        badge: <bdi dir="ltr">CC BY 4.0</bdi>,
-        name: 'النواة المفتوحة',
-        price: <bdi dir="ltr">USD 0</bdi>,
-        priceSub: 'وصول مفتوح للجمهور والباحثين',
-        quota: (
-          <>
-            <bdi dir="ltr">25</bdi> صفاً / طلب
-          </>
-        ),
-        features: [
-          <>
-            حد <bdi dir="ltr">25</bdi> صفاً لكل طلب عبر الواجهة البرمجية العامة
-          </>,
-          <>
-            ملفات <bdi dir="ltr">JSON</bdi> مفتوحة تحت رخصة <bdi dir="ltr">CC BY 4.0</bdi>
-          </>,
-          'منصة التحليل الكمي الكاملة في المتصفح',
-          <>
-            لا يتطلب مفتاح <bdi dir="ltr">API</bdi> (مع الإشارة للمصدر)
-          </>,
-        ],
-      },
-      {
-        id: 'pro',
-        topicId: 'pro',
-        featured: true,
-        badge: 'الترخيص التجاري',
-        name: (
-          <>
-            ترخيص <bdi dir="ltr">Pro</bdi> للبيانات والواجهة
-          </>
-        ),
-        price: <bdi dir="ltr">USD 1,900 / yr</bdi>,
-        priceSub: 'اشتراك تجاري سنوي + مفتاح تجربة عند الطلب',
-        quota: (
-          <>
-            <bdi dir="ltr">500</bdi> صف / طلب
-          </>
-        ),
-        features: [
-          <>
-            حد <bdi dir="ltr">500</bdi> صف لكل طلب عبر ترويسة <bdi dir="ltr">X-API-Key</bdi>
-          </>,
-          'إشعارات خلال 5 أيام عمل عند تحديث اللوائح + مراجعة ربع سنوية',
-          'استخدام تجاري داخلي للبنوك والمصدرين والمستشارين',
-          <>
-            نستهدف الرد خلال يوم عمل واحد
-          </>,
-        ],
-      },
-      {
-        id: 'enterprise',
-        topicId: 'enterprise',
-        featured: false,
-        badge: 'إعادة التوزيع',
-        name: 'إعادة التوزيع المؤسسي',
-        price: <bdi dir="ltr">From USD 12,000 / yr</bdi>,
-        priceSub: 'نطاق عمل مخصص (SOW) واتفاقية إعادة توزيع',
-        quota: 'حصص مخصصة',
-        features: [
-          <>
-            الدمج داخل منصات <bdi dir="ltr">SaaS</bdi> الخارجية
-          </>,
-          'حقوق العلامة البيضاء وإعادة التوزيع التجاري',
-          <>
-            مصر متاحة اليوم (<bdi dir="ltr">v1.2.0</bdi>) + ممرين إضافيين من اختيار المشتري خلال 60 يوماً
-          </>,
-          'دعم هندسي مخصص وفوترة مؤسسية مباشرة',
-        ],
-      },
-    ];
-  }
-
+  const t = (en, ar) => isAr ? ar : en;
   return [
     {
       id: 'open',
       topicId: 'open',
-      featured: false,
-      badge: 'CC BY 4.0',
-      name: 'Open Core',
-      price: 'USD 0',
-      priceSub: 'Public open-core access',
-      quota: '25 rows/req',
+      badge: <bdi dir="ltr">CC BY 4.0</bdi>,
+      name: t('Open Core', 'البيانات المفتوحة'),
+      cta: t('Ask about attribution', 'استفسر عن توثيق المصدر'),
+      price: t('USD 0', 'مجانًا'),
+      priceSub: t('For one-off lookups and reports', 'للبحث وإعداد التقارير الفردية'),
+      quota: t('25 rows/request', '25 صفًا لكل طلب'),
       features: [
-        '25 rows/req public read-only Edge API tier',
-        'CC BY 4.0 JSON snapshots with SHA-256 verification',
-        'Public browser Quant Workbench and CSV/JSON export',
-        'No API key required (attribution required)',
+        t('Download all three JSON files and verify their checksums.', 'نزّل ملفات JSON الثلاثة وتحقق من سلامتها.'),
+        t('Use the calculators and export CSV or JSON.', 'استخدم الحاسبات وصدّر النتائج بصيغة CSV أو JSON.'),
+        t('Read the public API without a key. Credit the source.', 'استعلم عبر الواجهة العامة دون مفتاح مع ذكر المصدر.'),
       ],
     },
     {
       id: 'pro',
       topicId: 'pro',
       featured: true,
-      badge: 'Commercial Tier',
-      name: 'Pro Data & API',
-      price: 'USD 1,900 / yr',
-      priceSub: 'Annual internal licence (sandbox key on request)',
-      quota: '500 rows/req',
+      badge: t('Internal use', 'للاستخدام الداخلي'),
+      name: t('Pro Data & API', 'بيانات وواجهة Pro'),
+      cta: t('Ask about Pro', 'استفسر عن ترخيص Pro'),
+      price: t('USD 1,900 / year', '1,900 دولار سنويًا'),
+      priceSub: t('For teams that run recurring reports', 'للفرق التي تُعدّ تقارير دورية'),
+      quota: t('500 rows/request', '500 صف لكل طلب'),
       features: [
-        '500 rows/req via authenticated X-API-Key header',
-        'Event-driven alerts within 5 business days of statutory updates + quarterly verification',
-        'Internal bank, exporter, and advisory team use',
-        'Response target: 1 business day',
+        t('Use the API internally with an access key. Request a sandbox key to test it.', 'استخدم الواجهة داخليًا بمفتاح وصول. يمكنك طلب مفتاح للتجربة.'),
+        t('Get alerts within five business days of official changes, plus quarterly checks.', 'تلقّ تنبيهات خلال خمسة أيام عمل من التغييرات الرسمية، مع مراجعة ربع سنوية.'),
+        t('We aim to respond within one business day.', 'نسعى للرد خلال يوم عمل واحد.'),
       ],
     },
     {
       id: 'enterprise',
       topicId: 'enterprise',
-      featured: false,
-      badge: 'Redistribution',
-      name: 'Enterprise Redistribution',
-      price: 'From USD 12,000 / yr',
-      priceSub: 'Custom SOW and SaaS redistribution rights',
-      quota: 'Custom Quotas',
+      badge: t('Redistribution', 'إعادة التوزيع'),
+      name: t('Enterprise', 'الترخيص المؤسسي'),
+      cta: t('Discuss redistribution', 'ناقش إعادة التوزيع'),
+      price: t('From USD 12,000 / year', 'يبدأ من 12,000 دولار سنويًا'),
+      priceSub: t('For products your customers use', 'للمنتجات التي يستخدمها عملاؤك'),
+      quota: t('Custom limits', 'حدود مخصصة'),
       features: [
-        'Third-party SaaS embedding, MCP server, and commercial redistribution',
-        'Egypt live today (v1.2.0); add Turkey, Morocco, GCC, or India (+USD 10k/corridor; All-5 bundle USD 55k to 75k/yr)',
-        'Zero-cost 30-day live sandbox key; non-exclusive Remote Cloud Data Access (T.D. 10022)',
-        'Dedicated engineering support and USD wire invoicing',
+        t('Embed data in your software or redistribute it under your brand.', 'ادمج البيانات في تطبيقك أو أعِد توزيعها باسم علامتك التجارية.'),
+        t('Egypt data is available now. We can scope up to two more MENA markets within 60 days.', 'بيانات مصر متاحة الآن. يمكن تحديد نطاق العمل لسوقين إضافيتين في الشرق الأوسط وشمال أفريقيا خلال 60 يومًا.'),
+        t('Dedicated engineering support and USD invoicing.', 'دعم هندسي مخصص وفواتير بالدولار الأمريكي.'),
       ],
     },
   ];
@@ -263,6 +183,7 @@ export default function ContactPage() {
     TOPICS.find((item) => item.id === topicId) ||
     TOPICS.find((item) => item.id === 'pro') ||
     TOPICS[0];
+  const plan = tiers.find(tier => tier.topicId === topicId);
   const subject = isAr ? topic.labelAr : topic.subject;
   const reference = topic.to === 'contact@thabitlabs.com'
     ? ` [TLweb ${isAr ? 'AR' : 'EN'} ${topic.id}]` : '';
@@ -317,7 +238,7 @@ export default function ContactPage() {
         <div className="tl-container">
           <div className="tl-section-head">
             <div>
-              <h2 id="licensing-tiers-heading">
+              <h2 id="licensing-tiers-heading" style={{ scrollMarginTop: 92 }}>
                 {isAr ? 'قارن التراخيص' : 'Compare licences'}
               </h2>
               <p>
@@ -382,12 +303,29 @@ export default function ContactPage() {
                     ) : (
                       <ArrowDown size={16} aria-hidden="true" />
                     )}
-                    <span>{isAr ? 'استفسر عن ' : 'Ask about '}{tier.name}</span>
+                    <span>{tier.cta}</span>
                   </button>
                 </article>
               );
             })}
           </div>
+          <details className="tl-enterprise-options">
+            <summary>{isAr ? 'تفاصيل تجربة الترخيص المؤسسي وأسعار الأسواق الإضافية' : 'Enterprise trial and optional market pricing'}</summary>
+            <div>
+              <div>
+                <h3>{isAr ? 'تجربة لمدة 30 يومًا' : '30-day trial'}</h3>
+                <p>{isAr
+                  ? 'اطلب مفتاحًا مجانيًا لتجربة الخدمة لمدة 30 يومًا. يشمل نطاق العمل المخصص خادم MCP والوصول السحابي غير الحصري للبيانات عن بُعد (T.D. 10022).'
+                  : 'Request a free 30-day sandbox key. The custom scope covers the MCP server and non-exclusive Remote Cloud Data Access (T.D. 10022).'}</p>
+              </div>
+              <div>
+                <h3>{isAr ? 'أسواق اختيارية بتكلفة إضافية' : 'Optional coverage beyond Egypt'}</h3>
+                <p>{isAr
+                  ? 'تبلغ تكلفة إضافة تركيا أو المغرب أو دول الخليج أو الهند 10,000 دولار لكل سوق. يتراوح سعر حزمة الأسواق الخمس بين 55,000 و75,000 دولار سنويًا.'
+                  : 'Add Turkey, Morocco, the GCC or India for USD 10,000 per market. The five-market bundle costs USD 55,000 to 75,000 per year.'}</p>
+              </div>
+            </div>
+          </details>
         </div>
       </section>
 
@@ -419,6 +357,11 @@ export default function ContactPage() {
                   </select>
                 </div>
 
+                {plan && <div className="tl-plan-context">
+                  <strong>{plan.price}</strong>
+                  <span>{plan.quota}</span>
+                  <a href="#licensing-tiers-heading">{isAr ? 'قارن التراخيص' : 'Compare licences'}</a>
+                </div>}
                 {areaName && <div className="tl-draft-area">
                   <span>{areaName}</span>
                   <button type="button" onClick={() => { setArea(''); setLinkedTopic(topicId, ''); }}>

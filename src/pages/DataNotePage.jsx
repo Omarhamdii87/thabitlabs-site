@@ -340,8 +340,8 @@ export default function DataNotePage() {
             </div>
           )}
 
-          <div
-            className="tl-table-wrap"
+          <p className="tl-table-tip">{isAr ? 'مرّر الجدول أفقيًا لمقارنة التكاليف وفروقها خلال تسع سنوات.' : 'Scroll sideways for nine-year costs and differences.'}</p>
+          <div className="tl-table-wrap"
             tabIndex={0}
             role="region"
             aria-label={isAr ? 'جدول مقارنة أربعة قطاعات مصرية' : 'Four-sector Egypt CBAM comparison table'}
@@ -419,8 +419,8 @@ export default function DataNotePage() {
             />
           </div>
 
-          <div
-            className="tl-table-wrap"
+          <p className="tl-table-tip">{isAr ? 'مرّر الجدول أفقيًا لعرض المعاملات ونسب الفروق.' : 'Scroll sideways for factors and percentage differences.'}</p>
+          <div className="tl-table-wrap"
             tabIndex={0}
             role="region"
             aria-label={isAr ? 'مطابقة معاملات الشبكة المصرية' : 'Egypt grid emission factor reconciliation'}

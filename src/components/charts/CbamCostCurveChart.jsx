@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 
 import { PHASE_IN, computeCbamLiability } from '../../../lib/cbam-allocation.js';
 
@@ -40,12 +40,6 @@ function computeNiceMax(rawMax) {
   return Math.ceil(rawMax / step) * step;
 }
 
-const CHART_W = 720;
-const CHART_H = 300;
-const PAD = { top: 34, right: 28, bottom: 42, left: 78 };
-const PLOT_W = CHART_W - PAD.left - PAD.right;
-const PLOT_H = CHART_H - PAD.top - PAD.bottom;
-
 export function CbamCostCurveChart({
   cnCode = '7214 20 00',
   intensity = 3.996,
@@ -58,6 +52,24 @@ export function CbamCostCurveChart({
   className = '',
 }) {
   const isAr = lang === 'ar';
+  const plot = useRef(null);
+  const [width, setWidth] = useState(720);
+  useEffect(() => {
+    const observer = new ResizeObserver(([entry]) => {
+      if (entry.contentRect.width) setWidth(Math.round(entry.contentRect.width));
+    });
+    observer.observe(plot.current);
+    return () => observer.disconnect();
+  }, []);
+
+  // Lay out the axes at phone scale so labels and hit targets stay legible.
+  const compact = width < 520;
+  const CHART_W = Math.max(200, Math.min(720, width));
+  const CHART_H = compact ? 220 : 300;
+  const PAD = { top: 34, right: compact ? 16 : 28, bottom: compact ? 30 : 42, left: compact ? 60 : 78 };
+  const PLOT_W = CHART_W - PAD.left - PAD.right;
+  const PLOT_H = CHART_H - PAD.top - PAD.bottom;
+
   const safeIntensity = Number.isFinite(Number(intensity)) && Number(intensity) >= 0 ? Number(intensity) : 3.996;
   const safeTonnes = Number.isFinite(Number(tonnes)) && Number(tonnes) >= 0 ? Number(tonnes) : 10000;
   const safeEts = Number.isFinite(Number(etsPrice)) && Number(etsPrice) >= 0 ? Number(etsPrice) : 75;
@@ -110,7 +122,7 @@ export function CbamCostCurveChart({
       const y = PAD.top + PLOT_H - ratio * PLOT_H;
       return { amount, y };
     });
-  }, [maxY]);
+  }, [maxY, PLOT_H]);
 
   const coords = useMemo(() => {
     const stepX = PLOT_W / (points.length - 1);
@@ -120,7 +132,7 @@ export function CbamCostCurveChart({
       const yActual = PAD.top + PLOT_H - (p.actualLiabilityEur / maxY) * PLOT_H;
       return { ...p, x, y, yActual, colW: stepX };
     });
-  }, [points, maxY]);
+  }, [points, maxY, PLOT_W, PLOT_H, PAD.left]);
 
   const activePoint = coords.find((p) => p.year === activeYear) || coords[4] || coords[0];
 
@@ -161,12 +173,18 @@ export function CbamCostCurveChart({
       handleActivate(yr, true);
     } else if (e.key === 'ArrowRight') {
       e.preventDefault();
-      const next = coords[Math.min(coords.length - 1, idx + 1)];
-      if (next) handleActivate(next.year, true);
+      const next = coords[idx + 1];
+      if (next) {
+        e.currentTarget.nextElementSibling?.focus();
+        handleActivate(next.year, true);
+      }
     } else if (e.key === 'ArrowLeft') {
       e.preventDefault();
-      const prev = coords[Math.max(0, idx - 1)];
-      if (prev) handleActivate(prev.year, true);
+      const prev = coords[idx - 1];
+      if (prev) {
+        e.currentTarget.previousElementSibling?.focus();
+        handleActivate(prev.year, true);
+      }
     }
   };
 
@@ -357,16 +375,16 @@ export function CbamCostCurveChart({
       </div>
 
       {/* Crisp SSR-safe Institutional SVG */}
-      <div style={{ width: '100%', overflowX: 'auto' }} dir="ltr">
+      <div ref={plot} style={{ width: '100%', overflowX: 'auto' }} dir="ltr">
         <svg
-          className="chart-svg"
+          className="chart-svg tl-cost-svg"
           viewBox={`0 0 ${CHART_W} ${CHART_H}`}
           role="group"
           aria-label={chartTitle}
           style={{
             width: '100%',
             height: 'auto',
-            minWidth: '300px',
+            minWidth: '200px',
             display: 'block',
             fontFamily: 'var(--font-mono)',
             fontVariantNumeric: 'tabular-nums',
@@ -386,13 +404,13 @@ export function CbamCostCurveChart({
                 strokeWidth={idx === 0 ? 1.25 : 1}
               />
               <text
-                x={PAD.left - 10}
+                x={PAD.left - (compact ? 6 : 10)}
                 y={tick.y + 4}
                 textAnchor="end"
                 fontSize="11"
                 fill="var(--muted)"
               >
-                {formatCompactEur(tick.amount)}
+                {compact ? formatCompactEur(tick.amount).replace('EUR ', '€') : formatCompactEur(tick.amount)}
               </text>
             </g>
           ))}
@@ -541,11 +559,11 @@ export function CbamCostCurveChart({
                   fontWeight={isActive ? '700' : '500'}
                   fill={isActive ? 'var(--ink)' : 'var(--muted)'}
                 >
-                  {pt.year}
+                  {compact ? String(pt.year).slice(2) : pt.year}
                 </text>
 
-                {/* Phase-in sub-label on X-axis */}
-                <text aria-hidden="true"
+                {/* On narrow screens the selected phase is in the readout above. */}
+                {!compact && <text aria-hidden="true"
                   x={pt.x}
                   y={PAD.top + PLOT_H + 36}
                   textAnchor="middle"
@@ -553,7 +571,7 @@ export function CbamCostCurveChart({
                   fill={isActive ? 'var(--amber)' : 'var(--subtle)'}
                 >
                   {formatPct(pt.phaseIn)}
-                </text>
+                </text>}
               </g>
             );
           })}
@@ -598,7 +616,7 @@ export function CbamCostCurveChart({
         <span style={{ fontSize: '0.75rem', color: 'var(--subtle)' }}>
           {isAr
             ? 'اختر أي سنة للمقارنة (2026 إلى 2034)'
-            : 'Hover, focus, or click any year (2026 to 2034)'}
+            : 'Choose a year from 2026 to 2034 to compare costs.'}
         </span>
       </div>
     </div>
