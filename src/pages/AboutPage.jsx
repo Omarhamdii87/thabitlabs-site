@@ -1,3 +1,4 @@
+import { enquiryUrl } from '../components/DataAccess.jsx';
 import React, { useState } from 'react';
 import { ArrowRight } from 'lucide-react';
 import { DATASETS } from '../data/seoRoutes.js';
@@ -41,6 +42,7 @@ export default function AboutPage() {
   const choices = [
     [ROUTES.home + '#workbench', t('Exporters', 'للمصدّرين'), t('Estimate CBAM costs for a shipment or compare several products', 'قدّر تكلفة الكربون لشحنة واحدة أو قارن بين عدة منتجات')],
     [ROUTES.sectorGrid, t('Egypt’s grid', 'شبكة كهرباء مصر'), t('Compare generation, project and lifecycle factors', 'قارن بين معاملات التوليد والمشروعات ودورة الحياة')],
+    [enquiryUrl('en', 'pro', 'grid'), t('Recurring reports', 'التقارير الدورية'), t('Ask about grid updates for your reporting cycle', 'استفسر عن تحديثات معاملات الشبكة وفق دورية تقاريرك')],
     [ROUTES.docs + '#builder', t('For developers', 'للمطورين'), t('Run a sample API request', 'جرّب طلباً على واجهة البرمجة')],
   ];
   return (
@@ -97,7 +99,7 @@ export default function AboutPage() {
           <p>{t('Download the tables and check the source notes before using a figure. Estimates help you plan. They do not verify a plant’s actual emissions.',
             'نزّل الجداول وراجع ملاحظات المصدر قبل استخدام أي رقم. التقديرات تساعدك على التخطيط ولا تثبت الانبعاثات الفعلية للمصنع.')}</p>
           <a href={url(ROUTES.datasets)}>{t('Download the data', 'نزّل البيانات')}</a>
-          <a href={url(ROUTES.contact)}>{t('Ask about licensing', 'استفسر عن الترخيص')}</a>
+          <a href={enquiryUrl(lang, 'open')}>{t('Ask how to credit a source', 'استفسر عن توثيق المصدر')}</a>
         </div>
         <div>
           <h2>{t('Registered office', 'المقر المسجل')}</h2>

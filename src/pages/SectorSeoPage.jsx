@@ -1,3 +1,4 @@
+import DataAccess from '../components/DataAccess.jsx';
 import AllocationNote from '../components/AllocationNote.jsx';
 import { PRICING_CODES } from '../data/seoRoutes.js';
 import React, { useMemo, useState } from 'react';
@@ -158,6 +159,9 @@ export default function SectorSeoPage({ path }) {
                   {t.ctaJson}
                 </a>
               </div>
+              {cfg.isGridPage && <a className="tl-recurring" href="#data-access">
+                {isAr ? 'للتقارير الدورية وتنبيهات التحديث' : 'Recurring reports and grid updates'}
+              </a>}
             </div>
 
             <SectorPreview isAr={isAr} code={currentCode} tonnes={tonnes} ets={etsEur}
@@ -244,6 +248,7 @@ export default function SectorSeoPage({ path }) {
                 </button>
               </div>
 
+              <DataAccess lang={lang} area="grid" />
               <div className="tl-table-wrap grid-records" tabIndex={0} role="region"
                 aria-label={isAr ? 'معاملات الكهرباء حسب الفترة' : 'Electricity factors by period'}>
                 <table className="tl-table">
@@ -526,20 +531,11 @@ export default function SectorSeoPage({ path }) {
         </section>
       )}
 
-      <section className="tl-section-tight">
+      {!cfg.isGridPage && <section className="tl-section-tight">
         <div className="tl-container">
-          <div className="tl-sector-next">
-            <div>
-              <h2>{isAr ? 'هل تحتاج هذه البيانات في نظامك؟' : 'Need these figures in your own system?'}</h2>
-              <p>{isAr ? 'جرّب الواجهة البرمجية مجاناً أو قارن خيارات التحميل المجمع والدعم.' : 'Try the free API or compare plans for bulk access and support.'}</p>
-            </div>
-            <div className="tl-actions">
-              <a className="tl-btn tl-btn-primary" href={localizeRoute(ROUTES.docs, lang)}>{isAr ? 'توثيق الواجهة' : 'Read API docs'}</a>
-              <a className="tl-source-note" href={localizeRoute('/#pricing', lang)}>{isAr ? 'قارن الأسعار' : 'Compare plans'}</a>
-            </div>
-          </div>
+          <DataAccess lang={lang} area={cfg.slug.replace('cbam-egypt-', '')} />
         </div>
-      </section>
+      </section>}
 
       <section className="tl-section-tight">
         <div className="tl-container">

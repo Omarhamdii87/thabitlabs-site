@@ -5,6 +5,28 @@
   if (![domain, 'www.' + domain].includes(location.hostname) || document.querySelector('meta[name="robots"][content*="noindex"]') && !location.pathname.endsWith('/search/')) return;
   const blocked = () => navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1';
   const language = () => document.documentElement.lang === 'ar' ? 'ar' : 'en';
+  // Add an editable inbox reference to direct or dynamically generated email links.
+  // No identifiers, storage, network calls or user inputs are needed for this.
+  document.addEventListener('click', event => {
+    const link = event.target.closest('a[href]');
+    if (!link || event.defaultPrevented || link.protocol !== 'mailto:' ||
+        link.pathname.toLowerCase() !== 'contact@thabitlabs.com') return;
+    const original = link.getAttribute('href');
+    const url = new URL(link.href);
+    const subject = url.searchParams.get('subject') || '';
+    if (subject.includes('[TLweb ')) return;
+    const label = subject || (language() === 'ar' ? 'استفسار' : 'Enquiry');
+    const ref = ' [TLweb ' + language().toUpperCase() + ']';
+    const value = encodeURIComponent(label + ref);
+    // Preserve the rest of the original encoding, including spaces in mail bodies.
+    const updated = /[?&]subject=/i.test(original)
+      ? original.replace(/([?&]subject=)[^&]*/i, '$1' + value)
+      : original + (original.includes('?') ? '&' : '?') + 'subject=' + value;
+    link.setAttribute('href', updated);
+    setTimeout(() => {
+      if (link.getAttribute('href') === updated) link.setAttribute('href', original);
+    }, 0);
+  }, true);
   let active = false;
   const tag = function () { window.dataLayer.push(arguments); };
   function measure(name, fields = {}) {

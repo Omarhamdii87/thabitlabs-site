@@ -1,3 +1,4 @@
+import { enquiryUrl } from '../components/DataAccess.jsx';
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Download, ShieldCheck } from 'lucide-react';
 import {
@@ -12,6 +13,7 @@ import { DATASETS } from '../data/seoRoutes.js';
 const CATALOGUE_META = [
   {
     key: 'cbam_egypt_2026',
+    area: 'cbam',
     titleEn: 'EU CBAM Egypt Defaults 2026',
     titleAr: 'معاملات CBAM الأوروبية لمصر 2026',
     summaryEn:
@@ -22,6 +24,7 @@ const CATALOGUE_META = [
   },
   {
     key: 'egypt_grid_factors',
+    area: 'grid',
     titleEn: 'Egypt Reconciled Grid Emission Factors',
     titleAr: 'السلسلة الموحدة لمعاملات الشبكة المصرية',
     summaryEn:
@@ -32,6 +35,7 @@ const CATALOGUE_META = [
   },
   {
     key: 'egypt_electricity_regulations',
+    area: 'regs',
     titleEn: 'EgyptERA Electricity Regulation Register',
     titleAr: 'سجل لوائح جهاز تنظيم مرفق الكهرباء المصري',
     summaryEn:
@@ -194,6 +198,13 @@ export default function DatasetsPage() {
                         {t.sourcesPrefix} {item.sources}
                       </span>
                     </div>
+                  </div>
+                  <div className="tl-file-links">
+                    <a href={localizeRoute(ROUTES.home, lang) + '?tool=' + item.area + '#workbench'}>
+                      {item.area === 'cbam' ? (isAr ? 'احسب تكلفة شحنة' : 'Estimate a shipment') : item.area === 'grid' ? (isAr ? 'قارن المعاملات' : 'Compare factors') : (isAr ? 'ابحث في اللوائح' : 'Search regulations')}
+                    </a>
+                    <a href={enquiryUrl(lang, 'open', item.area)}>{isAr ? 'استفسر عن توثيق المصدر' : 'Ask about attribution'}</a>
+                    <a href={enquiryUrl(lang, 'pro', item.area)}>{isAr ? 'استفسر عن التحديثات' : 'Ask about updates'}</a>
                   </div>
                 </article>
               );
