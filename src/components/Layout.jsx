@@ -813,7 +813,7 @@ export function Layout({ children, currentPath = '/' }) {
                       href="mailto:contact@thabitlabs.com"
                       className="tl-footer-link"
                     >
-                      <bdi dir="ltr">contact@thabitlabs.com</bdi>
+                      <bdi dir="ltr">contact@<wbr />thabitlabs.com</bdi>
                     </a>
                   </li>
                 </ul>

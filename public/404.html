@@ -22,6 +22,11 @@
   li:first-child a { color: #E5A93C; font-weight: 600; }
   ul { padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: .5rem 0; }
   .ar { direction: rtl; font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; border-top: 1px solid #1A2331; padding-top: 1.25rem; margin-top: 1.5rem; }
+  @media (max-width: 560px) {
+    ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.25rem 1rem; }
+    li { border-bottom:1px solid #24313e; }
+    li a { width:100%; }
+  }
 </style>
 </head>
 <body>

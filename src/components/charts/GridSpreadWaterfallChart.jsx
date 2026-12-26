@@ -235,7 +235,7 @@ export function GridSpreadWaterfallChart({
       </div>
 
       {/* Comparative Horizontal SVG Waterfall Chart */}
-      <div style={{ width: '100%', overflowX: 'auto' }} dir="ltr">
+      <div className="tl-waterfall-overview" style={{ width: '100%', overflowX: 'auto' }} dir="ltr">
         <svg
           className="chart-svg"
           viewBox={`0 0 ${SVG_W} ${svgH}`}
@@ -530,7 +530,7 @@ export function GridSpreadWaterfallChart({
                 >
                   {isAr ? 'الانبعاثات' : 'Emissions'}{' '}
                   <bdi dir="ltr" className="mono">
-                    {`${Math.round((item.value / 1000) * Number(mwh)).toLocaleString('en-GB')} t${item.gas || 'CO2'}`}
+                    {`${((item.value / 1000) * Number(mwh)).toLocaleString('en-GB', { maximumFractionDigits: 3 })} t${item.gas || 'CO2'}`}
                   </bdi>
                 </span>
               )}

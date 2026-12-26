@@ -22,6 +22,21 @@ import {
 } from '../data/seoRoutes.js';
 import { downloadCsv } from '../utils/exportData.js';
 
+const methods = {
+  eehc_printed: ['EEHC', 'EEHC'],
+  eehc_plant_sum_all: ['Plants · all', 'محطات · الكل'],
+  eehc_plant_sum_thermal: ['Plants · thermal', 'محطات · حراري'],
+  eehc_fuel_balance_all: ['Fuel · all', 'وقود · الكل'],
+  eehc_fuel_balance_thermal: ['Fuel · thermal', 'وقود · حراري'],
+  ifi_cm_firm: ['IFI · firm', 'IFI · مستقر'],
+  ifi_cm_intermittent: ['IFI · variable', 'IFI · متقطع'],
+  ember_lifecycle: ['Ember', 'Ember'],
+};
+function gridMethod(row, isAr) {
+  const key = row.series_id.replace(/_\d{4}(_\d{2})?$/, '');
+  return methods[key]?.[isAr ? 1 : 0] ?? row.source;
+}
+
 export default function SectorSeoPage({ path }) {
   const { lang } = useApp();
   const isAr = lang === 'ar';
@@ -50,6 +65,8 @@ export default function SectorSeoPage({ path }) {
   const [tonnes, setTonnes] = useState(cfg.defaultTonnes || 10000);
   const [etsEur, setEtsEur] = useState(75);
   const [mwh, setMwh] = useState(10000);
+  const [gridGroup, setGridGroup] = useState('');
+  const gridRows = DATASETS.grid.series.filter(row => row.series_id.startsWith(gridGroup));
   const [activeSeries, setActiveSeries] = useState('eehc');
 
   const currentCode = useMemo(() => {
@@ -96,7 +113,7 @@ export default function SectorSeoPage({ path }) {
           s.boundary,
           s.gases,
           s.g_per_kwh.toFixed(2),
-          Math.round(s.t_per_mwh * mwh),
+          Number((s.t_per_mwh * mwh).toFixed(6)),
         ])
       );
       return;
@@ -159,9 +176,16 @@ export default function SectorSeoPage({ path }) {
                   {t.ctaJson}
                 </a>
               </div>
+              <div className="tl-factor-links">
+              <a className="tl-recurring" href={cfg.isGridPage ? '#grid-series' : '#sector-table'}>
+                {cfg.isGridPage
+                  ? (isAr ? 'استعرض المعاملات حسب السنة' : 'Find a factor by year')
+                  : (isAr ? 'ابحث بالبند الجمركي' : 'Find a customs code')}
+              </a>
               {cfg.isGridPage && <a className="tl-recurring" href="#data-access">
-                {isAr ? 'للتقارير الدورية وتنبيهات التحديث' : 'Recurring reports and grid updates'}
+                {isAr ? 'تنبيهات التحديث' : 'Grid updates'}
               </a>}
+              </div>
             </div>
 
             <SectorPreview isAr={isAr} code={currentCode} tonnes={tonnes} ets={etsEur}
@@ -173,46 +197,6 @@ export default function SectorSeoPage({ path }) {
       {cfg.isGridPage ? (
         <section id="calculator" className="tl-section">
           <div className="tl-container">
-            <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
-              <div className="tl-stat-card">
-                <span className="tl-stat-label">{t.gridCard1}</span>
-                <span className="tl-stat-num tl-stat-num--amber">
-                  <bdi dir="ltr">380.86</bdi>
-                </span>
-                <span className="tl-stat-sub">{t.gridCard1Sub}</span>
-              </div>
-              <div className="tl-stat-card">
-                <span className="tl-stat-label">{t.gridCard2}</span>
-                <span className="tl-stat-num">
-                  <bdi dir="ltr">389.38</bdi>
-                </span>
-                <span className="tl-stat-sub">{t.gridCard2Sub}</span>
-              </div>
-              <div className="tl-stat-card">
-                <span className="tl-stat-label">{t.gridCard3}</span>
-                <span className="tl-stat-num">
-                  <bdi dir="ltr">483.00</bdi>
-                </span>
-                <span className="tl-stat-sub">{t.gridCard3Sub}</span>
-              </div>
-              <div className="tl-stat-card">
-                <span className="tl-stat-label">{t.gridCard4}</span>
-                <span className="tl-stat-num tl-stat-num--emerald">
-                  <bdi dir="ltr">558.91</bdi>
-                </span>
-                <span className="tl-stat-sub">{t.gridCard4Sub}</span>
-              </div>
-            </div>
-
-            <div style={{ marginBlockEnd: 'var(--space-6)' }}>
-              <GridSpreadWaterfallChart
-                activeKey={activeSeries}
-                onSelectKey={setActiveSeries}
-                mwh={mwh}
-                lang={lang}
-              />
-            </div>
-
             <div className="tl-card" style={{ marginBlockEnd: 'var(--space-8)' }}>
               <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-5)' }}>
                 <div className="tl-grid-2" style={{ alignItems: 'end', flex: '1 1 520px' }}>
@@ -234,7 +218,7 @@ export default function SectorSeoPage({ path }) {
                     <span className="tl-stat-label">{t.gridDeltaLabel}</span>
                     <span className="tl-stat-num tl-stat-num--amber">
                       <bdi dir="ltr">
-                        +{Math.round((0.55891 - 0.38086) * mwh).toLocaleString('en-GB')} tCO2e
+                        +{(0.17805 * mwh).toLocaleString('en-GB', { maximumFractionDigits: 3 })} tCO2e
                       </bdi>
                     </span>
                     <span className="tl-stat-sub">
@@ -244,11 +228,30 @@ export default function SectorSeoPage({ path }) {
                 </div>
                 <button type="button" className="tl-btn tl-btn-ghost" onClick={handleExportCsv}>
                   <FileSpreadsheet size={16} aria-hidden="true" />
-                  <span>{t.exportCsv}</span>
+                  <span>{isAr ? 'تصدير كل المعاملات CSV' : 'Export all 17 as CSV'}</span>
                 </button>
               </div>
 
-              <DataAccess lang={lang} area="grid" />
+            <div style={{ marginBlockEnd: 'var(--space-6)' }}>
+              <GridSpreadWaterfallChart
+                activeKey={activeSeries}
+                onSelectKey={setActiveSeries}
+                mwh={mwh}
+                lang={lang}
+              />
+            </div>
+
+              <div id="grid-series" className="tl-grid-series">
+                <h2>{isAr ? 'معاملات الكهرباء حسب السنة' : 'Electricity factors by year'}</h2>
+                <div className="tl-grid-filters" role="group" aria-label={isAr ? 'تصفية حسب المصدر' : 'Filter by source'}>
+                  {['', 'eehc_', 'ifi_', 'ember_'].map((prefix, i) => (
+                    <button type="button" key={prefix} aria-pressed={prefix === gridGroup}
+                      onClick={() => setGridGroup(prefix)}>
+                      {[isAr ? 'الكل' : 'All', 'EEHC', 'IFI', 'Ember'][i]}
+                    </button>
+                  ))}
+                </div>
+              </div>
               <div className="tl-table-wrap grid-records" tabIndex={0} role="region"
                 aria-label={isAr ? 'معاملات الكهرباء حسب الفترة' : 'Electricity factors by period'}>
                 <table className="tl-table">
@@ -263,11 +266,11 @@ export default function SectorSeoPage({ path }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {DATASETS.grid.series.map((s) => (
+                    {gridRows.map((s) => (
                       <tr key={s.series_id}>
-                        <td className="mono"><bdi dir="ltr">{s.period}</bdi></td>
+                        <td><bdi className="mono" dir="ltr">{s.period}</bdi><small>{gridMethod(s, isAr)}</small></td>
                         <td className="mono"><bdi dir="ltr">{s.g_per_kwh.toFixed(2)}</bdi></td>
-                        <td className="mono"><bdi dir="ltr">{Math.round(s.t_per_mwh * mwh).toLocaleString('en-GB')} {s.gases === 'CO2_only' ? 'CO₂' : 'CO₂e'}</bdi></td>
+                        <td className="mono"><bdi dir="ltr">{(s.t_per_mwh * mwh).toLocaleString('en-GB', { maximumFractionDigits: 3 })} {s.gases === 'CO2_only' ? 'CO₂' : 'CO₂e'}</bdi></td>
                         <td>{s.source}</td>
                         <td>{s.boundary}</td>
                         <td className="mono"><bdi dir="ltr">{s.series_id}</bdi></td>
@@ -276,13 +279,14 @@ export default function SectorSeoPage({ path }) {
                   </tbody>
                 </table>
               </div>
+              <DataAccess lang={lang} area="grid" />
             </div>
           </div>
         </section>
       ) : (
         <section id="calculator" className="tl-section">
           <div className="tl-container">
-            <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
+            <div className="tl-grid-4 tl-summary" style={{ marginBlockEnd: 'var(--space-6)' }}>
               <div className="tl-stat-card">
                 <span className="tl-stat-label">{t.statCodes}</span>
                 <span className="tl-stat-num">
@@ -329,7 +333,7 @@ export default function SectorSeoPage({ path }) {
                     {t.cnLabel}
                   </label>
                   <select
-                    id="sec-cn"
+                    id="sec-cn" dir="ltr"
                     className="tl-select"
                     value={currentCode.code_digits}
                     onChange={(e) => setSelectedCn(e.target.value)}
@@ -347,7 +351,7 @@ export default function SectorSeoPage({ path }) {
                     {t.yearLabel}
                   </label>
                   <select
-                    id="sec-year"
+                    id="sec-year" dir="ltr"
                     className="tl-select"
                     value={year}
                     onChange={(e) => setYear(Number(e.target.value))}
@@ -417,7 +421,7 @@ export default function SectorSeoPage({ path }) {
 
             <div className="tl-section-head">
               <div>
-                <h2>{t.tableTitle}</h2>
+                <h2 id="sector-table">{t.tableTitle}</h2>
                 <p>{isAr ? 'قِيَم الانبعاثات بالطن المكافئ لكل طن قبل الزيادة. التكلفة لشحنة ثابتة من 10,000 طن بسعر مفترض' : 'Defaults are in tCO₂e per tonne before mark-up. Costs use a fixed 10,000-tonne shipment at an assumed'} <bdi dir="ltr">€{etsEur}/tCO₂e</bdi>.</p>
               </div>
               <div className="tl-actions">
@@ -434,6 +438,10 @@ export default function SectorSeoPage({ path }) {
               </div>
             </div>
 
+            {cfg.slug.includes('steel') && <p className="tl-detail-codes">
+              {isAr ? 'تنقسم بعض البنود الأصلية إلى أكواد فرعية لاختلاف معيار التخصيص. لذلك يعرض الجدول ' : 'Some source entries split into more specific codes for the allocation benchmark. This gives '}
+              {sectorCodes.length}{isAr ? ' بندًا للتسعير.' : ' codes for pricing.'}
+            </p>}
             <div className="tl-cn-filter">
               <label htmlFor="filter-cn">{isAr ? 'ابحث بالبند الجمركي' : 'Filter by customs code'}</label>
               <input type="search" className="tl-input mono" id="filter-cn" dir="ltr" inputMode="numeric"
@@ -471,7 +479,7 @@ export default function SectorSeoPage({ path }) {
                       etsEur,
                     });
                     return (
-                      <tr key={row.code_digits}>
+                      <tr key={row.code_digits} className={row.code_digits === selectedCn ? "tl-selected-code" : undefined}>
                         <td className="mono">
                           <strong>
                             <a href="#sec-cn" onClick={() => setSelectedCn(row.code_digits)}

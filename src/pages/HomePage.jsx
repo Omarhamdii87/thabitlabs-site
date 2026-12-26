@@ -97,6 +97,8 @@ function isVerifiedDoc(verification) {
 const CBAM_YEARS = Object.keys(CBAM_PHASE_IN).map(Number);
 const MAX_PORTFOLIO_LINES = 10;
 
+const sectorAr = { Aluminium: 'الألومنيوم', Cement: 'الأسمنت', Fertilisers: 'الأسمدة', Hydrogen: 'الهيدروجين', 'Iron and steel': 'الحديد والصلب' };
+
 const CBAM_CODE_MAP = new Map(
   PRICING_CODES.map((c) => [c.code_digits, c])
 );
@@ -544,7 +546,7 @@ export default function HomePage() {
           row.gases,
           row.g_per_kwh.toFixed(2),
           row.t_per_mwh.toFixed(5),
-          Math.round(row.t_per_mwh * gridMwh),
+          Number((row.t_per_mwh * gridMwh).toFixed(6)),
         ])
       );
       return;
@@ -893,7 +895,7 @@ export default function HomePage() {
                       >
                         {DATASETS.cbam.counts.sectors.map((s) => (
                           <option key={s} value={s}>
-                            {s}
+                            {isAr ? sectorAr[s] : s}
                           </option>
                         ))}
                       </select>
@@ -904,7 +906,7 @@ export default function HomePage() {
                         {t.cnLabel}
                       </label>
                       <select
-                        id="wb-cn"
+                        id="wb-cn" dir="ltr"
                         className="tl-select"
                         value={currentCode.code_digits}
                         onChange={(e) => { setSelectedCn(e.target.value); setUnresolved(''); }}
@@ -922,7 +924,7 @@ export default function HomePage() {
                         {t.yearLabel}
                       </label>
                       <select
-                        id="wb-year"
+                        id="wb-year" dir="ltr"
                         className="tl-select"
                         value={year}
                         onChange={(e) => setYear(Number(e.target.value))}
@@ -1428,7 +1430,7 @@ export default function HomePage() {
                                 onChange={(e) => handlePortfolioCodeChange(line.id, e.target.value)}
                               >
                                 {CBAM_SECTOR_GROUPS.map((group) => (
-                                  <optgroup key={group.sector} label={group.sector}>
+                                  <optgroup key={group.sector} label={isAr ? sectorAr[group.sector] : group.sector}>
                                     {group.codes.map((c) => (
                                       <option key={c.code_digits} value={c.code_digits}>
                                         {formatCodeOptionLabel(c)}
@@ -1713,7 +1715,7 @@ export default function HomePage() {
                         </td>
                         <td className="mono">
                           <bdi dir="ltr">
-                            {Math.round(row.t_per_mwh * gridMwh).toLocaleString('en-GB')}
+                            {(row.t_per_mwh * gridMwh).toLocaleString('en-GB', { maximumFractionDigits: 3 })}
                           </bdi>
                         </td>
                       </tr>
