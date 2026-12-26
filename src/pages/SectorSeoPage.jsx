@@ -84,12 +84,13 @@ export default function SectorSeoPage({ path }) {
     if (cfg.isGridPage) {
       downloadCsv(
         `thabit-egypt-grid-factors-${mwh}mwh.csv`,
-        ['Series ID', 'Primary Source', 'Period', 'Boundary', 'gCO2/kWh', `Scope 2 (${mwh} MWh)`],
+        ['Series ID', 'Primary Source', 'Period', 'Boundary', 'Gases', 'g/kWh', `Tonnes (${mwh} MWh)`],
         DATASETS.grid.series.map((s) => [
           s.series_id,
           s.source,
           s.period,
           s.boundary,
+          s.gases,
           s.g_per_kwh.toFixed(2),
           Math.round(s.t_per_mwh * mwh),
         ])
@@ -131,7 +132,7 @@ export default function SectorSeoPage({ path }) {
 
   return (
     <>
-      <section className="tl-page-head">
+      <section className="tl-page-head tl-sector-head">
         <div className="tl-container">
           <div style={{ marginBlockEnd: 'var(--space-4)' }}>
             <AstryxBreadcrumbs
@@ -148,12 +149,11 @@ export default function SectorSeoPage({ path }) {
               <h1>{isAr ? cfg.h1Ar : cfg.h1En}</h1>
               <p className="tl-editorial-lead">{isAr ? cfg.leadAr : cfg.leadEn}</p>
               <div className="tl-actions">
-                <AstryxButton variant="primary" href="#calculator" label={t.ctaCalc} />
-                <AstryxButton
-                  variant="secondary"
-                  href={localizeRoute(ROUTES.datasets, lang)}
-                  label={t.ctaJson}
-                />
+                <AstryxButton variant="primary" href="#calculator" label={cfg.isGridPage ? (isAr ? 'قارن المعاملات' : 'Compare factors') : t.ctaCalc} />
+                <a className="tl-source-note" download
+                  href={cfg.isGridPage ? '/data/egypt_grid_factors.json' : '/data/cbam_egypt_2026.json'}>
+                  {t.ctaJson}
+                </a>
               </div>
             </div>
 
@@ -231,7 +231,7 @@ export default function SectorSeoPage({ path }) {
                       className="tl-input mono"
                       type="number"
                       min="1"
-                      step="500"
+                      step="1"
                       value={mwh}
                       onChange={(e) => setMwh(Math.max(1, Number(e.target.value) || 0))}
                     />
@@ -276,7 +276,7 @@ export default function SectorSeoPage({ path }) {
                         <td className="mono">
                           <bdi dir="ltr">{s.period}</bdi>
                         </td>
-                        <td>{s.boundary}</td>
+                        <td>{s.boundary} · <bdi dir="ltr">{s.gases === 'CO2_only' ? 'CO₂' : 'CO₂e'}</bdi></td>
                         <td className="mono">
                           <bdi dir="ltr">{s.g_per_kwh.toFixed(2)}</bdi>
                         </td>
@@ -300,7 +300,7 @@ export default function SectorSeoPage({ path }) {
               <div className="tl-stat-card">
                 <span className="tl-stat-label">{t.statCodes}</span>
                 <span className="tl-stat-num">
-                  <bdi dir="ltr">{sectorCodes.length}</bdi>
+                  <bdi dir="ltr">{DATASETS.cbam.codes.filter(c => c.sector === cfg.sectorFilter).length}</bdi>
                 </span>
                 <span className="tl-stat-sub">{t.statEgyptSpecific(egyptSpecificCount)}</span>
               </div>
@@ -383,7 +383,7 @@ export default function SectorSeoPage({ path }) {
                     className="tl-input mono"
                     type="number"
                     min="1"
-                    step="100"
+                    step="1"
                     value={tonnes}
                     onChange={(e) => setTonnes(Math.max(1, Number(e.target.value) || 0))}
                   />
@@ -397,14 +397,26 @@ export default function SectorSeoPage({ path }) {
                     id="sec-ets"
                     className="tl-input mono"
                     type="number"
-                    min="20"
-                    max="250"
+                    min="0"
+                    step="any"
                     value={etsEur}
-                    onChange={(e) => setEtsEur(Math.max(1, Number(e.target.value) || 75))}
+                    onChange={(e) => setEtsEur(Math.max(0, Number(e.target.value)))}
                   />
                 </div>
               </div>
-            <AllocationNote result={calc} isAr={isAr} />
+              <div className="tl-estimate" aria-live="polite" aria-atomic="true">
+                <div>
+                  <strong>{t.statEstCost(year)}</strong>
+                  <div>{currentCode.egypt_specific
+                    ? (isAr ? 'القيمة الخاصة بمصر' : 'Egypt-specific default')
+                    : (isAr ? 'القيمة البديلة لغياب قيمة خاصة بمصر' : 'EU fallback because this code has no Egypt-specific default')}</div>
+                </div>
+                <div>
+                  <strong className="mono"><bdi dir="ltr">€{calc.liabilityEur.toLocaleString('en-GB', { maximumFractionDigits: 2 })}</bdi></strong>
+                  <div><bdi dir="ltr">{calc.chargeableEmissions.toLocaleString('en-GB', { maximumFractionDigits: 2 })} tCO₂e × €{etsEur}/tCO₂e</bdi></div>
+                </div>
+              </div>
+              <AllocationNote result={calc} isAr={isAr} />
               <CbamCostCurveChart
                 cnCode={currentCode.cn_code}
                 intensity={currentCode.total || 0}
@@ -516,6 +528,21 @@ export default function SectorSeoPage({ path }) {
           </div>
         </section>
       )}
+
+      <section className="tl-section-tight">
+        <div className="tl-container">
+          <div className="tl-sector-next">
+            <div>
+              <h2>{isAr ? 'هل تحتاج هذه البيانات في نظامك؟' : 'Need these figures in your own system?'}</h2>
+              <p>{isAr ? 'جرّب الواجهة البرمجية مجاناً أو قارن خيارات التحميل المجمع والدعم.' : 'Try the free API or compare plans for bulk access and support.'}</p>
+            </div>
+            <div className="tl-actions">
+              <a className="tl-btn tl-btn-primary" href={localizeRoute(ROUTES.docs, lang)}>{isAr ? 'توثيق الواجهة' : 'Read API docs'}</a>
+              <a className="tl-source-note" href={localizeRoute('/#pricing', lang)}>{isAr ? 'قارن الأسعار' : 'Compare plans'}</a>
+            </div>
+          </div>
+        </div>
+      </section>
 
       <section className="tl-section-tight">
         <div className="tl-container">

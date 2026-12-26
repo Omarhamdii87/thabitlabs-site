@@ -941,49 +941,6 @@ html[dir="rtl"] .tl-scrubber-fill {
 
 /* ---------- v13 Buyer Walk, Provenance Dossier & Mobile Touch Ergonomics ---------- */
 
-.buyer-strip-grid {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: var(--space-4);
-}
-
-.buyer-strip-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-5);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-md);
-  color: var(--ink);
-  text-decoration: none;
-  transition: border-color 160ms ease, background-color 160ms ease;
-}
-
-.buyer-strip-card:hover {
-  border-color: var(--amber);
-  background: var(--surface-2);
-}
-
-.buyer-strip-role {
-  font-size: 0.8125rem;
-  font-weight: 600;
-  color: var(--amber);
-}
-
-.buyer-strip-title {
-  font-family: var(--font-display);
-  font-size: 1.0625rem;
-  font-weight: 600;
-  color: var(--ink);
-}
-
-.buyer-strip-meta {
-  font-size: 0.875rem;
-  color: var(--muted);
-  line-height: 1.5;
-}
-
 .buyer-walk-shell {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -1168,7 +1125,6 @@ html[dir="rtl"] .tl-scrubber-fill {
 }
 
 @media (max-width: 900px) {
-  .buyer-strip-grid,
   .buyer-walk-grid {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -2574,4 +2530,60 @@ html[dir="rtl"] .note-thesis-quote {
   .tl-card > .tl-section-head {
     grid-template-columns: minmax(0, 1fr);
   }
+}
+
+
+.tl-route-label, .tl-sector-index, .bill-basis, .tl-estimate, .tl-sector-next {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.tl-route-label {
+  gap: 12px;
+  font: 600 .85rem/1.4 var(--font-body);
+  color: var(--amber);
+}
+.tl-route-label:dir(rtl) svg { transform: scaleX(-1); }
+.tl-sector-index {
+  gap: 0 1.25rem;
+  font-size: .9375rem;
+}
+.tl-sector-index a {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 5px;
+  text-decoration-color: var(--line-strong);
+}
+.tl-sector-index a:is(:hover,:focus-visible) { color: var(--amber); text-decoration-color: currentColor; }
+.bill-basis { gap: .25rem 1rem; justify-content: space-between; }
+.bill-basis span, .bill-origin { color: var(--muted); font-size: .875rem; line-height: 1.5; }
+.bill-origin { margin-block-start: .25rem; }
+.tl-roadmap-details { margin-block-start: 1.25rem; }
+.tl-roadmap-details summary { cursor: pointer; padding-block: .75rem; font-weight: 600; }
+.tl-roadmap-details summary:is(:hover,:focus-visible) { color: var(--amber); }
+.tl-estimate, .tl-sector-next {
+  padding: clamp(1rem,2vw,1.75rem);
+  gap: 1rem;
+  justify-content: space-between;
+  border-block: 1px solid var(--amber-border);
+  background: var(--amber-soft);
+  overflow-wrap: anywhere;
+}
+.tl-sector-next p { margin: .5rem 0 0; }
+.tl-estimate > div { min-width: 0; color: var(--muted); font-size: .9rem; }
+.tl-estimate strong { color: var(--ink); font-size: 1rem; }
+.tl-estimate strong.mono { font-size: clamp(1.5rem, 2vw, 2rem); color: var(--amber); }
+.tl-sector-head .tl-hero-copy p { margin: 0; }
+#pricing, #calculator, #licensing-tiers-heading { scroll-margin-block-start: 76px; }
+@media (max-width: 640px) {
+  .tl-page-head { padding-block: 24px; }
+  .tl-sector-head .tl-hero-copy { gap: .875rem; }
+  .tl-sector-head .tl-hero-grid { gap: .75rem; }
+  .tl-sector-head .tl-hero-visual { max-width: 290px; margin-inline: auto; width: 100%; }
+  .tl-sector-head .tl-actions { gap: 4px; }
+  .tl-sector-index { column-gap: .9rem; font-size: .875rem; }
+  .tl-route-label { font-size: .8rem; }
 }

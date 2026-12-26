@@ -47,7 +47,13 @@ export default function Shipment({ar, code, calc, year, setYear, tonnes, etsEur,
     <div aria-live="polite" aria-atomic="true">
       <div className="bill-row"><span>{t('Estimated CBAM cost', 'تكلفة الكربون التقديرية')}</span><strong>{year}</strong></div>
       <bdi className="bill-total mono" dir="ltr">€{number(calc.liabilityEur)}</bdi>
-      <bdi dir="ltr">{number(calc.chargeableEmissions)} tCO₂e × €{number(etsEur)}/tCO₂e</bdi>
+      <div className="bill-basis">
+        <bdi dir="ltr">{number(calc.chargeableEmissions)} tCO₂e × €{number(etsEur)}/tCO₂e</bdi>
+        <span>{t('Assumed price', 'سعر مفترض')}</span>
+      </div>
+      <div className="bill-origin">{code.egypt_specific
+        ? t('Egypt-specific default', 'القيمة الافتراضية الخاصة بمصر')
+        : t('No Egypt default for this code. The estimate uses the EU fallback.', 'لا توجد قيمة خاصة بمصر لهذا البند. يعتمد التقدير على القيمة البديلة للاتحاد الأوروبي.')}</div>
     </div>
     <label className="bill-year">
       {t('Change year', 'غيّر السنة')}
@@ -59,7 +65,8 @@ export default function Shipment({ar, code, calc, year, setYear, tonnes, etsEur,
       <span>{t('Chargeable','خاضعة للرسوم')} <bdi>{number(calc.chargeableEmissions)}</bdi></span>
       <span>{t('Free allocation','تخصيص مجاني')} <bdi>{number(calc.freeAllocation)}</bdi></span>
     </div>
-    <small>{code.egypt_specific ? t('Egypt data', 'بيانات مصر') : t('Fallback data for other countries', 'بيانات بديلة لدول أخرى')}. {t('Assumed price before carbon price relief.', 'سعر مفترض قبل خصم أي سعر كربون مدفوع.')}
-    {year>=2031 && t(' Scenario using 2030 benchmarks.', ' سيناريو بمعايير عام 2030.')}</small>
+    <small>{t('Before credit for carbon already paid in the country of origin.', 'قبل خصم أي سعر كربون مدفوع في بلد المنشأ.')}
+    {year>=2031 && year<=2033 && t(' Assumes 2030 benchmarks.', ' نفترض استمرار معايير عام 2030.')}
+    {year===2034 && t(' Free allocation falls to zero. The 2030 benchmark no longer affects the result.', ' ينخفض التخصيص المجاني إلى صفر، فلا يؤثّر معيار عام 2030 في النتيجة.')}</small>
   </section>;
 }
