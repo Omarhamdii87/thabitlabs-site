@@ -154,8 +154,8 @@ function readStoredConsent() {
     const parsed = JSON.parse(raw);
     return {
       essential: true,
-      analytics: Boolean(parsed.analytics),
-      saved: true,
+      analytics: parsed.version === 2 && parsed.analytics === true,
+      saved: parsed.version === 2 || parsed.analytics === false,
       updatedAt: parsed.updatedAt || null,
     };
   } catch {
@@ -296,10 +296,12 @@ export function AppProvider({
           STORAGE_KEYS.consent,
           JSON.stringify({
             essential: record.essential,
+            version: 2,
             analytics: record.analytics,
             updatedAt: record.updatedAt,
           })
         );
+        window.dispatchEvent(new Event("thabit:consent"));
       } catch {
         // Ignore storage errors
       }
@@ -308,7 +310,7 @@ export function AppProvider({
 
   // Cloudflare Web Analytics loads only after the visitor opts in to analytics.
   useEffect(() => {
-    if (!isBrowser() || !consent.analytics) return;
+    if (!isBrowser() || !consent.analytics || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
     if (document.querySelector('script[data-tl-beacon]')) return;
     const script = document.createElement('script');
     script.defer = true;

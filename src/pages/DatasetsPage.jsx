@@ -18,7 +18,7 @@ const CATALOGUE_META = [
       '260 EU CBAM CN codes across Aluminium, Cement, Fertilisers, Hydrogen, and Iron and steel, including 61 Egypt-specific default emission intensities and 2026-2034 mark-up schedules.',
     summaryAr:
       '260 كوداً جمركياً تشمل 61 معاملاً خاصاً بمصر عبر قطاعات الألمنيوم والأسمنت والأسمدة والهيدروجين والحديد والصلب.',
-    sources: 'European Commission default tables (Decision 2011/833/EU), Eurostat Comext',
+    sources: 'European Commission CBAM default tables, Eurostat Comext',
   },
   {
     key: 'egypt_grid_factors',
@@ -85,6 +85,11 @@ export default function DatasetsPage() {
             <div className="tl-hero-copy">
               <h1>{t.h1}</h1>
               <p className="tl-editorial-lead">{t.lead}</p>
+              <nav className="tl-chapters" aria-label={isAr ? 'ملفات البيانات' : 'Dataset downloads'}>
+                <a href="#cbam_egypt_2026">{isAr ? 'بنود الكربون' : 'CBAM codes'}</a>
+                <a href="#egypt_grid_factors">{isAr ? 'معاملات الشبكة' : 'Grid factors'}</a>
+                <a href="#egypt_electricity_regulations">{isAr ? 'لوائح الكهرباء' : 'Power regulations'}</a>
+              </nav>
               <div className="tl-actions">
                 <a className="tl-btn tl-btn-primary" href="/data/manifest.json" download>
                   <Download size={16} aria-hidden="true" />
@@ -99,7 +104,7 @@ export default function DatasetsPage() {
               <div>
                 <span className="tl-pill tl-pill-emerald">
                   <ShieldCheck size={14} aria-hidden="true" />
-                  <span>{liveDate ? t.liveStatus(liveDate) : t.compiledStatus}</span>
+                  <span>{isAr ? 'تاريخ إعداد الملفات' : 'Files compiled'} <bdi dir="ltr">{(liveDate || manifest.built_at).slice(0, 10)}</bdi></span>
                 </span>
               </div>
             </div>
@@ -127,7 +132,7 @@ export default function DatasetsPage() {
             {CATALOGUE_META.map((item) => {
               const entry = manifest.datasets[item.key];
               return (
-                <article key={item.key} className="tl-card">
+                <article id={item.key} key={item.key} className="tl-card">
                   <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-4)' }}>
                     <div>
                       <h2>{isAr ? item.titleAr : item.titleEn}</h2>
@@ -146,7 +151,7 @@ export default function DatasetsPage() {
                       </a>
                       <a
                         className="tl-btn tl-btn-secondary"
-                        href={localizeRoute(ROUTES.docs, lang)}
+                        href={localizeRoute(ROUTES.docs, lang) + '?endpoint=' + encodeURIComponent(entry.api_endpoint) + '#builder'}
                       >
                         <bdi dir="ltr">API: {entry.api_endpoint}</bdi>
                       </a>

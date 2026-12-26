@@ -1,5 +1,5 @@
 import { useCopy, ManualCopy } from '../components/useCopy.jsx';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Check, Copy, ExternalLink, Play } from 'lucide-react';
 import {
   AstryxBreadcrumbs,
@@ -95,18 +95,7 @@ export default function DocsPage() {
   const [pulseTick, setPulseTick] = useState(0);
   const [loading, setLoading] = useState(false);
   const [statusLine, setStatusLine] = useState(null);
-  const [responseText, setResponseText] = useState(
-    JSON.stringify(
-      {
-        status: 'ok',
-        api_version: '1.2.0',
-        records: { cbam: 260, grid_factors: 17, regulations: 149 },
-        hint: 'Click Send Request to execute live against the Edge API.',
-      },
-      null,
-      2
-    )
-  );
+  const [responseText, setResponseText] = useState('');
   const [snippetTab, setSnippetTab] = useState('curl');
   const clipboard = useCopy();
 
@@ -116,7 +105,15 @@ export default function DocsPage() {
   const selectEndpoint = (ep) => {
     setActiveKey(ep.key);
     setCustomQuery(ep.query);
+    setStatusLine(null);
+    setResponseText('');
   };
+
+  useEffect(() => {
+    const path = new URLSearchParams(window.location.search).get('endpoint');
+    const match = ENDPOINTS.find(ep => ep.path === path);
+    if (match) selectEndpoint(match);
+  }, []);
 
   const runRequest = async () => {
     setPulseTick((n) => n + 1);
@@ -183,8 +180,8 @@ export default function DocsPage() {
               <h1>{t.h1}</h1>
               <p className="tl-editorial-lead">
                 {isAr
-                  ? 'خمس نقاط نهاية JSON للقراءة فقط تعمل على حافة Cloudflare مع مواصفات OpenAPI 3.1 وحزم Python وJavaScript وخادم MCP بدون تبعيات.'
-                  : 'Five read-only JSON endpoints deployed on Cloudflare Edge with OpenAPI 3.1 schema, zero-dependency SDKs, and an MCP server for AI agents.'}
+                  ? 'ابحث عن بند جمركي أو احسب تكلفة الكربون أو استرجع بيانات الكهرباء. جرّب الطلب هنا ثم انسخ المثال إلى تطبيقك.'
+                  : 'Look up a customs code, calculate CBAM costs or retrieve electricity data. Try a request here, then copy the example into your application.'}
               </p>
               <div className="tl-actions">
                 <AstryxButton variant="primary" href="#builder" label={t.ctaBuilder} />
@@ -198,6 +195,11 @@ export default function DocsPage() {
                   <ExternalLink size={16} aria-hidden="true" />
                 </a>
               </div>
+              <nav className="tl-chapters" aria-label={isAr ? 'أقسام التوثيق' : 'Documentation sections'}>
+                <a href="#sdks">Python &amp; JavaScript</a>
+                <a href="#mcp">MCP</a>
+                <a href="#examples">{isAr ? 'أمثلة برمجية' : 'Code examples'}</a>
+              </nav>
             </div>
 
             <div className="tl-hero-visual">
@@ -234,6 +236,7 @@ export default function DocsPage() {
                     type="button"
                     className="tl-tab"
                     aria-pressed={activeKey === ep.key}
+                    disabled={loading}
                     onClick={() => selectEndpoint(ep)}
                     style={{ justifyContent: 'space-between', width: '100%' }}
                   >
@@ -261,7 +264,12 @@ export default function DocsPage() {
                   dir="ltr"
                   type="text"
                   value={customQuery}
-                  onChange={(e) => setCustomQuery(e.target.value)}
+                  onChange={(e) => {
+                    setCustomQuery(e.target.value);
+                    setResponseText('');
+                    setStatusLine(null);
+                  }}
+                  disabled={loading}
                 />
               </div>
 
@@ -279,12 +287,12 @@ export default function DocsPage() {
             <div className="tl-card">
               <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-3)' }}>
                 <h3>{t.responseTitle}</h3>
-                <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--muted)' }}>
+                <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--muted)', overflowWrap: 'anywhere' }}>
                   <bdi dir="ltr">{fullUrlPath}</bdi>
                 </span>
               </div>
               <pre tabIndex={0} className="tl-code-block" dir="ltr" style={{ maxHeight: '360px' }}>
-                {responseText}
+                {responseText || (isAr ? 'أرسل الطلب لعرض النتيجة هنا.' : 'Send the request to see the response here.')}
               </pre>
             </div>
           </div>
@@ -319,7 +327,7 @@ export default function DocsPage() {
             <div className="tl-card">
               <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-3)' }}>
                 <h3>{isAr ? 'حزمة Python 3.9+' : 'Python 3.9+ SDK'}</h3>
-                <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--muted)' }}>
+                <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--muted)', overflowWrap: 'anywhere' }}>
                   <bdi dir="ltr">sdks/python/thabitlabs.py</bdi>
                 </span>
               </div>
@@ -351,7 +359,7 @@ print("9-year comparison difference EUR:", res["meta"]["cumulative_avoidable_mar
             <div className="tl-card">
               <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-3)' }}>
                 <h3>{isAr ? 'حزمة JavaScript ESM' : 'JavaScript ESM SDK'}</h3>
-                <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--muted)' }}>
+                <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--muted)', overflowWrap: 'anywhere' }}>
                   <bdi dir="ltr">sdks/js/thabitlabs.mjs</bdi>
                 </span>
               </div>
@@ -411,7 +419,7 @@ console.log("9-year comparison difference EUR:", res.meta.cumulative_avoidable_m
                     ? 'إعداد Claude Desktop وCursor وAntigravity'
                     : 'Claude Desktop, Cursor & Antigravity Config'}
                 </h3>
-                <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--muted)' }}>
+                <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--muted)', overflowWrap: 'anywhere' }}>
                   <bdi dir="ltr">claude_desktop_config.json</bdi>
                 </span>
               </div>
@@ -451,7 +459,7 @@ console.log("9-year comparison difference EUR:", res.meta.cumulative_avoidable_m
                 <h3>
                   {isAr ? 'أدوات MCP الخمس للقراءة المباشرة' : 'Five Live Read-Only MCP Tools'}
                 </h3>
-                <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--muted)' }}>
+                <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--muted)', overflowWrap: 'anywhere' }}>
                   <bdi dir="ltr">sdks/mcp/thabit-mcp-server.mjs</bdi>
                 </span>
               </div>
@@ -519,7 +527,7 @@ console.log("9-year comparison difference EUR:", res.meta.cumulative_avoidable_m
         <div className="tl-container">
           <div className="tl-card">
             <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-4)' }}>
-              <h2>{t.snippetsTitle}</h2>
+              <h2 id="examples">{t.snippetsTitle}</h2>
               <div className="tl-actions">
                 {[
                   { id: 'curl', label: 'cURL' },

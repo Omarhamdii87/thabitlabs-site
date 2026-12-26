@@ -97,7 +97,7 @@ function getLicensingTiers(isAr) {
         id: 'pro',
         topicId: 'pro',
         featured: true,
-        badge: 'الأكثر طلباً',
+        badge: 'الترخيص التجاري',
         name: (
           <>
             ترخيص <bdi dir="ltr">Pro</bdi> للبيانات والواجهة
@@ -354,7 +354,7 @@ export default function ContactPage() {
                     ) : (
                       <ArrowDown size={16} aria-hidden="true" />
                     )}
-                    <span>{isAr ? 'اختر الباقة' : 'Select Tier'}</span>
+                    <span>{isAr ? 'استفسر عن ' : 'Ask about '}{tier.name}</span>
                   </button>
                 </article>
               );
@@ -418,12 +418,16 @@ export default function ContactPage() {
                   />
                 </div>
 
+                <details className="tl-brief-preview">
+                  <summary>{isAr ? 'معاينة مسودة الرسالة' : 'Preview email draft'}</summary>
+                  <div dir={isAr ? 'rtl' : 'ltr'}>{brief}</div>
+                </details>
                 <p className="tl-body-muted" aria-live="polite">
                   {isAr ? 'تُفتح المسودة في تطبيق البريد. راجعها قبل إرسالها إلى ' : 'Review the draft in your email app before sending to '}
                   <bdi dir="ltr">{topic.to}</bdi>
                 </p>
                 <div className="tl-actions">
-                  <a className="tl-btn tl-btn-primary" href={mailtoHref}>
+                  <a className="tl-btn tl-btn-primary" href={mailtoHref} data-enquiry={topic.id}>
                     <Mail size={16} aria-hidden="true" />
                     <span>{t.openMail}</span>
                   </a>

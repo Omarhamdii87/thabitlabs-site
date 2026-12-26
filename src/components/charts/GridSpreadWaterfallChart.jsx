@@ -528,7 +528,7 @@ export function GridSpreadWaterfallChart({
                     fontVariantNumeric: 'tabular-nums',
                   }}
                 >
-                  {isAr ? 'النطاق الثاني:' : 'Scope 2:'}{' '}
+                  {isAr ? 'الانبعاثات' : 'Emissions'}{' '}
                   <bdi dir="ltr" className="mono">
                     {`${Math.round((item.value / 1000) * Number(mwh)).toLocaleString('en-GB')} t${item.gas || 'CO2'}`}
                   </bdi>

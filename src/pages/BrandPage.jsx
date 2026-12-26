@@ -128,7 +128,7 @@ const TYPE_SPECIMENS = [
     roleAr: 'الاقتباسات التحريرية والمقدمات التفسيرية (روماني فقط)',
     weights: '400 / 500 (normal)',
     sampleClass: 'brand-type-sample--editorial',
-    sample: 'A fixed primary-source meridian turns regulatory exposure into checkable arithmetic.',
+    sample: 'How much does the estimate change when the buyer has the factory’s own figures?',
     dir: 'ltr',
   },
   {
@@ -158,7 +158,7 @@ const TYPE_SPECIMENS = [
     roleAr: 'العناوين والجداول والشعار العربي (تباعد أحرف 0 دون تطويل)',
     weights: '400 / 500 / 600 / 700',
     sampleClass: 'brand-type-sample--arabic',
-    sample: 'ثابت لابز: الحقيقة الثابتة للصناعة الصاعدة وبنية بيانات التمويل المناخي.',
+    sample: 'كم يتغيّر تقدير التكلفة حين يقدّم المصنع بيانات انبعاثاته؟',
     dir: 'rtl',
     lang: 'ar',
   },
@@ -411,14 +411,20 @@ export default function BrandPage() {
           <AstryxBreadcrumbs items={breadcrumbs} />
           <div className="tl-section-head">
             <h1 className="tl-h1">
-              {isAr ? 'خط الزوال الثابت: نظام الهوية البصرية' : 'The Fixed Meridian: Brand Identity System'}
+              {isAr ? 'شعارات ثابت لابز ودليل الهوية البصرية' : 'Thabit Labs logos and brand guide'}
             </h1>
             <p className="tl-editorial-lead">
               {isAr
-                ? 'النظام البصري الرسمي والملفات الصحفية لشركة ثابت لابز: رمز خط الزوال، لوحة الأوبسيديان والنحاس، والطباعة ثنائية اللغة.'
-                : 'Canonical mark geometry, colour tokens, press SVGs, and bilingual typography for Thabit Labs.'}
+                ? 'حمّل الشعار المناسب للخلفيات الفاتحة أو الداكنة وانسخ رموز الألوان وراجع الخطوط العربية والإنجليزية.'
+                : 'Download the logo for a light or dark background, copy colour values and check the English and Arabic typefaces.'}
             </p>
           </div>
+          <nav className="tl-chapters" aria-label={isAr ? 'ملفات الهوية' : 'Brand assets'}>
+            <a href="#logos">{isAr ? 'تحميل الشعارات' : 'Download logos'}</a>
+            <a href="#colours">{isAr ? 'الألوان' : 'Colours'}</a>
+            <a href="#type">{isAr ? 'الخطوط' : 'Typefaces'}</a>
+            <a href="#photos">{isAr ? 'الصور' : 'Photography'}</a>
+          </nav>
         </div>
       </section>
 
@@ -436,24 +442,24 @@ export default function BrandPage() {
             <div className="mono-etymology">
               <div className="mono-etymology-term">
                 {isAr
-                  ? 'ثابت (Thabit): الثبات المعاير أمام انجراف البيانات'
-                  : 'ثابت (Thabit): calibrated permanence against data drift'}
+                  ? 'ثابت · Thabit'
+                  : 'ثابت · Thabit'}
               </div>
               <p className="mono-etymology-body">
                 {isAr
-                  ? 'يعبّر اسم ثابت لابز عن الجذر العربي «ثابت»: النقطة الفلكية والمعمارية التي يُقاس إليها كل متغير. تستلهم الهوية البصرية مرصداً بازلتياً داكناً يقطعه خط زوال نحاسي دقيق، ليحيل مباشرة إلى المعايرة والمصدر الأولي والوضوح التحليلي.'
-                  : 'Thabit Labs takes its name from the Arabic root thabit: fixed, calibrated, and holding its coordinates when estimates around it drift. The visual world pairs volcanic obsidian basalt with calibrated brass and warm sandstone paper.'}
+                  ? 'يستمد الشعار فكرته من اسم «ثابت». يمثّل الخط الرأسي خط زوال نرجع إليه عند مقارنة القياسات.'
+                  : 'Thabit means “steady” in Arabic. The vertical line in our mark is a meridian, a fixed reference for comparing measurements.'}
               </p>
             </div>
 
             <div className="tl-card">
               <h3 className="tl-h3" style={{ marginBlockEnd: 'var(--space-3)' }}>
-                {isAr ? 'استقلال الهوية المؤسسية' : 'Commercial Identity Governance'}
+                {isAr ? 'مواضع استخدام الشعار' : 'Where to use the mark'}
               </h3>
               <p className="tl-body-muted" style={{ marginBlockEnd: 'var(--space-3)' }}>
                 {isAr
-                  ? 'تحكم هذه الوثيقة جميع أسطح ثابت لابز التجارية: الموقع الإلكتروني، واجهات برمجة التطبيقات، بطاقات المشاركة الاجتماعية، الحزم الصحفية، والملفات البحثية.'
-                  : 'This system governs every commercial surface of Thabit Labs LLC across web platforms, OpenAPI documentation, OG social cards, PDF prospectuses, and press materials.'}
+                  ? 'استخدم هذه الملفات عند ذكر ثابت لابز في الوثائق والتقارير والتغطيات الصحفية والمنشورات.'
+                  : 'Use these files when citing Thabit Labs in documentation, reports, press coverage or social posts.'}
               </p>
               <div className="tl-telemetry-strip" style={{ marginBlockStart: 'var(--space-4)' }}>
                 <span className="tl-telemetry-item">
@@ -480,18 +486,18 @@ export default function BrandPage() {
         </div>
       </section>
 
-      {/* 02 · Interactive Split-Meridian Symbol & Construction Grid */}
-      <section className="tl-section tl-section-tight">
+      {/* 02 · Logo files and spacing */}
+      <section id="logos" className="tl-section tl-section-tight">
         <div className="tl-container">
           <div className="tl-section-head">
             <h2 className="tl-h2">
               <span className="brand-section-num">02</span>{' '}
-              {isAr ? 'شعار خط الزوال الثابت وشبكة الإنشاء' : 'Interactive Split-Meridian Symbol & Construction Grid'}
+              {isAr ? 'شعار خط الزوال الثابت وشبكة الإنشاء' : 'Logo files and spacing'}
             </h2>
             <p className="tl-body-muted">
               {isAr
                 ? 'بدّل بين أنماط العرض الرسمية لفحص هندسة الشعار (64x64) وتحميل ملفات SVG الصحفية الجاهزة.'
-                : 'Switch finishes to inspect the canonical 64x64 Split-Meridian Monolith geometry across dark, light, monochrome, and Arabic RTL lockups, or download press-ready SVGs below.'}
+                : 'Check the mark on your background, then choose an SVG below.'}
             </p>
           </div>
 
@@ -560,18 +566,18 @@ export default function BrandPage() {
         </div>
       </section>
 
-      {/* 03 · Interactive Colour Architecture */}
-      <section className="tl-section tl-section-tight">
+      {/* 03 · Colour palette */}
+      <section id="colours" className="tl-section tl-section-tight">
         <div className="tl-container">
           <div className="tl-section-head">
             <h2 className="tl-h2">
               <span className="brand-section-num">03</span>{' '}
-              {isAr ? 'معمارية الألوان التفاعلية' : 'Interactive Colour Architecture'}
+              {isAr ? 'معمارية الألوان التفاعلية' : 'Colour palette'}
             </h2>
             <p className="tl-body-muted">
               {isAr
                 ? 'اضغط على أي بطاقة لون لنسخ رمز HEX واسم المتغير في CSS مباشرة.'
-                : 'Click any calibrated colour swatch below to copy its HEX code and CSS custom property to your clipboard.'}
+                : 'Select a colour to copy its hex value and CSS variable.'}
             </p>
           </div>
 
@@ -634,7 +640,7 @@ export default function BrandPage() {
       </section>
 
       {/* 04 · Bilingual Typography Specimen */}
-      <section className="tl-section tl-section-tight">
+      <section id="type" className="tl-section tl-section-tight">
         <div className="tl-container">
           <div className="tl-section-head">
             <h2 className="tl-h2">
@@ -675,13 +681,13 @@ export default function BrandPage() {
         </div>
       </section>
 
-      {/* 05 · Architectural Photography & Hairline Grammar */}
-      <section className="tl-section tl-section-tight">
+      {/* 05 · Photography and diagrams */}
+      <section id="photos" className="tl-section tl-section-tight">
         <div className="tl-container">
           <div className="tl-section-head">
             <h2 className="tl-h2">
               <span className="brand-section-num">05</span>{' '}
-              {isAr ? 'التصوير المعماري وقواعد رسوم Hairline' : 'Architectural Photography & Hairline Grammar'}
+              {isAr ? 'التصوير المعماري وقواعد رسوم Hairline' : 'Photography and diagrams'}
             </h2>
             <p className="tl-body-muted">
               {isAr
@@ -724,17 +730,17 @@ export default function BrandPage() {
               <p className="tl-body-muted" style={{ marginBlockEnd: 0 }}>
                 {isAr
                   ? 'مشاهد غسق هادئة للبنية التحتية للطاقة والصناعة والمراصد البازلتية مع تدرج داكن مضبوط بالمتغيرات اللونية لضمان وضوح العناوين دون أي تشويش بصري.'
-                  : 'Twilight desert observatories, solar heliostats, grid transmission corridors, and industrial silhouettes framed behind token-calibrated directional scrims for crisp headline contrast.'}
+                  : 'Choose a quiet area of the photograph for text. Check the contrast again after cropping for mobile.'}
               </p>
             </div>
             <div className="tl-card">
               <h3 className="tl-h3" style={{ marginBlockEnd: 'var(--space-2)' }}>
-                {isAr ? 'قواعد أدوات Hairline أحادية الخط' : 'Single-Stroke Hairline Instrument Grammar'}
+                {isAr ? 'قواعد أدوات Hairline أحادية الخط' : 'Line diagrams'}
               </h3>
               <p className="tl-body-muted" style={{ marginBlockEnd: 0 }}>
                 {isAr
                   ? 'رسوم أيزومترية أحادية السُمك بمتغيرات النحاس والزمرد فقط للاستجابة الدقيقة لحركة المؤشر داخل لوحات البيانات، ولا تُوضع أبداً فوق الصور الفوتوغرافية.'
-                  : 'Crisp single-stroke isometric figures drawn strictly in token inks (--amber, --emerald, --line-strong) for technical mechanisms and sector diagrams. Never layer Hairline strokes directly over photography.'}
+                  : 'Keep line diagrams on a plain background. Use amber or green to draw attention to a single measurement.'}
               </p>
             </div>
           </div>

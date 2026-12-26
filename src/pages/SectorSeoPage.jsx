@@ -10,10 +10,7 @@ import {
   CbamCostCurveChart,
   GridSpreadWaterfallChart,
 } from '../components/charts/index.js';
-import {
-  CbamTerrainFigure,
-  GridStackFigure,
-} from '../components/hairline/index.js';
+import SectorPreview from './SectorPreview.jsx';
 import { ROUTES, localizeRoute, useApp } from '../context/AppContext.jsx';
 import { getCopy } from '../data/i18n.js';
 import {
@@ -77,7 +74,13 @@ export default function SectorSeoPage({ path }) {
     [sectorCodes]
   );
 
-  const tableRows = useMemo(() => sectorCodes.slice(0, 30), [sectorCodes]);
+  const [codeSearch, setCodeSearch] = useState('');
+  const [expanded, setExpanded] = useState(false);
+  const matches = useMemo(() => {
+    const digits = codeSearch.replace(/[٠-٩]/g, x => String(x.charCodeAt(0) - 1632)).replace(/\s/g, '');
+    return sectorCodes.filter(row => row.code_digits.startsWith(digits));
+  }, [codeSearch, sectorCodes]);
+  const tableRows = expanded ? matches : matches.slice(0, 10);
   const activeFaqs = isAr && cfg.faqsAr ? cfg.faqsAr : cfg.faqs;
 
   const handleExportCsv = () => {
@@ -157,21 +160,8 @@ export default function SectorSeoPage({ path }) {
               </div>
             </div>
 
-            <div className="tl-hero-visual">
-              {cfg.isGridPage ? (
-                <GridStackFigure
-                  lang={lang}
-                  activeSeries={activeSeries}
-                  onSelectSeries={setActiveSeries}
-                />
-              ) : (
-                <CbamTerrainFigure
-                  lang={lang}
-                  activeSector={cfg.hairlineSector}
-                  intensity={currentCode?.total || 2.6}
-                />
-              )}
-            </div>
+            <SectorPreview isAr={isAr} code={currentCode} tonnes={tonnes} ets={etsEur}
+              year={year} changeYear={setYear} mwh={mwh} setMwh={setMwh} />
           </div>
         </div>
       </section>
@@ -254,37 +244,28 @@ export default function SectorSeoPage({ path }) {
                 </button>
               </div>
 
-              <div className="tl-table-wrap">
+              <div className="tl-table-wrap grid-records" tabIndex={0} role="region"
+                aria-label={isAr ? 'معاملات الكهرباء حسب الفترة' : 'Electricity factors by period'}>
                 <table className="tl-table">
                   <thead>
                     <tr>
-                      <th>{t.colSeriesId}</th>
-                      <th>{t.colPrimarySource}</th>
                       <th>{t.colPeriod}</th>
-                      <th>{t.colBoundary}</th>
                       <th>{t.colFactor}</th>
                       <th>{t.colScope2}</th>
+                      <th>{t.colPrimarySource}</th>
+                      <th>{t.colBoundary}</th>
+                      <th>{t.colSeriesId}</th>
                     </tr>
                   </thead>
                   <tbody>
                     {DATASETS.grid.series.map((s) => (
                       <tr key={s.series_id}>
-                        <td className="mono">
-                          <bdi dir="ltr">{s.series_id}</bdi>
-                        </td>
+                        <td className="mono"><bdi dir="ltr">{s.period}</bdi></td>
+                        <td className="mono"><bdi dir="ltr">{s.g_per_kwh.toFixed(2)}</bdi></td>
+                        <td className="mono"><bdi dir="ltr">{Math.round(s.t_per_mwh * mwh).toLocaleString('en-GB')} {s.gases === 'CO2_only' ? 'CO₂' : 'CO₂e'}</bdi></td>
                         <td>{s.source}</td>
-                        <td className="mono">
-                          <bdi dir="ltr">{s.period}</bdi>
-                        </td>
-                        <td>{s.boundary} · <bdi dir="ltr">{s.gases === 'CO2_only' ? 'CO₂' : 'CO₂e'}</bdi></td>
-                        <td className="mono">
-                          <bdi dir="ltr">{s.g_per_kwh.toFixed(2)}</bdi>
-                        </td>
-                        <td className="mono">
-                          <bdi dir="ltr">
-                            {Math.round(s.t_per_mwh * mwh).toLocaleString('en-GB')}
-                          </bdi>
-                        </td>
+                        <td>{s.boundary}</td>
+                        <td className="mono"><bdi dir="ltr">{s.series_id}</bdi></td>
                       </tr>
                     ))}
                   </tbody>
@@ -317,7 +298,7 @@ export default function SectorSeoPage({ path }) {
                 <span className="tl-stat-label">{t.statEstCost(year)}</span>
                 <span className="tl-stat-num">
                   <bdi dir="ltr">
-                    EUR {Math.round(calc.liabilityEur).toLocaleString('en-GB')}
+                    EUR {calc.liabilityEur.toLocaleString('en-GB', { maximumFractionDigits: 2 })}
                   </bdi>
                 </span>
                 <span className="tl-stat-sub">
@@ -432,12 +413,12 @@ export default function SectorSeoPage({ path }) {
             <div className="tl-section-head">
               <div>
                 <h2>{t.tableTitle}</h2>
-                <p>{t.tableDesc(tableRows.length, sectorCodes.length, cfg.sectorFilter)}</p>
+                <p>{isAr ? 'قِيَم الانبعاثات بالطن المكافئ لكل طن قبل الزيادة. التكلفة لشحنة ثابتة من 10,000 طن بسعر مفترض' : 'Defaults are in tCO₂e per tonne before mark-up. Costs use a fixed 10,000-tonne shipment at an assumed'} <bdi dir="ltr">€{etsEur}/tCO₂e</bdi>.</p>
               </div>
               <div className="tl-actions">
                 <button type="button" className="tl-btn tl-btn-ghost" onClick={handleExportCsv}>
                   <FileSpreadsheet size={16} aria-hidden="true" />
-                  <span>{t.exportCsv}</span>
+                  <span>{isAr ? 'تصدير كل البنود CSV' : 'Export all entries as CSV'}</span>
                 </button>
                 <a
                   className="tl-btn tl-btn-secondary"
@@ -448,20 +429,27 @@ export default function SectorSeoPage({ path }) {
               </div>
             </div>
 
-            <div className="tl-table-wrap">
+            <div className="tl-cn-filter">
+              <label htmlFor="filter-cn">{isAr ? 'ابحث بالبند الجمركي' : 'Filter by customs code'}</label>
+              <input type="search" className="tl-input mono" id="filter-cn" dir="ltr" inputMode="numeric"
+                value={codeSearch} placeholder={currentCode.cn_code} onChange={e => { setCodeSearch(e.target.value); setExpanded(false); }} />
+              <span role="status">{isAr ? `عرض ${tableRows.length} من ${matches.length} نتيجة` : `Showing ${tableRows.length} of ${matches.length} matches`}</span>
+            </div>
+            <div className="tl-table-wrap tl-cn-table" id="sector-prices" role="region" tabIndex={0} aria-label={t.tableTitle}>
               <table className="tl-table">
                 <thead>
                   <tr>
                     <th>{t.colCn}</th>
+                    <th>{t.colTotal}</th>
                     <th>{t.colTable}</th>
                     <th>{t.colDirect}</th>
                     <th>{t.colIndirect}</th>
-                    <th>{t.colTotal}</th>
                     <th>{t.col2026}</th>
                     <th>{t.col2030}</th>
                   </tr>
                 </thead>
                 <tbody>
+                  {!matches.length && <tr><td colSpan={7}>{isAr ? 'لا يوجد بند مطابق في هذا القطاع. جرّب أول رقمين.' : 'No match in this sector. Try the first two digits.'}</td></tr>}
                   {tableRows.map((row) => {
                     const c26 = computeCbamLiability({
                       code: row.code_digits, totalIntensity: row.total,
@@ -481,11 +469,19 @@ export default function SectorSeoPage({ path }) {
                       <tr key={row.code_digits}>
                         <td className="mono">
                           <strong>
-                            <bdi dir="ltr">{row.cn_code}</bdi>
+                            <a href="#sec-cn" onClick={() => setSelectedCn(row.code_digits)}
+                              aria-label={isAr ? `احسب تكلفة البند ${row.cn_code}` : `Estimate cost for CN ${row.cn_code}`}>
+                              <bdi dir="ltr">{row.cn_code}</bdi>
+                            </a>
                           </strong>
                           <div style={{ fontSize: '0.75rem', color: 'var(--subtle)' }}>
                             {row.category}
                           </div>
+                        </td>
+                        <td className="mono">
+                          <strong>
+                            <bdi dir="ltr">{row.total}</bdi>
+                          </strong>
                         </td>
                         <td>
                           <span
@@ -505,11 +501,6 @@ export default function SectorSeoPage({ path }) {
                           <bdi dir="ltr">{row.indirect ?? 'N/A'}</bdi>
                         </td>
                         <td className="mono">
-                          <strong>
-                            <bdi dir="ltr">{row.total}</bdi>
-                          </strong>
-                        </td>
-                        <td className="mono">
                           <bdi dir="ltr">
                             EUR {Math.round(c26.liabilityEur).toLocaleString('en-GB')}
                           </bdi>
@@ -525,6 +516,12 @@ export default function SectorSeoPage({ path }) {
                 </tbody>
               </table>
             </div>
+            {matches.length > 10 && (
+              <button type="button" className="tl-btn tl-btn-secondary tl-expand" aria-controls="sector-prices"
+                aria-expanded={expanded} onClick={() => setExpanded(!expanded)}>
+                {expanded ? (isAr ? 'عرض أول 10 فقط' : 'Show first 10') : (isAr ? `عرض كل النتائج (${matches.length})` : `Show all ${matches.length} matches`)}
+              </button>
+            )}
           </div>
         </section>
       )}

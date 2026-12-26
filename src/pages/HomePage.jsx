@@ -35,7 +35,7 @@ import {
 const SECTOR_HUBS = [
   {
     href: ROUTES.sectorSteel,
-    titleEn: 'Egypt Steel Defaults',
+    titleEn: 'Steel',
     titleAr: 'معاملات الصلب المصري',
     statEn: '200 CN codes',
     statAr: '200 كود جمركي',
@@ -44,7 +44,7 @@ const SECTOR_HUBS = [
   },
   {
     href: ROUTES.sectorCement,
-    titleEn: 'Egypt Cement Defaults',
+    titleEn: 'Cement',
     titleAr: 'معاملات الأسمنت المصري',
     statEn: '6 Egypt defaults',
     statAr: '6 معاملات لمصر',
@@ -53,7 +53,7 @@ const SECTOR_HUBS = [
   },
   {
     href: ROUTES.sectorAluminium,
-    titleEn: 'Egypt Aluminium Defaults',
+    titleEn: 'Aluminium',
     titleAr: 'معاملات الألمنيوم المصري',
     statEn: '24 Egypt defaults',
     statAr: '24 معاملاً لمصر',
@@ -62,7 +62,7 @@ const SECTOR_HUBS = [
   },
   {
     href: ROUTES.sectorFertilisers,
-    titleEn: 'Egypt Fertilisers Defaults',
+    titleEn: 'Fertilisers',
     titleAr: 'معاملات الأسمدة المصرية',
     statEn: '27 Egypt defaults',
     statAr: '27 معاملاً لمصر',
@@ -80,11 +80,11 @@ const SECTOR_HUBS = [
   },
   {
     href: ROUTES.methodology,
-    titleEn: 'Methodology & Worked Case',
+    titleEn: 'How we calculate costs',
     titleAr: 'المنهجية والحالة التطبيقية',
-    statEn: 'SHA-256 Ledger',
+    statEn: 'Source files',
     statAr: 'سجل SHA-256',
-    descEn: 'Formulas, CN 7214 fixed-deduction case, changelog, and SLA.',
+    descEn: 'Follow a rebar shipment from its default value to its estimated cost.',
     descAr: 'المعادلات ومثال مصنع CN 7214 وسجل الإصدارات واتفاقية مستوى الخدمة.',
   },
 ];
@@ -943,66 +943,11 @@ export default function HomePage() {
                         className="tl-input mono"
                         type="number"
                         min="1"
-                        step="100"
+                        step="any"
                         value={tonnes}
                         onChange={(e) => setTonnes(Math.max(1, Number(e.target.value) || 0))}
                       />
                     </div>
-                  </div>
-
-                  <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
-                    <div className="tl-kpi-cell">
-                      <span className="tl-stat-label">{t.kpiCostLabel}</span>
-                      <span className="tl-stat-num tl-stat-num--amber">
-                        <bdi dir="ltr">
-                          EUR {Math.round(calc.liabilityEur).toLocaleString('en-GB')}
-                        </bdi>
-                      </span>
-                      <span className="tl-stat-sub">{t.kpiCostSub(etsEur)}</span>
-                    </div>
-
-                    <div className="tl-kpi-cell">
-                      <span className="tl-stat-label">{t.kpiChargeableLabel}</span>
-                      <span className="tl-stat-num">
-                        <bdi dir="ltr">
-                          {Math.round(calc.chargeableEmissions).toLocaleString('en-GB')} tCO2e
-                        </bdi>
-                      </span>
-                      <span className="tl-stat-sub">
-                          {isAr ? 'بعد خصم التخصيص المجاني' : 'After free allocation'}
-                      </span>
-                    </div>
-
-                    <div className="tl-kpi-cell">
-                      <span className="tl-stat-label">{t.kpiEffLabel}</span>
-                      <span className="tl-stat-num">
-                        <bdi dir="ltr">{calc.effectiveIntensity} tCO2e/t</bdi>
-                      </span>
-                      <span className="tl-stat-sub">
-                        {t.kpiEffSub(currentCode.total, Math.round(calc.markup * 100))}
-                      </span>
-                    </div>
-
-                    <div className="tl-kpi-cell">
-                      <span className="tl-stat-label">{t.kpiTableLabel}</span>
-                      <span className="tl-stat-num tl-stat-num--emerald">
-                        {currentCode.egypt_specific ? t.tableEgypt : t.tableGlobal}
-                      </span>
-                      <span className="tl-stat-sub">{currentCode.category}</span>
-                    </div>
-                  </div>
-                  <AllocationNote result={calc} isAr={isAr} />
-                  <div style={{ marginBlockEnd: 'var(--space-6)' }}>
-                    <CbamCostCurveChart
-                      cnCode={currentCode.cn_code}
-                      intensity={currentCode.total || 0}
-                      tonnes={tonnes}
-                      etsPrice={etsEur}
-                      sector={currentCode.sector}
-                      selectedYear={year}
-                      lang={lang}
-                      onSelectYear={(nextYear) => setYear(nextYear)}
-                    />
                   </div>
 
                   <div className="tl-grid-2" style={{ marginBlockEnd: 'var(--space-5)' }}>
@@ -1015,8 +960,8 @@ export default function HomePage() {
                           id="wb-ets"
                           className="tl-input mono"
                           type="number"
-                          min="20"
-                          max="250"
+                          min="0"
+                          step="any"
                           value={etsEur}
                           style={{ maxWidth: '132px' }}
                           onChange={(e) => {
@@ -1042,8 +987,8 @@ export default function HomePage() {
                       </div>
                       <span className="tl-stat-sub">
                         {isAr
-                          ? 'نطاق استرشادي لأسعار EU ETS EUA (قابل للتعديل)'
-                          : 'Illustrative EU ETS EUA benchmark range (user-adjustable)'}
+                          ? 'أدخل سعراً أو اختر أحد الأمثلة أعلاه.'
+                          : 'Enter a price or choose an example above.'}
                       </span>
                     </div>
 
@@ -1060,7 +1005,7 @@ export default function HomePage() {
                           type="number"
                           min="0"
                           max="50"
-                          step="0.05"
+                          step="any"
                           placeholder={String(currentCode.total || 2.1)}
                           value={actualIntensityInput}
                           style={{ maxWidth: '160px' }}
@@ -1108,6 +1053,61 @@ export default function HomePage() {
                         )}
                       </span>
                     </div>
+                  </div>
+
+                  <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
+                    <div className="tl-kpi-cell">
+                      <span className="tl-stat-label">{t.kpiCostLabel}</span>
+                      <span className="tl-stat-num tl-stat-num--amber">
+                        <bdi dir="ltr">
+                          EUR {calc.liabilityEur.toLocaleString('en-GB', { maximumFractionDigits: 2 })}
+                        </bdi>
+                      </span>
+                      <span className="tl-stat-sub">{t.kpiCostSub(etsEur)}</span>
+                    </div>
+
+                    <div className="tl-kpi-cell">
+                      <span className="tl-stat-label">{t.kpiChargeableLabel}</span>
+                      <span className="tl-stat-num">
+                        <bdi dir="ltr">
+                          {Math.round(calc.chargeableEmissions).toLocaleString('en-GB')} tCO2e
+                        </bdi>
+                      </span>
+                      <span className="tl-stat-sub">
+                          {isAr ? 'بعد خصم التخصيص المجاني' : 'After free allocation'}
+                      </span>
+                    </div>
+
+                    <div className="tl-kpi-cell">
+                      <span className="tl-stat-label">{t.kpiEffLabel}</span>
+                      <span className="tl-stat-num">
+                        <bdi dir="ltr">{calc.effectiveIntensity} tCO2e/t</bdi>
+                      </span>
+                      <span className="tl-stat-sub">
+                        {t.kpiEffSub(currentCode.total, Math.round(calc.markup * 100))}
+                      </span>
+                    </div>
+
+                    <div className="tl-kpi-cell">
+                      <span className="tl-stat-label">{t.kpiTableLabel}</span>
+                      <span className="tl-stat-num tl-stat-num--emerald">
+                        {currentCode.egypt_specific ? t.tableEgypt : t.tableGlobal}
+                      </span>
+                      <span className="tl-stat-sub">{currentCode.category}</span>
+                    </div>
+                  </div>
+                  <AllocationNote result={calc} isAr={isAr} />
+                  <div style={{ marginBlockEnd: 'var(--space-6)' }}>
+                    <CbamCostCurveChart
+                      cnCode={currentCode.cn_code}
+                      intensity={currentCode.total || 0}
+                      tonnes={tonnes}
+                      etsPrice={etsEur}
+                      sector={currentCode.sector}
+                      selectedYear={year}
+                      lang={lang}
+                      onSelectYear={(nextYear) => setYear(nextYear)}
+                    />
                   </div>
 
                   <div className="tl-grid-2" style={{ alignItems: 'start' }}>
@@ -1991,7 +1991,8 @@ export default function HomePage() {
                   </p>
                 </div>
                 <span style={{ fontSize: '0.875rem', fontWeight: 600, color: 'var(--amber)' }}>
-                  {t.hubCta}
+                  {hub.href === ROUTES.methodology ? (isAr ? 'راجع المثال' : 'Check the example')
+                    : hub.href === ROUTES.sectorGrid ? (isAr ? 'قارن المعاملات' : 'Compare factors') : t.hubCta}
                 </span>
               </a>
             ))}
@@ -2078,7 +2079,7 @@ export default function HomePage() {
               />
             </div>
           </div>
-          <details className="tl-roadmap-details">
+          <details id="planned-markets" className="tl-roadmap-details">
             <summary>{isAr ? 'الأسواق المخطّط إضافتها في 2027 و2028' : 'Planned markets for 2027 and 2028'}</summary>
           <div className="tl-corridor-roadmap" aria-label={isAr ? 'خارطة طريق الممرات التجارية 2027 إلى 2028' : '2027 to 2028 Corridor Roadmap'}>
             <div className="tl-corridor-head">

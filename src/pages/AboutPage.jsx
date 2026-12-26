@@ -39,9 +39,9 @@ export default function AboutPage() {
   const url = route => localizeRoute(route, lang);
   const grid = url(ROUTES.home) + '?tool=grid&mwh=' + mwh + '#workbench';
   const choices = [
-    [ROUTES.sectorSteel, t('Steel exports', 'صادرات الصلب'), t('Estimate EU carbon costs by customs code', 'قدّر تكلفة الكربون الأوروبية حسب البند الجمركي')],
+    [ROUTES.home + '#workbench', t('Exporters', 'للمصدّرين'), t('Estimate CBAM costs for a shipment or compare several products', 'قدّر تكلفة الكربون لشحنة واحدة أو قارن بين عدة منتجات')],
     [ROUTES.sectorGrid, t('Egypt’s grid', 'شبكة كهرباء مصر'), t('Compare generation, project and lifecycle factors', 'قارن بين معاملات التوليد والمشروعات ودورة الحياة')],
-    [ROUTES.docs, t('For developers', 'للمطورين'), t('Run a sample API request', 'جرّب طلباً على واجهة البرمجة')],
+    [ROUTES.docs + '#builder', t('For developers', 'للمطورين'), t('Run a sample API request', 'جرّب طلباً على واجهة البرمجة')],
   ];
   return (
     <div className="tl-container about-page">
@@ -73,13 +73,13 @@ export default function AboutPage() {
                   <span>{i ? t('Lifecycle', 'دورة الحياة') : t('Direct generation', 'التوليد المباشر')}</span>
                   <strong><bdi>{Number((factor*mwh/1000).toFixed(4))} tCO₂{i ? 'e' : ''}</bdi></strong>
                 </div>
-                <div className="about-scale" aria-hidden="true"><div style={{width: ((factor * mwh / 1000) / 600 * 100) + '%'}} /></div>
+                <div className="about-scale" aria-hidden="true"><div style={{width: (factor / 600 * 100) + '%'}} /></div>
                 <small><bdi>{i ? 'Ember 2025' : 'EEHC 2024/25 · p. 30'} · {factor} gCO₂{i ? 'e' : ''}/kWh</bdi></small>
               </div>
             ))}
           </div>
-          <p>{t('The meter reading is the same. The first figure counts CO₂ at the power plant. The second includes other gases and stages of the electricity lifecycle. The years also differ.',
-            'قراءة العدّاد واحدة. الرقم الأول يحسب ثاني أكسيد الكربون عند التوليد. والثاني يشمل غازات أخرى ومراحل من دورة حياة الكهرباء. وتختلف سنة القياس أيضاً.')}</p>
+          <p>{t('Both bars use the same scale for the selected consumption. The first figure counts CO₂ at the power plant. The second includes other gases and stages of the electricity lifecycle. The years also differ.',
+            'يستخدم الشريطان المقياس نفسه للاستهلاك المختار. الرقم الأول يحسب ثاني أكسيد الكربون عند التوليد. والثاني يشمل غازات أخرى ومراحل من دورة حياة الكهرباء. وتختلف سنة القياس أيضاً.')}</p>
           <a href={grid}>{t('Compare all 17 series', 'قارن بين السلاسل الـ17')} <ArrowRight size={16} className="icon-directional" aria-hidden="true" /></a>
         </figure>
       </section>

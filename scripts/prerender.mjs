@@ -116,7 +116,7 @@ for (const route of SEO_ROUTES) {
   ${cssTags}
   ${CRITICAL_CSS}
   <script type="application/ld+json">${ldJson}</script>
-</head>
+  <script defer src="/measurement.js?v=1"></script></head>
 <body>
   <div id="root">${appHtml}</div>
   ${['/', '/contact'].includes(route.enPath) ? `<script id="workbench-locales" type="application/json">${localeData(route.enPath)}</script>` : ''}

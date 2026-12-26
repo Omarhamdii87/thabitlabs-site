@@ -61,9 +61,9 @@ const COPY = {
     cookieEssentialTitle: 'Essential storage',
     cookieEssentialDesc:
       'Stores your theme, language, and consent choice locally in your browser. Always active.',
-    cookieAnalyticsTitle: 'Aggregate performance analytics',
+    cookieAnalyticsTitle: 'Optional analytics',
     cookieAnalyticsDesc:
-      'Optional cookieless page performance measurements to improve API documentation and datasets.',
+      'Google Analytics uses cookies to measure visits, data downloads and enquiry clicks. Cloudflare measures page performance without cookies.',
     cookieEssentialOnly: 'Essential Only',
     cookieSave: 'Save Preferences',
     cookieBarTitle: 'Local storage notice',
@@ -128,9 +128,9 @@ const COPY = {
     cookieEssentialTitle: 'التخزين الأساسي',
     cookieEssentialDesc:
       'يحفظ اختيار المظهر واللغة وتفضيل الموافقة محلياً في المتصفح. مفعّل دائماً.',
-    cookieAnalyticsTitle: 'قياسات الأداء المجمعة',
+    cookieAnalyticsTitle: 'التحليلات الاختيارية',
     cookieAnalyticsDesc:
-      'قياسات اختيارية لأداء الصفحات لتحسين توثيق الواجهة البرمجية ومجموعات البيانات.',
+      'تستخدم «إحصاءات Google» ملفات ارتباط لقياس الزيارات وتنزيل البيانات ونقرات الاستفسار. تقيس Cloudflare أداء الصفحة دون ملفات ارتباط.',
     cookieEssentialOnly: 'الأساسي فقط',
     cookieSave: 'حفظ التفضيلات',
     cookieBarTitle: 'إشعار التخزين المحلي',
@@ -574,7 +574,7 @@ export function Layout({ children, currentPath = '/' }) {
   // When the page mounts without prerendered HTML the browser can miss its fragment.
   useEffect(() => {
     const id = window.location.hash.slice(1);
-    if (!['pricing', 'workbench', 'calculator', 'enquiry-builder'].includes(id)) return;
+    if (!['pricing', 'workbench', 'calculator', 'enquiry-builder', 'builder', 'planned-markets'].includes(id)) return;
     const frame = requestAnimationFrame(() => {
       document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
     });
