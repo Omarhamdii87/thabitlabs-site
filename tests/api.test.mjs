@@ -89,6 +89,34 @@ test("GET /api/v1/grid-factor returns EEHC 2024/25 official printed 380.86 g/kWh
   assert.equal(body.data[0].t_per_mwh, 0.38086);
 });
 
+test("grid download, integrity manifest and API agree with the corrected series", async () => {
+  const bytes = readFileSync(new URL("../public/data/egypt_grid_factors.json", import.meta.url));
+  const snapshot = JSON.parse(bytes);
+  const entry = manifest.datasets.egypt_grid_factors;
+  assert.equal(entry.bytes, bytes.length);
+  assert.equal(entry.sha256, createHash("sha256").update(bytes).digest("hex"));
+  const references = readFileSync(new URL("../public/llms-full.txt", import.meta.url), "utf8");
+  assert.ok(references.includes(entry.sha256));
+  const { data, meta } = await (await invoke(gridGet, "/api/v1/grid-factor")).json();
+  assert.deepEqual(data, snapshot.series);
+  assert.equal(meta.methodology_url, "https://doi.org/10.5281/zenodo.25661374");
+  assert.equal(meta.baseline_use, snapshot.baseline_use);
+  const ember = data.filter(row => row.boundary === "lifecycle");
+  assert.deepEqual(ember.map(row => [row.period, row.g_per_kwh, row.denominator_gwh]), [
+    ["2020", 566.342, 199676], ["2021", 566.067, 210468], ["2022", 567.746, 217650],
+    ["2023", 568.292, 223190], ["2024", 570.041, 237625], ["2025", 558.91, 241613],
+  ]);
+  const factors = Object.fromEntries(data.map(row => [row.series_id, row.g_per_kwh]));
+  assert.equal(factors.eehc_fuel_balance_all_2024_25, 384.05);
+  assert.equal(factors.eehc_fuel_balance_thermal_2024_25, 442.87);
+  for (const row of data) {
+    assert.ok(Math.abs(row.g_per_kwh - 1000 * row.t_per_mwh) < 1e-9);
+    if (row.series_id.startsWith("eehc_plant_sum_")) {
+      assert.equal(row.g_per_kwh, Number((93487772.7893 / row.denominator_gwh).toFixed(2)));
+    }
+  }
+});
+
 test("grid metadata distinguishes the dataset baseline from the filtered rows", async () => {
   const cases = [
     ["", 17, true],

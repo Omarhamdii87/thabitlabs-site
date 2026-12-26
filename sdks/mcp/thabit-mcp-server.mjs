@@ -131,7 +131,7 @@ export const TOOLS = Object.freeze([
   {
     name: "thabit_grid_factor",
     description:
-      "Retrieve 17 reconciled Egypt electricity grid emission factor series across EEHC official reports, UNFCCC IFI Harmonised Grid v2.0, and Ember/OWID proxies.",
+      "Retrieve 17 reconciled Egypt electricity grid emission factor series across EEHC official reports, UNFCCC IFI Harmonised Grid v2.0, and Ember life-cycle averages.",
     inputSchema: {
       type: "object",
       properties: {

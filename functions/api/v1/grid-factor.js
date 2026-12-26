@@ -19,6 +19,8 @@ export async function onRequestGet(context) {
       meta: {
         dataset: grid.dataset,
         country: grid.country,
+        methodology_url: grid.methodology_url,
+        baseline_use: grid.baseline_use,
         recommended_baseline_id: grid.recommended_baseline_id,
         recommended_baseline_in_results: rows.some(
           (row) => row.series_id === grid.recommended_baseline_id

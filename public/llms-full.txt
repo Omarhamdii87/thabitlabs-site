@@ -10,14 +10,14 @@
 - Billing & Invoices: billing@thabitlabs.com
 - Legal & Security: legal@thabitlabs.com
 - Open-Core Licence: Creative Commons Attribution 4.0 International (CC BY 4.0)
-- Integrity Manifest: https://thabitlabs.com/data/manifest.json (built_at: 2026-12-21T19:36:38Z)
+- Integrity Manifest: https://thabitlabs.com/data/manifest.json (built_at: 2026-12-26T20:36:38Z)
 - Total Compiled Primary-Source Records: 426 (260 EU CBAM CN codes + 17 Egypt grid emission factor series + 149 EgyptERA regulatory PDFs)
 
 ### SHA-256 Dataset Integrity Checksums
 | Dataset | Records | Bytes | Static URL | API Endpoint | SHA-256 |
 |---|---:|---:|---|---|---|
 | `cbam_egypt_2026` | 260 (61 Egypt-specific) | 114,786 | https://thabitlabs.com/data/cbam_egypt_2026.json | /api/v1/cbam | `6d97625d39c0d93ac1a2fd335a49d7fc1a082b569185a6f9af177543c0e3f4a6` |
-| `egypt_grid_factors` | 17 | 5,834 | https://thabitlabs.com/data/egypt_grid_factors.json | /api/v1/grid-factor | `70ae1dbbdb9cd241d5c5143018862172ba716f98abf6a3cbc65e7d59c33865fd` |
+| `egypt_grid_factors` | 17 | 6,273 | https://thabitlabs.com/data/egypt_grid_factors.json | /api/v1/grid-factor | `f66a732b3da8431bda74ceb14e0be2f81b64f2befab30f89f944b3b1c955ee43` |
 | `egypt_electricity_regulations` | 149 (46 verified OCR/image, 103 indexed) | 71,454 | https://thabitlabs.com/data/egypt_electricity_regulations.json | /api/v1/regulations | `8c60779748aa45ce59249ec50f0ac2b114e73c5db916f94cddd4d16ac4f2bb0a` |
 
 ## 2. Complete Bilingual Route Directory (32 Pre-Rendered Static URLs)
@@ -82,29 +82,28 @@ Coverage: 260 CN/TARIC codes across 5 sectors (Iron and steel: 200 codes, 3 Egyp
 | `2804 10 00` | Hydrogen | Hydrogen | Egypt | 10.820 | N/A | 10.820 |
 
 ## 4. Egypt Reconciled Grid Emission Factors (17 Series)
-Recommended national corporate Scope 2 baseline: `eehc_printed_2024_25` at **380.86 gCO2/kWh** (`0.38086 tCO2/MWh`) across `240,091.4 GWh` total generation (EEHC Annual Report 2024/25 p.30).
-Proxy boundary spread: Ember / OWID calendar-year 2025 lifecycle series prints **563.23 gCO2e/kWh**, which is **+47.9%** above the official EEHC 2024/25 generation baseline because Ember includes upstream methane and fuel supply chain emissions on a calendar-year lifecycle boundary.
+For historical direct CO2 per unit generated, EEHC reports **380.86 gCO2/kWh** for July 2024 to June 2025 (Annual Report 2024/25, p. 30). Ember reports **558.91 gCO2e/kWh** for calendar 2025 on a life-cycle basis. The difference cannot be attributed to a single cause. Neither average estimates the emissions a new project would displace. See [the corrected series and methods](https://doi.org/10.5281/zenodo.25661374).
 
 ### Verbatim 17-Row Reconciled Egypt Grid Series
-| Series ID | Primary Source | Period | Boundary | Gases | gCO2/kWh | tCO2/MWh | Denominator (GWh) |
+| Series ID | Primary Source | Period | Boundary | Gases | g/kWh | t/MWh | Denominator (GWh) |
 |---|---|---|---|---|---:|---:|---:|
-| `eehc_printed_2020_21` | EEHC Annual Report 2024/25 p.30 | 2020/21 | generation | CO2_only | 367.58 | 0.36758 | N/A |
-| `eehc_printed_2021_22` | EEHC Annual Report 2024/25 p.30 | 2021/22 | generation | CO2_only | 381.80 | 0.38180 | N/A |
-| `eehc_printed_2022_23` | EEHC Annual Report 2024/25 p.30 | 2022/23 | generation | CO2_only | 376.70 | 0.37670 | N/A |
-| `eehc_printed_2023_24` | EEHC Annual Report 2024/25 p.30 | 2023/24 | generation | CO2_only | 380.30 | 0.38030 | 229,284.23 |
-| `eehc_printed_2024_25` | EEHC Annual Report 2024/25 p.30 | 2024/25 | generation | CO2_only | 380.86 | 0.38086 | 240,091.40 |
-| `eehc_plant_sum_all_2024_25` | EEHC Annual Report 2024/25 pp.11/31/32 | 2024/25 | generation | CO2e_AR5_Scope1 | 389.38 | 0.38938 | 240,091.40 |
-| `eehc_plant_sum_thermal_2024_25` | EEHC Annual Report 2024/25 pp.11/31/32 | 2024/25 | generation | CO2e_AR5_Scope1 | 449.02 | 0.44902 | 208,202.12 |
-| `eehc_fuel_balance_all_2024_25` | EEHC Annual Report 2024/25 p.11 | 2024/25 | generation | CO2_only | 378.05 | 0.37805 | 240,091.40 |
-| `eehc_fuel_balance_thermal_2024_25` | EEHC Annual Report 2024/25 p.11 | 2024/25 | generation | CO2_only | 435.96 | 0.43596 | 208,202.12 |
-| `ifi_cm_firm_2019` | UNFCCC IFI Harmonized Grid v2.0 (Jul 2019) | 2019 | generation | CO2_only | 411.00 | 0.41100 | N/A |
-| `ifi_cm_intermittent_2019` | UNFCCC IFI Harmonized Grid v2.0 (Jul 2019) | 2019 | generation | CO2_only | 483.00 | 0.48300 | N/A |
-| `ember_lifecycle_2020` | Ember / OWID open CSV (CC BY) | 2020 | lifecycle | CO2e_lifecycle | 569.08 | 0.56908 | 198,600.00 |
-| `ember_lifecycle_2021` | Ember / OWID open CSV (CC BY) | 2021 | lifecycle | CO2e_lifecycle | 568.06 | 0.56806 | 209,660.00 |
-| `ember_lifecycle_2022` | Ember / OWID open CSV (CC BY) | 2022 | lifecycle | CO2e_lifecycle | 570.04 | 0.57004 | 216,720.00 |
-| `ember_lifecycle_2023` | Ember / OWID open CSV (CC BY) | 2023 | lifecycle | CO2e_lifecycle | 571.29 | 0.57129 | 221,920.00 |
-| `ember_lifecycle_2024` | Ember / OWID open CSV (CC BY) | 2024 | lifecycle | CO2e_lifecycle | 574.50 | 0.57450 | 237,390.00 |
-| `ember_lifecycle_2025` | Ember / OWID open CSV (CC BY) | 2025 | lifecycle | CO2e_lifecycle | 563.23 | 0.56323 | 245,710.00 |
+| `eehc_printed_2020_21` | EEHC Annual Report 2024/25 p.30 | 2020/21 | generation | CO2_only | 367.58 | 0.36758 | 204,794 |
+| `eehc_printed_2021_22` | EEHC Annual Report 2024/25 p.30 | 2021/22 | generation | CO2_only | 381.8 | 0.3818 | 214,220 |
+| `eehc_printed_2022_23` | EEHC Annual Report 2024/25 p.30 | 2022/23 | generation | CO2_only | 376.7 | 0.3767 | 216,252 |
+| `eehc_printed_2023_24` | EEHC Annual Report 2024/25 p.30 | 2023/24 | generation | CO2_only | 380.3 | 0.3803 | 229,284.23 |
+| `eehc_printed_2024_25` | EEHC Annual Report 2024/25 p.30 | 2024/25 | generation | CO2_only | 380.86 | 0.38086 | 240,091.4 |
+| `eehc_plant_sum_all_2024_25` | EEHC Annual Report 2024/25 pp.11/31/32 | 2024/25 | generation | CO2e_AR5_Scope1 | 389.38 | 0.38938 | 240,091.4 |
+| `eehc_plant_sum_thermal_2024_25` | EEHC Annual Report 2024/25 pp.11/31/32 | 2024/25 | generation | CO2e_AR5_Scope1 | 449.02 | 0.44902 | 208,202.116 |
+| `eehc_fuel_balance_all_2024_25` | EEHC Annual Report 2024/25 pp.11, 23-27 | 2024/25 | generation | CO2_only | 384.05 | 0.38405 | 240,091.4 |
+| `eehc_fuel_balance_thermal_2024_25` | EEHC Annual Report 2024/25 pp.11, 23-27 | 2024/25 | generation | CO2_only | 442.87 | 0.44287 | 208,202.116 |
+| `ifi_cm_firm_2019` | UNFCCC IFI Harmonized Grid v2.0 (Jul 2019) | 2019 | generation | CO2_only | 411.0 | 0.411 | N/A |
+| `ifi_cm_intermittent_2019` | UNFCCC IFI Harmonized Grid v2.0 (Jul 2019) | 2019 | generation | CO2_only | 483.0 | 0.483 | N/A |
+| `ember_lifecycle_2020` | Ember Yearly Electricity Data (1 Dec 2026) | 2020 | lifecycle | CO2e_lifecycle | 566.342 | 0.566342 | 199,676 |
+| `ember_lifecycle_2021` | Ember Yearly Electricity Data (1 Dec 2026) | 2021 | lifecycle | CO2e_lifecycle | 566.067 | 0.566067 | 210,468 |
+| `ember_lifecycle_2022` | Ember Yearly Electricity Data (1 Dec 2026) | 2022 | lifecycle | CO2e_lifecycle | 567.746 | 0.567746 | 217,650 |
+| `ember_lifecycle_2023` | Ember Yearly Electricity Data (1 Dec 2026) | 2023 | lifecycle | CO2e_lifecycle | 568.292 | 0.568292 | 223,190 |
+| `ember_lifecycle_2024` | Ember Yearly Electricity Data (1 Dec 2026) | 2024 | lifecycle | CO2e_lifecycle | 570.041 | 0.570041 | 237,625 |
+| `ember_lifecycle_2025` | Ember Yearly Electricity Data (1 Dec 2026) | 2025 | lifecycle | CO2e_lifecycle | 558.91 | 0.55891 | 241,613 |
 
 ## 5. EgyptERA Electricity Regulation Register (149 PDFs)
 - Primary Source: Egyptian Electric Utility and Consumer Protection Regulatory Agency (EgyptERA, https://egyptera.org)

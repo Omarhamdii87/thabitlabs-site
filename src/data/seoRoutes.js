@@ -262,8 +262,8 @@ export const SECTOR_CONFIGS = {
         a: 'The Egyptian Electricity Holding Company (EEHC) Annual Report 2024/25 (p.30) publishes an official all-source generation baseline of 380.86 gCO2/kWh (0.38086 tCO2/MWh) across 240,091.4 GWh.',
       },
       {
-        q: 'Why does Ember report 563.23 gCO2e/kWh while EEHC reports 380.86 gCO2/kWh?',
-        a: 'The 47.9% spread stems from boundary differences: EEHC reports direct CO2 generation intensity on a fiscal year basis, whereas Ember / OWID reports full calendar-year lifecycle CO2e including upstream methane and fuel supply chain factors.',
+        q: 'Why does Ember report 558.91 gCO2e/kWh while EEHC reports 380.86 gCO2/kWh?',
+        a: 'The figures differ by 46.7%. Both the periods and the gases counted differ. EEHC reports direct CO2 generation intensity on a fiscal year basis, whereas Ember reports full calendar-year lifecycle CO2e including upstream methane and fuel supply chain factors.',
       },
       {
         q: 'Which Egypt grid factor should be used for renewable project baselines?',
@@ -276,8 +276,8 @@ export const SECTOR_CONFIGS = {
         a: 'ينشر التقرير السنوي للشركة القابضة لكهرباء مصر 2024/25 (صفحة 30) معاملاً رسمياً لجميع مصادر التوليد يبلغ 380.86 جم ثاني أكسيد كربون/ك.و.س عبر إجمالي توليد قدره 240,091.4 جيجاوات ساعة.',
       },
       {
-        q: 'لماذا تسجل Ember قيمة 563.23 جم/ك.و.س بينما يسجل التقرير الرسمي 380.86؟',
-        a: 'يعود الفارق البالغ 47.9% إلى اختلاف حدود القياس: يقيس تقرير الشركة القابضة الانبعاثات المباشرة عند التوليد على أساس السنة المالية، بينما تشمل بيانات Ember دورة الحياة الكاملة وسلاسل الوقود والميثان على أساس السنة الميلادية.',
+        q: 'لماذا تسجل Ember قيمة 558.91 جم/ك.و.س بينما يسجل التقرير الرسمي 380.86؟',
+        a: 'يختلف الرقمان بنسبة 46.7%. تختلف الفترة الزمنية والغازات المشمولة في الحساب. يقيس تقرير الشركة القابضة الانبعاثات المباشرة عند التوليد على أساس السنة المالية، بينما تشمل بيانات Ember دورة الحياة الكاملة وسلاسل الوقود والميثان على أساس السنة الميلادية.',
       },
       {
         q: 'أي معامل يُعتمد لخطوط أساس مشروعات الطاقة المتجددة في مصر؟',
@@ -844,10 +844,10 @@ const EN_ROUTE_DEFS = [
     outFile: 'notes/cbam-egypt-2026.html',
     title: 'Data Note #01: Egypt 2026 EU CBAM Mark-Ups & Grid Spread | Thabit Labs',
     description:
-      'Primary-source analysis of 2026-2034 EU CBAM default mark-ups across Egyptian steel, cement, aluminium, and fertilisers plus the +47.9% Egypt grid emission factor spread.',
+      'Primary-source analysis of 2026-2034 EU CBAM default mark-ups across Egyptian steel, cement, aluminium, and fertilisers plus the +46.7% Egypt grid emission factor spread.',
     titleAr: 'مذكرة البيانات 01: تكلفة CBAM للصادرات المصرية وفارق الشبكة | ثابت لابز',
     descriptionAr:
-      'تحليل من المصادر الأولية لنسب الإضافة الافتراضية في CBAM الأوروبية للصلب والأسمنت والألمنيوم والأسمدة المصرية مع مطابقة فارق الشبكة الكهربائية +47.9%.',
+      'تحليل من المصادر الأولية لنسب الإضافة الافتراضية في CBAM الأوروبية للصلب والأسمنت والألمنيوم والأسمدة المصرية مع مطابقة فارق الشبكة الكهربائية +46.7%.',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
       const p = isAr ? '/ar/notes/cbam-egypt-2026' : '/notes/cbam-egypt-2026';

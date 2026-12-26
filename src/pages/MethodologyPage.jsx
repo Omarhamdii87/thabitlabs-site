@@ -87,7 +87,7 @@ const CHANGELOG_ROWS = [
   {
     version: 'v1.0.0',
     date: '2026-12-04',
-    scopeEn: 'Initial CC BY 4.0 open-core release: 260 EU CBAM CN codes (61 Egypt defaults), 17 reconciled Egypt grid series (EEHC 380.86 vs Ember 563.23), 149 EgyptERA PDFs (46 verified / 103 indexed).',
+    scopeEn: 'Initial CC BY 4.0 open-core release: 260 EU CBAM CN codes (61 Egypt defaults), 17 reconciled Egypt grid series, 149 EgyptERA PDFs (46 verified / 103 indexed).',
     scopeAr: 'الإصدار المفتوح الأول برخصة CC BY 4.0: 260 كوداً لآلية CBAM و17 سلسلة لشبكة الكهرباء المصرية و149 وثيقة من جهاز تنظيم مرفق الكهرباء.',
   },
 ];
@@ -249,11 +249,11 @@ export default function MethodologyPage() {
               </h3>
               <p className="tl-body-muted">
                 {isAr
-                  ? 'يفصل السجل بين معامل التوليد المباشر الرسمي في تقرير الشركة القابضة لكهرباء مصر 2024/25 (380.86 جم/ك.و.س) ومجموع 56 محطة حرارية مقسوماً على إجمالي التوليد (389.38) وهوامش UNFCCC IFI (411 و483) ومؤشر Ember لدورة الحياة (563.23).'
-                  : 'Separates the printed EEHC FY 2024/25 direct generation intensity (380.86 gCO2/kWh across 240,091.4 GWh), the 56-plant thermal sum over all-source generation (389.38; thermal-only 449.02), UNFCCC IFI combined margins (411/483), and Ember 2025 lifecycle proxy (563.23).'}
+                  ? 'يفصل السجل بين معامل التوليد المباشر الرسمي في تقرير الشركة القابضة لكهرباء مصر 2024/25 (380.86 جم/ك.و.س) ومجموع 56 محطة حرارية مقسوماً على إجمالي التوليد (389.38) وهوامش UNFCCC IFI (411 و483) ومؤشر Ember لدورة الحياة (558.91).'
+                  : 'Separates the printed EEHC FY 2024/25 direct generation intensity (380.86 gCO2/kWh across 240,091.4 GWh), the 56-plant thermal sum over all-source generation (389.38; thermal-only 449.02), UNFCCC IFI combined margins (411/483), and Ember 2025 lifecycle proxy (558.91).'}
               </p>
               <p className="mono" style={{ fontSize: '0.8125rem', marginBlockEnd: 0 }}>
-                <bdi dir="ltr">+47.9% = lifecycle vs direct generation boundary spread</bdi>
+                <bdi dir="ltr">+46.7% = lifecycle vs direct generation boundary spread</bdi>
               </p>
             </article>
 
