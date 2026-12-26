@@ -1,0 +1,75 @@
+{
+  "dataset": "turkey-grid-emission-factors-reconciled",
+  "country": "Turkey",
+  "iso_code": "TR",
+  "recommended_baseline_id": "etkb_transmission_2024",
+  "status": "staged_verified_secondary_awaiting_primary_pdf_hash",
+  "count": 5,
+  "series": [
+    {
+      "series_id": "etkb_generation_2024",
+      "source": "Ministry of Energy and Natural Resources (ETKB / MENR) Official 2024 Electricity Emission Factor (published Dec 2026)",
+      "period": "2024",
+      "period_type": "calendar",
+      "metric_type": "national_generation_average",
+      "gases": "CO2e",
+      "boundary": "generation",
+      "g_per_kwh": 427.0,
+      "t_per_mwh": 0.427,
+      "denominator_gwh": null,
+      "notes": "Official ETKB/MENR national generation factor; confirm exact PDF page ref before production release"
+    },
+    {
+      "series_id": "etkb_transmission_2024",
+      "source": "Ministry of Energy and Natural Resources (ETKB / MENR) Official 2024 Transmission-Connected Consumption Factor (published Dec 2026)",
+      "period": "2024",
+      "period_type": "calendar",
+      "metric_type": "transmission_consumption",
+      "gases": "CO2e",
+      "boundary": "consumption_transmission",
+      "g_per_kwh": 433.0,
+      "t_per_mwh": 0.433,
+      "denominator_gwh": null,
+      "notes": "Key factor for Turkish Electric Arc Furnace (EAF) steel and heavy industrial exporters connected at transmission voltage"
+    },
+    {
+      "series_id": "etkb_distribution_2024",
+      "source": "Ministry of Energy and Natural Resources (ETKB / MENR) Official 2024 Distribution-Connected Consumption Factor (published Dec 2026)",
+      "period": "2024",
+      "period_type": "calendar",
+      "metric_type": "distribution_consumption",
+      "gases": "CO2e",
+      "boundary": "consumption_distribution",
+      "g_per_kwh": 462.0,
+      "t_per_mwh": 0.462,
+      "denominator_gwh": null,
+      "notes": "Applies to distribution-grid commercial and light industrial consumers"
+    },
+    {
+      "series_id": "etkb_unfccc_cm_wind_solar_2024",
+      "source": "ETKB / UNFCCC Tool 07 Combined Margin for Wind & Solar (published Dec 2026)",
+      "period": "2024",
+      "period_type": "calendar",
+      "metric_type": "combined_margin_intermittent",
+      "gases": "CO2_only",
+      "boundary": "generation",
+      "g_per_kwh": 642.2,
+      "t_per_mwh": 0.6422,
+      "denominator_gwh": null,
+      "notes": "Project-level combined margin for renewable additions; must NOT be confused with Scope 2 consumption average"
+    },
+    {
+      "series_id": "ember_proxy_2025",
+      "source": "Ember / Independent Real-Time Tracking Estimate",
+      "period": "2025",
+      "period_type": "calendar",
+      "metric_type": "lifecycle_or_tracking_average",
+      "gases": "CO2e",
+      "boundary": "generation_proxy",
+      "g_per_kwh": 476.0,
+      "t_per_mwh": 0.476,
+      "denominator_gwh": null,
+      "notes": "Sits +11.5% above official ETKB national generation (427) and +9.9% above ETKB transmission consumption (433)"
+    }
+  ]
+}

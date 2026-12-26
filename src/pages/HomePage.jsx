@@ -2102,6 +2102,30 @@ export default function HomePage() {
               />
             </div>
           </div>
+          <div className="tl-corridor-roadmap" aria-label={isAr ? 'خارطة طريق الممرات التجارية 2027 إلى 2028' : '2027 to 2028 Corridor Roadmap'}>
+            <div className="tl-corridor-head">
+              <strong>{isAr ? 'خارطة طريق الممرات التصديرية (2027 إلى 2028)' : '2027 to 2028 Emerging Corridor Roadmap'}</strong>
+              <span>{isAr ? 'نفس معيار SHA-256 وواجهة Edge API عبر خمسة ممرات عالية التعرض لآلية CBAM' : 'Identical SHA-256 verification and Edge API schema across five high-exposure EU CBAM corridors'}</span>
+            </div>
+            <div className="tl-corridor-grid">
+              {[
+                { num: '01', nameEn: 'Egypt', nameAr: 'مصر', statusEn: 'Live Now', statusAr: 'متاح الآن', live: true, detailEn: '260 CN codes, 17 grid series, 149 decrees', detailAr: '260 كوداً، 17 سلسلة شبكة، 149 قراراً' },
+                { num: '02', nameEn: 'Turkey', nameAr: 'تركيا', statusEn: 'Q2/Q3 2027', statusAr: 'الربع 2/3 2027', live: false, detailEn: 'EUR 10.83B CBAM, ETKB 427/433/462, TR ETS', detailAr: '10.83 مليار يورو، معاملات ETKB الرسمية' },
+                { num: '03', nameEn: 'Morocco', nameAr: 'المغرب', statusEn: 'Q3 2027', statusAr: 'الربع 3 2027', live: false, detailEn: 'EUR 1.00B CBAM, CN 3105 fertilisers, ONEE', detailAr: 'مليار يورو، أسمدة CN 3105 وبيانات ONEE' },
+                { num: '04', nameEn: 'GCC (UAE / KSA)', nameAr: 'الخليج (الإمارات والسعودية)', statusEn: 'Q4 2027', statusAr: 'الربع 4 2027', live: false, detailEn: 'DEWA 383.3, KSA DNA 568 vs 676 proxy', detailAr: 'DEWA 383.3 ومقارنة الشبكة السعودية' },
+                { num: '05', nameEn: 'India', nameAr: 'الهند', statusEn: 'Q1 2028', statusAr: 'الربع 1 2028', live: false, detailEn: 'USD 4.5B steel, CEA v20/v22, CPP boundary', detailAr: '4.5 مليار دولار صلب، قاعدة CEA الرسمية' },
+              ].map((c) => (
+                <div key={c.num} className={`tl-corridor-item${c.live ? ' tl-corridor-item--live' : ''}`}>
+                  <div className="tl-corridor-top">
+                    <span className="mono"><bdi dir="ltr">{c.num}</bdi></span>
+                    <span className={`tl-corridor-pill${c.live ? ' tl-corridor-pill--live' : ''}`}>{isAr ? c.statusAr : c.statusEn}</span>
+                  </div>
+                  <strong>{isAr ? c.nameAr : c.nameEn}</strong>
+                  <span>{isAr ? c.detailAr : c.detailEn}</span>
+                </div>
+              ))}
+            </div>
+          </div>
           <p className="tl-body-muted" style={{ marginBlockStart: 'var(--space-5)', marginBlockEnd: 0, fontSize: '0.875rem' }}>
             {isAr ? (
               <>

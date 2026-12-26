@@ -1,0 +1,62 @@
+{
+  "dataset": "gcc-grid-emission-factors-reconciled",
+  "country": "GCC (UAE & Saudi Arabia)",
+  "iso_code": "AE-SA",
+  "recommended_baseline_id": "dewa_uae_official_2025",
+  "status": "staged_verified_secondary_awaiting_primary_pdf_hash",
+  "count": 4,
+  "series": [
+    {
+      "series_id": "dewa_uae_official_2025",
+      "source": "Dubai Electricity and Water Authority (DEWA) Sustainability Report (2025 cycle, published mid-2026, ISO 14064/GRI verified)",
+      "period": "2025",
+      "period_type": "calendar",
+      "metric_type": "utility_verified_average",
+      "gases": "CO2e",
+      "boundary": "generation_utility",
+      "g_per_kwh": 383.3,
+      "t_per_mwh": 0.3833,
+      "denominator_gwh": null,
+      "notes": "Official DEWA audited factor; reflects Mohammed bin Rashid Al Maktoum Solar Park additions"
+    },
+    {
+      "series_id": "ksa_dna_cdm_baseline",
+      "source": "Saudi Arabia Designated National Authority (DNA) Official CDM Grid Baseline",
+      "period": "static_reference",
+      "period_type": "static_default",
+      "metric_type": "official_dna_baseline",
+      "gases": "CO2_only",
+      "boundary": "generation",
+      "g_per_kwh": 568.0,
+      "t_per_mwh": 0.568,
+      "denominator_gwh": null,
+      "notes": "Historic official DNA reference; sits 19% below 2025 Ember grid average"
+    },
+    {
+      "series_id": "ksa_ember_2024",
+      "source": "Ember / Grid-Average Intensity Estimate (Saudi Arabia 2024)",
+      "period": "2024",
+      "period_type": "calendar",
+      "metric_type": "grid_average_estimate",
+      "gases": "CO2e",
+      "boundary": "generation_proxy",
+      "g_per_kwh": 688.0,
+      "t_per_mwh": 0.688,
+      "denominator_gwh": null,
+      "notes": "National grid average proxy prior to 2025 solar additions"
+    },
+    {
+      "series_id": "ksa_ember_2025",
+      "source": "Ember / Grid-Average Intensity Estimate (Saudi Arabia 2025)",
+      "period": "2025",
+      "period_type": "calendar",
+      "metric_type": "grid_average_estimate",
+      "gases": "CO2_only",
+      "boundary": "generation_proxy",
+      "g_per_kwh": 676.0,
+      "t_per_mwh": 0.676,
+      "denominator_gwh": null,
+      "notes": "Down ~1.8% YoY on early Saudi Green Initiative utility-scale solar"
+    }
+  ]
+}

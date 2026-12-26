@@ -187,10 +187,10 @@ function getLicensingTiers(isAr) {
       priceSub: 'Custom SOW and SaaS redistribution rights',
       quota: 'Custom Quotas',
       features: [
-        'Third-party SaaS embedding and API syndication',
-        'White-label rights and commercial redistribution',
-        'Egypt live today (v1.2.0) + up to 2 buyer-selected MENA corridors scoped within 60 days',
-        'Dedicated engineering support and wire invoicing',
+        'Third-party SaaS embedding, MCP server, and commercial redistribution',
+        'Egypt live today (v1.2.0); add Turkey, Morocco, GCC, or India (+USD 10k/corridor; All-5 bundle USD 55k to 75k/yr)',
+        'Zero-cost 30-day live sandbox key; non-exclusive Remote Cloud Data Access (T.D. 10022)',
+        'Dedicated engineering support and USD wire invoicing',
       ],
     },
   ];

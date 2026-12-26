@@ -1,0 +1,49 @@
+{
+  "dataset": "morocco-grid-emission-factors-reconciled",
+  "country": "Morocco",
+  "iso_code": "MA",
+  "recommended_baseline_id": "ember_morocco_2025",
+  "status": "staged_verified_secondary_awaiting_onee_primary_pdf_hash",
+  "count": 3,
+  "series": [
+    {
+      "series_id": "ember_morocco_2024",
+      "source": "Ember Yearly Electricity Data (2024 production mix)",
+      "period": "2024",
+      "period_type": "calendar",
+      "metric_type": "lifecycle_production_mix",
+      "gases": "CO2e_lifecycle",
+      "boundary": "lifecycle",
+      "g_per_kwh": 580.0,
+      "t_per_mwh": 0.580,
+      "denominator_gwh": null,
+      "notes": "Coal-heavy ~59-60% generation share; secondary variants range 580-596 gCO2e/kWh"
+    },
+    {
+      "series_id": "ember_morocco_2025",
+      "source": "Ember Yearly Electricity Data / Climatiq Reference (2025)",
+      "period": "2025",
+      "period_type": "calendar",
+      "metric_type": "lifecycle_production_mix",
+      "gases": "CO2e_lifecycle",
+      "boundary": "lifecycle",
+      "g_per_kwh": 577.0,
+      "t_per_mwh": 0.577,
+      "denominator_gwh": null,
+      "notes": "Gradual intensity decline driven by ONEE solar/wind additions"
+    },
+    {
+      "series_id": "onee_direct_generation_placeholder",
+      "source": "ONEE Official Annual Report / Morocco DNA Primary Extraction (scheduled Q3 2027)",
+      "period": "2025",
+      "period_type": "calendar",
+      "metric_type": "all_source_direct_generation",
+      "gases": "CO2_only",
+      "boundary": "generation",
+      "g_per_kwh": 0.0,
+      "t_per_mwh": 0.0,
+      "denominator_gwh": null,
+      "notes": "Primary French/Arabic ONEE annual report direct-generation extraction queued for Corridor #3 production release"
+    }
+  ]
+}

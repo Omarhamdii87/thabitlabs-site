@@ -1,0 +1,25 @@
+{
+  "corridor": "turkey",
+  "iso_code": "TR",
+  "status": "staged_pre_sold_template",
+  "required_primary_sources": [
+    {
+      "id": "cbam_defaults",
+      "label": "EU Commission CBAM Default Intensities (TR)",
+      "url": "TODO_OFFICIAL_EU_OJ_URL",
+      "verified": false
+    },
+    {
+      "id": "national_grid",
+      "label": "TURKEY National Utility / Ministry Grid Emission Report",
+      "url": "TODO_OFFICIAL_UTILITY_URL",
+      "verified": false
+    },
+    {
+      "id": "regulatory_register",
+      "label": "TURKEY Electricity & Renewables Regulator Circulars",
+      "url": "TODO_OFFICIAL_REGULATOR_URL",
+      "verified": false
+    }
+  ]
+}

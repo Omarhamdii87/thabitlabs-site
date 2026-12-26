@@ -1,0 +1,36 @@
+{
+  "dataset": "india-grid-emission-factors-reconciled",
+  "country": "India",
+  "iso_code": "IN",
+  "recommended_baseline_id": "cea_v22_fy2025_26",
+  "status": "staged_verified_secondary_awaiting_cea_pdf_hash",
+  "count": 2,
+  "series": [
+    {
+      "series_id": "cea_v20_fy2023_24",
+      "source": "Central Electricity Authority (CEA) CO2 Baseline Database Version 20.0 (FY 2023-24)",
+      "period": "2023/24",
+      "period_type": "fiscal_apr_mar",
+      "metric_type": "weighted_average_grid",
+      "gases": "CO2_only",
+      "boundary": "generation",
+      "g_per_kwh": 727.0,
+      "t_per_mwh": 0.727,
+      "denominator_gwh": null,
+      "notes": "Official CEA v20 national weighted average; distinct from captive coal power plant (CPP) emissions"
+    },
+    {
+      "series_id": "cea_v22_fy2025_26",
+      "source": "Central Electricity Authority (CEA) CO2 Baseline Database Version 21/22 Refinement (FY 2024-25 / FY 2025-26)",
+      "period": "2025/26",
+      "period_type": "fiscal_apr_mar",
+      "metric_type": "weighted_average_grid",
+      "gases": "CO2_only",
+      "boundary": "generation",
+      "g_per_kwh": 675.0,
+      "t_per_mwh": 0.675,
+      "denominator_gwh": null,
+      "notes": "Updated CEA national weighted average reflecting renewable buildout; confirm exact PDF page ref before production release"
+    }
+  ]
+}
