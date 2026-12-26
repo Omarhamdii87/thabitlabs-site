@@ -2289,6 +2289,7 @@ html[dir="rtl"] .note-thesis-quote {
 
 .brand-photo-card img {
   width: 100%;
+  height: auto;
   aspect-ratio: 16 / 10;
   object-fit: cover;
   border-block-end: 1px solid var(--line);
@@ -2699,3 +2700,52 @@ html[dir="rtl"] .note-thesis-quote {
 .tl-use-note p { margin: .375rem 0; color: var(--muted); font-size: .925rem; }
 .tl-use-note .tl-chapters { margin-top: 0; }
 .tl-policy .tl-file-links a:last-child { color:var(--muted); }
+
+/* Keep the relevant row visible as a reader compares distant columns. */
+.tl-grid-series, .tl-grid-filters, .tl-factor-links {
+  display:flex; align-items:center; flex-wrap:wrap; gap:.25rem 1rem;
+}
+.tl-grid-series { justify-content:space-between; gap:1rem; margin-bottom:1rem; }
+.tl-grid-series h2 { margin:0; font-size:1.35rem; }
+.tl-grid-filters { gap:.25rem; }
+.tl-grid-filters button {
+  min-height:44px; padding:.4rem .7rem; font:600 .875rem var(--font-body);
+  cursor:pointer; color:var(--ink); background:var(--bg);
+  border:1px solid var(--line-strong); border-radius:var(--radius-sm);
+}
+.tl-grid-filters button:hover { border-color:var(--amber); }
+.tl-grid-filters button[aria-pressed=true] { background:var(--amber); color:var(--bg); }
+.grid-records td small { display:block; color:var(--muted); font: .8rem/1.45 var(--font-body); }
+.grid-records td:first-child { color:var(--ink); }
+.grid-records td:nth-child(2) { font-weight:700; color:var(--amber); }
+.tl-table .tl-selected-code td { background:var(--bg-2); }
+.tl-selected-code td:first-child { border-inline-start:3px solid var(--amber); }
+.tl-detail-codes { font-size:.9rem; max-width:74ch; }
+#grid-series, #sector-table, #sec-cn { scroll-margin-top:6rem; }
+@media (max-width:960px) {
+  .tl-table-wrap[role=region] .tl-table tr > :first-child:not([colspan]) {
+    position:sticky; inset-inline-start:0; z-index:1; background:var(--surface);
+    border-inline-end:1px solid var(--line-strong);
+  }
+  .tl-table-wrap[role=region] .tl-table { border-collapse:separate; border-spacing:0; }
+}
+@media (max-width:680px) {
+  .tl-summary { grid-template-columns:repeat(2,minmax(0,1fr)); gap:.5rem; }
+  .tl-summary .tl-stat-card { padding:.8rem; }
+  .tl-summary .tl-stat-num { font-size:1.05rem; overflow-wrap:anywhere; }
+  .tl-curve-values { grid-template-columns:repeat(2,minmax(0,1fr)) !important; }
+  .tl-curve-values > :last-child { grid-column:1/-1; }
+  /* Buttons below use the same scale and remain operable at phone sizes. */
+  .tl-waterfall-overview { display:none; }
+  .tl-grid-filters { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); width:100%; }
+  .tl-grid-filters button { padding-inline:.15rem; font-size:.8125rem; }
+  .tl-section + .tl-section { padding-block-start:1rem; }
+  .tl-footer-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:1.25rem .75rem; }
+  .tl-footer-grid > :first-child { grid-column:1/-1; }
+  .tl-footer-grid > :nth-child(2) { grid-row:span 2; }
+  .tl-footer-link { overflow-wrap:anywhere; max-width:100%; min-height:42px; }
+  .tl-footer-link[href^="mailto:"] { font-size:.8125rem; }
+  .tl-footer-list { gap:0; }
+  .tl-footer-heading { margin-block-end:.4rem; }
+  .tl-footer { padding-block:2rem 1.5rem; }
+}

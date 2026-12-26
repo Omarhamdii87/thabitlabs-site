@@ -193,7 +193,7 @@ export default function LegalPage({ doc = 'terms' }) {
                 <>
                   <h2 id="section-1">1. اشتراكات البيانات والواجهة البرمجية السنوية</h2>
                   <p>
-                    يحق للمشتركين الجدد في باقة Pro طلب استرداد كامل خلال 14 يوماً تقويمياً من تاريخ الشراء الأولي بشرط عدم تنزيل حزم البيانات المجمعة أو تصديرها عبر الواجهة البرمجية. يمكن إلغاء التجديد في أي وقت قبل تاريخ الاستحقاق دون رسوم عبر مراسلة{' '}
+                    يحق للمشتركين الجدد في باقة Pro طلب استرداد كامل خلال 14 يوماً تقويمياً من تاريخ الشراء الأولي بشرط عدم تنزيل حزم البيانات المجمعة أو تصديرها عبر الواجهة البرمجية. يمكنك إلغاء التجديد في أي وقت قبل موعده دون رسوم عبر مراسلة{' '}
                     <a href="mailto:billing@thabitlabs.com">
                       <bdi dir="ltr">billing@thabitlabs.com</bdi>
                     </a>
@@ -225,8 +225,7 @@ export default function LegalPage({ doc = 'terms' }) {
                   <p>
                     New Pro Data &amp; API subscribers may request a full refund within 14
                     calendar days of initial purchase if bulk dataset archives have not yet
-                    been downloaded or exported via API. Renewals may be cancelled at any time
-                    before the renewal date with no penalty by emailing{' '}
+                    been downloaded or exported via API. You can cancel at any time before renewal without penalty by emailing{' '}
                     <a href="mailto:billing@thabitlabs.com">billing@thabitlabs.com</a>.
                   </p>
 
@@ -291,7 +290,7 @@ export default function LegalPage({ doc = 'terms' }) {
                 </p>
                 <h2 id="section-3">3. الرسوم والفوترة والضرائب</h2>
                 <p>
-                  تُفوتر الاشتراكات والحزم محددة النطاق بالدولار الأمريكي عبر التحويل المصرفي الدولي أو ACH أو فواتير البطاقات التجارية عند تفعيلها. تتجدد الاشتراكات سنوياً ما لم يتم الإلغاء قبل 7 أيام على الأقل من موعد التجديد عبر مراسلة{' '}
+                  تُفوتر الاشتراكات والحزم محددة النطاق بالدولار الأمريكي عبر التحويل المصرفي الدولي أو ACH أو فواتير البطاقات التجارية عند تفعيلها. تتجدد الاشتراكات سنوياً. يمكنك إلغاء التجديد في أي وقت قبل موعده دون رسوم عبر مراسلة{' '}
                   <a href="mailto:billing@thabitlabs.com">
                     <bdi dir="ltr">billing@thabitlabs.com</bdi>
                   </a>
@@ -350,8 +349,8 @@ export default function LegalPage({ doc = 'terms' }) {
                 <h2 id="section-3">3. Fees, Billing and Taxes</h2>
                 <p>
                   Subscriptions and fixed-scope packages are billed in US Dollars (USD) via
-                  international wire transfer, ACH, or card invoicing once commercial rails are live. Subscriptions renew annually
-                  unless cancelled at least 7 days before the renewal date by emailing{' '}
+                  international wire transfer, ACH, or card invoicing once commercial rails are live. Subscriptions renew annually.
+                  You can cancel at any time before renewal without penalty by emailing{' '}
                   <a href="mailto:billing@thabitlabs.com">billing@thabitlabs.com</a>. Customers
                   are responsible for any local VAT, GST, or withholding obligations in their
                   own jurisdiction.

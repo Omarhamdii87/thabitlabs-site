@@ -280,7 +280,7 @@ export function CbamCostCurveChart({
 
       {/* Interactive readout strip above SVG */}
       <div
-        className="chart-tooltip"
+        className="chart-tooltip tl-curve-values"
         role="region"
         aria-live="polite"
         aria-label={isAr ? 'قراءة السنة المختارة' : 'Selected compliance year readout'}
