@@ -32,7 +32,7 @@
 - [EU CBAM Egypt Cement Defaults](https://thabitlabs.com/cbam-egypt-cement/): 8 cement CN codes (6 Egypt-specific including CN 2523 29 00 grey Portland 1.29 tCO2e/t and clinker).
 - [EU CBAM Egypt Aluminium Defaults](https://thabitlabs.com/cbam-egypt-aluminium/): 24 Egypt-specific aluminium CN codes (CN 7601 unwrought 1.87 tCO2e/t, CN 7604 profiles, CN 7606 sheets).
 - [EU CBAM Egypt Fertilisers Defaults](https://thabitlabs.com/cbam-egypt-fertilisers/): 27 Egypt-specific fertiliser CN codes (CN 3102 10 19 urea 1.39 tCO2e/t, CN 2814 10 00 ammonia 2.05 tCO2e/t).
-- [Egypt Grid Emission Factor](https://thabitlabs.com/egypt-grid-emission-factor/): 17 reconciled series comparing EEHC 2024/25 official 380.86 gCO2/kWh against UNFCCC IFI and Ember 563.23 gCO2e/kWh (+47.9% spread).
+- [Egypt Grid Emission Factor](https://thabitlabs.com/egypt-grid-emission-factor/): 17 reconciled series comparing EEHC 2024/25 official 380.86 gCO2/kWh against UNFCCC IFI and Ember 2025 life-cycle intensity of 558.91 gCO2e/kWh. The periods and accounting boundaries differ.
 
 ## Arabic RTL Routes (16 Pre-Rendered Pages)
 - [المنصة ومنصة التحليل الكمي](https://thabitlabs.com/ar/)

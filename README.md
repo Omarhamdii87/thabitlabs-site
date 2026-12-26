@@ -25,7 +25,7 @@ Production repository for **[Thabit Labs LLC](https://thabitlabs.com/)** (New Me
 | Dataset | Records | Primary Sources | Static Snapshot | API Endpoint |
 |---|---:|---|---|---|
 | **EU CBAM Egypt Defaults 2026** | 260 CN codes (61 Egypt-specific) | European Commission default tables (Decision 2011/833/EU), Eurostat Comext | [`cbam_egypt_2026.json`](https://thabitlabs.com/data/cbam_egypt_2026.json) | `GET /api/v1/cbam`, `GET /api/v1/cbam-calc` |
-| **Egypt Reconciled Grid Emission Factors** | 17 series (`380.86 gCO2/kWh` EEHC 2024/25 official baseline vs `563.23 gCO2e/kWh` Ember) | EEHC Annual Report 2024/25, UNFCCC IFI Harmonised Grid v2.0, Ember / OWID | [`egypt_grid_factors.json`](https://thabitlabs.com/data/egypt_grid_factors.json) | `GET /api/v1/grid-factor` |
+| **Egypt Reconciled Grid Emission Factors** | 17 series (`380.86 gCO2/kWh` EEHC 2024/25 official baseline vs `558.91 gCO2e/kWh` Ember) | EEHC Annual Report 2024/25, UNFCCC IFI Harmonised Grid v2.0, Ember | [`egypt_grid_factors.json`](https://thabitlabs.com/data/egypt_grid_factors.json) | `GET /api/v1/grid-factor` |
 | **EgyptERA Electricity Regulation Register** | 149 PDFs (46 OCR/image verified, 103 catalogue indexed) | EgyptERA (`egyptera.org`) official circulars, P2P contracts, net metering rules | [`egypt_electricity_regulations.json`](https://thabitlabs.com/data/egypt_electricity_regulations.json) | `GET /api/v1/regulations` |
 
 ## Sector Intelligence Hubs (EN & AR)

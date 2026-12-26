@@ -118,7 +118,7 @@ const TYPE_SPECIMENS = [
     roleAr: 'العناوين المعمارية والأرقام الرئيسية',
     weights: '500 / 600 / 700',
     sampleClass: 'brand-type-sample--display',
-    sample: 'Fixed truth for emerging industry. +47.9%',
+    sample: 'Ember 2025 vs EEHC 2024/25. +46.7%',
     dir: 'ltr',
   },
   {

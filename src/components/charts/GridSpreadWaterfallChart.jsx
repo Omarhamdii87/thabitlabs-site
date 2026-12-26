@@ -12,35 +12,37 @@ const DEFAULT_GRID_SERIES = [
     noteAr: 'خط الأساس الرسمي الموثق للتوليد المباشر من جميع المصادر عبر 240,091.4 جيجاوات ساعة (ص 30).',
   },
   {
-    key: 'ifi',
-    labelEn: 'IFI Harmonised Operating Margin',
-    labelAr: 'هامش التشغيل الموحد لمؤسسات التمويل الدولية IFI',
-    shortLabel: 'UNFCCC IFI',
-    value: 451.0,
+    key: 'thermal',
+    labelEn: '56 thermal plants, all generation',
+    labelAr: 'انبعاثات 56 محطة حرارية على إجمالي التوليد',
+    shortLabel: '56 plants',
+    value: 389.38,
+    gas: 'CO2e',
     verified: false,
-    noteEn: 'Development finance institution operating margin used for project-level additionality benchmarks.',
-    noteAr: 'هامش التشغيل الموحد المستخدم لدى مؤسسات التمويل الدولية لقياس إضافية المشروعات.',
+    noteEn: 'Emissions from 56 thermal plants divided by electricity generated from all sources in 2024/25.',
+    noteAr: 'انبعاثات 56 محطة حرارية مقسومة على الكهرباء المولّدة من جميع المصادر في 2024/25.',
+  },
+  {
+    key: 'ifi',
+    labelEn: 'UNFCCC IFI intermittent combined margin',
+    labelAr: 'الهامش المجمع لمشروعات الطاقة المتقطعة',
+    shortLabel: 'UNFCCC IFI',
+    value: 483,
+    verified: false,
+    noteEn: 'The IFI combined margin for intermittent solar and wind projects is 483 gCO2/kWh. For firm generation it is 411 gCO2/kWh.',
+    noteAr: 'يبلغ الهامش المجمع لمشروعات الشمس والرياح المتقطعة 483 جم من ثاني أكسيد الكربون لكل كيلووات ساعة، وللتوليد المستقر 411.',
   },
   {
     key: 'ember',
-    labelEn: 'Ember Annual Generation Series',
-    labelAr: 'سلسلة التوليد السنوية من Ember',
-    shortLabel: 'Ember Annual',
-    value: 490.2,
-    verified: false,
-    noteEn: 'Calendar-year international generation estimate using standardised global fuel heat-rate assumptions.',
-    noteAr: 'تقدير دولي سنوي للتوليد وفق افتراضات كفاءة حرارية عالمية موحدة بالتقويم الميلادي.',
-  },
-  {
-    key: 'proxy',
-    labelEn: 'Stale Global Proxy Upper Bound',
-    labelAr: 'الحد الأعلى للمعاملات العالمية التقريبية',
-    shortLabel: 'Global Proxy',
-    value: 563.4,
+    labelEn: 'Ember 2025 lifecycle estimate',
+    labelAr: 'تقدير Ember لدورة الحياة لعام 2025',
+    shortLabel: 'Ember 2025',
+    value: 558.91,
+    gas: 'CO2e',
     verified: false,
     isUpperBound: true,
-    noteEn: 'Unreconciled global lifecycle and stale proxy bound overstating Egypt Scope 2 emissions by +47.9%.',
-    noteAr: 'معامل عالمي غير موحد يبالغ في تقدير انبعاثات النطاق الثاني في مصر بنسبة +47.9%.',
+    noteEn: 'Ember covers the electricity lifecycle in calendar year 2025. EEHC counts direct CO2 at generation in fiscal year 2024/25.',
+    noteAr: 'يشمل تقدير Ember دورة حياة الكهرباء في عام 2025. وتحسب الشركة القابضة انبعاثات ثاني أكسيد الكربون المباشرة عند التوليد في السنة المالية 2024/25.',
   },
 ];
 
@@ -55,6 +57,7 @@ function normalizeSeries(input) {
     const isEehc = key === 'eehc' || Boolean(item.verified);
     return {
       key,
+      gas: item.gas,
       labelEn: item.labelEn || item.label || item.source || key,
       labelAr: item.labelAr || item.label || item.source || key,
       shortLabel: item.shortLabel || item.label || key.toUpperCase(),
@@ -98,7 +101,7 @@ export function GridSpreadWaterfallChart({
   const isAr = lang === 'ar';
   const items = useMemo(() => normalizeSeries(series), [series]);
 
-  const resolvedPropKey = activeKey === 'solar' ? 'proxy' : activeKey;
+  const resolvedPropKey = activeKey === 'solar' ? 'ember' : activeKey;
   const [selectedKey, setSelectedKey] = useState(resolvedPropKey || items[0]?.key || 'eehc');
 
   useEffect(() => {
@@ -163,7 +166,7 @@ export function GridSpreadWaterfallChart({
         minWidth: 0,
       }}
     >
-      {/* Header + Overstatement Spread Callout */}
+      {/* Header + Spread Callout */}
       <div
         style={{
           display: 'flex',
@@ -183,8 +186,8 @@ export function GridSpreadWaterfallChart({
             }}
           >
             {isAr
-              ? 'فجوة معاملات الشبكة المصرية الموحدة (جم CO2/ك.و.س)'
-              : 'Egypt Reconciled Grid Factor Spread (gCO2/kWh)'}
+              ? 'معاملات انبعاثات الكهرباء في مصر لكل كيلووات ساعة'
+              : 'Egypt’s electricity emission factors per kWh'}
           </h2>
           <p
             style={{
@@ -197,13 +200,13 @@ export function GridSpreadWaterfallChart({
               <>
                 خط الأساس الرسمي للشركة القابضة{' '}
                 <bdi dir="ltr" className="mono">{`${formatGPerKwh(baselineVal)} gCO2/kWh`}</bdi>{' '}
-                مقابل المعاملات الدولية والبدائل التقريبية.
+                مقابل بيانات المحطات وهامش IFI وتقدير Ember لدورة الحياة.
               </>
             ) : (
               <>
                 Official EEHC baseline{' '}
                 <bdi dir="ltr" className="mono">{`${formatGPerKwh(baselineVal)} gCO2/kWh`}</bdi>{' '}
-                reconciled against international margins and stale proxies.
+                compared with plant data, the IFI margin and Ember’s lifecycle estimate.
               </>
             )}
           </p>
@@ -224,9 +227,9 @@ export function GridSpreadWaterfallChart({
             fontVariantNumeric: 'tabular-nums',
           }}
         >
-          <span>{isAr ? 'تضخيم الحد الأعلى:' : 'Proxy Overstatement:'}</span>
+          <span>{isAr ? 'الفارق عن خط الأساس' : 'Difference from baseline'}</span>
           <bdi dir="ltr" className="mono">
-            {`${maxSpreadPct} (+${maxSpreadG.toFixed(2)} gCO2/kWh)`}
+            {`${maxSpreadPct} (+${maxSpreadG.toFixed(2)} gCO2e/kWh)`}
           </bdi>
         </div>
       </div>
@@ -294,7 +297,7 @@ export function GridSpreadWaterfallChart({
 
             const rowAria = isAr
               ? `${item.labelAr}: ${formatGPerKwh(item.value)} جم/ك.و.س (${deltaLabel})`
-              : `${item.labelEn}: ${formatGPerKwh(item.value)} gCO2/kWh (${deltaLabel})`;
+              : `${item.labelEn}: ${formatGPerKwh(item.value)} g${item.gas || 'CO2'}/kWh (${deltaLabel})`;
 
             return (
               <g
@@ -365,7 +368,7 @@ export function GridSpreadWaterfallChart({
                   opacity={item.verified ? 0.92 : isActive ? 0.9 : 0.65}
                 />
 
-                {/* Waterfall overstatement delta segment beyond 380.86 */}
+                {/* Waterfall delta segment beyond 380.86 */}
                 {deltaPartW > 0 && (
                   <rect
                     x={BAR_X + basePartW}
@@ -482,7 +485,7 @@ export function GridSpreadWaterfallChart({
                     color: item.verified ? 'var(--emerald)' : 'var(--ink)',
                   }}
                 >
-                  <bdi dir="ltr">{`${formatGPerKwh(item.value)} gCO2/kWh`}</bdi>
+                  <bdi dir="ltr">{`${formatGPerKwh(item.value)} g${item.gas || 'CO2'}/kWh`}</bdi>
                 </strong>
                 <span
                   className="mono"
@@ -527,7 +530,7 @@ export function GridSpreadWaterfallChart({
                 >
                   {isAr ? 'النطاق الثاني:' : 'Scope 2:'}{' '}
                   <bdi dir="ltr" className="mono">
-                    {`${Math.round((item.value / 1000) * Number(mwh)).toLocaleString('en-GB')} tCO2`}
+                    {`${Math.round((item.value / 1000) * Number(mwh)).toLocaleString('en-GB')} t${item.gas || 'CO2'}`}
                   </bdi>
                 </span>
               )}
@@ -567,7 +570,7 @@ export function GridSpreadWaterfallChart({
             }}
           >
             <bdi dir="ltr">
-              {`${formatGPerKwh(activeItem.value)} gCO2/kWh (${
+              {`${formatGPerKwh(activeItem.value)} g${activeItem.gas || 'CO2'}/kWh (${
                 activeItem.verified ? '0.0%' : formatDeltaPct(activeItem.value, baselineVal)
               })`}
             </bdi>

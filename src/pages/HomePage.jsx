@@ -766,7 +766,7 @@ export default function HomePage() {
                 {lang === 'ar' ? 'راجع معامل الشبكة الرسمي لمصر (380.86)' : 'Check Egypt’s official grid factor (380.86)'}
               </strong>
               <span className="buyer-strip-meta">
-                {lang === 'ar' ? 'تقدير Ember لدورة الحياة أعلى بنسبة 47.9%، مع مقارنة 17 سلسلة للشبكة' : 'Ember’s lifecycle estimate is 47.9% higher; 17 grid series compared'}
+                {lang === 'ar' ? 'تقدير Ember لدورة الحياة أعلى بنسبة 46.7%، مع مقارنة 17 سلسلة للشبكة' : 'Ember’s lifecycle estimate is 46.7% higher; 17 grid series compared'}
               </span>
             </a>
             <a className="buyer-strip-card" href={localizeRoute(ROUTES.docs, lang)}>
@@ -796,12 +796,12 @@ export default function HomePage() {
               <div className="tl-thesis-stats">
                 <div className="tl-thesis-stat-block">
                   <span className="tl-thesis-stat-giant">
-                    <bdi dir="ltr">+47.9%</bdi>
+                    <bdi dir="ltr">+46.7%</bdi>
                   </span>
                   <span className="tl-thesis-stat-caption">
                     {isAr
-                      ? 'فارق نطاق القياس بين تقدير Ember لدورة الحياة (563.23 جم/ك.و.س) وتقرير EEHC الرسمي للانبعاثات المباشرة (380.86 جم/ك.و.س).'
-                      : 'How much higher Ember’s 2025 lifecycle estimate (563.23 gCO2e/kWh) is than EEHC’s official 2024/25 figure for direct generation (380.86 gCO2/kWh). The two measure different boundaries.'}
+                      ? 'فارق نطاق القياس بين تقدير Ember لدورة الحياة (558.91 جم/ك.و.س) وتقرير EEHC الرسمي للانبعاثات المباشرة (380.86 جم/ك.و.س).'
+                      : 'How much higher Ember’s 2025 lifecycle estimate (558.91 gCO2e/kWh) is than EEHC’s official 2024/25 figure for direct generation (380.86 gCO2/kWh). The two measure different boundaries.'}
                   </span>
                 </div>
                 <div className="tl-thesis-stat-block">
@@ -860,7 +860,7 @@ export default function HomePage() {
                     label={isAr ? 'مقارنة الشبكة' : 'Grid comparison'}
                   />
                   <span className="mono">
-                    <bdi dir="ltr">EEHC 380.86 vs Ember 563.23</bdi>
+                    <bdi dir="ltr">EEHC 380.86 vs Ember 558.91</bdi>
                   </span>
                 </div>
               </div>
@@ -1827,7 +1827,7 @@ export default function HomePage() {
                 <div className="tl-kpi-cell">
                   <span className="tl-stat-label">{t.gridSpreadLabel}</span>
                   <span className="tl-stat-num tl-stat-num--amber">
-                    <bdi dir="ltr">+47.9%</bdi>
+                    <bdi dir="ltr">+46.7%</bdi>
                   </span>
                   <span className="tl-stat-sub">{t.gridSpreadSub}</span>
                 </div>

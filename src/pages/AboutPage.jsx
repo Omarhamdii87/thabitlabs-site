@@ -74,7 +74,7 @@ export default function AboutPage() {
                   <strong><bdi>{Number((factor*mwh/1000).toFixed(4))} tCO₂{i ? 'e' : ''}</bdi></strong>
                 </div>
                 <div className="about-scale" aria-hidden="true"><div style={{width: ((factor * mwh / 1000) / 600 * 100) + '%'}} /></div>
-                <small><bdi>{i ? 'Ember / OWID 2025' : 'EEHC 2024/25 · p. 30'} · {factor} gCO₂{i ? 'e' : ''}/kWh</bdi></small>
+                <small><bdi>{i ? 'Ember 2025' : 'EEHC 2024/25 · p. 30'} · {factor} gCO₂{i ? 'e' : ''}/kWh</bdi></small>
               </div>
             ))}
           </div>

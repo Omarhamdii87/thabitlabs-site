@@ -30,7 +30,7 @@ with sync_playwright() as pw:
             p.evaluate('document.fonts.ready')
 
             assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),(w,l)
-            for index, numbers in enumerate([('3.8086','5.6323'),('38.086','56.323'),('380.86','563.23')]):
+            for index, numbers in enumerate([('3.8086','5.5891'),('38.086','55.891'),('380.86','558.91')]):
                 p.locator('.about-picker button').nth(index).click()
                 assert all(n in p.locator('.about-reading strong').nth(i).inner_text() for i,n in enumerate(numbers))
             p.locator('.about-picker button').first.click()

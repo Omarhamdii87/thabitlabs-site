@@ -28,7 +28,7 @@ const CATALOGUE_META = [
       '17 reconciled electricity grid emission factor series comparing EEHC Annual Report 2024/25 official baseline (380.86 gCO2/kWh), 56-plant Scope 1 totals, UNFCCC IFI margins, and Ember lifecycle series.',
     summaryAr:
       '17 سلسلة موحدة تقارن بين التقرير الرسمي للشركة القابضة (380.86 جم/ك.و.س) ومعاملات IFI وEmber.',
-    sources: 'EEHC Annual Report 2024/25, UNFCCC IFI v2.0, Ember / OWID open CSV',
+    sources: 'EEHC Annual Report 2024/25, UNFCCC IFI v2.0, Ember yearly electricity data (1 Dec 2026)',
   },
   {
     key: 'egypt_electricity_regulations',

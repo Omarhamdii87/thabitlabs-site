@@ -204,7 +204,7 @@ export default function SectorSeoPage({ path }) {
               <div className="tl-stat-card">
                 <span className="tl-stat-label">{t.gridCard4}</span>
                 <span className="tl-stat-num tl-stat-num--emerald">
-                  <bdi dir="ltr">563.23</bdi>
+                  <bdi dir="ltr">558.91</bdi>
                 </span>
                 <span className="tl-stat-sub">{t.gridCard4Sub}</span>
               </div>
@@ -240,7 +240,7 @@ export default function SectorSeoPage({ path }) {
                     <span className="tl-stat-label">{t.gridDeltaLabel}</span>
                     <span className="tl-stat-num tl-stat-num--amber">
                       <bdi dir="ltr">
-                        +{Math.round((0.56323 - 0.38086) * mwh).toLocaleString('en-GB')} tCO2e
+                        +{Math.round((0.55891 - 0.38086) * mwh).toLocaleString('en-GB')} tCO2e
                       </bdi>
                     </span>
                     <span className="tl-stat-sub">

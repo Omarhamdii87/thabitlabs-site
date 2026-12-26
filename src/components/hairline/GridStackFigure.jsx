@@ -7,10 +7,10 @@ import {
 import { useHairline } from './useHairline.js';
 
 const PLATES = [
-  { id: 'solar', label: 'spread +47.9%', baseZ: 4, thick: 5.2, half: 42 },
-  { id: 'proxy', label: 'proxy 563.4', baseZ: 17, thick: 5.2, half: 40 },
-  { id: 'ember', label: 'ember 490.2', baseZ: 30, thick: 5.4, half: 38 },
-  { id: 'ifi', label: 'ifi 451.0', baseZ: 44, thick: 5.6, half: 36 },
+  { id: 'solar', label: 'spread +46.7%', baseZ: 4, thick: 5.2, half: 42 },
+  { id: 'ember', label: 'Ember 558.91', baseZ: 17, thick: 5.2, half: 40 },
+  { id: 'ifi', label: 'IFI 483.0', baseZ: 30, thick: 5.4, half: 38 },
+  { id: 'thermal', label: '56 plants 389.38', baseZ: 44, thick: 5.6, half: 36 },
   { id: 'eehc', label: 'eehc 380.86', baseZ: 59, thick: 6.4, half: 34 },
 ];
 

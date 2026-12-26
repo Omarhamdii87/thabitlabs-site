@@ -68,33 +68,11 @@ cbam_compiled = {
 cbam_sz, cbam_sha = write_json_and_esm("cbam_egypt_2026", cbam_compiled)
 
 # 2. Compile 17 Reconciled Egypt Grid Emission Factor Series (EEHC / IFI / Ember)
-grid_src = LOM / "Authority" / "research" / "papers" / "A_grid_factor" / "egypt_grid_emission_factors_reconciled.csv"
-grid_rows = []
-with grid_src.open("r", encoding="utf-8-sig", newline="") as f:
-    for r in csv.DictReader(f):
-        val_g = float(r["value_g_per_kwh"]) if r.get("value_g_per_kwh") else None
-        denom = float(r["denominator_gwh"]) if r.get("denominator_gwh") else None
-        grid_rows.append({
-            "series_id": r["series_id"],
-            "source": r["source"],
-            "period": r["period"],
-            "period_type": r["period_type"],
-            "metric_type": r["metric_type"],
-            "gases": r["gases"],
-            "boundary": r["boundary"],
-            "g_per_kwh": val_g,
-            "t_per_mwh": round(val_g / 1000.0, 5) if val_g is not None else None,
-            "denominator_gwh": denom,
-            "notes": r["notes"],
-        })
-
-grid_compiled = {
-    "dataset": "egypt-grid-emission-factors-reconciled",
-    "country": "Egypt",
-    "recommended_baseline_id": "eehc_printed_2024_25",
-    "count": len(grid_rows),
-    "series": grid_rows,
-}
+# The public snapshot is canonical. The old local CSV predates the v2 correction.
+# Sources: Egypt_grid_replication_v2.zip (10.5281/zenodo.25661374) and IFI v2.0.
+grid_compiled = json.loads((PUB_DATA / "egypt_grid_factors.json").read_text(encoding="utf-8"))
+grid_rows = grid_compiled["series"]
+assert grid_compiled["count"] == len(grid_rows) == len({row["series_id"] for row in grid_rows})
 grid_sz, grid_sha = write_json_and_esm("egypt_grid_factors", grid_compiled)
 
 # 3. Compile 149 Primary EgyptERA Electricity Regulation Documents

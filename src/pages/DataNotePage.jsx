@@ -115,13 +115,13 @@ const GRID_BENCHMARKS = [
   {
     seriesEn: 'Ember Lifecycle Proxy',
     seriesAr: 'تقدير دورة الحياة Ember 2025',
-    sourceEn: 'Ember Global Electricity Review 2025',
-    sourceAr: 'مراجعة Ember العالمية للكهرباء 2025',
+    sourceEn: 'Ember yearly electricity data, 1 December 2026',
+    sourceAr: 'بيانات الكهرباء السنوية من Ember، 1 ديسمبر 2026',
     boundaryEn: 'Full lifecycle (upstream fuel + infrastructure)',
     boundaryAr: 'دورة الحياة الكاملة (سلسلة الوقود والبنية التحتية)',
-    factor: '563.23',
-    spreadEn: '+47.9%',
-    spreadAr: '+47.9%',
+    factor: '558.91',
+    spreadEn: '+46.7%',
+    spreadAr: '+46.7%',
     highlight: 'amber',
   },
 ];
@@ -216,8 +216,8 @@ export default function DataNotePage() {
           </h1>
           <p>
             {isAr
-              ? 'تحليل كمي من المصادر الأولية لتكلفة آلية تعديل حدود الكربون الأوروبية عبر أربعة قطاعات تصديرية مصرية بين 2026 و2034، ومطابقة فارق +47.9% بين التقرير الرسمي للشركة القابضة للكهرباء والتقديرات العالمية.'
-              : 'Primary-source quantitative brief comparing statutory 2026 to 2034 EU CBAM default mark-ups against illustrative intensities across four Egyptian export sectors, plus a five-series reconciliation of the +47.9% Egypt electricity grid emission factor spread.'}
+              ? 'تحليل كمي من المصادر الأولية لتكلفة آلية تعديل حدود الكربون الأوروبية عبر أربعة قطاعات تصديرية مصرية بين 2026 و2034، ومطابقة فارق +46.7% بين التقرير الرسمي للشركة القابضة للكهرباء والتقديرات العالمية.'
+              : 'Primary-source quantitative brief comparing statutory 2026 to 2034 EU CBAM default mark-ups against illustrative intensities across four Egyptian export sectors, plus a five-series reconciliation of the +46.7% Egypt electricity grid emission factor spread.'}
           </p>
 
           <div className="note-meta-strip">
@@ -249,12 +249,12 @@ export default function DataNotePage() {
             </div>
             <div className="tl-card">
               <h2 style={{ marginBlockEnd: 'var(--space-3)' }}>
-                {isAr ? '2. فجوة +47.9% في معامل شبكة الكهرباء المصرية' : '2. Secondary Grid Proxies Diverge by +47.9%'}
+                {isAr ? '2. لماذا يزيد تقدير Ember بنسبة 46.7%؟' : '2. Why the Ember estimate is 46.7% higher'}
               </h2>
               <p className="note-prose" style={{ marginBlockEnd: 0 }}>
                 {isAr
-                  ? 'تضع السلاسل العالمية لدورة الحياة معامل شبكة الكهرباء المصرية عند 563.23 جم/ك.و.س (Ember 2025)، أي أعلى بنسبة +47.9% من معامل التوليد المباشر الرسمي المطبوع في التقرير السنوي للشركة القابضة لكهرباء مصر لعام 2024/25 البالغ 380.86 جم/ك.و.س عبر 240,091.4 جيجاوات ساعة.'
-                  : 'Global lifecycle electricity estimates for Egypt (563.23 gCO2e/kWh, Ember 2025 lifecycle boundary) sit +47.9% above the official direct generation emission factor printed in the Egyptian Electricity Holding Company (EEHC) FY 2024/25 Annual Report (380.86 gCO2/kWh across 240,091.4 GWh). Mixing boundaries without attribution misprices Scope 2 and indirect CBAM liabilities.'}
+                  ? 'تقدّر Ember انبعاثات دورة حياة الكهرباء في مصر عام 2025 بنحو 558.91 جم من مكافئ ثاني أكسيد الكربون لكل كيلووات ساعة. يزيد هذا التقدير بنسبة 46.7% على رقم الشركة القابضة لكهرباء مصر البالغ 380.86 جم. تحسب الشركة انبعاثات ثاني أكسيد الكربون المباشرة عند التوليد في السنة المالية 2024/25، فتختلف فترة القياس والغازات المشمولة.'
+                  : 'Ember estimates 558.91 gCO2e/kWh for the electricity lifecycle in Egypt in 2025. That is 46.7% above the Egyptian Electricity Holding Company (EEHC) figure of 380.86 gCO2/kWh. EEHC counts direct CO2 from generation in fiscal year 2024/25. Both the period and the gases counted differ.'}
               </p>
             </div>
           </div>
@@ -402,8 +402,8 @@ export default function DataNotePage() {
               </h2>
               <p>
                 {isAr
-                  ? 'مقارنة خمس سلاسل مرجعية توضح كيف يؤدي الخلط بين حدود القياس إلى انحراف يصل إلى +47.9%.'
-                  : 'Five primary and benchmark series showing why mixing direct generation, thermal-only denominators, combined grid margins, and full lifecycle boundaries introduces up to +47.9% variance.'}
+                  ? 'قارن الغازات وكميات التوليد وفترات القياس التي تستند إليها الأرقام الخمسة.'
+                  : 'Compare the gases, generation totals and reporting periods behind five published and calculated figures.'}
               </p>
             </div>
             <AstryxButton
