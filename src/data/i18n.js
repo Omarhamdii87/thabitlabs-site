@@ -73,13 +73,13 @@ export const COPY = {
       statusIndexed: 'Indexed',
       regFooterPrefix: (n) => `Showing ${n} records. Use Ctrl+K or `,
       regFooterSuffix: ' to query the complete 149-document register.',
-      hubsTitle: 'By sector',
+      hubsTitle: 'Product guides and methods',
       hubsLead:
-        'For each Egyptian export sector: customs code tables from primary sources, the EU ETS schedule and a calculator.',
-      hubCta: 'Open the sector page',
+        'Choose a product to check its customs code, default value and estimated cost.',
+      hubCta: 'Check costs',
       pricingTitle: 'Pricing and licences',
       pricingLead:
-        'The open data is free under CC BY 4.0. Organisations that use it in their own work or products buy an annual licence in USD.',
+        'Download the open datasets free under CC BY 4.0. Compare annual plans for larger API requests, update alerts and support.',
       tierOpenTitle: 'Open Core',
       tierOpenPrice: 'USD 0',
       tierOpenItems: [
@@ -176,9 +176,9 @@ export const COPY = {
     docs: {
       h1: 'Thabit Labs API reference',
       lead: 'Five read-only JSON endpoints deployed on Cloudflare Edge with OpenAPI 3.1 schema (v1.2.0).',
-      ctaBuilder: 'Open Request Builder',
+      ctaBuilder: 'Try a request',
       caption: 'Edge telemetry ripple triggers on every executed request',
-      builderTitle: 'Interactive Live Edge Request Builder',
+      builderTitle: 'Test a GET request',
       builderLead: 'Select an endpoint, adjust query parameters, and execute a live GET request.',
       statusReady: 'Ready',
       queryLabel: 'Query String',
@@ -189,9 +189,9 @@ export const COPY = {
     },
     datasets: {
       h1: 'Egypt’s open datasets',
-      lead: '426 primary-source records published as CC BY 4.0 JSON snapshots with cryptographic SHA-256 verification.',
+      lead: 'Download any of the three JSON files under CC BY 4.0. Use the manifest to check the file sizes, record counts and SHA-256 checksums.',
       ctaManifest: 'Download manifest.json',
-      ctaGrid: 'Inspect Grid Reconciliation',
+      ctaGrid: 'Compare grid factors',
       compiledStatus: 'Compiled SHA-256 snapshot',
       liveStatus: (d) => `Manifest built ${d}`,
       caption: '5-layer Egypt grid emission factor boundary stack',
@@ -227,7 +227,7 @@ export const COPY = {
     },
     legal: {
       effective: 'Effective: 4 December 2026. Issued by Thabit Labs LLC (New Mexico, USA | Entity ID 0008148065).',
-      privacyUpdated: 'Last updated: 20 December 2026 (self-hosted fonts; optional analytics explained).',
+      privacyUpdated: 'Last updated: 26 December 2026 (optional analytics and cookies).',
       termsTitle: 'Terms of Service',
       privacyTitle: 'Privacy Policy',
       refundTitle: 'Refund & Cancellation Policy',
@@ -307,13 +307,13 @@ export const COPY = {
       statusIndexed: 'مفهرس',
       regFooterPrefix: (n) => `عرض ${n} وثيقة. استخدم Ctrl+K أو `,
       regFooterSuffix: ' للاستعلام عن السجل الكامل المكون من 149 وثيقة.',
-      hubsTitle: 'حسب القطاع',
+      hubsTitle: 'أدلة المنتجات وطرق الحساب',
       hubsLead:
-        'صفحات مرجعية مخصصة لكل قطاع تصديري مصري خاضع لآلية CBAM الأوروبية ومعامل الشبكة.',
-      hubCta: 'افتح صفحة القطاع',
+        'اختر المنتج لمراجعة بنده الجمركي وقيمته الافتراضية وتكلفته التقديرية.',
+      hubCta: 'احسب التكلفة',
       pricingTitle: 'الأسعار والتراخيص',
       pricingLead:
-        'البيانات المفتوحة مجانية بموجب رخصة CC BY 4.0، مع تراخيص تجارية سنوية للمؤسسات المالية والشركات.',
+        'حمّل البيانات المفتوحة مجاناً بترخيص CC BY 4.0. قارن الباقات السنوية لطلبات البيانات الأكبر وتنبيهات التحديث والدعم.',
       tierOpenTitle: 'البيانات المفتوحة',
       tierOpenPrice: '0 دولار',
       tierOpenItems: [
@@ -423,9 +423,9 @@ export const COPY = {
     },
     datasets: {
       h1: 'بيانات مصر المفتوحة',
-      lead: '426 سجلاً من المصادر الأولية متاحة بصيغة JSON تحت رخصة CC BY 4.0 مع التحقق المباشر بالتجزئة التشفيرية.',
+      lead: 'حمّل أيّاً من ملفات JSON الثلاثة بترخيص CC BY 4.0. راجع ملف الفهرس للتحقق من حجم كل ملف وعدد السجلات وبصمة SHA-256.',
       ctaManifest: 'تحميل ملف manifest.json',
-      ctaGrid: 'تحليل مطابقة الشبكة',
+      ctaGrid: 'قارن معاملات الشبكة',
       compiledStatus: 'نسخة SHA-256 موثقة',
       liveStatus: (d) => `تاريخ إنشاء الفهرس ${d}`,
       caption: 'طبقات مطابقة معامل انبعاثات شبكة الكهرباء المصرية',
@@ -461,7 +461,7 @@ export const COPY = {
     },
     legal: {
       effective: 'تاريخ السريان: 4 ديسمبر 2026. صادرة عن شركة Thabit Labs LLC، نيو مكسيكو، الولايات المتحدة، رقم الكيان 0008148065.',
-      privacyUpdated: 'آخر تحديث: 20 ديسمبر 2026 (الخطوط مستضافة ذاتياً، وتوضيح التحليلات الاختيارية).',
+      privacyUpdated: 'آخر تحديث: 26 ديسمبر 2026 (الخطوط مستضافة ذاتياً، وتوضيح التحليلات الاختيارية).',
       termsTitle: 'شروط الخدمة',
       privacyTitle: 'سياسة الخصوصية',
       refundTitle: 'سياسة الاسترداد والإلغاء',

@@ -1,0 +1,76 @@
+/* No tag or consent ping until affirmative consent. Only controlled event names
+   and dimensions. Never forward mailto targets, user input or URL parameters. */
+(function () {
+  const domain = 'thabitlabs.com', id = 'G-93FNBVYNF1', key = 'thabit_consent';
+  if (![domain, 'www.' + domain].includes(location.hostname) || document.querySelector('meta[name="robots"][content*="noindex"]') && !location.pathname.endsWith('/search/')) return;
+  const blocked = () => navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1';
+  const language = () => document.documentElement.lang === 'ar' ? 'ar' : 'en';
+  let active = false;
+  const tag = function () { window.dataLayer.push(arguments); };
+  function measure(name, fields = {}) {
+    if (!active || blocked()) return;
+    tag('event', name, {send_to:id, site_language:language(), ...fields});
+  }
+  function enable(yes) {
+    if (!yes || blocked()) {
+      if (active) {
+        active = false;
+        window['ga-disable-' + id] = true;
+        tag('consent','update',{analytics_storage:'denied'});
+        for (const c of document.cookie.split(';')) {
+          const name = c.split('=')[0].trim();
+          if (name === '_ga' || name === '_ga_' + id.slice(2)) {
+            for (const d of ['', '; Domain=' + domain]) document.cookie = name + '=; Max-Age=0; Path=/' + d;
+          }
+        }
+      }
+      return;
+    }
+    if (active) return;
+    active = true;
+    window['ga-disable-' + id] = false;
+    window.dataLayer = window.dataLayer || [];
+    tag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
+    tag('js',new Date());
+    const clean = location.origin + location.pathname;
+    let from = '';
+    try { from = new URL(document.referrer).origin; } catch {}
+    tag('config',id,{send_page_view:false,page_location:clean,page_referrer:from,
+      allow_google_signals:false,allow_ad_personalization_signals:false,cookie_expires:15552000});
+    measure('page_view');
+    if (!document.getElementById('optional-ga4')) {
+      const script = document.createElement('script');
+      script.async = true;
+      script.id = 'optional-ga4';
+      script.referrerPolicy = 'no-referrer';
+      script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+      document.head.appendChild(script);
+    } else tag('consent','update',{analytics_storage:'granted'});
+  }
+  document.addEventListener('click', e => {
+    if (!active || e.defaultPrevented) return;
+    const a = e.target.closest('a[href]');
+    if (!a) return;
+    if (a.protocol === 'mailto:' && a.pathname.toLowerCase() === 'contact@thabitlabs.com') {
+      const topic = a.dataset.enquiry;
+      const route = ['pro','enterprise','custom','open','sandbox'].includes(topic) ? topic :
+        a.closest('#df-send') ? 'brief' : a.closest('footer') ? 'footer' : 'direct';
+      measure('enquiry_email_click',{contact_route:route});
+    } else if (a.origin === location.origin) {
+      const file = /\.(pdf|xlsx|csv|json|bib|ris|zip)$/i.exec(a.pathname);
+      if (file) measure('resource_click',{resource_type:file[1].toLowerCase()});
+      if (a.hash === '#pricing') measure('pricing_click');
+      if (a.hash === '#enquiry-builder') measure('enquiry_start');
+    }
+  });
+  window.addEventListener('storage', e => { if (e.key === key || e.key === null) enable(read()); });
+  window.addEventListener('pageshow', e => { if (e.persisted) enable(read()); });
+  function read() {
+    try {
+      const value = JSON.parse(localStorage.getItem(key));
+      return value?.analytics === true && value?.version === 2;
+    } catch { return false; }
+  }
+  window.addEventListener('thabit:consent', () => enable(read()));
+  enable(read());
+})();

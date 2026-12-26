@@ -211,19 +211,24 @@ export default function DataNotePage() {
 
           <h1>
             {isAr
-              ? 'كيف تشوه نسب الإضافة الافتراضية وفارق معامل الشبكة تسعير CBAM لمصر في 2026'
-              : 'Why Default Mark-Ups and Grid Proxies Misprice Egypt 2026 EU CBAM Exposure'}
+              ? 'كيف تتغيّر تكلفة الكربون لأربعة منتجات مصرية؟'
+              : 'How CBAM costs change for four Egyptian exports'}
           </h1>
           <p>
             {isAr
-              ? 'تحليل كمي من المصادر الأولية لتكلفة آلية تعديل حدود الكربون الأوروبية عبر أربعة قطاعات تصديرية مصرية بين 2026 و2034، ومطابقة فارق +46.7% بين التقرير الرسمي للشركة القابضة للكهرباء والتقديرات العالمية.'
-              : 'Primary-source quantitative brief comparing statutory 2026 to 2034 EU CBAM default mark-ups against illustrative intensities across four Egyptian export sectors, plus a five-series reconciliation of the +46.7% Egypt electricity grid emission factor spread.'}
+              ? 'قارن حديد التسليح والأسمنت والألمنيوم واليوريا من 2026 إلى 2034. غيّر سعر الكربون المفترض لترى أثره على إجمالي التكلفة خلال تسع سنوات.'
+              : 'Compare rebar, cement, aluminium and urea from 2026 to 2034. Change the assumed carbon price to see how the nine-year totals move.'}
           </p>
 
+          <nav className="tl-chapters" aria-label={isAr ? 'محتوى المذكرة' : 'Data note sections'}>
+            <a href="#scenarios">{isAr ? 'غيّر سعر الكربون' : 'Change the carbon price'}</a>
+            <a href="#factors">{isAr ? 'قارن معاملات الكهرباء' : 'Compare electricity factors'}</a>
+            <a href="#reproduce">{isAr ? 'راجع الحساب' : 'Reproduce the example'}</a>
+          </nav>
           <div className="note-meta-strip">
             <span>{isAr ? 'الناشر: Thabit Labs LLC' : 'Publisher: Thabit Labs LLC'}</span>
-            <span><bdi dir="ltr">Snapshot: {manifest.built_at} (v{manifest.api_version})</bdi></span>
-            <span><bdi dir="ltr">Coverage: 260 CN Codes | 17 Grid Series | 149 EgyptERA PDFs</bdi></span>
+            <span>{isAr ? 'تاريخ البيانات' : 'Snapshot'} <bdi dir="ltr">{manifest.built_at.slice(0, 10)}</bdi></span>
+            <span>{isAr ? '260 بنداً جمركياً و17 سلسلة للكهرباء' : '260 customs codes and 17 grid series'}</span>
           </div>
         </div>
       </section>
@@ -239,7 +244,7 @@ export default function DataNotePage() {
           <div className="tl-grid-2">
             <div className="tl-card">
               <h2 style={{ marginBlockEnd: 'var(--space-3)' }}>
-                {isAr ? '1. تصاعد نسب الإضافة الافتراضية (2026 إلى 2034)' : '1. Statutory Default Mark-Ups Compound Sharply'}
+                {isAr ? '1. تصاعد نسب الإضافة الافتراضية (2026 إلى 2034)' : '1. How the mark-up varies by product'}
               </h2>
               <p className="note-prose" style={{ marginBlockEnd: 0 }}>
                 {isAr
@@ -261,7 +266,7 @@ export default function DataNotePage() {
         </div>
       </section>
 
-      <section className="tl-section">
+      <section id="scenarios" className="tl-section">
         <div className="tl-container">
           <div className="note-scenario-bar">
             <div>
@@ -313,7 +318,7 @@ export default function DataNotePage() {
                   <bdi dir="ltr">{fmtEur(rebarRow.cumActual)}</bdi>
                 </span>
                 <span className="tl-stat-sub">
-                  {isAr ? 'تجنب كامل لنسب الإضافة 10% إلى 30%' : 'Avoids escalating 10% to 30% statutory mark-up'}
+                  {isAr ? 'نفس التخصيص مع كثافة افتراضية أقل' : 'Same allocation, lower illustrative intensity'}
                 </span>
               </div>
               <div className="tl-kpi-cell">
@@ -327,7 +332,7 @@ export default function DataNotePage() {
                   <bdi dir="ltr">
                     {isAr
                       ? `منها ${fmtEur(rebarRow.markupCost)} تكلفة إضافة قانونية فقط`
-                      : `Includes ${fmtEur(rebarRow.markupCost)} pure statutory mark-up penalty`}
+                      : `Includes ${fmtEur(rebarRow.markupCost)} from the default mark-up`}
                   </bdi>
                 </span>
               </div>
@@ -346,7 +351,7 @@ export default function DataNotePage() {
                   <th>{isAr ? 'القطاع / الكود الجمركي' : 'Sector & CN Code'}</th>
                   <th>{isAr ? 'الجدول' : 'Table'}</th>
                   <th>{isAr ? 'الحجم السنوي' : 'Annual Volume'}</th>
-                  <th>{isAr ? 'الأساس / الفعلي' : 'Base / Actual (tCO2e/t)'}</th>
+                  <th>{isAr ? 'الأساس / المقارنة' : 'Base / comparison (tCO2e/t)'}</th>
                   <th>{isAr ? 'تكلفة الافتراضي + الإضافة (9 سنوات)' : '9-Yr Default + Mark-Up'}</th>
                   <th>{isAr ? 'تكلفة المقارنة (9 سنوات)' : '9-Yr Comparison'}</th>
                   <th>{isAr ? 'فرق التكلفة' : 'Difference'}</th>
@@ -391,7 +396,7 @@ export default function DataNotePage() {
         </div>
       </section>
 
-      <section className="tl-section">
+      <section id="factors" className="tl-section">
         <div className="tl-container">
           <div className="tl-section-head">
             <div>
@@ -460,12 +465,12 @@ export default function DataNotePage() {
         </div>
       </section>
 
-      <section className="tl-section">
+      <section id="reproduce" className="tl-section">
         <div className="tl-container">
           <div className="tl-grid-2">
             <div className="tl-card">
               <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-3)' }}>
-                <h3>{isAr ? 'تحقق من كل رقم عبر الواجهة البرمجية' : 'Verify Every Figure via Live Edge API'}</h3>
+                <h3>{isAr ? 'تحقّق من مثال حديد التسليح عبر الواجهة البرمجية' : 'Check the rebar example via the API'}</h3>
                 <button type="button" className="tl-tab" aria-live="polite" onClick={() => clipboard.copy(command)}>
                   {copiedApi ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
                   {copiedApi ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ الأمر' : 'Copy cURL')}

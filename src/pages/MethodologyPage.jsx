@@ -32,45 +32,6 @@ const WORKED_CN = '72142000';
 const WORKED_TONNES = 10000;
 const WORKED_ACTUAL_INTENSITY = 2.1;
 
-const CORRIDOR_ROADMAP = [
-  {
-    countryEn: 'Egypt',
-    countryAr: 'مصر',
-    statusEn: 'Live (426 records)',
-    statusAr: 'مباشر (426 سجلاً)',
-    tone: 'emerald',
-    scopeEn: '260 EU CBAM CN codes (61 Egypt defaults), 17 EEHC/IFI/Ember grid series, 149 EgyptERA decrees.',
-    scopeAr: '260 كوداً لآلية CBAM (61 لمصر)، و17 سلسلة للشبكة الكهربائية، و149 وثيقة تنظيمية.',
-  },
-  {
-    countryEn: 'Morocco',
-    countryAr: 'المغرب',
-    statusEn: 'Buyer-pulled Q1/Q2 2027',
-    statusAr: 'حسب طلب المشترين 2027',
-    tone: 'amber',
-    scopeEn: 'ONEE official grid intensity reconciliation, phosphate/fertiliser and steel EU CBAM corridor.',
-    scopeAr: 'مطابقة معامل شبكة ONEE الرسمية ومعاملات CBAM للأسمدة والفوسفات والصلب.',
-  },
-  {
-    countryEn: 'Saudi Arabia & UAE',
-    countryAr: 'السعودية والإمارات',
-    statusEn: 'Buyer-pulled Q1/Q2 2027',
-    statusAr: 'حسب طلب المشترين 2027',
-    tone: 'amber',
-    scopeEn: 'SEC / EWEC / DEWA official grid baselines plus aluminium, steel, and ammonia CBAM defaults.',
-    scopeAr: 'خطوط الأساس الرسمية للشبكات مع معاملات الألمنيوم والصلب والأمونيا.',
-  },
-  {
-    countryEn: 'Jordan',
-    countryAr: 'الأردن',
-    statusEn: 'Buyer-pulled Q2 2027',
-    statusAr: 'حسب طلب المشترين 2027',
-    tone: 'amber',
-    scopeEn: 'NEPCO annual generation intensity series, wheeling regulations, and industrial CBAM defaults.',
-    scopeAr: 'سلاسل توليد NEPCO السنوية ولوائح نقل الطاقة ومعاملات CBAM الصناعية.',
-  },
-];
-
 const CHANGELOG_ROWS = [
   {
     version: 'v1.2.0',
@@ -181,19 +142,25 @@ export default function MethodologyPage() {
           </div>
           <h1>
             {isAr
-              ? 'المنهجية والحالة التطبيقية وسجل الإصدارات'
-              : 'Methodology, Worked Case & Trust Ledger'}
+              ? 'كيف نحسب تكلفة الكربون على الواردات؟'
+              : 'How we calculate CBAM costs'}
           </h1>
           <p className="tl-editorial-lead">
             {isAr
-              ? 'المعادلات الكاملة ومثال مصنع CN 7214 وسجل التجزئة SHA-256 وضمانات الخدمة.'
-              : 'Formulas, CN 7214 worked case, SHA-256 changelog, and data-handling SLA.'}
+              ? 'تتبّع حساب تكلفة 10,000 طن من حديد التسليح المصري بدءاً من القيمة الافتراضية المنشورة. قارن النتيجة عند خفض كثافة الانبعاثات.'
+              : 'Follow 10,000 tonnes of Egyptian rebar from the published default to the estimated cost. Then compare the result at a lower emissions intensity.'}
           </p>
-          <div className="tl-actions">
+          <nav className="tl-chapters" aria-label={isAr ? 'أقسام المنهجية' : 'Methodology sections'}>
+            <a href="#datasets-method">{isAr ? 'المصادر' : 'Sources'}</a>
+            <a href="#worked-case">{isAr ? 'مثال حديد التسليح' : 'Rebar example'}</a>
+            <a href="#changelog">{isAr ? 'الإصدارات' : 'Release history'}</a>
+            <a href="#trust">{isAr ? 'معالجة البيانات' : 'Data handling'}</a>
+          </nav>
+          <div className="tl-actions" style={{marginBlockStart: 12}}>
             <AstryxButton
               variant="primary"
-              href={localizeRoute(ROUTES.home, lang) + '#workbench'}
-              label={isAr ? 'اختبر أرقام مصنعك' : 'Model Your Plant Numbers'}
+              href={localizeRoute(ROUTES.home, lang) + `?cn=${WORKED_CN}&tonnes=${WORKED_TONNES}&ets=75&actual=${WORKED_ACTUAL_INTENSITY}&year=2026#workbench`}
+              label={isAr ? 'جرّب المثال في الحاسبة' : 'Try this calculation'}
             />
             <a className="tl-btn tl-btn-secondary" href="/data/manifest.json" download>
               <Download size={16} aria-hidden="true" />
@@ -360,7 +327,7 @@ export default function MethodologyPage() {
                   </bdi>
                 </span>
                 <span className="tl-stat-sub">
-                  {isAr ? 'نطاق الوفر التراكمي 2026 إلى 2034' : 'Cumulative 2026 to 2034 saving range'}
+                  {isAr ? 'فرق التكلفة عبر سيناريوهات السعر الثلاثة' : 'Difference across the three price scenarios'}
                 </span>
               </div>
             </div>
@@ -565,31 +532,15 @@ export default function MethodologyPage() {
               <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-2)', marginBlockEnd: 'var(--space-3)' }}>
                 <Globe2 size={18} aria-hidden="true" style={{ color: 'var(--amber)' }} />
                 <h2 style={{ margin: 0 }}>
-                  {isAr ? 'خارطة توسع ممرات الشرق الأوسط 2027' : '2027 Buyer-Pulled MENA Corridor Roadmap'}
+                  {isAr ? 'التحقق من البيانات' : 'Check the source files'}
                 </h2>
               </div>
-              <p className="tl-body-muted">
-                {isAr
-                  ? 'نوسع التغطية الإقليمية فقط استناداً إلى المصادر الوطنية الأولية والطلب المؤسسي المؤكد لضمان دقة كل جدول.'
-                  : 'We expand to new jurisdictions strictly from primary national utility reports and validated institutional demand so provenance never dilutes.'}
-              </p>
-              <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
-                {CORRIDOR_ROADMAP.map((c) => (
-                  <div key={c.countryEn} className="portfolio-kpi-cell">
-                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 'var(--space-2)', flexWrap: 'wrap' }}>
-                      <strong>{isAr ? c.countryAr : c.countryEn}</strong>
-                      <AstryxBadge tone={c.tone} label={isAr ? c.statusAr : c.statusEn} />
-                    </div>
-                    <span className="tl-stat-sub">{isAr ? c.scopeAr : c.scopeEn}</span>
-                  </div>
-                ))}
-              </div>
-              <div style={{ marginBlockStart: 'var(--space-5)' }}>
-                <AstryxButton
-                  variant="primary"
-                  href={localizeRoute(ROUTES.contact, lang)}
-                  label={isAr ? 'طلب ممر أو مفتاح تجربة' : 'Request Corridor or Sandbox'}
-                />
+              <p className="tl-body-muted">{isAr
+                ? 'حمّل ملف البيانات والفهرس معاً. قارن عدد السجلات وبصمة الملف بما في الفهرس، واحتفظ بتاريخ الإصدار مع حسابك.'
+                : 'Download the dataset and its manifest together. Compare the record count and checksum with the manifest. Keep the release date with your calculation.'}</p>
+              <div className="tl-chapters">
+                <a href={localizeRoute(ROUTES.datasets, lang)}>{isAr ? 'ملفات البيانات' : 'Browse datasets'}</a>
+                <a href={localizeRoute('/#planned-markets', lang)}>{isAr ? 'الأسواق المخطط لها' : 'Planned markets'}</a>
               </div>
             </div>
           </div>
