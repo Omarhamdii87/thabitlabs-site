@@ -3,7 +3,7 @@ import { round } from '../../lib/cbam-allocation.js';
 
 const examples = [
   ['72142000', 'Rebar', 'حديد تسليح'],
-  ['7601', 'Aluminium', 'ألومنيوم'],
+  ['7601', 'Aluminium', 'ألمنيوم'],
   ['2523100010', 'White clinker', 'كلنكر أبيض'],
 ];
 const number = n => round(n).toLocaleString('en-GB', { maximumFractionDigits: 2 });

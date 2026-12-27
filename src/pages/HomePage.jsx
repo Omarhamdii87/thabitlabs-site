@@ -5,6 +5,9 @@ import { PRICING_CODES } from '../data/seoRoutes.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
   ArrowRight,
+  Factory,
+  Zap,
+  BookOpen,
   Check,
   Copy,
   Download,
@@ -97,7 +100,7 @@ function isVerifiedDoc(verification) {
 const CBAM_YEARS = Object.keys(CBAM_PHASE_IN).map(Number);
 const MAX_PORTFOLIO_LINES = 10;
 
-const sectorAr = { Aluminium: 'الألومنيوم', Cement: 'الأسمنت', Fertilisers: 'الأسمدة', Hydrogen: 'الهيدروجين', 'Iron and steel': 'الحديد والصلب' };
+const sectorAr = { Aluminium: 'الألمنيوم', Cement: 'الأسمنت', Fertilisers: 'الأسمدة', Hydrogen: 'الهيدروجين', 'Iron and steel': 'الحديد والصلب' };
 
 const CBAM_CODE_MAP = new Map(
   PRICING_CODES.map((c) => [c.code_digits, c])
@@ -164,10 +167,39 @@ function computeLineYearBreakdown(code, targetYear, rowTonnes, targetEts, custom
   };
 }
 
-function formatCodeOptionLabel(code) {
-  const rawDesc = code.description || code.category || '';
+const categoryAr = {
+  'Unwrought aluminium': 'الألمنيوم الخام', 'Aluminium products': 'منتجات الألمنيوم',
+  'Iron or steel products': 'منتجات الحديد أو الصلب', 'Crude steel': 'الصلب الخام',
+  'Pig Iron': 'الحديد الغفل', 'Sintered Ore': 'الخام الملبّد', DRI: 'الحديد المختزل مباشرة',
+  Cement: 'الأسمنت', 'Cement clinker': 'كلنكر الأسمنت', 'Aluminous cement': 'الأسمنت الألوميني',
+  'Calcined clay': 'الطين المكلسن', Hydrogen: 'الهيدروجين', Urea: 'اليوريا', Ammonia: 'الأمونيا',
+  'Nitric acid': 'حمض النيتريك', 'Mixed fertilisers': 'الأسمدة المخلوطة',
+};
+const descriptionAr = {
+  '7601': 'الألمنيوم الخام',
+  '2523100010': 'كلنكر أبيض',
+  '72142000': 'قضبان وعيدان من حديد أو صلب غير مخلوط، ذات تجاويف أو أضلاع أو أخاديد أو تشوهات أخرى ناتجة عن الدرفلة.',
+};
+
+function formatCodeOptionLabel(code, ar) {
+  const rawDesc = (ar && descriptionAr[code.code_digits]) || code.description || code.category || '';
   const shortDesc = rawDesc.length > 52 ? `${rawDesc.slice(0, 52).trimEnd()}...` : rawDesc;
   return `${code.cn_code} (${code.total} tCO2e/t): ${shortDesc}`;
+}
+
+// Keep the last committed calculation while a user clears the field to retype.
+function Quantity({ id, value, onChange }) {
+  const [editing, setEditing] = useState(false);
+  return (
+    <input id={id} className="tl-input mono" type="number" step="any" min="1"
+      value={editing ? '' : value}
+      onBlur={() => setEditing(false)}
+      onChange={e => {
+        const empty = e.target.value === '';
+        setEditing(empty);
+        if (!empty) onChange(Math.max(1, Number(e.target.value)));
+      }} />
+  );
 }
 
 export default function HomePage() {
@@ -183,12 +215,19 @@ export default function HomePage() {
   const [tonnes, setTonnes] = useState(10000);
   const [etsEur, setEtsEur] = useState(75);
   const [actualIntensityInput, setActualIntensityInput] = useState('');
+  const [gridMwh, setGridMwh] = useState(10000);
+  const [manualLink, setManualLink] = useState('');
   const [shareStatus, setShareStatus] = useState('');
   useEffect(() => {
     if (!shareStatus) return;
     const timer = setTimeout(() => setShareStatus(''), 2400);
     return () => clearTimeout(timer);
   }, [shareStatus]);
+
+  useEffect(() => {
+    setManualLink('');
+    setShareStatus('');
+  }, [activeTab, cbamMode, selectedCn, tonnes, actualIntensityInput, etsEur, year, lang, gridMwh]);
 
   const chooseTool = (tool) => {
     setActiveTab(tool);
@@ -198,7 +237,6 @@ export default function HomePage() {
   const [portfolioRows, setPortfolioRows] = useState(buildInitialPortfolioRows);
   const [nextPortfolioSeq, setNextPortfolioSeq] = useState(4);
 
-  const [gridMwh, setGridMwh] = useState(10000);
   const [activeGridKey, setActiveGridKey] = useState('eehc');
   const [regPage, setRegPage] = useState(0);
   const [regQuery, setRegQuery] = useState('');
@@ -528,8 +566,10 @@ export default function HomePage() {
     }
     try {
       await navigator.clipboard.writeText(url.href);
+      setManualLink('');
       setShareStatus('copied');
     } catch {
+      setManualLink(url.href);
       setShareStatus('error');
     }
   };
@@ -725,6 +765,7 @@ export default function HomePage() {
                   <ArrowRight size={16} aria-hidden="true" />
                 </a>
               </div>
+              <div className="wb-guide-title">{isAr ? 'أدلة القطاعات' : 'Sector guides'}</div>
               <nav className="tl-sector-index" aria-label={isAr ? 'حاسبات حسب المنتج' : 'Product calculators'}>
                 {[
                   [ROUTES.sectorSteel, 'Steel', 'الصلب'],
@@ -769,19 +810,19 @@ export default function HomePage() {
 
       <section id="workbench" tabIndex={-1} aria-labelledby="workbench-title" className="tl-section">
         <div className="tl-container">
-          <div className="tl-section-head">
+          <div className="tl-section-head wb-heading">
             <div>
               <h2 id="workbench-title">{t.wbTitle}</h2>
               <p>{t.wbLead}</p>
             </div>
-            <div className="tl-actions tl-no-print">
+            <div className="tl-actions tl-no-print wb-exports">
               <button type="button" className="tl-btn tl-btn-ghost" onClick={copyDeepLink}>
                 {shareStatus === 'copied' ? (
                   <Check size={16} aria-hidden="true" />
                 ) : (
                   <Copy size={16} aria-hidden="true" />
                 )}
-                <span aria-live="polite">
+                <span className="wb-long" aria-live="polite">
                   {shareStatus === 'error' ? (isAr ? 'تعذّر النسخ' : 'Copy failed')
                     : shareStatus === 'copied' ? t.linkCopied
                     : activeTab === 'regs' ? (isAr ? 'انسخ رابط السجل' : 'Copy register link')
@@ -789,51 +830,62 @@ export default function HomePage() {
                     : cbamMode === 'portfolio' ? (isAr ? 'انسخ السنة والسعر فقط' : 'Copy year and price only')
                     : t.shareLink}
                 </span>
+                <span className="wb-short" aria-hidden="true">{shareStatus === 'copied' ? (isAr ? 'نُسخ' : 'Copied') : (isAr ? 'رابط' : 'Link')}</span>
               </button>
               <button type="button" className="tl-btn tl-btn-ghost" onClick={handleExportCsv}>
                 <FileSpreadsheet size={16} aria-hidden="true" />
-                <span>{t.exportCsv}</span>
+                <span className="wb-long">{t.exportCsv}</span><span className="wb-short" aria-hidden="true">CSV</span>
               </button>
               <button type="button" className="tl-btn tl-btn-ghost" onClick={handleExportJson}>
                 <Download size={16} aria-hidden="true" />
-                <span>{t.exportJson}</span>
+                <span className="wb-long">{t.exportJson}</span><span className="wb-short" aria-hidden="true">JSON</span>
               </button>
               <button type="button" className="tl-btn tl-btn-ghost" onClick={triggerAuditPrint}>
                 <Printer size={16} aria-hidden="true" />
-                <span>{t.printAudit}</span>
+                <span className="wb-long">{t.printAudit}</span><span className="wb-short" aria-hidden="true">{isAr ? 'طباعة' : 'Print'}</span>
               </button>
             </div>
           </div>
 
-          <div className="tl-tabs" role="tablist" aria-label={isAr ? 'أدوات البيانات' : 'Data tools'}>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'cbam'}
-              className="tl-tab"
-              onClick={() => chooseTool('cbam')}
-            >
-              {t.tabCbam}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'grid'}
-              className="tl-tab"
-              onClick={() => chooseTool('grid')}
-            >
-              {t.tabGrid}
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === 'regs'}
-              className="tl-tab"
-              onClick={() => chooseTool('regs')}
-            >
-              {t.tabRegs}
-            </button>
+          {manualLink && (
+            <label className="tl-field wb-manual tl-no-print">
+              {isAr ? 'تعذّر النسخ التلقائي. انسخ الرابط المحدد يدوياً.' : 'Clipboard blocked. Copy the selected link manually.'}
+              <input type="text" dir="ltr" className="tl-input" readOnly value={manualLink}
+                autoFocus onFocus={e => e.target.select()} onKeyDown={e => {
+                  if (e.key === 'Escape') {
+                    setManualLink('');
+                    document.querySelector('.wb-exports button')?.focus();
+                  }
+                }} />
+            </label>
+          )}
+
+          <div className="tl-tabs wb-tools" role="tablist" aria-label={isAr ? 'أدوات البيانات' : 'Data tools'}
+            onKeyDown={event => {
+              const keys = { Home: 0, End: 2, ArrowRight: isAr ? -1 : 1, ArrowLeft: isAr ? 1 : -1 };
+              if (!Object.hasOwn(keys, event.key)) return;
+              event.preventDefault();
+              const tabs = Array.from(event.currentTarget.children);
+              const next = event.key.startsWith('Arrow')
+                ? (tabs.indexOf(event.target) + keys[event.key] + tabs.length) % tabs.length
+                : keys[event.key];
+              tabs[next].focus();
+              tabs[next].click();
+            }}>
+            {[
+              ['cbam', Factory, 'CBAM', isAr ? 'قدّر تكلفة الصادرات' : 'Estimate export costs'],
+              ['grid', Zap, isAr ? 'الكهرباء' : 'Grid', isAr ? 'قارن معاملات الانبعاثات' : 'Compare electricity factors'],
+              ['regs', BookOpen, isAr ? 'اللوائح' : 'Regulations', isAr ? 'ابحث في قرارات الجهاز' : 'Search EgyptERA decisions'],
+            ].map(([key, Icon, name, detail]) => (
+              <button key={key} id={'wb-tab-' + key} type="button" role="tab" className="tl-tab"
+                aria-selected={activeTab === key} tabIndex={activeTab === key ? 0 : -1}
+                aria-controls="wb-panel" onClick={() => chooseTool(key)}>
+                <Icon size={22} aria-hidden="true" />
+                <span>{name}<small>{detail}</small></span>
+              </button>
+            ))}
           </div>
+          <div id="wb-panel" role="tabpanel" aria-labelledby={'wb-tab-' + activeTab}>
 
           {activeTab === 'cbam' && (
             <div className="tl-card">
@@ -849,7 +901,7 @@ export default function HomePage() {
                     aria-pressed={cbamMode === 'single'}
                     onClick={() => setCbamMode('single')}
                   >
-                    {isAr ? 'كود جمركي واحد' : 'Single CN Code'}
+                    {isAr ? 'بند واحد' : 'One code'}
                   </button>
                   <button
                     type="button"
@@ -857,25 +909,13 @@ export default function HomePage() {
                     aria-pressed={cbamMode === 'portfolio'}
                     onClick={() => setCbamMode('portfolio')}
                   >
-                    {isAr ? 'محفظة المصنع' : 'Factory Portfolio'}
+                    {isAr ? 'عدة بنود' : 'Multiple codes'}
                   </button>
                 </div>
                 <span className="portfolio-mode-hint">
-                  {cbamMode === 'portfolio' ? (
-                    isAr ? (
-                      <>
-                        نمذجة متعددة البنود حتى <bdi dir="ltr">10</bdi> أكواد جمركية
-                      </>
-                    ) : (
-                      <>
-                        Multi-line CFO exposure model up to <bdi dir="ltr">10</bdi> CN codes
-                      </>
-                    )
-                  ) : isAr ? (
-                    'تحليل كود جمركي منفرد مع منحنى 2026 إلى 2034'
-                  ) : (
-                    'Single CN code analysis with 2026 to 2034 cost curve'
-                  )}
+                  {cbamMode === 'portfolio'
+                    ? (isAr ? 'اجمع تكلفة ما يصل إلى 10 بنود' : 'Combine costs for up to 10 codes')
+                    : (isAr ? 'قارن تكلفة البند من 2026 إلى 2034' : 'Compare annual costs from 2026 to 2034')}
                 </span>
               </div>
               {unresolved && (
@@ -886,7 +926,7 @@ export default function HomePage() {
               )}
               {cbamMode === 'single' ? (
                 <>
-                  <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
+                  <div className="tl-grid-4 wb-fields" style={{ marginBlockEnd: 'var(--space-6)' }}>
                     <div className="tl-field">
                       <label className="tl-label" htmlFor="wb-sector">
                         {t.sectorLabel}
@@ -943,17 +983,9 @@ export default function HomePage() {
 
                     <div className="tl-field">
                       <label className="tl-label" htmlFor="wb-tonnes">
-                        {t.tonnesLabel}
+                        {isAr ? 'الكمية بالطن' : 'Volume (t)'}
                       </label>
-                      <input
-                        id="wb-tonnes"
-                        className="tl-input mono"
-                        type="number"
-                        min="1"
-                        step="any"
-                        value={tonnes}
-                        onChange={(e) => setTonnes(Math.max(1, Number(e.target.value) || 0))}
-                      />
+                      <Quantity id="wb-tonnes" value={tonnes} onChange={setTonnes} />
                     </div>
                   </div>
 
@@ -1100,7 +1132,7 @@ export default function HomePage() {
                       <span className="tl-stat-num tl-stat-num--emerald">
                         {currentCode.egypt_specific ? t.tableEgypt : t.tableGlobal}
                       </span>
-                      <span className="tl-stat-sub">{currentCode.category}</span>
+                      <span className="tl-stat-sub">{(isAr && categoryAr[currentCode.category]) || currentCode.category}</span>
                     </div>
                   </div>
                   <AllocationNote result={calc} isAr={isAr} />
@@ -1121,7 +1153,7 @@ export default function HomePage() {
                     <div>
                       <span className="tl-label">{t.cnDescLabel}</span>
                       <p style={{ marginBlockStart: 'var(--space-2)', marginBlockEnd: 0 }}>
-                        {currentCode.description}
+                        {(isAr && descriptionAr[currentCode.code_digits]) || currentCode.description}
                       </p>
                     </div>
                     <div className="portfolio-kpi-cell">
@@ -1146,7 +1178,7 @@ export default function HomePage() {
                     <div className="portfolio-header-copy">
                       <h3>
                         {isAr
-                          ? 'ملخص التزامات CBAM لمحفظة المصنع متعددة الأكواد'
+                          ? 'ملخص التزامات CBAM لعدة بنود متعددة الأكواد'
                           : 'Multi-CN Factory CBAM Exposure Brief'}
                       </h3>
                       <p>
@@ -1437,7 +1469,7 @@ export default function HomePage() {
                                   <optgroup key={group.sector} label={isAr ? sectorAr[group.sector] : group.sector}>
                                     {group.codes.map((c) => (
                                       <option key={c.code_digits} value={c.code_digits}>
-                                        {formatCodeOptionLabel(c)}
+                                        {formatCodeOptionLabel(c, isAr)}
                                       </option>
                                     ))}
                                   </optgroup>
@@ -1662,15 +1694,7 @@ export default function HomePage() {
                   <label className="tl-label" htmlFor="grid-mwh">
                     {t.gridMwhLabel}
                   </label>
-                  <input
-                    id="grid-mwh"
-                    className="tl-input mono"
-                    type="number"
-                    min="1"
-                    step="500"
-                    value={gridMwh}
-                    onChange={(e) => setGridMwh(Math.max(1, Number(e.target.value) || 0))}
-                  />
+                  <Quantity id="grid-mwh" value={gridMwh} onChange={setGridMwh} />
                 </div>
                 <div className="tl-kpi-cell">
                   <span className="tl-stat-label">{t.gridSpreadLabel}</span>
@@ -1846,6 +1870,7 @@ export default function HomePage() {
               </p>
             </div>
           )}
+          </div>
           <DataAccess lang={lang} area={activeTab === 'cbam' && cbamMode === 'portfolio' ? 'portfolio' : activeTab} />
         </div>
       </section>
