@@ -2918,3 +2918,26 @@ html[dir="rtl"] .note-thesis-quote {
   #enquiry-builder .tl-actions {display:grid;grid-template-columns:1fr;gap:.55rem}
   #enquiry-builder .tl-draft-area {padding:.3rem .65rem}
 }
+
+/* The two colours encode the split within each sector, with exact counts alongside. */
+.tl-coverage { scroll-margin-top: 5rem; background:var(--surface); }
+.tl-coverage .tl-tab { min-height:44px; }
+.coverage-split { display:grid; grid-template-columns: .8fr 1.2fr; gap:clamp(2rem,6vw,6rem); align-items:center; }
+.coverage-ratio { display:block; color:var(--amber); font-size:clamp(2rem,4.5vw,4rem); line-height:1.35; }
+.coverage-split p { margin:.5rem 0 0; }
+.coverage-method, .coverage-split p + p { color:var(--muted); font-size:.96rem; line-height:1.65; }
+.coverage-method { margin:1.5rem 0 0; max-width:94ch; }
+.coverage-table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+.coverage-table :is(th,td) { padding:.8rem 0; text-align:end; border-block-end:1px solid var(--line); }
+.coverage-table th:first-child { text-align:start; width:48%; }
+.coverage-table thead th { font-size:.92rem; }
+.coverage-table :is(th,td):nth-child(2) { color:var(--emerald); padding-inline-start:.65rem; }
+.coverage-table :is(th,td):last-child { color:var(--amber); padding-inline-start:.65rem; }
+.coverage-bar { display:block; margin-top:.45rem; background:var(--amber); height:.4rem; }
+.coverage-bar span { display:block; height:100%; background:var(--emerald); }
+@media (max-width:820px) {
+  .coverage-split { grid-template-columns:1fr; gap:1rem; }
+  .tl-coverage .tl-section-head { align-items:start; flex-direction:column; }
+  .tl-coverage .tl-actions { flex-direction:row; }
+  .tl-coverage .tl-tab { width:auto; padding-inline:.75rem; }
+}
