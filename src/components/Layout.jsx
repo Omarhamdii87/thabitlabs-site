@@ -656,15 +656,20 @@ export function Layout({ children, currentPath = '/' }) {
                 )}
               </button>
 
-              <button
-                type="button"
+              <a
+                href={localizeRoute(canonicalCurrent, lang === 'ar' ? 'en' : 'ar')}
+                hrefLang={lang === 'ar' ? 'en' : 'ar'}
                 className="tl-icon-btn"
-                onClick={toggleLang}
+                onClick={event => {
+                  if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                  event.preventDefault();
+                  toggleLang();
+                }}
                 title={t.langAria}
               >
                 <Globe size={15} aria-hidden="true" />
                 <span lang={lang === 'ar' ? 'en' : 'ar'}>{t.langToggle}</span>
-              </button>
+              </a>
 
               <button
                 type="button"

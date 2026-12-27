@@ -39,7 +39,7 @@ with sync_playwright() as pw:
             amount = p.locator('.bill-total').inner_text()
             original_title = p.title()
             for path in ['/ar/' if l == '/' else '/', l]:
-                p.locator('header button:has(span[lang])').first.click()
+                p.locator('header a[hreflang]:has(span[lang])').first.click()
                 language = 'ar' if path == '/ar/' else 'en'
                 p.wait_for_function('lang => document.documentElement.lang === lang', arg=language)
                 assert p.url == 'http://127.0.0.1:' + str(http.server_port) + path, p.url
