@@ -3005,3 +3005,44 @@ html[dir="rtl"] .note-thesis-quote {
   .tl-cookie-bar .tl-cookie-bar-actions {justify-content:space-between}
   .tl-cookie-bar .tl-cookie-bar-actions .tl-btn {min-height:44px;flex:1}
 }
+
+
+/* Let the two annual scenarios share a baseline even at phone widths. */
+.wb-comparison {
+  margin-block-end: var(--space-6);
+  padding: clamp(14px, 2vw, 24px);
+  background: var(--bg-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+.wb-comparison h3, .wb-difference {
+  display:flex; flex-wrap:wrap; justify-content:space-between; gap:4px 16px; align-items:baseline;
+}
+.wb-comparison h3 { font-size:1.05rem; margin:0; }
+.wb-comparison h3 span, .wb-pair, .wb-difference span, .wb-comparison p {
+  color:var(--muted); font-size:.86rem; font-weight:400; line-height:1.55;
+}
+.wb-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin-block:1rem; }
+.wb-pair div { display:grid; grid-template-rows:subgrid; grid-row:span 3; }
+.wb-pair div:first-child { padding-inline-end:1rem; }
+.wb-pair div + div { padding-inline-start:1.3rem; border-inline-start:1px solid var(--line-strong); }
+.wb-pair div > bdi { justify-self:start; }
+.wb-pair strong { margin-block:.25rem; line-height:1.2; }
+.wb-difference { padding-block-start:.85rem; border-block-start:1px solid var(--line); }
+.wb-comparison p { margin:.7rem 0 0; }
+.wb-comparison a { text-decoration:underline; text-underline-offset:3px; }
+.wb-basis { overflow-wrap:anywhere; }
+@media(max-width:650px) {
+  .wb-pair div:first-child { padding-inline-end:.6rem; }
+  .wb-pair div + div { padding-inline-start:.65rem; }
+  .wb-pair strong, .wb-basis .tl-stat-num { font-size:1.1rem; }
+  .wb-pair { font-size:.8rem; }
+  .wb-difference span { display:block; width:100%; }
+}
+
+@media(max-width:360px) {
+  .wb-pair { grid-template-columns:1fr; gap:.6rem; }
+  .wb-pair div { grid-row:auto; grid-template-rows:auto; }
+  .wb-pair div + div { padding-inline-start:0; padding-block-start:.6rem; border-inline-start:0; border-block-start:1px solid var(--line); }
+}

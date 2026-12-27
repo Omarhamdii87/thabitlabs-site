@@ -202,6 +202,48 @@ function Quantity({ id, value, onChange }) {
   );
 }
 
+function CostComparison({ isAr, year, tonnes, etsEur, calc, comparison, lang }) {
+  const euro = amount => <bdi dir="ltr">€{amount.toLocaleString('en-GB', { maximumFractionDigits: 2 })}</bdi>;
+  const direction = delta => {
+    if (Math.abs(delta) < 0.005) return isAr ? 'لا فرق' : 'No difference';
+    const lower = delta > 0;
+    return <>{euro(Math.abs(delta))} {isAr ? (lower ? 'أقل' : 'أكثر') : (lower ? 'less' : 'more')}</>;
+  };
+  return (
+    <section className="wb-comparison">
+      <h3>{isAr ? 'تقدير التكلفة لعام' : 'Cost estimate for'} {year}
+        <span><bdi dir="ltr">{tonnes.toLocaleString('en-GB', {maximumFractionDigits: 12})} t · EUR {etsEur}/tCO2e</bdi></span>
+      </h3>
+      <div className="wb-pair">
+        <div>
+          <span>{isAr ? 'بالقيمة الافتراضية' : 'Using the default'}</span>
+          <strong className="tl-stat-num tl-stat-num--amber">{euro(calc.liabilityEur)}</strong>
+          <bdi dir="ltr">{calc.effectiveIntensity} tCO2e/t</bdi>
+        </div>
+        <div>
+          <span>{comparison.hasCustom ? (isAr ? 'بالكثافة التي أدخلتها' : 'Using your intensity')
+            : (isAr ? 'من دون العلاوة' : 'Without the mark-up')}</span>
+          <strong className="tl-stat-num">{euro(comparison.selectedActualEur)}</strong>
+          <bdi dir="ltr">{comparison.actualIntensity} tCO2e/t</bdi>
+        </div>
+      </div>
+      <div className="wb-difference" aria-live="polite" aria-atomic="true">
+        <strong>{direction(comparison.selectedSavingEur)} {isAr ? 'في' : 'in'} {year}</strong>
+        <span>{direction(comparison.cumSavingEur)} {isAr ? 'من 2026 إلى 2034 عند ثبات الكمية السنوية والسعر.' : 'over 2026 to 2034 at the same annual volume and price.'}</span>
+      </div>
+      <p>
+        {etsEur === 0
+          ? (isAr ? 'التكلفة صفر في الحالتين لأن سعر الكربون صفر. اختر سعراً للمقارنة.' : 'Both costs are zero at a carbon price of zero. Choose a price to compare costs.')
+          : comparison.actualIntensity <= calc.sefa
+            ? (isAr ? 'التكلفة البديلة صفر لأن الخصم يغطي الكثافة البديلة بالكامل.' : 'The alternative costs zero because the deduction covers its entire intensity.')
+            : (isAr ? 'نطبّق خصم كل سنة على الحالتين.' : 'For each year we apply that year’s deduction to both estimates.')}{' '}
+        {isAr ? 'اطلب من المصنع بيانات انبعاثات المنتج للتحقق من الكثافة.' : 'Check the intensity against the producer’s emissions data for this product.'}{' '}
+        <a href={localizeRoute(ROUTES.methodology, lang) + '#worked-case'}>{isAr ? 'راجع مثال حديد التسليح' : 'See the rebar calculation'}</a>
+      </p>
+    </section>
+  );
+}
+
 export default function HomePage() {
   const { lang } = useApp();
   const isAr = lang === 'ar';
@@ -525,6 +567,7 @@ export default function HomePage() {
 
   const handleSectorChange = (nextSector) => {
     setUnresolved('');
+    setActualIntensityInput('');
     setSector(nextSector);
     const first = PRICING_CODES.find((c) => c.sector === nextSector);
     if (first) setSelectedCn(first.code_digits);
@@ -558,7 +601,7 @@ export default function HomePage() {
       } else {
         url.searchParams.set('cn', currentCode.code_digits);
         url.searchParams.set('tonnes', String(tonnes));
-        if (actualIntensityInput.trim()) url.searchParams.set('actual', actualIntensityInput.trim());
+        if (verifiedComparison.hasCustom) url.searchParams.set('actual', actualIntensityInput.trim());
       }
     } else {
       url.searchParams.set('tool', activeTab);
@@ -953,7 +996,7 @@ export default function HomePage() {
                         id="wb-cn" dir="ltr"
                         className="tl-select"
                         value={currentCode.code_digits}
-                        onChange={(e) => { setSelectedCn(e.target.value); setUnresolved(''); }}
+                        onChange={(e) => { setActualIntensityInput(''); setSelectedCn(e.target.value); setUnresolved(''); }}
                       >
                         {sectorCodes.map((c) => (
                           <option key={c.code_digits} value={c.code_digits}>
@@ -1043,9 +1086,11 @@ export default function HomePage() {
                           className="tl-input mono"
                           type="number"
                           min="0"
-                          max="50"
+                          dir="ltr"
+                          aria-describedby="wb-intensity-hint"
+                          aria-invalid={actualIntensityInput !== '' && !verifiedComparison.hasCustom}
                           step="any"
-                          placeholder={String(currentCode.total || 2.1)}
+                          placeholder={String(currentCode.total || 0)}
                           value={actualIntensityInput}
                           style={{ maxWidth: '160px' }}
                           onChange={(e) => setActualIntensityInput(e.target.value)}
@@ -1060,51 +1105,17 @@ export default function HomePage() {
                           </button>
                         )}
                       </div>
-                      <span className="tl-stat-sub">
-                        {isAr ? (
-                          <>
-                            فرق التكلفة التراكمي من 2026 إلى 2034:{' '}
-                            <strong className="mono" style={{ color: 'var(--emerald)' }}>
-                              <bdi dir="ltr">
-                                EUR {Math.round(verifiedComparison.cumSavingEur).toLocaleString('en-GB')}
-                              </bdi>
-                            </strong>{' '}
-                            (
-                            {verifiedComparison.hasCustom
-                              ? `مقارنة بكثافة ${verifiedComparison.actualIntensity} طن/طن`
-                              : 'بإلغاء العلاوة الافتراضية فقط'}
-                            )
-                          </>
-                        ) : (
-                          <>
-                            2026 to 2034 difference:{' '}
-                            <strong className="mono" style={{ color: 'var(--emerald)' }}>
-                              <bdi dir="ltr">
-                                EUR {Math.round(verifiedComparison.cumSavingEur).toLocaleString('en-GB')}
-                              </bdi>
-                            </strong>{' '}
-                            (
-                            {verifiedComparison.hasCustom
-                              ? `at ${verifiedComparison.actualIntensity} tCO2e/t`
-                              : 'removing statutory mark-up alone'}
-                            )
-                          </>
-                        )}
+                      <span id="wb-intensity-hint" className="tl-stat-sub">
+                        {actualIntensityInput !== '' && !verifiedComparison.hasCustom
+                          ? (isAr ? 'أدخل صفراً أو أكثر. نعرض الآن المقارنة من دون العلاوة.' : 'Enter zero or more. Showing the comparison without mark-up.')
+                          : (isAr ? 'اترك الحقل فارغاً للمقارنة من دون العلاوة.' : 'Leave blank to compare the default with and without its mark-up.')}
                       </span>
                     </div>
                   </div>
 
-                  <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
-                    <div className="tl-kpi-cell">
-                      <span className="tl-stat-label">{t.kpiCostLabel}</span>
-                      <span className="tl-stat-num tl-stat-num--amber">
-                        <bdi dir="ltr">
-                          EUR {calc.liabilityEur.toLocaleString('en-GB', { maximumFractionDigits: 2 })}
-                        </bdi>
-                      </span>
-                      <span className="tl-stat-sub">{t.kpiCostSub(etsEur)}</span>
-                    </div>
-
+                  <CostComparison isAr={isAr} year={year} tonnes={tonnes} etsEur={etsEur}
+                    calc={calc} comparison={verifiedComparison} lang={lang} />
+                  <div className="tl-grid-3 wb-basis" style={{ marginBlockEnd: 'var(--space-6)' }}>
                     <div className="tl-kpi-cell">
                       <span className="tl-stat-label">{t.kpiChargeableLabel}</span>
                       <span className="tl-stat-num">
@@ -1149,28 +1160,10 @@ export default function HomePage() {
                     />
                   </div>
 
-                  <div className="tl-grid-2" style={{ alignItems: 'start' }}>
-                    <div>
-                      <span className="tl-label">{t.cnDescLabel}</span>
-                      <p style={{ marginBlockStart: 'var(--space-2)', marginBlockEnd: 0 }}>
-                        {(isAr && descriptionAr[currentCode.code_digits]) || currentCode.description}
-                      </p>
-                    </div>
-                    <div className="portfolio-kpi-cell">
-                      <span className="tl-stat-label">
-                        {isAr ? 'نطاق التقدير والتحقق الفعلي' : 'Analytical Notice & Verification Path'}
-                      </span>
-                      <span className="tl-stat-sub" style={{ color: 'var(--ink)' }}>
-                        {isAr
-                        ? 'يعتمد التقدير على القيم الافتراضية. راجع '
-                        : 'This screening estimate uses default benchmarks. See '}
-                        <a href={localizeRoute(ROUTES.methodology, lang) + '#worked-case'} style={{ textDecoration: 'underline', textUnderlineOffset: '3px' }}>
-                          {isAr ? 'دليل التحقق والمثال التطبيقي' : 'the worked verification guide'}
-                        </a>
-                        .
-                      </span>
-                    </div>
-                  </div>
+                  <p>
+                    <strong>{t.cnDescLabel}</strong>{' '}
+                    {(isAr && descriptionAr[currentCode.code_digits]) || currentCode.description}
+                  </p>
                 </>
               ) : (
                 <div className="portfolio-shell">
