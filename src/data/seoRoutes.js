@@ -289,12 +289,12 @@ const EN_ROUTE_DEFS = [
   {
     path: '/',
     outFile: 'index.html',
-    title: 'Thabit Labs | MENA Climate Finance Data & EU CBAM API',
+    title: 'Egypt CBAM Calculator & Electricity Data | Thabit Labs',
     description:
-      'Primary-source EU CBAM Egypt defaults, reconciled EEHC grid emission factors, and 149 EgyptERA circulars delivered via Cloudflare Edge REST APIs.',
-    titleAr: 'ثابت لابز | بيانات التمويل المناخي وواجهة CBAM الأوروبية',
+      'Estimate EU CBAM costs for Egyptian exports, compare electricity emission factors and search EgyptERA regulations. Download data or query the API.',
+    titleAr: 'ثابت لابز | حاسبة CBAM للصادرات المصرية وبيانات الكهرباء',
     descriptionAr:
-      'معاملات CBAM الأوروبية لمصر، والسلسلة الموحدة لمعامل انبعاثات شبكة الكهرباء المصرية، وسجل 149 لائحة رسمية لجهاز تنظيم الكهرباء عبر واجهة Edge API.',
+      'قدّر تكلفة الكربون على صادرات مصر للاتحاد الأوروبي، وقارن معاملات انبعاثات الكهرباء وابحث في لوائح جهاز تنظيم الكهرباء. حمّل البيانات أو استخدم API.',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
       const base = isAr ? '/ar/' : '/';
@@ -311,47 +311,6 @@ const EN_ROUTE_DEFS = [
             url: `${SITE_URL}${base}`,
             offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
             publisher: { '@id': `${SITE_URL}/#organization` },
-          },
-          {
-            '@type': 'FAQPage',
-            inLanguage: lang,
-            mainEntity: isAr
-              ? [
-                  {
-                    '@type': 'Question',
-                    name: 'ما هي مجموعات البيانات التي تصدرها ثابت لابز؟',
-                    acceptedAnswer: {
-                      '@type': 'Answer',
-                      text: 'تصدر ثابت لابز 260 كوداً جمركياً لآلية CBAM الأوروبية منها 61 معاملاً خاصاً بمصر، و17 سلسلة موحدة لمعامل انبعاثات شبكة الكهرباء المصرية، وسجلاً يضم 149 وثيقة رسمية لجهاز تنظيم مرفق الكهرباء.',
-                    },
-                  },
-                  {
-                    '@type': 'Question',
-                    name: 'هل مجموعات البيانات المفتوحة مجانية للتحميل؟',
-                    acceptedAnswer: {
-                      '@type': 'Answer',
-                      text: 'نعم، تُنشر ملفات JSON المفتوحة مع التجزئة التشفيرية SHA-256 تحت رخصة CC BY 4.0 مع الإشارة إلى Thabit Labs LLC والمصادر الرسمية الأولية.',
-                    },
-                  },
-                ]
-              : [
-                  {
-                    '@type': 'Question',
-                    name: 'What datasets does Thabit Labs compile?',
-                    acceptedAnswer: {
-                      '@type': 'Answer',
-                      text: 'Thabit Labs compiles 260 EU CBAM CN codes (61 Egypt-specific defaults), 17 reconciled Egypt electricity grid emission factor series, and 149 indexed EgyptERA regulatory PDFs.',
-                    },
-                  },
-                  {
-                    '@type': 'Question',
-                    name: 'Are the open-core datasets free to download?',
-                    acceptedAnswer: {
-                      '@type': 'Answer',
-                      text: 'Yes. Public JSON snapshots with SHA-256 checksums are published under CC BY 4.0 with attribution to Thabit Labs LLC and primary official sources.',
-                    },
-                  },
-                ],
           },
         ],
       };
@@ -520,12 +479,12 @@ const EN_ROUTE_DEFS = [
   {
     path: '/contact',
     outFile: 'contact.html',
-    title: 'Contact & Commercial Licensing Desk | Thabit Labs LLC',
+    title: 'Contact Thabit Labs | Data and API Licensing',
     description:
-      'Contact Thabit Labs LLC for Pro Data and API commercial licences, enterprise redistribution agreements, billing support, and legal compliance notices.',
-    titleAr: 'التواصل ومكتب التراخيص التجارية | ثابت لابز',
+      'Compare licences for Egyptian electricity and CBAM data. Request API access, ask about redistribution or contact Thabit Labs about billing.',
+    titleAr: 'تواصل مع ثابت لابز | تراخيص البيانات والواجهة البرمجية',
     descriptionAr:
-      'تواصل مع شركة Thabit Labs LLC لطلبات تراخيص Pro التجارية للبيانات والواجهة البرمجية واتفاقيات إعادة التوزيع والفوترة والإشعارات القانونية.',
+      'قارن تراخيص بيانات الكهرباء المصرية وآلية CBAM، واطلب الوصول إلى الواجهة البرمجية أو استفسر عن حقوق إعادة التوزيع والفواتير.',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
       return {
@@ -612,12 +571,12 @@ const EN_ROUTE_DEFS = [
   {
     path: '/cbam-egypt-steel/',
     outFile: 'cbam-egypt-steel/index.html',
-    title: 'EU CBAM Egypt Steel Defaults (CN 7214, 7208, 7213)',
+    title: 'Egypt Steel CBAM Calculator | Rebar and Other CN Codes',
     description:
-      'EU CBAM default intensities for 200 Egypt iron and steel CN codes including CN 7214 rebar, CN 7208 hot-rolled coil, and 2026-2034 ETS costs.',
-    titleAr: 'معاملات CBAM للصلب المصري (CN 7214 و7208 و7213)',
+      'Estimate EU CBAM costs for Egyptian steel, including CN 7214 rebar. Check which 3 of 200 iron and steel codes have Egypt-specific default values.',
+    titleAr: 'حاسبة CBAM للصلب المصري | حديد التسليح واللفائف',
     descriptionAr:
-      'معاملات الكربون الافتراضية لآلية CBAM الأوروبية لعدد 200 كود جمركي للحديد والصلب المصري تشمل حديد التسليح واللفائف وحاسبة تكاليف 2026-2034.',
+      'قدّر تكلفة CBAM على صادرات الصلب المصري، ومنها حديد التسليح CN 7214. تعرّف على البنود الثلاثة التي لها قيم افتراضية خاصة بمصر من بين 200 بند للحديد والصلب.',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
       const p = isAr ? '/ar/cbam-egypt-steel/' : '/cbam-egypt-steel/';
@@ -788,12 +747,12 @@ const EN_ROUTE_DEFS = [
   {
     path: '/egypt-grid-emission-factor/',
     outFile: 'egypt-grid-emission-factor/index.html',
-    title: 'Egypt Grid Emission Factor (EEHC 380.86 gCO2/kWh 2025)',
+    title: 'Egypt Grid Emission Factor | EEHC 2024/25: 380.86 gCO₂/kWh',
     description:
-      'Reconciled Egypt electricity grid emission factors comparing EEHC 2024/25 official 380.86 gCO2/kWh against UNFCCC IFI combined margins and Ember series.',
-    titleAr: 'معامل انبعاثات شبكة الكهرباء المصرية (EEHC 380.86 جم/ك.و.س)',
+      'Compare the EEHC generation factor of 380.86 gCO₂/kWh with Ember lifecycle data and IFI project baselines. Enter electricity use to estimate emissions.',
+    titleAr: 'معامل انبعاثات شبكة الكهرباء المصرية | تقرير 2024/25',
     descriptionAr:
-      '17 سلسلة موحدة لمعامل انبعاثات شبكة الكهرباء المصرية تقارن التقرير الرسمي للشركة القابضة 380.86 جم/ك.و.س مع معاملات UNFCCC IFI وسلسلة Ember.',
+      'بلغ معامل التوليد في تقرير الشركة القابضة لكهرباء مصر 380.86 جم من ثاني أكسيد الكربون لكل كيلوواط ساعة. قارنه بتقديرات دورة الحياة واحسب انبعاثات استهلاكك.',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
       const p = isAr ? '/ar/egypt-grid-emission-factor/' : '/egypt-grid-emission-factor/';
@@ -832,12 +791,12 @@ const EN_ROUTE_DEFS = [
   {
     path: '/notes/cbam-egypt-2026',
     outFile: 'notes/cbam-egypt-2026.html',
-    title: 'Data Note #01: Egypt 2026 EU CBAM Mark-Ups & Grid Spread | Thabit Labs',
+    title: 'EU CBAM Costs for Four Egyptian Exports, 2026–2034',
     description:
-      'Primary-source analysis of 2026-2034 EU CBAM default mark-ups across Egyptian steel, cement, aluminium, and fertilisers plus the +46.7% Egypt grid emission factor spread.',
-    titleAr: 'مذكرة البيانات 01: تكلفة CBAM للصادرات المصرية وفارق الشبكة | ثابت لابز',
+      'Compare CBAM costs for Egyptian rebar, cement, aluminium and urea. Change the assumed carbon price to see how nine-year totals vary by product.',
+    titleAr: 'تكلفة CBAM لأربعة منتجات مصرية من 2026 إلى 2034 | ثابت لابز',
     descriptionAr:
-      'تحليل من المصادر الأولية لنسب الإضافة الافتراضية في CBAM الأوروبية للصلب والأسمنت والألمنيوم والأسمدة المصرية مع مطابقة فارق الشبكة الكهربائية +46.7%.',
+      'قارن تكلفة الكربون على صادرات مصر من حديد التسليح والأسمنت والألمنيوم واليوريا. غيّر سعر الكربون المفترض لمعرفة أثره على إجمالي التكلفة خلال تسع سنوات.',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
       const p = isAr ? '/ar/notes/cbam-egypt-2026' : '/notes/cbam-egypt-2026';
@@ -852,8 +811,8 @@ const EN_ROUTE_DEFS = [
           {
             '@type': 'Article',
             headline: isAr
-              ? 'مذكرة البيانات 01: كيف تشوه نسب الإضافة الافتراضية وفارق معامل الشبكة تسعير CBAM لمصر'
-              : 'Data Note #01: Why Default Mark-Ups and Grid Proxies Misprice Egypt 2026 EU CBAM Exposure',
+              ? 'كيف تتغيّر تكلفة الكربون لأربعة منتجات مصرية؟'
+              : 'How CBAM costs change for four Egyptian exports',
             inLanguage: lang,
             datePublished: '2026-12-20',
             dateModified: '2026-12-20',

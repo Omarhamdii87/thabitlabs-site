@@ -42,7 +42,7 @@ with sync_playwright() as pw:
             p.locator('#inq-scope').fill('A & B + 50%')
             for path in [prefix, '/ar/' if prefix == '/' else '/', prefix]:
                 if p.url != root + path + 'contact':
-                    p.locator('header button:has(span[lang])').first.click()
+                    p.locator('header a[hreflang]:has(span[lang])').first.click()
                 p.wait_for_url(root + path + 'contact')
                 assert p.locator('#inq-topic').input_value() == 'enterprise'
                 assert p.locator('#inq-org').input_value() == 'Demo Co'
@@ -123,7 +123,7 @@ with sync_playwright() as pw:
                 p.locator('#inq-org').fill('Demo Co')
                 p.locator('#inq-scope').fill('Private details')
                 topic.select_option('enterprise')
-                p.locator('header button:has(span[lang])').first.click()
+                p.locator('header a[hreflang]:has(span[lang])').first.click()
                 other = '/ar/' if prefix == '/' else '/'
                 p.wait_for_url(root + other + 'contact?topic=enterprise#enquiry-builder')
                 assert topic.input_value() == 'enterprise'

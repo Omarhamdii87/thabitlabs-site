@@ -32,7 +32,7 @@ with sync_playwright() as pw:
         prefix='/ar/' if lang=='ar' else '/'
         def switch():
             before=p.evaluate("document.documentElement.lang")
-            p.locator('button:has(> span[lang])').first.click()
+            p.locator('a[hreflang]:has(> span[lang])').first.click()
             p.wait_for_function('l=>document.documentElement.lang!==l',arg=before)
             assert p.locator('link[rel=canonical]').get_attribute('href').endswith(urlsplit(p.url).path)
             assert p.evaluate("""document.title===document.querySelector('meta[property="og:title"]').content""")

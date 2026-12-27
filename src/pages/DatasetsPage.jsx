@@ -199,6 +199,15 @@ export default function DatasetsPage() {
                       </span>
                     </div>
                   </div>
+                  {item.area === 'cbam' && (
+                    <nav className="tl-chapters" aria-label={isAr ? 'حاسبات تكلفة الكربون حسب القطاع' : 'CBAM calculators by sector'}>
+                      <strong style={{ alignSelf: 'center' }}>{isAr ? 'احسب تكلفة الكربون' : 'Estimate CBAM costs'}</strong>
+                      <a href={localizeRoute(ROUTES.sectorSteel, lang)}>{isAr ? 'الحديد والصلب' : 'Iron and steel'}</a>
+                      <a href={localizeRoute(ROUTES.sectorCement, lang)}>{isAr ? 'الأسمنت' : 'Cement'}</a>
+                      <a href={localizeRoute(ROUTES.sectorAluminium, lang)}>{isAr ? 'الألمنيوم' : 'Aluminium'}</a>
+                      <a href={localizeRoute(ROUTES.sectorFertilisers, lang)}>{isAr ? 'الأسمدة' : 'Fertilisers'}</a>
+                    </nav>
+                  )}
                   <div className="tl-file-links">
                     <a href={localizeRoute(ROUTES.home, lang) + '?tool=' + item.area + '#workbench'}>
                       {item.area === 'cbam' ? (isAr ? 'احسب تكلفة شحنة' : 'Estimate a shipment') : item.area === 'grid' ? (isAr ? 'قارن المعاملات' : 'Compare factors') : (isAr ? 'ابحث في اللوائح' : 'Search regulations')}
