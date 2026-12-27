@@ -111,7 +111,7 @@ export function localizeRoute(path, lang) {
   return lang === 'ar' ? toArabicPath(path) : toEnglishPath(path);
 }
 
-// The home workbench can change language without losing a private calculation.
+// Interactive pages switch language in memory to retain calculations and drafts.
 // Keep its metadata in sync with the canonical, server-rendered page.
 function switchWorkbenchLanguage(lang, target) {
   const source = document.getElementById('workbench-locales');

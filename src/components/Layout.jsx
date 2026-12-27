@@ -585,7 +585,7 @@ export function Layout({ children, currentPath = '/' }) {
   // When the page mounts without prerendered HTML the browser can miss its fragment.
   useEffect(() => {
     const id = window.location.hash.slice(1);
-    if (!['pricing', 'workbench', 'calculator', 'enquiry-builder', 'builder', 'planned-markets'].includes(id)) return;
+    if (!['pricing', 'workbench', 'calculator', 'enquiry-builder', 'builder', 'planned-markets', 'licensing-tiers-heading'].includes(id)) return;
     const frame = requestAnimationFrame(() => {
       document.getElementById(id)?.scrollIntoView({ behavior: 'instant' });
     });

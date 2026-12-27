@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1300 168" preserveAspectRatio="none" fill="none" stroke="black" stroke-width=".9">
+  <path id="soundings" d="M-50 102Q81 17 222 88T522 100T855 62T1178 73T1390 20"/>
+  <g id="tides">
+    <use href="#soundings" transform="translate(0 8) scale(1 .97)"/>
+    <use href="#soundings" transform="translate(0 16) scale(1 .94)"/>
+    <use href="#soundings" transform="translate(0 24) scale(1 .91)"/>
+  </g>
+  <use href="#tides" transform="translate(0 24) scale(1 .91)"/>
+  <use href="#tides" transform="translate(0 46) scale(1 .83)"/>
+  <use href="#tides" transform="translate(0 66) scale(1 .76)"/>
+  <use href="#tides" transform="translate(0 84) scale(1 .69)"/>
+</svg>

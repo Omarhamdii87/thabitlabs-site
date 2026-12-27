@@ -20,7 +20,7 @@ function GridPreview({ isAr, mwh, setMwh }) {
         {pairs.map(([id, name, gas]) => {
           const factor = DATASETS.grid.series.find(row => row.series_id === id).g_per_kwh;
           return <div key={id} className="tl-preview-pair">
-            <div><bdi>{name}</bdi><strong><bdi dir="ltr">{number(mwh * factor / 1000)} t{gas}</bdi></strong></div>
+            <div><bdi>{name}</bdi><strong><bdi dir="ltr">{mwh === null ? '—' : number(mwh * factor / 1000)} t{gas}</bdi></strong></div>
             <div aria-hidden="true"><i style={{ width: `${factor / 6}%` }} /></div>
           </div>;
         })}

@@ -124,7 +124,7 @@ function setLinkedTopic(id, area) {
   const query = LINK_TOPICS.has(id)
     ? '?topic=' + id + (subjectLabel(area, false) ? '&area=' + area : '')
     : '';
-  const anchor = location.hash === '#enquiry-builder' ? location.hash : '';
+  const anchor = ['#enquiry-builder', '#licensing-tiers-heading'].includes(location.hash) ? location.hash : '';
   history.replaceState(history.state, '', location.pathname + query + anchor);
 }
 
@@ -241,6 +241,7 @@ export default function ContactPage() {
               <h2 id="licensing-tiers-heading" style={{ scrollMarginTop: 92 }}>
                 {isAr ? 'قارن التراخيص' : 'Compare licences'}
               </h2>
+              {areaName && <div className="tl-access-label">{areaName}</div>}
               <p>
                 {isAr
                   ? 'اختر الترخيص لبدء مسودة يمكنك تعديلها قبل الإرسال.'

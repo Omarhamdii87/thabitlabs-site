@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 180" fill="none" stroke="black">
+  <!-- A quayside elevation, with a transit arc and two port cranes. -->
+  <g stroke-width=".8">
+    <path d="M12 144H451M99 149H435M48 155H278M327 156H390M164 162H302M241 168H268"/>
+    <circle cx="242" cy="91" r="48" stroke-dasharray="2 4"/>
+    <circle cx="242" cy="91" r="40"/>
+    <path opacity=".6" d="M242 8V178M69 91H448" stroke-dasharray="8 6"/>
+    <path d="M231 91h22m-11-11v22M242 51v-5m0 90v-5M202 91h-5m90 0h-5"/>
+    <circle cx="242" cy="91" r="3" fill="black"/>
+    <path d="M56 141l-10-18h35v9h110l21-8-16 17Zm3-18v-14h18v14m-22-14v-5h26v5Zm13-5V91m-8 6h16m9 35v-13h91v13m-78-13v13m13-13v13m13-13v13m13-13v13m13-13v13m13-13v13m-65-13v-11h52v11m-39-11v11m13-11v11m13-11v11"/>
+    <path d="M274 144v-10h162v10m-142-10v-12h39v12m-26-12v12m13-12v12m62 0v-28l14-9 14 9v28m-8-34V80h5v23"/>
+  </g>
+  <g stroke-width="1.2" id="crane">
+    <path d="M332 134l12-61h11l15 61h-6l-12-41h-6l-8 41m2-26h22m-23 6h24M279 73v-5h101v5zm0-5 72-42 29 42m-36 0 7-42 4 42m-55 5v23h12V73m-16 23h20v9h-20z"/>
+    <path d="M328 66h-10m29-1h5m-5-9h5m-4-9h4"/>
+  </g>
+  <use href="#crane" transform="translate(142 40) scale(.7)"/>
+  <path d="M15 138h18m-9-9v18m403-82h16m-8-8v16"/>
+</svg>
