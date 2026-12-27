@@ -164,6 +164,8 @@ export default function ContactPage() {
     legal: ['Name the file and the provision you want to clarify.', 'اذكر اسم الملف والبند الذي تريد توضيحه.'],
     pro: area === 'grid'
       ? ['Which factor and reporting year do you use? Mention the number of sites, reporting cycle and whether you need a file or API access.', 'ما المعامل وسنة التقرير؟ اذكر عدد المواقع ودورية التقارير وهل تحتاج ملفاً أم واجهة برمجية.']
+      : area === 'coverage'
+        ? ['Which products do you track? Include the number of CN codes, how often you review them and whether you need files or API access.', 'ما المنتجات التي تتابعها؟ اذكر عدد البنود الجمركية ودورية المراجعة وهل تحتاج إلى ملفات أم واجهة برمجية.']
       : area === 'regs'
         ? ['List the regulatory topics and how often you need to check for updates.', 'حدّد موضوعات اللوائح ودورية مراجعة التحديثات.']
         : ['What data do you use, how many records do you need and how often? A rough range is fine.', 'ما البيانات التي تستخدمها؟ ما العدد التقريبي للسجلات المطلوبة وكم مرة تحتاجها؟'],

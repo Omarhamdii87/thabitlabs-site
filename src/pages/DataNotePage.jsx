@@ -1,5 +1,6 @@
 import { enquiryUrl } from '../components/DataAccess.jsx';
 import { useCopy, ManualCopy } from '../components/useCopy.jsx';
+import DefaultCoverage from './DefaultCoverage.jsx';
 import AllocationNote from '../components/AllocationNote.jsx';
 import { comparisonCost } from '../../lib/cbam-allocation.js';
 import React, { useMemo, useState } from 'react';
@@ -223,6 +224,7 @@ export default function DataNotePage() {
 
           <nav className="tl-chapters" aria-label={isAr ? 'محتوى المذكرة' : 'Data note sections'}>
             <a href="#scenarios">{isAr ? 'غيّر سعر الكربون' : 'Change the carbon price'}</a>
+            <a href="#coverage">{isAr ? 'قارن مصادر القيم' : 'Compare default coverage'}</a>
             <a href="#factors">{isAr ? 'قارن معاملات الكهرباء' : 'Compare electricity factors'}</a>
             <a href="#reproduce">{isAr ? 'راجع الحساب' : 'Reproduce the example'}</a>
           </nav>
@@ -396,6 +398,8 @@ export default function DataNotePage() {
           </div>
         </div>
       </section>
+
+      <DefaultCoverage lang={lang} />
 
       <section id="factors" className="tl-section">
         <div className="tl-container">

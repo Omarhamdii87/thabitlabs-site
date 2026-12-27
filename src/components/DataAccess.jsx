@@ -4,6 +4,7 @@ import { localizeRoute, ROUTES } from '../context/AppContext.jsx';
 const subjects = {
   grid: ['Egyptian grid emission factors', 'معاملات انبعاثات شبكة الكهرباء المصرية'],
   regs: ['EgyptERA electricity regulations', 'لوائح جهاز تنظيم مرفق الكهرباء'],
+  coverage: ['CBAM defaults by CN code and source table', 'قيم CBAM الافتراضية حسب البند الجمركي وجدول المصدر'],
   cbam: ['Egyptian CBAM defaults', 'قيم الكربون الافتراضية لمصر'],
   steel: ['Egyptian steel exports', 'صادرات الصلب المصري'],
   cement: ['Egyptian cement exports', 'صادرات الأسمنت المصري'],
