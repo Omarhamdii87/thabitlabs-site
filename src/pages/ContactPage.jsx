@@ -1,6 +1,6 @@
 import { subjectLabel } from '../components/DataAccess.jsx';
-import { useCopy, ManualCopy } from '../components/useCopy.jsx';
-import React, { useEffect, useState } from 'react';
+import { useCopy } from '../components/useCopy.jsx';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowDown, Check, Copy, Mail } from 'lucide-react';
 import { AstryxBreadcrumbs } from '../components/AstryxPrimitives.jsx';
 import { ROUTES, localizeRoute, useApp } from '../context/AppContext.jsx';
@@ -128,6 +128,22 @@ function setLinkedTopic(id, area) {
   history.replaceState(history.state, '', location.pathname + query + anchor);
 }
 
+function SelectedText({ value, ar, onClose }) {
+  const field = useRef(null);
+  useEffect(() => {
+    field.current.focus();
+    field.current.select();
+  }, [value]);
+  return (
+    <label className="tl-field tl-selected-text">
+      <span role="status">{ar ? 'تعذّر النسخ التلقائي. انسخ النص المحدد يدويًا.' : 'Clipboard access is blocked. Copy the selected text manually.'}</span>
+      <textarea ref={field} className="tl-textarea" value={value} readOnly dir="auto"
+        onFocus={event => event.currentTarget.select()}
+        onKeyDown={event => { if (event.key === 'Escape') onClose(); }} />
+    </label>
+  );
+}
+
 export default function ContactPage() {
   const { lang } = useApp();
   const isAr = lang === 'ar';
@@ -153,6 +169,17 @@ export default function ContactPage() {
         : ['What data do you use, how many records do you need and how often? A rough range is fine.', 'ما البيانات التي تستخدمها؟ ما العدد التقريبي للسجلات المطلوبة وكم مرة تحتاجها؟'],
   }[topicId];
   const clipboard = useCopy();
+  const [target, setTarget] = useState('');
+  const lastTrigger = useRef(null);
+  function copyPart(event, key, value) {
+    lastTrigger.current = event.currentTarget;
+    setTarget(key);
+    clipboard.copy(value);
+  }
+  function dismissCopy() {
+    setTarget('');
+    lastTrigger.current?.focus();
+  }
 
   useEffect(() => {
     function readTopic() {
@@ -187,7 +214,8 @@ export default function ContactPage() {
   const subject = isAr ? topic.labelAr : topic.subject;
   const reference = topic.to === 'contact@thabitlabs.com'
     ? ` [TLweb ${isAr ? 'AR' : 'EN'} ${topic.id}]` : '';
-  const fullSubject = (org.trim() ? `${subject}: ${org.trim()}` : subject) + reference;
+  // Keep the organisation in the message only, away from inbox subject previews.
+  const fullSubject = subject + reference;
   const bodyLines = [
     isAr ? 'مرحبًا بفريق ثابت لابز،' : 'Hello Thabit Labs,',
     '',
@@ -200,10 +228,20 @@ export default function ContactPage() {
   const brief = isAr
     ? `إلى: ${topic.to}\nالموضوع: ${fullSubject}\n\n${bodyLines}`
     : `To: ${topic.to}\nSubject: ${fullSubject}\n\n${bodyLines}`;
-  const copied = clipboard.copied(brief);
+  // Editing and undoing a change must not reopen a stale clipboard prompt.
+  useEffect(() => { setTarget(''); }, [brief]);
+  const copied = target === 'all' && clipboard.copied(brief);
   const mailtoHref = `mailto:${topic.to}?subject=${encodeURIComponent(
     fullSubject
   )}&body=${encodeURIComponent(bodyLines)}`;
+
+  // Some mail handlers truncate long URI payloads. Keep the full text available.
+  const needsWebmail = mailtoHref.length > 1800;
+  const parts = [
+    ['to', isAr ? 'إلى' : 'To', topic.to],
+    ['subject', isAr ? 'الموضوع' : 'Subject', fullSubject],
+    ['body', isAr ? 'نص الرسالة' : 'Message', bodyLines],
+  ];
 
   const handleSelectTier = (nextTopicId) => {
     chooseTopic(nextTopicId);
@@ -371,10 +409,10 @@ export default function ContactPage() {
                 </div>}
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="inq-org">
-                    {t.orgLabel}
+                    {t.orgLabel} <span className="tl-draft-optional">{isAr ? '(اختياري)' : '(optional)'}</span>
                   </label>
                   <input
-                    id="inq-org" dir="auto"
+                    id="inq-org" dir={org.trim() ? 'auto' : undefined}
                     className="tl-input"
                     type="text"
                     placeholder={t.orgPlaceholder}
@@ -385,11 +423,11 @@ export default function ContactPage() {
 
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="inq-scope">
-                    {t.scopeLabel}
+                    {isAr ? 'تفاصيل الاستفسار' : 'Enquiry details'}
                   </label>
                   <p className="tl-scope-help" id="scope-help">{guide[isAr ? 1 : 0]}</p>
                   <textarea aria-describedby="scope-help"
-                    id="inq-scope" dir="auto"
+                    id="inq-scope" dir={scope.trim() ? 'auto' : undefined}
                     className="tl-textarea"
                     placeholder={isAr ? 'اكتب وصفاً موجزاً دون بيانات سرّية.' : 'Describe the use case without confidential details.'}
                     value={scope}
@@ -398,24 +436,46 @@ export default function ContactPage() {
                 </div>
 
                 <details className="tl-brief-preview">
-                  <summary>{isAr ? 'معاينة مسودة الرسالة' : 'Preview email draft'}</summary>
-                  <div dir={isAr ? 'rtl' : 'ltr'}>{brief}</div>
+                  <summary>{isAr ? 'معاينة ونسخ أجزاء الرسالة' : 'Preview and copy individual fields'}</summary>
+                  {parts.map(([key, label, value]) => {
+                    const done = target === key && clipboard.copied(value);
+                    return (
+                      <div className="tl-mail-field" key={key}>
+                        <strong>{label}</strong>
+                        <button type="button" onClick={e => copyPart(e, key, value)}
+                          aria-label={(isAr ? 'نسخ ' : 'Copy ') + label}>
+                          {done ? <Check size={15} aria-hidden="true" /> : <Copy size={15} aria-hidden="true" />}
+                          <span role="status">{done ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ' : 'Copy')}</span>
+                        </button>
+                        {target === key && clipboard.blocked(value)
+                          ? <SelectedText value={value} ar={isAr} onClose={dismissCopy} />
+                          : <p dir={key === 'to' ? 'ltr' : 'auto'}>{value}</p>}
+                      </div>
+                    );
+                  })}
                 </details>
-                <p className="tl-body-muted" aria-live="polite">
-                  {isAr ? 'تُفتح المسودة في تطبيق البريد. راجعها قبل إرسالها إلى ' : 'Review the draft in your email app before sending to '}
-                  <bdi dir="ltr">{topic.to}</bdi>
-                </p>
-                <div className="tl-actions">
-                  <a className="tl-btn tl-btn-primary" href={mailtoHref} data-enquiry={topic.id}>
-                    <Mail size={16} aria-hidden="true" />
-                    <span>{t.openMail}</span>
-                  </a>
-                  <button type="button" className="tl-btn tl-btn-secondary" aria-live="polite" onClick={() => clipboard.copy(brief)}>
-                    {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
-                    <span>{copied ? t.copiedBrief : t.copyBrief}</span>
-                  </button>
+                <div className="tl-mail-send">
+                  <p className="tl-delivery-note" role="status">
+                    {needsWebmail
+                      ? (isAr ? 'قد يختصر تطبيق البريد هذه المسودة الطويلة. انسخها كاملة أو انسخ كل حقل من المعاينة، ثم أرسلها إلى ' : 'Your email app may cut off this long draft. Copy it all or copy each field from the preview, then send it to ')
+                      : (isAr ? 'راجع المسودة في بريدك قبل إرسالها إلى ' : 'Review in your email app before sending to ')}
+                    <bdi dir="ltr">{topic.to}</bdi>
+                  </p>
+                  <div className="tl-actions">
+                    {!needsWebmail &&
+                      <a className="tl-btn tl-btn-primary" href={mailtoHref} data-enquiry={topic.id}>
+                        <Mail size={16} aria-hidden="true" />
+                        <span>{t.openMail}</span>
+                      </a>}
+                    <button type="button" className={needsWebmail ? 'tl-btn tl-btn-primary' : 'tl-btn tl-btn-secondary'}
+                      aria-live="polite" onClick={e => copyPart(e, 'all', brief)}>
+                      {copied ? <Check size={16} aria-hidden="true" /> : <Copy size={16} aria-hidden="true" />}
+                      <span>{copied ? t.copiedBrief : (isAr ? 'نسخ المسودة كاملة' : 'Copy full draft')}</span>
+                    </button>
+                  </div>
+                  {target === 'all' && clipboard.blocked(brief) &&
+                    <SelectedText value={brief} ar={isAr} onClose={dismissCopy} />}
                 </div>
-                {clipboard.blocked(brief) && <ManualCopy text={brief} ar={isAr} />}
               </div>
             </div>
             <div className="tl-card" id="contact-desks" style={{scrollMarginTop: 92, minWidth: 0}}>
