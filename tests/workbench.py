@@ -38,7 +38,24 @@ with sync_playwright() as pw:
             assert amount.input_value() == ''
             amount.press_sequentially('420')
             assert amount.input_value() == '420'
+            intensity = p.locator('#wb-actual')
+            pair = p.locator('.wb-pair strong')
+            baseline = pair.first.inner_text()
+            intensity.fill('1.25')
+            assert pair.first.inner_text() == baseline
+            assert pair.last.inner_text() == '€0'
+            assert '96,569.55' in p.locator('.wb-difference strong').inner_text()
+            intensity.fill('5')
+            assert ('more' if prefix == '/' else 'أكثر') in p.locator('.wb-difference strong').inner_text()
+            p.locator('#wb-year').select_option('2034')
+            assert '2034' in p.locator('.wb-difference strong').inner_text()
+            assert intensity.input_value() == '5'
             p.locator('#wb-sector').select_option('Aluminium')
+            assert intensity.input_value() == ''
+            intensity.fill('1.25')
+            p.locator('#wb-cn').select_option(index=1)
+            assert intensity.input_value() == ''
+            assert p.locator('.wb-comparison a').get_attribute('href').startswith(prefix + 'methodology')
             p.locator('#wb-cn').select_option('7601')
             if prefix == '/ar/':
                 assert 'Unwrought aluminium' not in p.locator('#wb-panel').inner_text()
