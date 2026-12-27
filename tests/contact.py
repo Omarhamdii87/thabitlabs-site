@@ -54,16 +54,42 @@ with sync_playwright() as pw:
                 body = parse_qs(mail.query)['body'][0]
                 assert ('مرحبًا' in body) == (path == '/ar/')
                 assert 'A & B + 50%' in body
+                subject = parse_qs(mail.query)['subject'][0]
+                assert 'Demo Co' not in subject and '[TLweb ' in subject
+                assert 'Demo Co' in body
             cta = p.locator('#enquiry-builder button[aria-live]')
             cta.click()
             fallback = p.locator('textarea[readonly]')
             fallback.wait_for()
             text = fallback.input_value()
             assert body in text and 'Demo Co' in text
+            assert fallback.evaluate('(el) => el === document.activeElement && el.selectionStart === 0 && el.selectionEnd === el.value.length')
+            fallback.press('Escape')
+            assert cta.evaluate('el => el === document.activeElement')
             p.evaluate('window.allowWrite=true')
             cta.click()
             fallback.wait_for(state='detached')
             assert p.evaluate('window.savedBrief') == text
+            p.locator('.tl-brief-preview summary').click()
+            buttons = p.locator('.tl-mail-field button')
+            for i, expected in enumerate([mail.path, subject, body]):
+                buttons.nth(i).click()
+                assert p.evaluate('window.savedBrief') == expected
+            long_scope = 'نحتاج إلى بيانات سنوية. ' * 16 + 'END'
+            p.locator('#inq-scope').fill(long_scope)
+            assert not p.locator('#enquiry-builder a[data-enquiry]').count()
+            buttons.last.click()
+            assert p.evaluate('window.savedBrief').endswith(long_scope)
+            p.evaluate('window.allowWrite=false')
+            buttons.last.click()
+            fallback.wait_for()
+            assert fallback.input_value().endswith(long_scope)
+            assert fallback.evaluate('el => el === document.activeElement && el.selectionEnd === el.value.length')
+            assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
+            fallback.press('Escape')
+            assert buttons.last.evaluate('el => el === document.activeElement')
+            p.locator('#inq-scope').fill('')
+            p.locator('.tl-brief-preview summary').click()
             for key in ['billing','legal']:
                 p.locator('#inq-topic').select_option(key)
                 assert p.locator('#enquiry-builder a[href^="mailto:"]').get_attribute('href').startswith('mailto:'+key+'@thabitlabs.com?')

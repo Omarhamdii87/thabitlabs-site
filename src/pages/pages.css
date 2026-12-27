@@ -2894,3 +2894,27 @@ html[dir="rtl"] .note-thesis-quote {
   .tl-access a:not(.tl-btn), .tl-page-head .tl-actions a {min-height:44px}
   .tl-policy .tl-prose p {line-height:1.72}
 }
+
+/* Compact, legible mail handoff. Message text stays selectable in either direction. */
+#enquiry-builder :is(.tl-select,.tl-input,.tl-textarea) {font-size:1rem;min-height:46px}
+#enquiry-builder .tl-textarea {min-height:7rem;line-height:1.55}
+#enquiry-builder .tl-label {font-size:.925rem}
+#enquiry-builder .tl-field {gap:.4rem}
+#enquiry-builder .tl-scope-help {margin:0 0 .2rem;line-height:1.55}
+.tl-draft-optional {font-weight:400;color:var(--muted)}
+#enquiry-builder .tl-mail-field {display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;white-space:normal;margin:0;padding:.4rem 0 .8rem;border-block-start:1px solid var(--line)}
+.tl-mail-field button {display:inline-flex;gap:.45rem;align-items:center;padding:.25rem .65rem;min-height:44px;color:var(--amber);font:inherit;font-weight:600;border:none;background:transparent;cursor:pointer}
+.tl-mail-field button:is(:hover,:focus-visible) {background:var(--amber-soft)}
+.tl-mail-field p,.tl-selected-text {grid-column:1/-1}
+.tl-mail-field p {margin:0;color:var(--ink);white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;max-height:16rem;overflow:auto;text-align:match-parent}
+[dir="rtl"] .tl-mail-field p[dir="ltr"] {text-align:right}
+.tl-selected-text {color:var(--ink);font-size:.9rem;line-height:1.55;min-width:0}
+.tl-mail-send {display:grid;gap:.75rem;min-width:0}
+.tl-delivery-note {margin:0;font-size:.925rem;line-height:1.6}
+.tl-delivery-note bdi {display:inline-block;max-width:100%;overflow-wrap:anywhere;color:var(--ink);font-weight:600}
+.tl-mail-send .tl-actions>* {flex:1;min-height:46px}
+@media(max-width:540px){
+  #enquiry-builder .tl-section-head h2 {font-size:1.35rem}
+  #enquiry-builder .tl-actions {display:grid;grid-template-columns:1fr;gap:.55rem}
+  #enquiry-builder .tl-draft-area {padding:.3rem .65rem}
+}
