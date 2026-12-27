@@ -7,24 +7,37 @@
 <title>Page not found | Thabit Labs</title>
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <style>
-  :root { color-scheme: dark; }
-  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: #05070A; color: #F3F6FA; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
-  main { max-width: 36rem; padding: clamp(1.25rem, 5vw, 2.5rem); }
+  :root { color-scheme: dark light; --page:#05070a; --ink:#f3f6fa; --text:#a6b4c5; --gold:#e5a93c; --line:var(--line) }
+  @media (prefers-color-scheme: light) {
+    :root { --page:#f6f3ec; --ink:#0b0f14; --text:#465367; --gold:#8e5705; --line:#d8d3c6 }
+  }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--page); color: var(--ink); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { box-sizing:border-box; width:100%; max-width:63rem; padding: clamp(1.25rem, 5vw, 2.5rem); }
   header { display: flex; align-items:center; gap: .6rem; margin-bottom: 1.75rem; font-weight: 650; }
   header .code { margin-inline-start: auto; }
-  h2 { margin: 0 0 .6rem; font-size: 1.5rem; }
-  .code { font-family: ui-monospace, Menlo, Consolas, monospace; color: #E5A93C; font-size: 0.875rem; }
+  h2 { margin: 0.5rem 0 1rem; font-size: 1.75rem; }
+  .code { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--gold); font-size: 0.875rem; }
   h1 { font-size: 1.75rem; margin: 0.5rem 0 1rem; font-weight: 600; }
-  p { color: #93A1B5; line-height: 1.6; margin: 0 0 1rem; }
-  a { display:inline-flex; align-items:center; min-height: 44px; color: #F3F6FA; text-underline-offset: 4px; }
-  a:hover, a:focus-visible { color: #E5A93C; }
-  a:focus-visible { outline: 2px solid #E5A93C; outline-offset: 4px; }
-  li:first-child a { color: #E5A93C; font-weight: 600; }
+  p { color: var(--text); line-height: 1.6; margin: 0 0 1rem; }
+  a { display:inline-flex; align-items:center; min-height: 44px; color: var(--ink); text-underline-offset: 4px; }
+  a:hover, a:focus-visible { color: var(--gold); }
+  a:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+  li:first-child a { color: var(--gold); font-weight: 600; }
   ul { padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; margin: .5rem 0; }
-  .ar { direction: rtl; font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; border-top: 1px solid #1A2331; padding-top: 1.25rem; margin-top: 1.5rem; }
-  @media (max-width: 560px) {
+  .ar { direction: rtl; font-family: "IBM Plex Sans Arabic", system-ui, sans-serif; border-top: 1px solid var(--line); padding-top: 1.25rem; margin-top: 1.5rem; }
+  header {padding-bottom:1.2rem; border-bottom:1px solid var(--line)}
+  .code {display:flex;align-items:center;gap:.7rem}
+  .code::before {content:"";width:3rem;height:1px;background:currentColor}
+  li a:hover {text-decoration-thickness:2px}
+  @media (min-width: 761px) {
+    main {display:grid;grid-template-columns:1fr 1fr;column-gap:4rem}
+    header {grid-column:1/-1}
+    .ar {margin:0;padding:0;border:0}
+    p {min-height:3.2em}
+  }
+  @media (max-width: 560px), (min-width: 761px) {
     ul { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:.25rem 1rem; }
-    li { border-bottom:1px solid #24313e; }
+    li { border-bottom:1px solid var(--line); }
     li a { width:100%; }
   }
 </style>
@@ -32,6 +45,7 @@
 <body>
 <main>
   <header><img src="/favicon.svg" width="28" height="28" alt="">Thabit Labs<span class="code">404</span></header>
+  <div>
   <h1>Page not found</h1>
   <p>The address may be mistyped, or the page has moved.</p>
   <ul>
@@ -42,6 +56,7 @@
     <li><a href="/docs">API docs</a></li>
     <li><a href="/contact">Contact</a></li>
   </ul>
+  </div>
   <div class="ar" lang="ar" dir="rtl">
     <h2>الصفحة غير موجودة</h2>
     <p>ربما تغيّر عنوان الصفحة أو كُتب العنوان بشكل خاطئ.</p>

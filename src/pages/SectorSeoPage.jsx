@@ -37,6 +37,14 @@ function gridMethod(row, isAr) {
   return methods[key]?.[isAr ? 1 : 0] ?? row.source;
 }
 
+function parseMwh(input) {
+  const value = input.trim().replace(/[٠-٩۰-۹]/g, c => c.charCodeAt(0) & 15)
+    .replace(/٫/g, '.').replace(/٬/g, ',');
+  if (!/^(?:\d+|\d{1,3}(?:,\d{3})+)(?:\.\d+)?$/.test(value)) return null;
+  const amount = Number(value.replace(/,/g, ''));
+  return amount >= 1 && amount <= Number.MAX_SAFE_INTEGER ? amount : null;
+}
+
 export default function SectorSeoPage({ path }) {
   const { lang } = useApp();
   const isAr = lang === 'ar';
@@ -64,7 +72,8 @@ export default function SectorSeoPage({ path }) {
   const [year, setYear] = useState(2030);
   const [tonnes, setTonnes] = useState(cfg.defaultTonnes || 10000);
   const [etsEur, setEtsEur] = useState(75);
-  const [mwh, setMwh] = useState(10000);
+  const [reading, setReading] = useState('10000');
+  const mwh = parseMwh(reading);
   const [gridGroup, setGridGroup] = useState('');
   const gridRows = DATASETS.grid.series.filter(row => row.series_id.startsWith(gridGroup));
   const [activeSeries, setActiveSeries] = useState('eehc');
@@ -189,7 +198,7 @@ export default function SectorSeoPage({ path }) {
             </div>
 
             <SectorPreview isAr={isAr} code={currentCode} tonnes={tonnes} ets={etsEur}
-              year={year} changeYear={setYear} mwh={mwh} setMwh={setMwh} />
+              year={year} changeYear={setYear} mwh={mwh} setMwh={n => setReading(String(n))} />
           </div>
         </div>
       </section>
@@ -207,26 +216,31 @@ export default function SectorSeoPage({ path }) {
                     <input
                       id="seo-mwh"
                       className="tl-input mono"
-                      type="number"
-                      min="1"
-                      step="1"
-                      value={mwh}
-                      onChange={(e) => setMwh(Math.max(1, Number(e.target.value) || 0))}
+                      dir="ltr"
+                      type="text"
+                      inputMode="decimal"
+                      aria-invalid={mwh === null}
+                      aria-describedby={mwh === null ? 'grid-reading-help' : undefined}
+                      value={reading}
+                      onChange={(e) => setReading(e.target.value)}
                     />
+                    {mwh === null && <span id="grid-reading-help" role="status">
+                      {isAr ? 'أدخل استهلاكًا لا يقل عن ١ ميجاوات ساعة، مثل ١٢٤٧٫٥.' : 'Enter at least 1 MWh, for example 1,247.5.'}
+                    </span>}
                   </div>
                   <div className="tl-kpi-cell">
                     <span className="tl-stat-label">{t.gridDeltaLabel}</span>
                     <span className="tl-stat-num tl-stat-num--amber">
                       <bdi dir="ltr">
-                        +{(0.17805 * mwh).toLocaleString('en-GB', { maximumFractionDigits: 3 })} tCO2e
+                         {mwh === null ? '—' : '+' + (0.17805 * mwh).toLocaleString('en-GB', { maximumFractionDigits: 3 }) + ' tCO2e'}
                       </bdi>
                     </span>
                     <span className="tl-stat-sub">
-                      {t.gridDeltaSub(mwh.toLocaleString('en-GB'))}
+                      {mwh !== null && t.gridDeltaSub(mwh.toLocaleString('en-GB', { maximumFractionDigits: 6 }))}
                     </span>
                   </div>
                 </div>
-                <button type="button" className="tl-btn tl-btn-ghost" onClick={handleExportCsv}>
+                <button type="button" className="tl-btn tl-btn-ghost" disabled={mwh === null} onClick={handleExportCsv}>
                   <FileSpreadsheet size={16} aria-hidden="true" />
                   <span>{isAr ? 'تصدير كل المعاملات CSV' : 'Export all 17 as CSV'}</span>
                 </button>
@@ -271,7 +285,7 @@ export default function SectorSeoPage({ path }) {
                       <tr key={s.series_id} id={`factor-${s.series_id}`}>
                         <td><bdi className="mono" dir="ltr">{s.period}</bdi><small>{gridMethod(s, isAr)}</small></td>
                         <td className="mono"><bdi dir="ltr">{s.g_per_kwh.toFixed(2)}</bdi></td>
-                        <td className="mono"><bdi dir="ltr">{(s.t_per_mwh * mwh).toLocaleString('en-GB', { maximumFractionDigits: 3 })} {s.gases === 'CO2_only' ? 'CO₂' : 'CO₂e'}</bdi></td>
+                        <td className="mono"><bdi dir="ltr">{mwh === null ? '—' : (s.t_per_mwh * mwh).toLocaleString('en-GB', { maximumFractionDigits: 3 })} {s.gases === 'CO2_only' ? 'CO₂' : 'CO₂e'}</bdi></td>
                         <td>{s.source}</td>
                         <td>{s.boundary}</td>
                         <td className="mono"><bdi dir="ltr">{s.series_id}</bdi></td>

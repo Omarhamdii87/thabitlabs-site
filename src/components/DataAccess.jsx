@@ -16,10 +16,10 @@ export function subjectLabel(key, ar) {
   return Object.hasOwn(subjects, key) ? subjects[key][ar ? 1 : 0] : '';
 }
 
-export function enquiryUrl(lang, topic, area) {
+export function enquiryUrl(lang, topic, area, anchor = 'enquiry-builder') {
   const query = new URLSearchParams({ topic });
   if (subjectLabel(area, false)) query.set('area', area);
-  return localizeRoute(ROUTES.contact, lang) + '?' + query + '#enquiry-builder';
+  return localizeRoute(ROUTES.contact, lang) + '?' + query + '#' + anchor;
 }
 
 export default function DataAccess({ lang, area }) {
@@ -58,7 +58,7 @@ export default function DataAccess({ lang, area }) {
         <a className="tl-btn tl-btn-primary" href={enquiryUrl(lang, 'pro', area)}>
           {grid ? t('Ask about grid updates', 'استفسر عن تحديثات الشبكة') : regs ? t('Ask about monitoring', 'استفسر عن المتابعة') : t('Ask about bulk access', 'استفسر عن البيانات المجمّعة')}
         </a>
-        <a href={localizeRoute('/#pricing', lang)}>{t('Compare plans', 'قارن الباقات')}</a>
+        <a href={enquiryUrl(lang, 'pro', area, 'licensing-tiers-heading')}>{t('Compare plans', 'قارن الباقات')}</a>
       </div>
     </section>
   );

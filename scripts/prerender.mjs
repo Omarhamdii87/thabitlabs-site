@@ -119,7 +119,7 @@ for (const route of SEO_ROUTES) {
   <script defer src="/measurement.js?v=2"></script></head>
 <body>
   <div id="root">${appHtml}</div>
-  ${['/', '/contact'].includes(route.enPath) ? `<script id="workbench-locales" type="application/json">${localeData(route.enPath)}</script>` : ''}
+  ${['/', '/contact'].includes(route.enPath) || /^\/(?:cbam-egypt-[a-z]+|egypt-grid-emission-factor)\/$/.test(route.enPath) ? `<script id="workbench-locales" type="application/json">${localeData(route.enPath)}</script>` : ''}
   ${jsTag}
 </body>
 </html>
