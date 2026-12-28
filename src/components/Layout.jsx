@@ -1,5 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  ArrowRight,
+  Factory,
   Database,
   ExternalLink,
   FileText,
@@ -43,7 +45,7 @@ const COPY = {
     themeToDark: 'Switch to dark theme',
     langToggle: 'العربية',
     langAria: 'Switch language to Arabic',
-    menuAria: 'Toggle navigation menu',
+    menuAria: 'Open menu',
     cmdkPlaceholder: 'Search 426 records: CN codes, grid factors, EgyptERA circulars...',
     cmdkLoading: 'Loading 426 primary-source records...',
     cmdkEmpty: 'No matching records found.',
@@ -72,13 +74,13 @@ const COPY = {
     cookieManage: 'Settings',
     footerCookieManage: 'Cookie Settings',
     footerTagline:
-      'Primary-source MENA climate finance datasets, CBAM CN-code engines, and Cloudflare Edge REST APIs.',
+      'Check a product’s CBAM cost or compare Egypt’s electricity emission factors against the source data.',
     footerOfficeHeading: 'Registered Office',
-    footerPlatformHeading: 'Platform',
+    footerPlatformHeading: 'Explore',
     footerLegalHeading: 'Legal and Trust',
     footerConnectHeading: 'Resources',
     footerBrand: 'Brand System',
-    footerDataNote: 'Data Note #01',
+    footerDataNote: 'Egypt CBAM report',
     footerMasthead: 'THABIT LABS',
     footerPrivacy: 'Privacy Policy',
     footerTerms: 'Terms of Service',
@@ -139,13 +141,13 @@ const COPY = {
     cookieManage: 'الإعدادات',
     footerCookieManage: 'إعدادات ملفات الارتباط',
     footerTagline:
-      'بيانات تمويل مناخي من المصادر الأولية لمنطقة الشرق الأوسط وشمال أفريقيا وواجهات برمجية سريعة.',
+      'احسب تكلفة CBAM لمنتجك أو قارن معاملات انبعاثات الكهرباء في مصر وراجع مصادرها.',
     footerOfficeHeading: 'المقر المسجل',
-    footerPlatformHeading: 'المنصة',
+    footerPlatformHeading: 'تصفّح المنصة',
     footerLegalHeading: 'السياسات والثقة',
     footerConnectHeading: 'الموارد',
     footerBrand: 'الهوية البصرية',
-    footerDataNote: 'مذكرة البيانات 01',
+    footerDataNote: 'تقرير مصر عن CBAM',
     footerMasthead: 'ثابت لابز',
     footerPrivacy: 'سياسة الخصوصية',
     footerTerms: 'شروط الاستخدام',
@@ -576,11 +578,71 @@ function CookieManager() {
   );
 }
 
+const TOOL_LINKS = [
+  ['cbam', Factory, 'Estimate CBAM costs', 'احسب تكلفة CBAM'],
+  ['grid', Zap, 'Compare grid factors', 'قارن معاملات انبعاثات الشبكة'],
+  ['regs', FileText, 'Find electricity regulations', 'ابحث في لوائح الكهرباء'],
+];
+
+function ToolLinks({ lang, onChoose }) {
+  return (
+    <nav className="tl-tool-links" aria-label={lang === 'ar' ? 'أدوات البيانات' : 'Data tools'}>
+      {TOOL_LINKS.map(([key, Icon, en, ar]) => (
+        <a key={key} href={localizeRoute(key === 'cbam' ? '/#workbench' : `/?tool=${key}#workbench`, lang)}
+          onClick={event => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+            onChoose?.();
+            // On the platform, reuse the open workbench so switching tools keeps all inputs.
+            const tab = document.getElementById('wb-tab-' + key);
+            const workbench = document.getElementById('workbench');
+            if (!tab || !workbench) return;
+            event.preventDefault();
+            tab.click();
+            workbench.focus({ preventScroll: true });
+            workbench.scrollIntoView();
+          }}>
+          <Icon size={20} aria-hidden="true" />
+          <span>{lang === 'ar' ? ar : en}</span>
+          <ArrowRight size={16} aria-hidden="true" />
+        </a>
+      ))}
+    </nav>
+  );
+}
+
 export function Layout({ children, currentPath = '/' }) {
   const { lang, theme, toggleTheme, toggleLang, openCmdk, openCookies } = useApp();
   const [mobileOpen, setMobileOpen] = useState(false);
   const t = COPY[lang] || COPY.en;
   const canonicalCurrent = toEnglishPath(currentPath);
+
+  const menuButton = useRef(null);
+  const drawer = useRef(null);
+  useEffect(() => {
+    if (!mobileOpen) return;
+    function dismissOutside(event) {
+      if (!drawer.current?.contains(event.target) && !menuButton.current?.contains(event.target)) {
+        setMobileOpen(false);
+      }
+    }
+    function escape(event) {
+      if (event.key !== 'Escape') return;
+      setMobileOpen(false);
+      menuButton.current?.focus({ preventScroll: true });
+    }
+    const desktop = window.matchMedia('(min-width: 1121px)');
+    const close = () => setMobileOpen(false);
+    desktop.addEventListener('change', close);
+    document.addEventListener('pointerdown', dismissOutside);
+    document.addEventListener('focusin', dismissOutside);
+    document.addEventListener('keydown', escape);
+    return () => {
+      desktop.removeEventListener('change', close);
+      document.removeEventListener('pointerdown', dismissOutside);
+      document.removeEventListener('focusin', dismissOutside);
+      document.removeEventListener('keydown', escape);
+    };
+  }, [mobileOpen]);
 
   // When the page mounts without prerendered HTML the browser can miss its fragment.
   useEffect(() => {
@@ -673,11 +735,12 @@ export function Layout({ children, currentPath = '/' }) {
 
               <button
                 type="button"
+                ref={menuButton}
                 className="tl-icon-btn tl-mobile-toggle"
                 onClick={() => setMobileOpen((prev) => !prev)}
                 aria-expanded={mobileOpen}
                 aria-controls={mobileOpen ? "site-nav-mobile" : undefined}
-                aria-label={t.menuAria}
+                aria-label={mobileOpen ? t.closeAria : t.menuAria}
               >
                 {mobileOpen ? (
                   <X size={18} aria-hidden="true" />
@@ -689,7 +752,10 @@ export function Layout({ children, currentPath = '/' }) {
           </div>
 
           {mobileOpen && (
-            <div className="tl-mobile-drawer" id="site-nav-mobile">
+            <div ref={drawer} className="tl-mobile-drawer" id="site-nav-mobile">
+              <div className="tl-container">
+                <ToolLinks lang={lang} onChoose={() => setMobileOpen(false)} />
+              </div>
               <nav className="tl-container tl-mobile-nav" aria-label={t.navLabel}>
                 {t.nav.map((item) => (
                   <a
@@ -713,6 +779,7 @@ export function Layout({ children, currentPath = '/' }) {
 
         <footer className="tl-footer">
           <div className="tl-container">
+            <ToolLinks lang={lang} />
             <div className="tl-footer-grid">
               <div>
                 <a href={localizeRoute(ROUTES.home, lang)} className="tl-brand">
@@ -728,6 +795,9 @@ export function Layout({ children, currentPath = '/' }) {
                     1209 Mountain Road Pl NE, Ste N, Albuquerque, NM 87110, USA
                   </bdi>
                 </address>
+                <a href="mailto:contact@thabitlabs.com" className="tl-footer-link">
+                  <bdi dir="ltr">contact@thabitlabs.com</bdi>
+                </a>
               </div>
 
               <div>
@@ -738,27 +808,12 @@ export function Layout({ children, currentPath = '/' }) {
                       <a
                         href={localizeRoute(item.href, lang)}
                         className="tl-footer-link"
+                        aria-current={isCurrent(item.href) ? 'page' : undefined}
                       >
                         {item.label}
                       </a>
                     </li>
                   ))}
-                  <li>
-                    <a
-                      href={localizeRoute(ROUTES.dataNote01, lang)}
-                      className="tl-footer-link"
-                    >
-                      {t.footerDataNote}
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href={localizeRoute(ROUTES.brand, lang)}
-                      className="tl-footer-link"
-                    >
-                      {t.footerBrand}
-                    </a>
-                  </li>
                 </ul>
               </div>
 
@@ -805,6 +860,22 @@ export function Layout({ children, currentPath = '/' }) {
                 <h2 className="tl-footer-heading">{t.footerConnectHeading}</h2>
                 <ul className="tl-footer-list">
                   <li>
+                    <a
+                      href={localizeRoute(ROUTES.dataNote01, lang)}
+                      className="tl-footer-link"
+                    >
+                      {t.footerDataNote}
+                    </a>
+                  </li>
+                  <li>
+                    <a
+                      href={localizeRoute(ROUTES.brand, lang)}
+                      className="tl-footer-link"
+                    >
+                      {t.footerBrand}
+                    </a>
+                  </li>
+                  <li>
                     <a href="/llms.txt" className="tl-footer-link">
                       <bdi dir="ltr">{t.footerLlms}</bdi>
                     </a>
@@ -822,14 +893,6 @@ export function Layout({ children, currentPath = '/' }) {
                   <li>
                     <a href="/data/manifest.json" className="tl-footer-link">
                       {t.footerApi}
-                    </a>
-                  </li>
-                  <li>
-                    <a
-                      href="mailto:contact@thabitlabs.com"
-                      className="tl-footer-link"
-                    >
-                      <bdi dir="ltr">contact@<wbr />thabitlabs.com</bdi>
                     </a>
                   </li>
                 </ul>
