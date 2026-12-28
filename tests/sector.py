@@ -53,7 +53,17 @@ with sync_playwright() as pw:
         assert '697.24' in p.locator('.grid-records').inner_text()
         with p.expect_download() as download:
             p.locator('#calculator button.tl-btn-ghost').first.click()
-        assert '1247.5 MWh' in download.value.path().read_text('utf8')
+        csv = download.value.path().read_text('utf8')
+        assert '1247.5 MWh' in csv and '566.342' in csv
+        record = p.locator('#factor-ember_lifecycle_2020')
+        record.locator('.factor-toggle').press('Enter')
+        detail = p.locator('#source-ember_lifecycle_2020')
+        assert record.locator('td').nth(2).bounding_box()['width'] > 85
+        assert '566.342' in detail.inner_text() and 'ember_lifecycle_2020' in detail.inner_text()
+        assert '1,247.5 MWh' in detail.inner_text()
+        assert p.locator('.grid-records').evaluate('el => el.scrollWidth <= el.clientWidth+1')
+        record.locator('.factor-toggle').press('Space')
+        assert not detail.count()
         switch()
         p.locator('.tl-access-links a').last.click()
         p.wait_for_url('**/contact?topic=pro&area=grid#licensing-tiers-heading')

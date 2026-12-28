@@ -3099,3 +3099,41 @@ html[dir="rtl"] .note-thesis-quote {
 @media(max-width:1120px) {
   html:has(.tl-cookie-bar) .tl-mobile-drawer {max-height:max(6rem, calc(100dvh - var(--header-h) - 10rem))}
 }
+
+/* Keep each grid reading beside its method and source on narrow screens. */
+#seo-mwh, .factor-toggle {scroll-margin-top:7rem}
+.factor-guide, .factor-hint {font-size:.92rem;line-height:1.65;color:var(--muted);margin:0 0 1rem}
+.factor-guide {border-inline-start:2px solid var(--amber);padding-inline-start:1rem;max-width:76ch}
+.factor-hint {display:flex;align-items:center;flex-wrap:wrap;gap:.2rem 1.5rem;justify-content:space-between;margin-block:-.5rem .65rem}
+.factor-hint a {display:inline-flex;align-items:center;min-height:44px;color:var(--amber);text-decoration:underline;text-underline-offset:.25em}
+.grid-records .tl-table td {vertical-align:middle}
+.grid-records .tl-table td:has(.factor-toggle) {padding-block:.3rem}
+.factor-toggle {font:inherit;color:var(--ink);background:none;display:flex;align-items:center;justify-content:space-between;gap:.35rem;text-align:start;padding:0;min-height:48px;width:100%;border:0;cursor:pointer}
+.factor-toggle svg {color:var(--amber);flex:none}
+.factor-toggle[aria-expanded=true] svg {transform:rotate(180deg)}
+.factor-toggle:focus-visible {outline:2px solid var(--amber);outline-offset:2px}
+.grid-records .tl-table tr.factor-open td {background:var(--amber-soft)}
+.grid-records .tl-table tr.factor-detail td[colspan] {text-align:start;font:inherit;white-space:normal;overflow-wrap:anywhere;line-height:1.65;background:var(--surface);border-inline-start:2px solid var(--amber);padding:.85rem .65rem;color:var(--muted)}
+.factor-detail strong {color:var(--ink)}
+.factor-equation {display:flex;flex-wrap:wrap;gap:.2rem .6rem;margin-block:.65rem;color:var(--ink);text-align:left}
+.factor-equation b {color:var(--amber)}
+.factor-cite-small {display:none}
+@media screen and (max-width:1100px){
+  .factor-cite-small {display:block}
+  .factor-cite-wide {display:none}
+  .grid-records .tl-table tr>:nth-child(n+4) {display:none}
+  .grid-records .tl-table {table-layout:fixed}
+  .grid-records .tl-table tr:not(.factor-detail)>:first-child {width:36%}
+  .grid-records .tl-table tr:not(.factor-detail)>:nth-child(2) {width:25%}
+  .tl-table-wrap.grid-records .tl-table tr:not(.factor-detail) :is(td,th):nth-child(-n+3) {white-space:normal;overflow-wrap:anywhere;padding-inline:.42rem}
+  .grid-records .tl-table tr>:nth-child(3) {text-align:end}
+  .grid-records .tl-table tr:not(.factor-detail)>:nth-child(2) {text-align:center}
+  .grid-records .tl-table .factor-toggle {gap:2px}
+}
+@media(max-width:520px){
+  #calculator:has(.grid-records) .tl-card {padding-inline:.85rem}
+  .tl-table-wrap.grid-records .tl-table tr:not(.factor-detail) :is(td,th):nth-child(-n+3) {font-size:.815rem;padding-inline:.25rem}
+  .grid-records .factor-toggle small {font-size:.755rem}
+}
+@media(hover:hover){.factor-toggle:hover .mono {text-decoration:underline;text-underline-offset:.25em}}
+@media print{.grid-records .tl-table tr>:nth-child(n+4){display:table-cell}}
