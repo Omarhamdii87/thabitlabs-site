@@ -2,7 +2,7 @@ import DataAccess from '../components/DataAccess.jsx';
 import AllocationNote from '../components/AllocationNote.jsx';
 import { PRICING_CODES } from '../data/seoRoutes.js';
 import React, { useMemo, useState } from 'react';
-import { FileSpreadsheet } from 'lucide-react';
+import { ChevronDown, FileSpreadsheet } from 'lucide-react';
 import {
   AstryxBreadcrumbs,
   AstryxButton,
@@ -35,6 +35,61 @@ const methods = {
 function gridMethod(row, isAr) {
   const key = row.series_id.replace(/_\d{4}(_\d{2})?$/, '');
   return methods[key]?.[isAr ? 1 : 0] ?? row.source;
+}
+
+// Some Ember factors have three decimal places. The CSV and the worked
+// calculation must reproduce the tonnes using the same factor.
+function factorText(value) {
+  return value.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 3, useGrouping: false });
+}
+
+function GridRecord({ row, mwh, isAr, labels }) {
+  const [open, setOpen] = useState(false);
+  const gas = row.gases === 'CO2_only' ? 'CO₂' : 'CO₂e';
+  const factor = factorText(row.g_per_kwh);
+  const total = mwh === null ? '—' : (row.t_per_mwh * mwh).toLocaleString('en-GB', { maximumFractionDigits: 3 });
+  const sourceId = 'source-' + row.series_id;
+  const method = gridMethod(row, isAr);
+  const boundary = row.boundary === 'lifecycle'
+    ? (isAr ? 'دورة الحياة' : 'Lifecycle')
+    : (isAr ? 'التوليد' : 'Generation');
+  const basis = row.metric_type.startsWith('combined_margin')
+    ? (isAr ? 'هامش مجمّع للمشروعات' : 'Project combined margin')
+    : row.metric_type === 'thermal_only_average'
+      ? (isAr ? 'التوليد الحراري فقط' : 'Thermal generation only')
+      : (isAr ? 'متوسط جميع مصادر التوليد' : 'All-source average');
+  const citation = <>
+    <div>{labels.colPrimarySource} · <bdi dir="ltr">{row.source}</bdi></div>
+    <div>{labels.colSeriesId} · <bdi className="mono" dir="ltr">{row.series_id}</bdi></div>
+  </>;
+  return <>
+    <tr id={'factor-' + row.series_id} className={open ? 'factor-open' : undefined}>
+      <td>
+        <button type="button" className="factor-toggle" aria-expanded={open} aria-controls={open ? sourceId : undefined}
+          onClick={() => setOpen(v => !v)}>
+          <span><bdi className="mono" dir="ltr">{row.period}</bdi><small>{method}</small></span>
+          <ChevronDown size={15} aria-hidden="true" />
+        </button>
+      </td>
+      <td className="mono"><bdi dir="ltr">{factor}</bdi></td>
+      <td className="mono"><bdi dir="ltr">{total} {gas}</bdi></td>
+      <td><bdi>{row.source}</bdi></td>
+      <td>{boundary}</td>
+      <td className="mono"><bdi dir="ltr">{row.series_id}</bdi></td>
+    </tr>
+    {open && <tr className="factor-detail" id={sourceId}>
+      <td colSpan={3}>
+        <strong>{basis} · {boundary}</strong>
+        {mwh !== null && <div className="factor-equation mono" dir="ltr">
+          <span>{mwh.toLocaleString('en-GB', { maximumFractionDigits: 6 })} MWh</span>
+          <span>× {factor} g{gas}/kWh</span><span>÷ 1,000</span>
+          <b>≈ {total} t{gas}</b>
+        </div>}
+        <div className="factor-cite-small">{citation}</div>
+      </td>
+      <td className="factor-cite-wide" colSpan={3}>{citation}</td>
+    </tr>}
+  </>;
 }
 
 function parseMwh(input) {
@@ -121,7 +176,7 @@ export default function SectorSeoPage({ path }) {
           s.period,
           s.boundary,
           s.gases,
-          s.g_per_kwh.toFixed(2),
+          factorText(s.g_per_kwh),
           Number((s.t_per_mwh * mwh).toFixed(6)),
         ])
       );
@@ -247,6 +302,9 @@ export default function SectorSeoPage({ path }) {
               </div>
 
             <div style={{ marginBlockEnd: 'var(--space-6)' }}>
+              <p className="factor-guide">{isAr
+                ? 'يختلف نطاق القياس والسنة بين المصدرين. لا يمثّل الفرق خفضًا في انبعاثات مشروع. اختر معاملًا أدناه لمراجعة طريقة القياس.'
+                : 'The estimates cover different periods and emissions. Their difference does not measure project savings. Select a factor below to review its method.'}</p>
               <GridSpreadWaterfallChart
                 activeKey={activeSeries}
                 onSelectKey={setActiveSeries}
@@ -266,7 +324,10 @@ export default function SectorSeoPage({ path }) {
                   ))}
                 </div>
               </div>
-              <p className="tl-table-tip">{isAr ? 'مرّر الجدول أفقيًا لعرض المصادر ومعرّفات السلاسل.' : 'Scroll sideways for sources and series IDs.'}</p>
+              <p className="factor-hint">
+                {isAr ? 'اختر الفترة لعرض المصدر وطريقة الحساب.' : 'Select a period to see the source and calculation.'}
+                <a href="#seo-mwh">{isAr ? 'عدّل الاستهلاك' : 'Edit consumption'}</a>
+              </p>
             <div className="tl-table-wrap grid-records" tabIndex={0} role="region"
                 aria-label={isAr ? 'معاملات الكهرباء حسب الفترة' : 'Electricity factors by period'}>
                 <table className="tl-table">
@@ -281,15 +342,8 @@ export default function SectorSeoPage({ path }) {
                     </tr>
                   </thead>
                   <tbody>
-                    {gridRows.map((s) => (
-                      <tr key={s.series_id} id={`factor-${s.series_id}`}>
-                        <td><bdi className="mono" dir="ltr">{s.period}</bdi><small>{gridMethod(s, isAr)}</small></td>
-                        <td className="mono"><bdi dir="ltr">{s.g_per_kwh.toFixed(2)}</bdi></td>
-                        <td className="mono"><bdi dir="ltr">{mwh === null ? '—' : (s.t_per_mwh * mwh).toLocaleString('en-GB', { maximumFractionDigits: 3 })} {s.gases === 'CO2_only' ? 'CO₂' : 'CO₂e'}</bdi></td>
-                        <td>{s.source}</td>
-                        <td>{s.boundary}</td>
-                        <td className="mono"><bdi dir="ltr">{s.series_id}</bdi></td>
-                      </tr>
+                    {gridRows.map(row => (
+                      <GridRecord key={row.series_id} row={row} mwh={mwh} isAr={isAr} labels={t} />
                     ))}
                   </tbody>
                 </table>
