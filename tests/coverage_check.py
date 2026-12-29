@@ -43,6 +43,7 @@ with sync_playwright() as pw:
             p.locator('.tl-cookie-bar-actions button').last.click()
             p.locator('a[href="#coverage"]').click()
             c=p.locator('#coverage')
+            c.get_by_role('button', name='2026').click()
             assert '78' in c.locator('.coverage-ratio').inner_text()
             assert c.locator('tbody td').all_text_contents()==['1','77','19','0','19','0','2','1']
             assert p.evaluate('document.documentElement.scrollWidth <= innerWidth')
@@ -51,6 +52,10 @@ with sync_playwright() as pw:
             assert file.value.suggested_filename=='cbam_egypt_2026.json'
             c.locator('button').last.click()
             assert c.locator('tbody td').all_text_contents()==['3','197','27','0','24','0','6','2','1','0']
+            c.get_by_role('button', name='2027').click()
+            assert c.locator('tbody td').all_text_contents()[:2] == ['196','4']
+            assert c.locator('.coverage-ratio').inner_text().startswith('6 ')
+            c.get_by_role('button', name='2026').click()
             p.locator('header a[hreflang]').click()
             other='/' if prefix=='/ar/' else '/ar/'
             p.wait_for_url(root+other+'notes/cbam-egypt-2026#coverage')

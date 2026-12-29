@@ -3,7 +3,7 @@ import cbam from "../../_data/cbam_egypt_2026.js";
 
 import {
   ASSUMPTIONS, YEARS, allocationFields, childCodes, comparisonCost,
-  computeCbamLiability, detailRow, round,
+  computeCbamLiability, defaultForYear, detailRow, round,
 } from "../../../lib/cbam-allocation.js";
 
 const ETS_SCENARIOS = [
@@ -24,9 +24,11 @@ function project(row, tonnes, actualIntensity, etsEur, operatorSefa) {
     const { markup, phaseIn: phase_in, effectiveIntensity: defaultIntensity,
       liabilityEur: defaultCostEur, noMarkupEur: noMarkupCostEur } = result;
     const defaultEmbedded = round(result.embeddedEmissions, 8);
-    const actualsEmbedded = round(actualIntensity * tonnes, 8);
+    const basis = defaultForYear(row, year);
+    const comparison = actualIntensity ?? result.baseIntensity;
+    const actualsEmbedded = round(comparison * tonnes, 8);
     const comparisonSefa = operatorSefa[year] ?? result.sefa;
-    const actualsCostEur = comparisonCost(actualIntensity, comparisonSefa, tonnes, etsEur);
+    const actualsCostEur = comparisonCost(comparison, comparisonSefa, tonnes, etsEur);
     const avoidablePenaltyEur = +(defaultCostEur - actualsCostEur).toFixed(2);
     cumulativeDefaultEur += defaultCostEur;
     cumulativeNoMarkupEur += noMarkupCostEur;
@@ -34,13 +36,14 @@ function project(row, tonnes, actualIntensity, etsEur, operatorSefa) {
     return {
       year,
       ...allocationFields(result),
+      table_used: basis.table_used, egypt_specific: basis.egypt_specific, route: basis.route,
       comparison_sefa_tco2e_per_t: comparisonSefa,
       comparison_basis: operatorSefa[year] === undefined ? "fixed_default_sefa_sensitivity" : "operator_sefa_input",
       comparison_cost_eur: actualsCostEur,
       phase_in_pct: +(phase_in * 100).toFixed(1),
       markup_pct: +(markup * 100).toFixed(1),
       default_intensity_tco2e_per_t: defaultIntensity,
-      actual_intensity_tco2e_per_t: actualIntensity,
+      actual_intensity_tco2e_per_t: comparison,
       default_embedded_tco2e: defaultEmbedded,
       actuals_embedded_tco2e: actualsEmbedded,
       default_cost_eur: defaultCostEur,
@@ -104,7 +107,7 @@ export async function onRequestGet(context) {
     }
   }
   const customActualProvided = params.has("actual_intensity");
-  const actualIntensity = parsedActual;
+  const actualIntensity = customActualProvided ? parsedActual : null;
   const operatorSefa = {};
   for (const key of params.keys()) {
     if (!key.startsWith("actual_sefa")) continue;
@@ -136,6 +139,8 @@ export async function onRequestGet(context) {
           code_digits: row.code_digits,
           sector: row.sector,
           description: row.description,
+          base_year: 2026,
+          annual_basis: "See schedule for each import year. Header defaults describe 2026.",
           egypt_specific: Boolean(row.egypt_specific),
           route: row.route,
           benchmark_adjustment_applied: true,
@@ -144,7 +149,7 @@ export async function onRequestGet(context) {
           comparison_sefa_years: Object.keys(operatorSefa).map(Number),
           comparison_source: customActualProvided ? "user_input" : "base_default",
           base_intensity_tco2e_per_t: row.total,
-          actual_intensity_tco2e_per_t: actualIntensity,
+          actual_intensity_tco2e_per_t: actualIntensity ?? row.total,
           custom_actual_intensity_applied: customActualProvided,
           tonnes,
           ets_eur: etsEur,

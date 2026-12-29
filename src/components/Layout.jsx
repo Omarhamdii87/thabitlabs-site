@@ -210,7 +210,7 @@ function loadSearchIndex() {
             id: `cbam-${row.code_digits || row.cn_code}`,
             kind: 'cbam',
             title: `${row.cn_code}: ${row.category || row.sector}`,
-            subtitle: `${row.sector} | Total ${row.total} tCO2e/t (${row.table_used})`,
+            subtitle: `${row.sector} | 2026 · ${row.total} tCO2e/t (${row.table_used})`,
             searchText: `${row.cn_code} ${row.code_digits} ${row.sector} ${row.category} ${row.description} ${row.table_used}`.toLowerCase(),
             href: `${ROUTES.home}?cn=${encodeURIComponent(row.code_digits)}#workbench`,
             external: false,

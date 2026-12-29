@@ -99,6 +99,7 @@ export function CbamCostCurveChart({
       return {
         idx,
         year: item.year,
+        baseIntensity: res.baseIntensity,
         phaseIn: item.phaseIn,
         markup,
         effectiveIntensity,
@@ -243,14 +244,14 @@ export function CbamCostCurveChart({
             {isAr ? (
               <>
                 البند الجمركي <bdi dir="ltr" className="mono">{cnCode}</bdi> بكثافة أساسية{' '}
-                <bdi dir="ltr" className="mono">{`${safeIntensity.toFixed(3)} tCO2e/t`}</bdi> لحجم{' '}
+                <bdi dir="ltr" className="mono">{`${activePoint.year} · ${activePoint.baseIntensity.toFixed(3)} tCO2e/t`}</bdi> لحجم{' '}
                 <bdi dir="ltr" className="mono">{`${formatWhole(safeTonnes)} t`}</bdi> عند سعر{' '}
                 <bdi dir="ltr" className="mono">{`EUR ${safeEts}/tCO2e`}</bdi>
               </>
             ) : (
               <>
                 CN <bdi dir="ltr" className="mono">{cnCode}</bdi> at{' '}
-                <bdi dir="ltr" className="mono">{`${safeIntensity.toFixed(3)} tCO2e/t`}</bdi> base,{' '}
+                <bdi dir="ltr" className="mono">{`${activePoint.year} · ${activePoint.baseIntensity.toFixed(3)} tCO2e/t`}</bdi> base,{' '}
                 <bdi dir="ltr" className="mono">{`${formatWhole(safeTonnes)} t`}</bdi>,{' '}
                 <bdi dir="ltr" className="mono">{`EUR ${safeEts}/tCO2e`}</bdi> EU ETS
               </>

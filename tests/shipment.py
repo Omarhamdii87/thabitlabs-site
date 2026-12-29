@@ -31,6 +31,11 @@ with sync_playwright() as pw:
             for i,v in [(1,'502,181.25'),(2,'469,106.25'),(0,'2,299,275')]:
                 p.locator('.bill-options button').nth(i).click()
                 assert v in p.locator('.bill-total').inner_text(),p.locator('.bill-total').inner_text()
+            p.locator('.bill-year input').press('ArrowUp')
+            assert p.locator('#wb-year').input_value()=='2027'
+            assert '314,062.5' in p.locator('.bill-total').inner_text()
+            p.locator('.bill-year input').press('Home')
+            assert '2,299,275' in p.locator('.bill-total').inner_text()
             p.locator('.bill-year input').press('End')
             assert p.locator('#wb-year').input_value()=='2034'
             assert '2030' in p.locator('.bill small').inner_text()

@@ -3,7 +3,7 @@ import cbam from "../../_data/cbam_egypt_2026.js";
 
 import {
   ASSUMPTIONS, PHASE_IN, allocationFields, childCodes, computeCbamLiability,
-  detailRow, getMarkupRate, round,
+  defaultForYear, detailRow, getMarkupRate, round,
 } from "../../../lib/cbam-allocation.js";
 
 export async function onRequestGet(context) {
@@ -36,7 +36,7 @@ export async function onRequestGet(context) {
   const digits = q.replace(/\s/g, "");
   const detail = digits.length === 8 && !cbam.codes.some((row) => row.code_digits === digits)
     ? detailRow(cbam.codes, digits) : null;
-  let items = detail ? [detail] : cbam.codes;
+  let items = (detail ? [detail] : cbam.codes).map(row => defaultForYear(row, year));
   if (sector) {
     items = items.filter((r) => (r.sector || "").toLowerCase().includes(sector));
   }
@@ -100,6 +100,8 @@ export async function onRequestGet(context) {
     JSON.stringify({
       meta: {
         dataset: cbam.dataset,
+        compliance_year: year,
+        ...(year >= 2027 ? { egypt_steel_amendment: "EU 2026/2865" } : {}),
         licence: cbam.licence,
         total_dataset_codes: cbam.counts.total_codes,
         total_matches: totalMatches,

@@ -1,3 +1,4 @@
+import { defaultForYear } from '../../lib/cbam-allocation.js';
 import React, { useState } from 'react';
 import { enquiryUrl } from '../components/DataAccess.jsx';
 import { DATASETS } from '../data/seoRoutes.js';
@@ -21,12 +22,16 @@ function coverage(rows) {
   return { sectors, fallback, total: rows.length };
 }
 
-const traded = coverage(register.codes.filter(code => code.egypt_exports_2025));
-const all = coverage(register.codes);
+const registers = [2026, 2027].map(year => {
+  const rows = register.codes.map(row => defaultForYear(row, year));
+  return { all: coverage(rows), traded: coverage(rows.filter(code => code.egypt_exports_2025)) };
+});
 
 export default function DefaultCoverage({ lang }) {
   const [tradeOnly, setTradeOnly] = useState(true);
   const ar = lang === 'ar';
+  const [year, setYear] = useState(2027);
+  const { traded, all } = registers[year - 2026];
   const { sectors, fallback, total } = tradeOnly ? traded : all;
   const steel = sectors.find(row => row.name === 'Iron and steel');
   return (
@@ -34,6 +39,12 @@ export default function DefaultCoverage({ lang }) {
       <div className="tl-container">
         <div className="tl-section-head">
           <h2 id="coverage-heading">{ar ? 'أي البنود لها قيم خاصة بمصر؟' : 'Which codes have Egypt-specific defaults?'}</h2>
+          <div className="tl-actions" role="group" aria-label={ar ? 'سنة الاستيراد' : 'Import year'}>
+            {[2026, 2027].map(y => (
+              <button key={y} type="button" className={'tl-tab' + (year === y ? ' is-active' : '')}
+                aria-pressed={year === y} onClick={() => setYear(y)}>{y}</button>
+            ))}
+          </div>
           <div className="tl-actions" role="group" aria-label={ar ? 'البنود المشمولة' : 'Codes included'}>
             {[true, false].map(only => (
               <button key={String(only)} type="button" className={'tl-tab' + (tradeOnly === only ? ' is-active' : '')}
@@ -84,8 +95,9 @@ export default function DefaultCoverage({ lang }) {
             ? 'نحسب كل بند مرة واحدة بصرف النظر عن وزن الصادرات أو قيمتها. نطابق بيانات التجارة من Eurostat Comext لعام 2025 مع جداول المفوضية الأوروبية. إذا غابت قيمة خاصة بمصر نستخدم جدول «الدول والأقاليم الأخرى».'
             : 'Each code counts once, regardless of trade value or tonnage. We match Eurostat Comext 2025 trade flags to European Commission defaults. Codes without an Egypt entry use the “Other countries and territories” table.'}
           {' '}<a href={DATASETS.manifest.datasets.cbam_egypt_2026.static_url} download>
-            {ar ? 'حمّل بيانات المقارنة (JSON)' : 'Download source data (JSON)'}
-          </a>
+            {ar ? 'حمّل بيانات 2026 (JSON)' : 'Download the 2026 register (JSON)'}
+          </a>{' · '}
+          <a href="https://eur-lex.europa.eu/eli/reg_impl/2026/2865/oj/eng">{ar ? 'تعديل 2027' : '2027 amendment'}</a>
         </p>
         <div className="tl-file-links">
           <strong>{ar ? 'هل تراجع بنوداً متعددة بانتظام؟' : 'Reviewing several codes regularly?'}</strong>

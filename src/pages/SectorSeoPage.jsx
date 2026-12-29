@@ -1,3 +1,4 @@
+import { defaultForYear } from '../../lib/cbam-allocation.js';
 import DataAccess from '../components/DataAccess.jsx';
 import AllocationNote from '../components/AllocationNote.jsx';
 import { PRICING_CODES } from '../data/seoRoutes.js';
@@ -106,6 +107,7 @@ export default function SectorSeoPage({ path }) {
   const t = getCopy(lang).sector;
   const cfg = SECTOR_CONFIGS[path] || SECTOR_CONFIGS['/cbam-egypt-steel/'];
 
+  const [year, setYear] = useState(2030);
   const sectorCodes = useMemo(() => {
     if (cfg.isGridPage) return [];
     const all = PRICING_CODES.filter((c) => c.sector === cfg.sectorFilter);
@@ -118,13 +120,12 @@ export default function SectorSeoPage({ path }) {
         rest.push(row);
       }
     }
-    return [...featured, ...rest];
-  }, [cfg]);
+    return [...featured, ...rest].map(row => defaultForYear(row, year));
+  }, [cfg, year]);
 
   const [selectedCn, setSelectedCn] = useState(
     cfg.defaultCnDigits || (sectorCodes[0]?.code_digits ?? '')
   );
-  const [year, setYear] = useState(2030);
   const [tonnes, setTonnes] = useState(cfg.defaultTonnes || 10000);
   const [etsEur, setEtsEur] = useState(75);
   const [reading, setReading] = useState('10000');
@@ -185,7 +186,7 @@ export default function SectorSeoPage({ path }) {
 
     downloadCsv(
       `thabit-${cfg.slug}-defaults.csv`,
-      ['CN Code', 'Category', 'Table', 'Direct (tCO2e/t)', 'Indirect (tCO2e/t)', 'Total (tCO2e/t)', '2026 Cost 10kt (EUR)', '2030 Cost 10kt (EUR)'],
+      ['CN Code', 'Category', `Table and unmarked factors for ${year}`,  'Direct (tCO2e/t)', 'Indirect (tCO2e/t)', 'Total (tCO2e/t)', '2026 Cost 10kt (EUR)', '2030 Cost 10kt (EUR)'],
       sectorCodes.map((row) => {
         const c26 = computeCbamLiability({
           code: row.code_digits, totalIntensity: row.total,
@@ -361,7 +362,7 @@ export default function SectorSeoPage({ path }) {
                 <span className="tl-stat-num">
                   <bdi dir="ltr">{DATASETS.cbam.codes.filter(c => c.sector === cfg.sectorFilter).length}</bdi>
                 </span>
-                <span className="tl-stat-sub">{t.statEgyptSpecific(egyptSpecificCount)}</span>
+                <span className="tl-stat-sub">{t.statEgyptSpecific(egyptSpecificCount)} ({year})</span>
               </div>
               <div className="tl-stat-card">
                 <span className="tl-stat-label">{t.statSelected}</span>
@@ -508,6 +509,7 @@ export default function SectorSeoPage({ path }) {
             </div>
 
             {cfg.slug.includes('steel') && <p className="tl-detail-codes">
+              <a href="https://eur-lex.europa.eu/eli/reg_impl/2026/2865/oj/eng">{isAr ? "لائحة الاتحاد الأوروبي 2026/2865" : "EU 2026/2865"}</a>{isAr ? " من يناير 2027. " : " from January 2027. "}
               {isAr ? 'تنقسم بعض البنود الأصلية إلى أكواد فرعية لاختلاف معيار التخصيص. لذلك يعرض الجدول ' : 'Some source entries split into more specific codes for the allocation benchmark. This gives '}
               {sectorCodes.length}{isAr ? ' بندًا للتسعير.' : ' codes for pricing.'}
             </p>}
@@ -523,10 +525,10 @@ export default function SectorSeoPage({ path }) {
                 <thead>
                   <tr>
                     <th>{t.colCn}</th>
-                    <th>{t.colTotal}</th>
-                    <th>{t.colTable}</th>
-                    <th>{t.colDirect}</th>
-                    <th>{t.colIndirect}</th>
+                    <th>{t.colTotal} ({year})</th>
+                    <th>{t.colTable} ({year})</th>
+                    <th>{t.colDirect} ({year})</th>
+                    <th>{t.colIndirect} ({year})</th>
                     <th>{t.col2026}</th>
                     <th>{t.col2030}</th>
                   </tr>

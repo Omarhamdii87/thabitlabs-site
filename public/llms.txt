@@ -28,7 +28,7 @@
 - [Open Data Catalogue](https://thabitlabs.com/datasets): Live SHA-256 checksums, CC BY 4.0 JSON downloads, and 5-layer grid boundary stack.
 - [Contact & Commercial Licensing](https://thabitlabs.com/contact): Pro Data & API commercial licences, enterprise redistribution, and billing desks.
 - [Terms of Service](https://thabitlabs.com/terms) | [Privacy Policy](https://thabitlabs.com/privacy) | [Refund Policy](https://thabitlabs.com/refund)
-- [EU CBAM Egypt Steel Defaults](https://thabitlabs.com/cbam-egypt-steel/): 200 iron and steel CN codes (CN 7214 rebar 3.996 tCO2e/t, CN 7208 coil 4.049 tCO2e/t, 3 Egypt ferro-alloys).
+- [EU CBAM Egypt Steel Defaults](https://thabitlabs.com/cbam-egypt-steel/): For CN 7214 20 00 rebar use 3.996 in 2026 and 0.725 tCO2e/t from 2027. CN 7208 moves from 4.049 to 0.734. EU 2026/2865 provides 196 Egyptian defaults out of 200 steel entries from 2027.
 - [EU CBAM Egypt Cement Defaults](https://thabitlabs.com/cbam-egypt-cement/): 8 cement CN codes (6 Egypt-specific including CN 2523 29 00 grey Portland 1.29 tCO2e/t and clinker).
 - [EU CBAM Egypt Aluminium Defaults](https://thabitlabs.com/cbam-egypt-aluminium/): 24 Egypt-specific aluminium CN codes (CN 7601 unwrought 1.87 tCO2e/t, CN 7604 profiles, CN 7606 sheets).
 - [EU CBAM Egypt Fertilisers Defaults](https://thabitlabs.com/cbam-egypt-fertilisers/): 27 Egypt-specific fertiliser CN codes (CN 3102 10 19 urea 1.39 tCO2e/t, CN 2814 10 00 ammonia 2.05 tCO2e/t).

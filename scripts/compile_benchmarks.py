@@ -13,7 +13,7 @@ SOURCE = "https://taxation-customs.ec.europa.eu/document/download/9877523c-2a02-
 DIGEST = "b79108b025e697822f0f59de477fa68066c1c05c228fae2270cd230af84e8a7b"
 
 
-def compile_table(path):
+def compile_table(path, routes=None):
     if hashlib.sha256(path.read_bytes()).hexdigest() != DIGEST:
         raise ValueError("Workbook changed. Review the applicable EU act before regenerating.")
     rows = openpyxl.load_workbook(path, read_only=True, data_only=True)["Benchmarks"]
@@ -32,17 +32,18 @@ def compile_table(path):
     result = {}
     for item in published:
         code = item["code_digits"]
+        route = (routes or {}).get(code, item["route"])
         choices = {}
         for cn, candidates in table.items():
             if not cn.startswith(code[:8]):
                 continue
             # Point 5.1. Match the origin route only where Column B distinguishes routes.
             # A year-only entry (e.g. 73181535) is independent of the group route.
-            applicable = [r for r in candidates if not r[0] or r[0] in item["route"].split("/")]
+            applicable = [r for r in candidates if not r[0] or r[0] in route.split("/")]
             periods = []
             for excluded in ("(2)", "(1)"):
                 allowed = [r for r in applicable if excluded not in r[1]]
-                assert allowed, (code, cn, item["route"])
+                assert allowed, (code, cn, route)
                 # Different steel grades under the SAME CN8 use the highest applicable rate.
                 if len(allowed) > 1:
                     assert item["sector"] == "Iron and steel"

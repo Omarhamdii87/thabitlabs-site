@@ -1,6 +1,6 @@
 import DataAccess from '../components/DataAccess.jsx';
 import AllocationNote from '../components/AllocationNote.jsx';
-import { comparisonCost, allocationFields, ASSUMPTIONS, detailRow, round } from '../../lib/cbam-allocation.js';
+import { defaultForYear, comparisonCost, allocationFields, ASSUMPTIONS, detailRow, round } from '../../lib/cbam-allocation.js';
 import { PRICING_CODES } from '../data/seoRoutes.js';
 import React, { useEffect, useMemo, useState } from 'react';
 import {
@@ -144,7 +144,7 @@ function buildInitialPortfolioRows() {
 
 function computeLineYearBreakdown(code, targetYear, rowTonnes, targetEts, customActualInput = '') {
   const safeTonnes = Math.max(0, Number(rowTonnes) || 0);
-  const baseIntensity = code.total || 0;
+  const baseIntensity = defaultForYear(code, targetYear).total || 0;
   const rawActual = String(customActualInput ?? '').trim();
   const parsedActual = rawActual !== '' ? Number(rawActual) : NaN;
   const hasCustomActual = Number.isFinite(parsedActual) && parsedActual >= 0;
@@ -329,9 +329,9 @@ export default function HomePage() {
   const sectorCodes = useMemo(
     () => {
       const rows = PRICING_CODES.filter((c) => c.sector === sector);
-      return specificCode?.sector === sector ? [...rows, specificCode] : rows;
+      return (specificCode?.sector === sector ? [...rows, specificCode] : rows).map(row => defaultForYear(row, year));
     },
-    [sector, specificCode]
+    [sector, specificCode, year]
   );
 
   const currentCode = useMemo(() => {
@@ -372,7 +372,7 @@ export default function HomePage() {
         etsEur,
       });
       cumDefaultEur += yrRes.liabilityEur;
-      cumActualEur += comparisonCost(actualIntensity, yrRes.sefa, tonnes, etsEur);
+      cumActualEur += comparisonCost(hasCustom ? actualIntensity : yrRes.baseIntensity, yrRes.sefa, tonnes, etsEur);
     }
 
     return {
@@ -421,7 +421,7 @@ export default function HomePage() {
       return {
         ...row,
         lineNumber: idx + 1,
-        code,
+        code: defaultForYear(code, year),
         safeTonnes,
         current,
         lineCumDefaultEur,
@@ -688,7 +688,7 @@ export default function HomePage() {
           y,
           (res.phaseIn * 100).toFixed(1),
           Math.round(res.markup * 100),
-          currentCode.total,
+          res.baseIntensity,
           res.effectiveIntensity,
           tonnes,
           allocationFields(res).chargeable_tco2e,
@@ -1350,7 +1350,7 @@ export default function HomePage() {
                         {portfolioSummary.hasAnyCustomActual
                           ? isAr
                             ? 'تجنب علاوة الافتراضي زائد خفض كثافة المصنع'
-                            : 'Statutory mark-up avoided plus plant intensity saving'
+                            : 'Default less comparison cost'
                           : isAr
                             ? 'فرق التكلفة عند ثبات الخصم'
                             : 'Annual difference at the same deduction'}
@@ -1433,7 +1433,7 @@ export default function HomePage() {
                               </>
                             ) : (
                               <>
-                                <bdi dir="ltr">2026</bdi> to <bdi dir="ltr">2034</bdi> Saved
+                                <bdi dir="ltr">2026</bdi> to <bdi dir="ltr">2034</bdi> Difference
                               </>
                             )}
                           </th>
@@ -1462,7 +1462,7 @@ export default function HomePage() {
                                   <optgroup key={group.sector} label={isAr ? sectorAr[group.sector] : group.sector}>
                                     {group.codes.map((c) => (
                                       <option key={c.code_digits} value={c.code_digits}>
-                                        {formatCodeOptionLabel(c, isAr)}
+                                        {formatCodeOptionLabel(defaultForYear(c, year), isAr)}
                                       </option>
                                     ))}
                                   </optgroup>
@@ -1991,7 +1991,7 @@ export default function HomePage() {
                     <h3>{t.proofIndustryTitle}</h3>
                     <div className="tl-thesis-subcard-meta">
                       <span>
-                        <bdi dir="ltr">CN 7214 20 00 · 3.996 tCO₂e/t</bdi>
+                        <bdi dir="ltr">CN 7214 20 00 · 2026 3.996 · 2027 0.725 tCO₂e/t</bdi>
                       </span>
                       <span>{t.proofIndustryCta}</span>
                     </div>

@@ -60,7 +60,9 @@ Coverage: 260 CN/TARIC codes across 5 sectors (Iron and steel: 200 codes, 3 Egyp
   - Fertilisers: flat +1% across 2026, 2027, and 2028 onwards.
 - Default cost equals tonnes times the price times max(0, marked intensity minus SEFA). SEFA uses the applicable Column B benchmark times the CBAM factor times CSCF under EU 2025/2620. Assumes production in the import year, before origin carbon credit. 2031 to 2033 use 2030 benchmarks and CSCF as projections. Free allocation ends in 2034. See https://eur-lex.europa.eu/eli/reg_impl/2025/2620/oj/eng and https://eur-lex.europa.eu/eli/dec_impl/2026/1862/oj/eng.
 
-### Verbatim Benchmark Egypt CBAM CN Codes
+For imports from January 2027, use the schedule fields for each year. EU 2026/2865 replaces the Egyptian steel table with 196 numeric entries and four fallbacks. CN 7214 20 00 uses 0.725 and route D from 2027. Its 2027 benchmark is 0.475. Source https://eur-lex.europa.eu/eli/reg_impl/2026/2865/oj/eng
+
+### Egypt CBAM codes for 2026 imports only
 | CN Code | Sector | Description | Table Used | Direct (tCO2e/t) | Indirect (tCO2e/t) | Total (tCO2e/t) |
 |---|---|---|---|---:|---:|---:|
 | `7214 20 00` | Iron and steel | Bars and rods, deformed rebar | Other countries and territories | 3.996 | N/A | 3.996 |

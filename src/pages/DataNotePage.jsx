@@ -310,7 +310,7 @@ export default function DataNotePage() {
                   <bdi dir="ltr">{fmtEur(rebarRow.cumDefault)}</bdi>
                 </span>
                 <span className="tl-stat-sub">
-                  <bdi dir="ltr">10,000 t/yr | EUR {etsEur}/t | 4.396 to 5.195 tCO2e/t</bdi>
+                  <bdi dir="ltr">10,000 t/yr | EUR {etsEur}/t | 2026 · 4.3956 | 2027 · 0.870 | 2028+ · 0.9425 tCO2e/t</bdi>
                 </span>
               </div>
               <div className="tl-kpi-cell">
@@ -321,7 +321,7 @@ export default function DataNotePage() {
                   <bdi dir="ltr">{fmtEur(rebarRow.cumActual)}</bdi>
                 </span>
                 <span className="tl-stat-sub">
-                  {isAr ? 'نفس التخصيص مع كثافة افتراضية أقل' : 'Same allocation, lower illustrative intensity'}
+                  {isAr ? 'نفس الخصم. ترتفع تكلفة المقارنة من 2027.' : 'Same deduction. The comparison costs more from 2027.'}
                 </span>
               </div>
               <div className="tl-kpi-cell">
@@ -373,14 +373,14 @@ export default function DataNotePage() {
                     </td>
                     <td>
                       <span className={`tl-pill ${row.code.egypt_specific ? 'tl-pill-emerald' : 'tl-pill-amber'}`}>
-                        {row.code.egypt_specific
+                        {row.code.code_digits === '72142000' ? (isAr ? 'مصر من 2027' : 'Egypt from 2027') : row.code.egypt_specific
                           ? (isAr ? 'خاص بمصر' : 'Egypt-Specific')
                           : (isAr ? 'جدول عالمي' : 'Global Fallback')}
                       </span>
                     </td>
                     <td className="mono"><bdi dir="ltr">{row.tonnes.toLocaleString('en-US')} t/yr</bdi></td>
                     <td className="mono">
-                      <bdi dir="ltr">{row.code.total.toFixed(3)} / {row.actualIntensity.toFixed(2)}</bdi>
+                      <bdi dir="ltr">{row.code.code_digits === '72142000' ? '3.996 (2026), 0.725 (2027+)' : row.code.total.toFixed(3)} / {row.actualIntensity.toFixed(2)}</bdi>
                     </td>
                     <td className="mono" style={{ fontWeight: 600 }}>
                       <bdi dir="ltr">{fmtEur(row.cumDefault)}</bdi>

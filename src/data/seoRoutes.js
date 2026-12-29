@@ -72,8 +72,8 @@ export const SECTOR_CONFIGS = {
     nameAr: 'معاملات الكربون للصلب المصري في CBAM',
     h1En: 'CBAM costs for Egyptian steel',
     h1Ar: 'تكلفة CBAM على صادرات الصلب المصري',
-    leadEn: 'Of 200 iron and steel entries, only three have Egypt-specific defaults. For rebar, the EU fallback is 3.996 tCO₂e per tonne before the mark-up.',
-    leadAr: 'من بين 200 بند للحديد والصلب، توجد قيم خاصة بمصر لثلاثة بنود فقط. لحديد التسليح، تبلغ القيمة البديلة 3.996 طن مكافئ لكل طن قبل الزيادة.',
+    leadEn: 'Egyptian rebar moves from the 2026 fallback of 3.996 to an Egyptian default of 0.725 tCO₂e per tonne in 2027. The free allocation benchmark changes too.',
+    leadAr: 'ينتقل حديد التسليح المصري من المعامل البديل 3.996 في 2026 إلى معامل خاص بمصر يبلغ 0.725 طن مكافئ لكل طن في 2027. ويتغير أيضا معيار التخصيص المجاني.',
     featuredPrefixes: ['7214', '7208', '7213', '7202', '7209', '7210'],
     defaultCnDigits: '72142000',
     defaultTonnes: 10000,
@@ -81,11 +81,11 @@ export const SECTOR_CONFIGS = {
     faqs: [
       {
         q: 'Which EU CBAM default table applies to Egypt CN 7214 steel rebar?',
-        a: 'In the compiled European Commission default dataset, CN 7214 20 00 rebar falls under the Other countries and territories table at 3.996 tCO2e per tonne direct emissions, before the 2026 to 2028 default mark-up.',
+        a: 'CN 7214 20 00 uses the fallback of 3.996 under route C in 2026. EU 2026/2865 gives Egypt 0.725 under route D from 1 January 2027. Apply the annual mark-up once.',
       },
       {
         q: 'Which iron and steel CN codes have Egypt-specific EU defaults?',
-        a: 'Three ferro-alloy codes carry Egypt-specific entries in the Commission table: CN 7202 11 ferro-manganese (1.69 tCO2e/t), CN 7202 41 ferro-chromium (2.35 tCO2e/t), and CN 7202 60 00 ferro-nickel (3.48 tCO2e/t).',
+        a: 'Egypt has figures for three of 200 entries in 2026 and 196 in 2027. In 2027, CN 2601 12 00, 7201, 7202 19 and 7202 49 still use the fallback table.',
       },
       {
         q: 'How does the CBAM mark-up affect steel importers from 2026 to 2034?',
@@ -95,11 +95,11 @@ export const SECTOR_CONFIGS = {
     faqsAr: [
       {
         q: 'أي جدول افتراضي لآلية CBAM ينطبق على حديد التسليح المصري CN 7214؟',
-        a: 'في جداول المفوضية الأوروبية المجمعة، يندرج حديد التسليح CN 7214 20 00 ضمن جدول الدول والأقاليم الأخرى بكثافة انبعاثات مباشرة تبلغ 3.996 طن مكافئ للطن قبل نسبة الإضافة التصاعدية.',
+        a: 'يستخدم البند 7214 20 00 المعامل البديل 3.996 والمسار C في 2026. من أول يناير 2027 تحدد اللائحة 2026/2865 لمصر معامل 0.725 والمسار D. تطبق الزيادة السنوية مرة واحدة.',
       },
       {
         q: 'ما هي أكواد الحديد والصلب التي تحمل معاملات خاصة بمصر؟',
-        a: 'تحمل ثلاثة أكواد من السبائك الحديدية معاملات خاصة بمصر: فيرو منجنيز CN 7202 11 (1.69 طن/طن)، وفيرو كروم CN 7202 41 (2.35 طن/طن)، وفيرو نيكل CN 7202 60 00 (3.48 طن/طن).',
+        a: 'توجد معاملات لمصر لثلاثة بنود من 200 في 2026 ولعدد 196 في 2027. تظل البنود 2601 12 00 و7201 و7202 19 و7202 49 على الجدول البديل في 2027.',
       },
       {
         q: 'كيف تؤثر نسبة الإضافة الافتراضية على واردات الصلب بين 2026 و2034؟',
@@ -421,8 +421,8 @@ const EN_ROUTE_DEFS = [
             'cbam_egypt_2026',
             isAr ? 'معاملات CBAM الأوروبية لمصر 2026' : 'EU CBAM Egypt Defaults 2026',
             isAr
-              ? '260 كوداً جمركياً منها 61 معاملاً افتراضياً خاصاً بمصر وجدول التطبيق التدريجي 2026-2034.'
-              : '260 EU CBAM CN codes including 61 Egypt-specific default emission intensities and 2026-2034 default mark-up schedules.',
+              ? '260 كوداً جمركياً منها 61 بمعامل مصري في 2026 و254 في 2027.'
+              : '260 EU CBAM CN codes with 61 Egyptian defaults for 2026 and 254 for 2027.',
             dsPath,
             lang
           ),
@@ -573,10 +573,10 @@ const EN_ROUTE_DEFS = [
     outFile: 'cbam-egypt-steel/index.html',
     title: 'Egypt Steel CBAM Calculator | Rebar and Other CN Codes',
     description:
-      'Estimate EU CBAM costs for Egyptian steel, including CN 7214 rebar. Check which 3 of 200 iron and steel codes have Egypt-specific default values.',
+      'Estimate EU CBAM costs for Egyptian steel, including CN 7214 rebar. Check 196 Egypt-specific defaults and four fallback entries for 2027.',
     titleAr: 'حاسبة CBAM للصلب المصري | حديد التسليح واللفائف',
     descriptionAr:
-      'قدّر تكلفة CBAM على صادرات الصلب المصري، ومنها حديد التسليح CN 7214. تعرّف على البنود الثلاثة التي لها قيم افتراضية خاصة بمصر من بين 200 بند للحديد والصلب.',
+      'قدّر تكلفة CBAM على صادرات الصلب المصري، ومنها حديد التسليح CN 7214. راجع 196 بندا لها معاملات مصرية وأربعة بنود تستخدم الجدول البديل في 2027.',
     jsonLd: (lang) => {
       const isAr = lang === 'ar';
       const p = isAr ? '/ar/cbam-egypt-steel/' : '/cbam-egypt-steel/';

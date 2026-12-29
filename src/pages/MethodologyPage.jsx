@@ -262,6 +262,10 @@ export default function MethodologyPage() {
               label={isAr ? 'سيناريو توضيحي قابل للتحقق' : 'Illustrative Scenario'}
             />
           </div>
+          <p className="tl-detail-codes">
+            <a href="https://eur-lex.europa.eu/eli/reg_impl/2026/2865/oj/eng">EU 2026/2865</a>{' '}
+            {isAr ? 'لحديد التسليح المصري في 2027 نحسب 0.725 مع إضافة 20% ثم نخصم 95% من 0.475. الناتج 0.41875 للطن. المقارنة عند 2.10 أعلى تكلفة من 2027.' : 'For Egyptian rebar in 2027, multiply 0.725 by 1.20 and deduct 95% of 0.475. That leaves 0.41875 per tonne. The 2.10 comparison costs more from 2027.'}
+          </p>
           <h3>{isAr ? 'حساب الخصم في 2026' : '2026 deduction per tonne'}</h3>
           <AllocationNote isAr={isAr} result={computeCbamLiability({
             code: workedCode.code_digits, totalIntensity: workedCode.total,
@@ -279,13 +283,13 @@ export default function MethodologyPage() {
                   </bdi>
                 </span>
                 <span className="tl-stat-sub">
-                  <bdi dir="ltr">3.996 tCO2e/t + 10%/20%/30% @ EUR 75</bdi>
+                  <bdi dir="ltr">2026 · 3.996 (C) | 2027+ · 0.725 (D) | EUR 75</bdi>
                 </span>
               </div>
 
               <div className="portfolio-kpi-cell">
                 <span className="tl-stat-label">
-                  {isAr ? 'إلغاء العلاوة فقط (3.996 بدون زيادة)' : 'Mark-up Removed (3.996 Base)'}
+                  {isAr ? 'تكلفة كل سنة بدون الإضافة' : 'Annual bases without mark-up'}
                 </span>
                 <span className="tl-stat-num">
                   <bdi dir="ltr">
@@ -347,7 +351,7 @@ export default function MethodologyPage() {
                     <th>{isAr ? 'العلاوة القانونية' : 'Mark-up'}</th>
                     <th>{isAr ? 'تكلفة الافتراضي (EUR)' : 'Default + Mark-up (EUR)'}</th>
                     <th>{isAr ? 'مقارنة 2.10 (EUR)' : 'Comparison 2.10 (EUR)'}</th>
-                    <th>{isAr ? 'الوفورات السنوية (EUR)' : 'Annual Saving (EUR)'}</th>
+                    <th>{isAr ? 'فرق التكلفة السنوية (EUR)' : 'Default less comparison (EUR)'}</th>
                   </tr>
                 </thead>
                 <tbody>
