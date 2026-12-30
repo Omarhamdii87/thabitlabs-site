@@ -72,8 +72,8 @@ export const SECTOR_CONFIGS = {
     nameAr: 'معاملات الكربون للصلب المصري في CBAM',
     h1En: 'CBAM costs for Egyptian steel',
     h1Ar: 'تكلفة CBAM على صادرات الصلب المصري',
-    leadEn: 'Egyptian rebar moves from the 2026 fallback of 3.996 to an Egyptian default of 0.725 tCO₂e per tonne in 2027. The free allocation benchmark changes too.',
-    leadAr: 'ينتقل حديد التسليح المصري من المعامل البديل 3.996 في 2026 إلى معامل خاص بمصر يبلغ 0.725 طن مكافئ لكل طن في 2027. ويتغير أيضا معيار التخصيص المجاني.',
+    leadEn: 'Compare rebar costs before and after the 2027 change in Egyptian defaults.',
+    leadAr: 'قارن تكلفة حديد التسليح قبل تغيير معاملات مصر في 2027 وبعده.',
     featuredPrefixes: ['7214', '7208', '7213', '7202', '7209', '7210'],
     defaultCnDigits: '72142000',
     defaultTonnes: 10000,
@@ -115,8 +115,8 @@ export const SECTOR_CONFIGS = {
     nameAr: 'معاملات الكربون للأسمنت المصري في CBAM',
     h1En: 'CBAM costs for Egyptian cement',
     h1Ar: 'تكلفة CBAM على صادرات الأسمنت المصري',
-    leadEn: 'Check the code for clinker or Portland cement. Six of eight entries have Egypt-specific values. The estimate includes electricity as well as direct emissions.',
-    leadAr: 'اختر بند الكلنكر أو الأسمنت البورتلاندي. لستة من البنود الثمانية قيم خاصة بمصر. يشمل التقدير انبعاثات الكهرباء والانبعاثات المباشرة.',
+    leadEn: 'Compare direct and electricity emissions for clinker and Portland cement.',
+    leadAr: 'قارن الانبعاثات المباشرة وانبعاثات الكهرباء للكلنكر والأسمنت البورتلاندي.',
     featuredPrefixes: ['2523', '2507'],
     defaultCnDigits: '25232900',
     defaultTonnes: 25000,
@@ -158,8 +158,8 @@ export const SECTOR_CONFIGS = {
     nameAr: 'معاملات الكربون للألمنيوم المصري في CBAM',
     h1En: 'CBAM costs for Egyptian aluminium',
     h1Ar: 'تكلفة CBAM على صادرات الألمنيوم المصري',
-    leadEn: 'Unwrought aluminium, profiles and sheets have different customs codes. Choose from 24 Egypt-specific defaults to price your shipment.',
-    leadAr: 'للألمنيوم الخام والقطاعات والألواح بنود جمركية مختلفة. اختر من بين 24 قيمة خاصة بمصر لتقدير تكلفة شحنتك.',
+    leadEn: 'Choose the customs code for unwrought aluminium, profiles or sheets.',
+    leadAr: 'اختر البند الجمركي للألمنيوم الخام أو القطاعات أو الألواح.',
     featuredPrefixes: ['7601', '7604', '7606', '7605', '7607'],
     defaultCnDigits: '7601',
     defaultTonnes: 5000,
@@ -201,8 +201,8 @@ export const SECTOR_CONFIGS = {
     nameAr: 'معاملات الكربون للأسمدة المصرية في CBAM',
     h1En: 'CBAM costs for Egyptian fertilisers',
     h1Ar: 'تكلفة CBAM على صادرات الأسمدة المصرية',
-    leadEn: 'Compare urea, anhydrous ammonia and ammonium nitrate across 27 Egypt-specific entries. The calculator applies the 1% fertiliser mark-up.',
-    leadAr: 'قارن اليوريا والأمونيا اللامائية ونترات الأمونيوم ضمن 27 بنداً لها قيم خاصة بمصر. تطبّق الحاسبة نسبة الزيادة الخاصة بالأسمدة البالغة 1%.',
+    leadEn: 'Compare urea, ammonia and ammonium nitrate with the 1% fertiliser mark-up.',
+    leadAr: 'قارن اليوريا والأمونيا ونترات الأمونيوم بعد تطبيق زيادة الأسمدة البالغة 1%.',
     featuredPrefixes: ['3102', '2814', '3105', '2808'],
     defaultCnDigits: '31021019',
     defaultTonnes: 20000,
@@ -791,7 +791,7 @@ const EN_ROUTE_DEFS = [
   {
     path: '/notes/cbam-egypt-2026',
     outFile: 'notes/cbam-egypt-2026.html',
-    title: 'EU CBAM Costs for Four Egyptian Exports, 2026–2034',
+    title: 'CBAM costs for four Egyptian exports, 2026 to 2034',
     description:
       'Compare CBAM costs for Egyptian rebar, cement, aluminium and urea. Change the assumed carbon price to see how nine-year totals vary by product.',
     titleAr: 'تكلفة CBAM لأربعة منتجات مصرية من 2026 إلى 2034 | ثابت لابز',
@@ -811,8 +811,8 @@ const EN_ROUTE_DEFS = [
           {
             '@type': 'Article',
             headline: isAr
-              ? 'كيف تتغيّر تكلفة الكربون لأربعة منتجات مصرية؟'
-              : 'How CBAM costs change for four Egyptian exports',
+              ? 'تكلفة الكربون لأربعة منتجات مصرية'
+              : 'CBAM costs for four Egyptian exports',
             inLanguage: lang,
             datePublished: '2026-12-20',
             dateModified: '2026-12-20',

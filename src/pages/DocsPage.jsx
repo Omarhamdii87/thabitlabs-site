@@ -1,3 +1,4 @@
+import { examples, requestPath, useApiOrigin } from '../utils/apiExamples.js';
 import { enquiryUrl } from '../components/DataAccess.jsx';
 import { useCopy, ManualCopy } from '../components/useCopy.jsx';
 import React, { useEffect, useState } from 'react';
@@ -63,8 +64,8 @@ const MCP_TOOLS = [
   {
     name: 'thabit_cbam_search',
     params: 'q, sector, egypt_only, year, tonnes, ets_eur, limit',
-    descEn: 'Search 260 EU CBAM CN codes (61 Egypt defaults) and calculate single-year EUR liability.',
-    descAr: 'البحث في 260 كود CBAM (منها 61 لمصر) وحساب الالتزام المالي السنوي باليورو.',
+    descEn: 'Search 260 codes by import year. Egypt has 61 defaults in 2026 and 254 from 2027.',
+    descAr: 'ابحث في 260 بندا حسب سنة الاستيراد. لمصر 61 معاملا في 2026 و254 من 2027.',
   },
   {
     name: 'thabit_cbam_calc',
@@ -101,27 +102,40 @@ export default function DocsPage() {
   const clipboard = useCopy();
 
   const selected = ENDPOINTS.find((e) => e.key === activeKey) || ENDPOINTS[0];
-  const fullUrlPath = `${selected.path}${customQuery}`;
+  const origin = useApiOrigin();
+  const fullUrlPath = requestPath(selected, customQuery);
+  const requestUrl = origin && fullUrlPath ? origin + fullUrlPath : '';
+  const isSchedule = activeKey === 'cbam_calc';
+  const invalid = isSchedule
+    ? (isAr ? 'أدخل البند الكامل والكمية والسعر مرة واحدة باستخدام cn وtonnes وets_eur. احذف الحقول الاختيارية الفارغة.'
+      : 'Use the full code. Include cn, tonnes and ets_eur once each. Remove empty optional fields.')
+    : (isAr ? 'راجع أسماء المعاملات واحذف الحقول المكررة أو الفارغة.' : 'Check the parameters and remove duplicate or empty fields.');
 
-  const selectEndpoint = (ep) => {
+  const selectEndpoint = (ep, query = ep.query) => {
+    if (ep.key !== 'cbam_calc' && ['excel', 'sheets'].includes(snippetTab)) setSnippetTab('curl');
     setActiveKey(ep.key);
-    setCustomQuery(ep.query);
+    setCustomQuery(query);
     setStatusLine(null);
     setResponseText('');
   };
 
   useEffect(() => {
-    const path = new URLSearchParams(window.location.search).get('endpoint');
+    const params = new URLSearchParams(window.location.search);
+    const path = params.get('endpoint');
     const match = ENDPOINTS.find(ep => ep.path === path);
-    if (match) selectEndpoint(match);
+    if (match) {
+      const queries = params.getAll('query');
+      selectEndpoint(match, queries.length > 1 ? '' : queries[0]);
+    }
   }, []);
 
   const runRequest = async () => {
+    if (!requestUrl) return;
     setPulseTick((n) => n + 1);
     setLoading(true);
     const t0 = typeof performance !== 'undefined' ? performance.now() : 0;
     try {
-      const res = await fetch(fullUrlPath, {
+      const res = await fetch(requestUrl, {
         headers: { Accept: 'application/json' },
       });
       const elapsed =
@@ -135,11 +149,11 @@ export default function DocsPage() {
         setResponseText(text.slice(0, 2000));
       }
     } catch (err) {
-      setStatusLine('Network unavailable in static preview');
+      setStatusLine(isAr ? 'تعذر الاتصال بالواجهة' : 'API unavailable');
       setResponseText(
         JSON.stringify(
           {
-            endpoint: fullUrlPath,
+            endpoint: requestUrl,
             note: 'Run under Cloudflare Pages Functions or wrangler pages dev for live Edge execution.',
             error: String(err?.message || err),
           },
@@ -152,19 +166,11 @@ export default function DocsPage() {
     }
   };
 
-  const snippets = {
-    curl: `curl -s "https://thabitlabs.com${fullUrlPath}" \\\n  -H "Accept: application/json"`,
-    python: `import requests\n\nresp = requests.get("https://thabitlabs.com${fullUrlPath}", timeout=10)\nresp.raise_for_status()\nprint(resp.json())`,
-    js: `const res = await fetch("https://thabitlabs.com${fullUrlPath}");\nconst data = await res.json();\nconsole.log(data);`,
-    excel: `// Excel -> Data -> Get Data -> From Other Sources -> Blank Query -> Advanced Editor\nlet\n    Source = Json.Document(Web.Contents("https://thabitlabs.com/api/v1/cbam-calc?cn=72142000&tonnes=10000&ets_eur=75&actual_intensity=2.10")),\n    Schedule = Source[schedule],\n    ToTable = Table.FromList(Schedule, Splitter.SplitByNothing(), null, null, ExtraValues.Error),\n    Expanded = Table.ExpandRecordColumn(\n        ToTable, "Column1",\n        {"year", "phase_in_pct", "markup_pct", "default_cost_eur", "verified_actuals_cost_eur", "avoidable_markup_penalty_eur"}\n    )\nin\n    Expanded`,
-    sheets: `// Google Sheets -> Extensions -> Apps Script -> paste & save, then call =THABIT_CBAM("72142000", 10000, 75, 2.10)\nfunction THABIT_CBAM(cn, tonnes, etsEur, actualIntensity) {\n  var url = "https://thabitlabs.com/api/v1/cbam-calc?cn=" + encodeURIComponent(cn || "72142000")\n    + "&tonnes=" + (tonnes || 10000)\n    + "&ets_eur=" + (etsEur || 75)\n    + (actualIntensity !== undefined && actualIntensity !== "" ? "&actual_intensity=" + actualIntensity : "");\n  var payload = JSON.parse(UrlFetchApp.fetch(url).getContentText());\n  var rows = [["Year", "Phase-In %", "Mark-Up %", "Default Cost (EUR)", "Comparison (EUR)", "Comparison Difference (EUR)"]];\n  payload.schedule.forEach(function (r) {\n    rows.push([r.year, r.phase_in_pct, r.markup_pct, r.default_cost_eur, r.verified_actuals_cost_eur, r.avoidable_markup_penalty_eur]);\n  });\n  return rows;\n}`,
-  };
-
-  const snippet = snippets[snippetTab];
+  const snippet = examples(requestUrl, isSchedule)[snippetTab] || '';
   const copiedSnippet = clipboard.copied(snippet);
   return (
     <>
-      <section className="tl-page-head">
+      <section className="tl-page-head tl-api-head">
         <div className="tl-container">
           <div style={{ marginBlockEnd: 'var(--space-4)' }}>
             <AstryxBreadcrumbs
@@ -181,8 +187,8 @@ export default function DocsPage() {
               <h1>{t.h1}</h1>
               <p className="tl-editorial-lead">
                 {isAr
-                  ? 'ابحث عن بند جمركي أو احسب تكلفة الكربون أو استرجع بيانات الكهرباء. جرّب الطلب هنا ثم انسخ المثال إلى تطبيقك.'
-                  : 'Look up a customs code, calculate CBAM costs or retrieve electricity data. Try a request here, then copy the example into your application.'}
+                  ? 'ابحث عن بند جمركي أو احسب تكلفة الكربون أو استرجع بيانات الكهرباء.'
+                  : 'Look up customs codes, estimate CBAM costs or retrieve electricity data.'}
               </p>
               <div className="tl-actions">
                 <AstryxButton variant="primary" href="#builder" label={t.ctaBuilder} />
@@ -208,7 +214,7 @@ export default function DocsPage() {
               <div className="tl-hero-caption">
                 <span>{t.caption}</span>
                 <span className="mono">
-                  <bdi dir="ltr">{fullUrlPath}</bdi>
+                  <bdi dir="ltr">{fullUrlPath || selected.path}</bdi>
                 </span>
               </div>
             </div>
@@ -223,14 +229,14 @@ export default function DocsPage() {
               <h2>{t.builderTitle}</h2>
               <p>{t.builderLead}</p>
             </div>
-            <span className="tl-pill tl-pill-emerald mono">
+            <span className="tl-pill tl-pill-emerald" role="status">
               {statusLine || t.statusReady}
             </span>
           </div>
 
           <div className="tl-grid-2">
             <div className="tl-card">
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 'var(--space-3)' }}>
+              <div className="tl-endpoints" role="group" aria-label={isAr ? 'مسارات الواجهة' : 'API endpoints'}>
                 {ENDPOINTS.map((ep) => (
                   <button
                     key={ep.key}
@@ -239,14 +245,13 @@ export default function DocsPage() {
                     aria-pressed={activeKey === ep.key}
                     disabled={loading}
                     onClick={() => selectEndpoint(ep)}
-                    style={{ justifyContent: 'space-between', width: '100%' }}
                   >
                     <span className="mono">
                       <bdi dir="ltr">
                         {ep.method} {ep.path}
                       </bdi>
                     </span>
-                    <span style={{ fontSize: '0.75rem', opacity: 0.85 }}>{ep.key}</span>
+                    <bdi dir="ltr">{ep.key}</bdi>
                   </button>
                 ))}
               </div>
@@ -261,6 +266,8 @@ export default function DocsPage() {
                 </label>
                 <input
                   id="api-query"
+                  aria-invalid={!fullUrlPath}
+                  aria-describedby={!fullUrlPath ? 'query-error' : undefined}
                   className="tl-input mono"
                   dir="ltr"
                   type="text"
@@ -272,13 +279,14 @@ export default function DocsPage() {
                   }}
                   disabled={loading}
                 />
+                {!fullUrlPath && <p id="query-error" role="alert">{invalid}</p>}
               </div>
 
               <button
                 type="button"
                 className="tl-btn tl-btn-primary"
                 onClick={runRequest}
-                disabled={loading}
+                disabled={loading || !requestUrl}
               >
                 <Play size={16} aria-hidden="true" />
                 <span>{loading ? t.sendingBtn : t.sendBtn}</span>
@@ -289,7 +297,7 @@ export default function DocsPage() {
               <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-3)' }}>
                 <h3>{t.responseTitle}</h3>
                 <span className="mono" style={{ fontSize: '0.8125rem', color: 'var(--muted)', overflowWrap: 'anywhere' }}>
-                  <bdi dir="ltr">{fullUrlPath}</bdi>
+                  <bdi dir="ltr">{fullUrlPath || selected.path}</bdi>
                 </span>
               </div>
               <pre tabIndex={0} className="tl-code-block" dir="ltr" style={{ maxHeight: '360px' }}>
@@ -345,8 +353,8 @@ export default function DocsPage() {
                   : 'Uses urllib.request and json from the Python standard library only. Exposes ThabitClient with health, cbam, cbam_calc, grid_factor, and regulations.'}
               </p>
               <pre tabIndex={0} className="tl-code-block" dir="ltr" style={{ marginBlockEnd: 'var(--space-4)' }}>
-{`from thabitlabs import ThabitClient
-client = ThabitClient()
+{origin && `from thabitlabs import ThabitClient
+client = ThabitClient(base_url="${origin}")
 res = client.cbam_calc(cn="72142000", tonnes=10000, ets_eur=75, actual_intensity=2.10)
 print("9-year default EUR:", res["meta"]["cumulative_2026_2034_default_eur"])
 print("9-year comparison difference EUR:", res["meta"]["cumulative_avoidable_markup_eur"])`}
@@ -358,7 +366,7 @@ print("9-year comparison difference EUR:", res["meta"]["cumulative_avoidable_mar
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span>{isAr ? 'عرض حزمة Python على GitHub' : 'View Python SDK on GitHub'}</span>
+                  <span>{isAr ? 'Python على GitHub' : 'Python SDK on GitHub'}</span>
                   <ExternalLink size={16} aria-hidden="true" />
                 </a>
               </div>
@@ -377,8 +385,8 @@ print("9-year comparison difference EUR:", res["meta"]["cumulative_avoidable_mar
                   : 'Uses native fetch in Node.js 18+, Cloudflare Workers, and browsers. Exports createThabitClient with health, cbam, cbamCalc, gridFactor, and regulations.'}
               </p>
               <pre tabIndex={0} className="tl-code-block" dir="ltr" style={{ marginBlockEnd: 'var(--space-4)' }}>
-{`import { createThabitClient } from "./sdks/js/thabitlabs.mjs";
-const client = createThabitClient();
+{origin && `import { createThabitClient } from "./sdks/js/thabitlabs.mjs";
+const client = createThabitClient({ baseUrl: "${origin}" });
 const res = await client.cbamCalc({ cn: "72142000", tonnes: 10000, etsEur: 75, actualIntensity: 2.10 });
 console.log("9-year default EUR:", res.meta.cumulative_2026_2034_default_eur);
 console.log("9-year comparison difference EUR:", res.meta.cumulative_avoidable_markup_eur);`}
@@ -390,7 +398,7 @@ console.log("9-year comparison difference EUR:", res.meta.cumulative_avoidable_m
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span>{isAr ? 'عرض حزمة JavaScript على GitHub' : 'View JavaScript SDK on GitHub'}</span>
+                  <span>{isAr ? 'JavaScript على GitHub' : 'JavaScript on GitHub'}</span>
                   <ExternalLink size={16} aria-hidden="true" />
                 </a>
               </div>
@@ -437,12 +445,13 @@ console.log("9-year comparison difference EUR:", res.meta.cumulative_avoidable_m
                   : 'Add the block below to your MCP client configuration. Optional THABIT_API_KEY and THABIT_BASE_URL environment variables are supported; public read-only queries work with no key.'}
               </p>
               <pre tabIndex={0} className="tl-code-block" dir="ltr" style={{ marginBlockEnd: 'var(--space-4)' }}>
-{`{
+{origin && `{
   "mcpServers": {
     "thabit-labs": {
       "command": "node",
       "args": ["sdks/mcp/thabit-mcp-server.mjs"],
       "env": {
+        "THABIT_BASE_URL": "${origin}",
         "THABIT_API_KEY": ""
       }
     }
@@ -456,7 +465,7 @@ console.log("9-year comparison difference EUR:", res.meta.cumulative_avoidable_m
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span>{isAr ? 'عرض خادم MCP على GitHub' : 'View MCP Server on GitHub'}</span>
+                  <span>{isAr ? 'MCP على GitHub' : 'MCP server on GitHub'}</span>
                   <ExternalLink size={16} aria-hidden="true" />
                 </a>
               </div>
@@ -522,7 +531,7 @@ console.log("9-year comparison difference EUR:", res.meta.cumulative_avoidable_m
                   target="_blank"
                   rel="noopener noreferrer"
                 >
-                  <span>{isAr ? 'بيانات الاقتباس الأكاديمي (CITATION.cff)' : 'Academic Citation (CITATION.cff)'}</span>
+                  <span>{isAr ? 'ملف الاقتباس العلمي' : 'CITATION.cff'}</span>
                   <ExternalLink size={16} aria-hidden="true" />
                 </a>
               </div>
@@ -549,6 +558,7 @@ console.log("9-year comparison difference EUR:", res.meta.cumulative_avoidable_m
                     type="button"
                     className="tl-tab"
                     aria-pressed={snippetTab === tab.id}
+                    disabled={!isSchedule && ['excel', 'sheets'].includes(tab.id)}
                     onClick={() => setSnippetTab(tab.id)}
                   >
                     {tab.label}
@@ -557,6 +567,7 @@ console.log("9-year comparison difference EUR:", res.meta.cumulative_avoidable_m
                 <button
                   type="button"
                   className="tl-btn tl-btn-sm tl-btn-secondary"
+                  disabled={!snippet}
                   aria-live="polite" onClick={() => clipboard.copy(snippet)}
                 >
                   {copiedSnippet ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
@@ -564,9 +575,21 @@ console.log("9-year comparison difference EUR:", res.meta.cumulative_avoidable_m
                 </button>
               </div>
             </div>
+            {!isSchedule && <p>
+              <a href="#builder">{isAr ? 'اختر cbam-calc لعرض جدول السنوات في Excel وGoogle Sheets.' : 'Select cbam-calc for the Excel and Google Sheets schedule.'}</a>
+            </p>}
+            {isSchedule && fullUrlPath && ['excel', 'sheets'].includes(snippetTab) && <p>
+              {isAr ? <>العمود 9 للتخصيص المجاني الافتراضي (SEFA). للمقارنة، يُظهر العمود 10 الأساس، و11 التخصيص، و12 كثافة الانبعاثات، بوحدة <bdi dir="ltr">tCO2e/t</bdi>. إذا لم تُدخل الكثافة، يُستخدم أساس كل سنة.</>
+                : 'Column 9 shows default SEFA. For the comparison, 10 gives the basis, 11 the SEFA and 12 the intensity. Both rates are in tCO2e/t. If you omit intensity, each year uses its base rate.'}
+            </p>}
+            {snippetTab === 'sheets' && fullUrlPath && <p>
+              {isAr ? <>استخدم <bdi dir="ltr">THABIT_CBAM()</bdi> لتكرار الطلب. عدّل بيانات المشغل أعلاه. لأي طلب آخر أدخل البند والكمية والسعر.</>
+                : 'THABIT_CBAM() repeats this request. Edit operator data above. For a new order, supply the code, tonnes and price.'}
+            </p>}
+            {!fullUrlPath && <p><a href="#api-query">{invalid}</a></p>}
             {clipboard.blocked(snippet) && <ManualCopy text={snippet} ar={isAr} />}
-              <pre tabIndex={0} className="tl-code-block" dir="ltr">
-              {snippets[snippetTab]}
+            <pre tabIndex={0} className="tl-code-block" dir="ltr">
+              {snippet}
             </pre>
           </div>
         </div>

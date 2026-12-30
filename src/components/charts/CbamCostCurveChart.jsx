@@ -49,6 +49,7 @@ export function CbamCostCurveChart({
   onSelectYear,
   sector,
   selectedYear,
+  shipment = false,
   className = '',
 }) {
   const isAr = lang === 'ar';
@@ -196,7 +197,10 @@ export function CbamCostCurveChart({
   );
   const calloutY = Math.max(6, activePoint.y - 34);
 
-  const chartTitle = isAr
+  const annualTitle = isAr ? 'تكلفة الشحنة من 2026 إلى 2034' : 'Shipment costs from 2026 to 2034';
+  const amount = n => shipment ? n.toLocaleString('en-GB', { maximumFractionDigits: 2 }) : formatWhole(n);
+  const euros = n => shipment ? n.toLocaleString('en-GB', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : formatWhole(n);
+  const chartTitle = shipment ? `${annualTitle} (CN ${cnCode})` : isAr
     ? `منحنى تصاعد تكلفة آلية تعديل الكربون الحدودية الأوروبية 2026 إلى 2034 للبند ${cnCode}`
     : `EU CBAM 2026 to 2034 cost escalation curve for CN ${cnCode}`;
 
@@ -207,7 +211,7 @@ export function CbamCostCurveChart({
         backgroundColor: 'var(--surface)',
         border: '1px solid var(--line)',
         borderRadius: 'var(--radius-md)',
-        padding: 'var(--space-5)',
+        padding: shipment ? 'var(--space-4)' : 'var(--space-5)',
         display: 'flex',
         flexDirection: 'column',
         gap: 'var(--space-4)',
@@ -227,21 +231,31 @@ export function CbamCostCurveChart({
           <h3
             style={{
               margin: 0,
-              fontSize: '1rem',
+              fontSize: shipment ? '1.25rem' : '1rem',
               fontFamily: 'var(--font-display)',
               color: 'var(--ink)',
             }}
           >
-            {isAr ? 'منحنى تصاعد تكلفة CBAM (2026 إلى 2034)' : 'EU CBAM Cost Escalation Curve (2026 to 2034)'}
+            {shipment ? annualTitle : isAr ? 'منحنى تصاعد تكلفة CBAM (2026 إلى 2034)' : 'EU CBAM Cost Escalation Curve (2026 to 2034)'}
           </h3>
           <p
             style={{
               margin: 'var(--space-1) 0 0',
-              fontSize: '0.8125rem',
+              fontSize: shipment ? '0.9375rem' : '0.8125rem',
               color: 'var(--muted)',
             }}
           >
-            {isAr ? (
+            {shipment ? (
+              <span className="tl-curve-caption">
+                <bdi dir="ltr" className="mono">CN {cnCode}</bdi>
+                <span>{isAr ? 'المعامل الأساسي لعام' : 'Base for'} {activePoint.year}{' '}
+                  <bdi dir="ltr" className="mono">{activePoint.baseIntensity.toFixed(3)} tCO₂e/t</bdi>
+                </span>
+                <span>{isAr ? <>{amount(safeTonnes)} طن بسعر </> : <>{amount(safeTonnes)} t at </>}
+                  <bdi dir="ltr" className="mono">€{safeEts}/tCO₂e</bdi>
+                </span>
+              </span>
+            ) : isAr ? (
               <>
                 البند الجمركي <bdi dir="ltr" className="mono">{cnCode}</bdi> بكثافة أساسية{' '}
                 <bdi dir="ltr" className="mono">{`${activePoint.year} · ${activePoint.baseIntensity.toFixed(3)} tCO2e/t`}</bdi> لحجم{' '}
@@ -265,7 +279,7 @@ export function CbamCostCurveChart({
             flexWrap: 'wrap',
             alignItems: 'center',
             gap: 'var(--space-4)',
-            fontSize: '0.75rem',
+            fontSize: shipment ? '0.875rem' : '0.75rem',
             color: 'var(--muted)',
           }}
         >
@@ -312,10 +326,11 @@ export function CbamCostCurveChart({
           backgroundColor: 'var(--bg-2)',
           border: '1px solid var(--line)',
           fontVariantNumeric: 'tabular-nums',
+          fontFamily: shipment ? 'var(--font-body)' : undefined,
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
+          <span style={{ fontSize: shipment ? '0.875rem' : '0.75rem', color: 'var(--muted)' }}>
             {isAr ? 'السنة' : 'Year'}
           </span>
           <strong
@@ -327,7 +342,7 @@ export function CbamCostCurveChart({
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
+          <span style={{ fontSize: shipment ? '0.875rem' : '0.75rem', color: 'var(--muted)' }}>
             {isAr ? 'نسبة التطبيق' : 'Phase-In %'}
           </span>
           <strong
@@ -339,7 +354,7 @@ export function CbamCostCurveChart({
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
+          <span style={{ fontSize: shipment ? '0.875rem' : '0.75rem', color: 'var(--muted)' }}>
             {isAr ? 'الإضافة الافتراضية' : 'Mark-Up %'}
           </span>
           <strong
@@ -351,26 +366,26 @@ export function CbamCostCurveChart({
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
+          <span style={{ fontSize: shipment ? '0.875rem' : '0.75rem', color: 'var(--muted)' }}>
             {isAr ? 'الانبعاثات المضمنة' : 'Embedded tCO2e'}
           </span>
           <strong
             className="mono"
             style={{ fontSize: '0.9375rem', color: 'var(--ink)', fontWeight: 700 }}
           >
-            <bdi dir="ltr">{`${formatWhole(activePoint.embeddedTco2e)} tCO2e`}</bdi>
+            <bdi dir="ltr">{`${amount(activePoint.embeddedTco2e)} tCO2e`}</bdi>
           </strong>
         </div>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
-          <span style={{ fontSize: '0.75rem', color: 'var(--muted)' }}>
+          <span style={{ fontSize: shipment ? '0.875rem' : '0.75rem', color: 'var(--muted)' }}>
             {isAr ? 'الالتزام المقدر باليورو' : 'Estimated EUR Liability'}
           </span>
           <strong
             className="mono"
             style={{ fontSize: '0.9375rem', color: 'var(--amber)', fontWeight: 700 }}
           >
-            <bdi dir="ltr">{`EUR ${formatWhole(activePoint.liabilityEur)}`}</bdi>
+            <bdi dir="ltr">{`EUR ${euros(activePoint.liabilityEur)}`}</bdi>
           </strong>
         </div>
       </div>
@@ -494,8 +509,8 @@ export function CbamCostCurveChart({
             const hitW =
               idx === 0 || idx === coords.length - 1 ? pt.colW / 2 + 10 : pt.colW;
             const label = isAr
-              ? `سنة ${pt.year}: نسبة التطبيق ${formatPct(pt.phaseIn)}، الإضافة +${Math.round(pt.markup * 100)}%، الالتزام ${formatWhole(pt.liabilityEur)} يورو`
-              : `Year ${pt.year}: ${formatPct(pt.phaseIn)} phase-in, +${Math.round(pt.markup * 100)}% mark-up, estimated EUR ${formatWhole(pt.liabilityEur)}`;
+              ? `سنة ${pt.year}: نسبة التطبيق ${formatPct(pt.phaseIn)}، الإضافة +${Math.round(pt.markup * 100)}%، الالتزام ${euros(pt.liabilityEur)} يورو`
+              : `Year ${pt.year}: ${formatPct(pt.phaseIn)} phase-in, +${Math.round(pt.markup * 100)}% mark-up, estimated EUR ${euros(pt.liabilityEur)}`;
 
             return (
               <g
@@ -579,7 +594,7 @@ export function CbamCostCurveChart({
         </svg>
       </div>
 
-      {/* Savings delta summary footer */}
+      {/* Default mark-up at the same deduction */}
       <div
         style={{
           display: 'flex',
@@ -589,7 +604,7 @@ export function CbamCostCurveChart({
           gap: 'var(--space-2)',
           paddingBlockStart: 'var(--space-2)',
           borderBlockStart: '1px solid var(--line)',
-          fontSize: '0.8125rem',
+          fontSize: shipment ? '0.9375rem' : '0.8125rem',
           color: 'var(--muted)',
         }}
       >
@@ -598,8 +613,8 @@ export function CbamCostCurveChart({
             <>
               تكلفة الإضافة الافتراضية في{' '}
               <bdi dir="ltr" className="mono">{activePoint.year}</bdi>:{' '}
-              <strong className="mono" style={{ color: 'var(--emerald)' }}>
-                <bdi dir="ltr">{`EUR ${formatWhole(activePoint.markupPenaltyEur)}`}</bdi>
+              <strong className="mono" style={{ color: shipment ? 'var(--ink)' : 'var(--emerald)' }}>
+                <bdi dir="ltr">{`EUR ${euros(activePoint.markupPenaltyEur)}`}</bdi>
               </strong>{' '}
               عند ثبات الخصم.
             </>
@@ -607,14 +622,14 @@ export function CbamCostCurveChart({
             <>
               Default mark-up difference in{' '}
               <bdi dir="ltr" className="mono">{activePoint.year}</bdi>:{' '}
-              <strong className="mono" style={{ color: 'var(--emerald)' }}>
-                <bdi dir="ltr">{`EUR ${formatWhole(activePoint.markupPenaltyEur)}`}</bdi>
+              <strong className="mono" style={{ color: shipment ? 'var(--ink)' : 'var(--emerald)' }}>
+                <bdi dir="ltr">{`EUR ${euros(activePoint.markupPenaltyEur)}`}</bdi>
               </strong>{' '}
               at the same deduction.
             </>
           )}
         </span>
-        <span style={{ fontSize: '0.75rem', color: 'var(--subtle)' }}>
+        <span style={{ fontSize: shipment ? '0.875rem' : '0.75rem', color: 'var(--subtle)' }}>
           {isAr
             ? 'اختر أي سنة للمقارنة (2026 إلى 2034)'
             : 'Choose a year from 2026 to 2034 to compare costs.'}

@@ -1,3 +1,4 @@
+import { useApiOrigin } from '../utils/apiExamples.js';
 import { enquiryUrl } from '../components/DataAccess.jsx';
 import { useCopy, ManualCopy } from '../components/useCopy.jsx';
 import DefaultCoverage from './DefaultCoverage.jsx';
@@ -9,8 +10,6 @@ import {
   Check,
   Copy,
   ExternalLink,
-  FileText,
-  ShieldCheck,
 } from 'lucide-react';
 import { AstryxButton } from '../components/AstryxPrimitives.jsx';
 import { ROUTES, localizeRoute, useApp } from '../context/AppContext.jsx';
@@ -135,7 +134,7 @@ const ETS_PRESETS = [
 ];
 
 function fmtEur(n) {
-  return `EUR ${Math.round(n).toLocaleString('en-US')}`;
+  return n.toLocaleString('en-GB', { style: 'currency', currency: 'EUR' });
 }
 
 export default function DataNotePage() {
@@ -156,7 +155,7 @@ export default function DataNotePage() {
       let cumDefault = 0;
       let cumBase = 0;
       let cumActual = 0;
-      let y2030Penalty = 0;
+      const marked = {};
 
       for (const y of YEARS) {
         const res = computeCbamLiability({
@@ -171,9 +170,7 @@ export default function DataNotePage() {
         cumDefault += res.liabilityEur;
         cumBase += baseCost;
         cumActual += actualCost;
-        if (y === 2030) {
-          y2030Penalty = res.liabilityEur - baseCost;
-        }
+        marked[y] = res.effectiveIntensity;
       }
 
       return {
@@ -183,53 +180,47 @@ export default function DataNotePage() {
         cumBase,
         cumActual,
         markupCost: cumDefault - cumBase,
-        cashPreserved: cumDefault - cumActual,
-        y2030Penalty,
+        difference: cumDefault - cumActual,
+        marked,
       };
     }).filter(Boolean);
   }, [codeMap, etsEur]);
 
-  const rebarRow = rows[0];
+  const rebarRow = rows.find(row => row.codeDigits === '72142000');
+  const annualTonnes = rebarRow?.tonnes.toLocaleString('en-GB');
   const manifest = DATASETS.manifest;
-  const sampleApiUrl = `https://thabitlabs.com/api/v1/cbam-calc?cn=72142000&tonnes=10000&ets_eur=${etsEur}&actual_intensity=2.10`;
-
-  const command = `curl -s "${sampleApiUrl}"`;
+  const origin = useApiOrigin();
+  const endpoint = '/api/v1/cbam-calc';
+  const query = `?cn=72142000&tonnes=10000&ets_eur=${etsEur}&actual_intensity=2.10`;
+  const sampleApiUrl = endpoint + query;
+  const docsQuery = new URLSearchParams({ endpoint, query });
+  const command = origin ? `curl -fsS "${origin}${sampleApiUrl}"` : '';
   const copiedApi = clipboard.copied(command);
 
   return (
     <>
-      <section className="tl-page-head">
+      <section className="tl-page-head note-head">
         <div className="tl-container">
-          <div className="tl-actions" style={{ marginBlockEnd: 'var(--space-3)' }}>
-            <span className="tl-pill tl-pill-amber">
-              <FileText size={14} aria-hidden="true" />
-              {isAr ? 'مذكرة البيانات 01' : 'Data Note #01'}
-            </span>
-            <span className="tl-pill tl-pill-emerald">
-              <ShieldCheck size={14} aria-hidden="true" />
-              <bdi dir="ltr">Dataset v{manifest.api_version} | CC BY 4.0</bdi>
-            </span>
-          </div>
-
           <h1>
             {isAr
-              ? 'كيف تتغيّر تكلفة الكربون لأربعة منتجات مصرية؟'
-              : 'How CBAM costs change for four Egyptian exports'}
+              ? 'تكلفة الكربون لأربعة منتجات مصرية'
+              : 'CBAM costs for four Egyptian exports'}
           </h1>
           <p>
             {isAr
-              ? 'قارن حديد التسليح والأسمنت والألمنيوم واليوريا من 2026 إلى 2034. غيّر سعر الكربون المفترض لترى أثره على إجمالي التكلفة خلال تسع سنوات.'
-              : 'Compare rebar, cement, aluminium and urea from 2026 to 2034. Change the assumed carbon price to see how the nine-year totals move.'}
+              ? 'قارن حديد التسليح والأسمنت والألمنيوم واليوريا من 2026 إلى 2034.'
+              : 'Compare rebar, cement, aluminium and urea from 2026 to 2034.'}
           </p>
 
           <nav className="tl-chapters" aria-label={isAr ? 'محتوى المذكرة' : 'Data note sections'}>
-            <a href="#scenarios">{isAr ? 'غيّر سعر الكربون' : 'Change the carbon price'}</a>
-            <a href="#coverage">{isAr ? 'قارن مصادر القيم' : 'Compare default coverage'}</a>
-            <a href="#factors">{isAr ? 'قارن معاملات الكهرباء' : 'Compare electricity factors'}</a>
-            <a href="#reproduce">{isAr ? 'راجع الحساب' : 'Reproduce the example'}</a>
+            <a href="#scenarios">{isAr ? 'غيّر سعر الكربون' : 'Set the carbon price'}</a>
+            <a href="#coverage">{isAr ? 'قارن مصادر القيم' : 'Default coverage'}</a>
+            <a href="#factors">{isAr ? 'قارن معاملات الكهرباء' : 'Electricity factors'}</a>
+            <a href="#reproduce">{isAr ? 'راجع الحساب' : 'Check the calculation'}</a>
           </nav>
           <div className="note-meta-strip">
-            <span>{isAr ? 'الناشر: Thabit Labs LLC' : 'Publisher: Thabit Labs LLC'}</span>
+            <span>{isAr ? 'مذكرة البيانات 01' : 'Data note 01'} <bdi dir="ltr">Thabit Labs LLC</bdi></span>
+            <span><bdi dir="ltr">v{manifest.api_version}</bdi> <bdi dir="ltr">CC BY 4.0</bdi></span>
             <span>{isAr ? 'تاريخ البيانات' : 'Snapshot'} <bdi dir="ltr">{manifest.built_at.slice(0, 10)}</bdi></span>
             <span>{isAr ? '260 بنداً جمركياً و17 سلسلة للكهرباء' : '260 customs codes and 17 grid series'}</span>
           </div>
@@ -238,16 +229,16 @@ export default function DataNotePage() {
 
       <section className="tl-section">
         <div className="tl-container">
-          <blockquote className="note-thesis-quote">
+          <p className="note-thesis-quote">
             {isAr
               ? 'يتغير الخصم بحسب المنتج والسنة. نثبت الخصم عند مقارنة كثافة الانبعاثات ونفصل بين أثر الإضافة وتغير الكثافة.'
               : 'The deduction depends on the product and year. Holding it fixed separates the effect of the default mark-up from the effect of changing intensity.'}
-          </blockquote>
+          </p>
 
           <div className="tl-grid-2">
             <div className="tl-card">
               <h2 style={{ marginBlockEnd: 'var(--space-3)' }}>
-                {isAr ? '1. تصاعد نسب الإضافة الافتراضية (2026 إلى 2034)' : '1. How the mark-up varies by product'}
+                {isAr ? 'كيف تختلف الزيادة حسب المنتج؟' : 'How the mark-up varies by product'}
               </h2>
               <p className="note-prose" style={{ marginBlockEnd: 0 }}>
                 {isAr
@@ -257,7 +248,7 @@ export default function DataNotePage() {
             </div>
             <div className="tl-card">
               <h2 style={{ marginBlockEnd: 'var(--space-3)' }}>
-                {isAr ? '2. لماذا يزيد تقدير Ember بنسبة 46.7%؟' : '2. Why the Ember estimate is 46.7% higher'}
+                {isAr ? 'لماذا يزيد تقدير Ember بنسبة 46.7%؟' : 'Why the Ember estimate is 46.7% higher'}
               </h2>
               <p className="note-prose" style={{ marginBlockEnd: 0 }}>
                 {isAr
@@ -275,13 +266,13 @@ export default function DataNotePage() {
             <div>
               <h2>
                 {isAr
-                  ? 'مقارنة 4 قطاعات تصديرية مصرية (تراكمي 2026 إلى 2034)'
-                  : 'Four-Sector Egypt CBAM Comparison (2026 to 2034 Cumulative)'}
+                  ? 'تكلفة الصادرات من 2026 إلى 2034'
+                  : 'Export costs from 2026 to 2034'}
               </h2>
-              <p className="tl-body-muted" style={{ marginBlock: 'var(--space-2) 0 0' }}>
+              <p className="tl-body-muted" style={{ marginBlock: 'var(--space-2) 0' }}>
                 {isAr
-                  ? 'محسوبة مباشرة من جدول المفوضية الأوروبية المجمع (v1.2.0). اختر سيناريو سعر الكربون الأوروبي لتحديث الأرقام فوراً.'
-                  : 'Computed directly from the compiled Commission default register (v1.2.0). Toggle the illustrative EU ETS price scenario to recalculate all four benchmark lines.'}
+                  ? 'يعتمد الحساب على جدول 2026 ومعاملات الصلب المصري المعدلة من 2027. اختر سعر الكربون لتحديث الأمثلة الأربعة.'
+                  : 'The calculation uses the 2026 register and the revised Egyptian steel defaults from 2027. Choose a carbon price to update all four examples.'}
               </p>
             </div>
 
@@ -301,49 +292,43 @@ export default function DataNotePage() {
           </div>
           <AllocationNote isAr={isAr} />
           {rebarRow && (
-            <div className="tl-grid-3" style={{ marginBlockEnd: 'var(--space-6)' }}>
-              <div className="tl-kpi-cell">
-                <span className="tl-stat-label">
-                  {isAr ? 'حديد التسليح CN 7214 (الافتراضي + الإضافة)' : 'Rebar CN 7214 Default + Mark-Up (9-Yr)'}
-                </span>
-                <span className="tl-stat-num tl-stat-num--amber">
-                  <bdi dir="ltr">{fmtEur(rebarRow.cumDefault)}</bdi>
-                </span>
-                <span className="tl-stat-sub">
-                  <bdi dir="ltr">10,000 t/yr | EUR {etsEur}/t | 2026 · 4.3956 | 2027 · 0.870 | 2028+ · 0.9425 tCO2e/t</bdi>
-                </span>
+            <section className="note-rebar" aria-labelledby="rebar-title" aria-live="polite">
+              <h3 id="rebar-title">{isAr ? 'حديد التسليح' : 'Rebar'} <bdi dir="ltr">CN {rebarRow.code.cn_code}</bdi></h3>
+              <p className="note-order">
+                {isAr ? <>إجمالي تسع سنوات من 2026 إلى 2034 لشحنات قدرها {annualTonnes} طن سنوياً بسعر </> :
+                  <>Nine-year totals for {annualTonnes} tonnes each year from 2026 to 2034 at </>}
+                <bdi dir="ltr">€{etsEur}/tCO₂e</bdi>
+              </p>
+              <dl>
+                <div>
+                  <dt>{isAr ? 'التكلفة الافتراضية بعد الزيادة' : 'Default with mark-up'}</dt>
+                  <dd><bdi dir="ltr">{fmtEur(rebarRow.cumDefault)}</bdi></dd>
+                  <dd>{isAr ? 'منها تكلفة الزيادة ' : 'Includes a mark-up of '}<bdi dir="ltr">{fmtEur(rebarRow.markupCost)}</bdi></dd>
+                </div>
+                <div>
+                  <dt>{isAr ? 'المقارنة بنفس الخصم' : 'Comparison at the same deduction'}</dt>
+                  <dd><bdi dir="ltr">{fmtEur(rebarRow.cumActual)}</bdi></dd>
+                  <dd>{isAr ? 'كثافة مفترضة ' : 'Assumed intensity '}<bdi dir="ltr">{rebarRow.actualIntensity.toFixed(2)} tCO₂e/t</bdi></dd>
+                </div>
+                <div>
+                  <dt>{isAr ? 'الافتراضي ناقص المقارنة' : 'Default minus comparison'}</dt>
+                  <dd><bdi dir="ltr">{fmtEur(rebarRow.difference)}</bdi></dd>
+                  <dd>{isAr ? 'تكلفة المقارنة أعلى من 2027.' : 'The comparison costs more from 2027.'}</dd>
+                </div>
+              </dl>
+              <div className="note-rates">
+                <span>{isAr ? 'الكثافة بعد الزيادة وقبل الخصم' : 'After mark-up, before deduction'} <bdi dir="ltr">(tCO₂e/t)</bdi></span>
+                {[2026, 2027, 2028].map(y => (
+                  <span key={y}>{y === 2028 ? (isAr ? '2028 إلى 2034' : '2028 to 2034') : y}{' '}
+                    <bdi dir="ltr" className="mono">{rebarRow.marked[y].toFixed(4)}</bdi>
+                  </span>
+                ))}
               </div>
-              <div className="tl-kpi-cell">
-                <span className="tl-stat-label">
-                  {isAr ? 'تكلفة المقارنة (2.10 طن/طن)' : 'Comparison (2.100 tCO2e/t)'}
-                </span>
-                <span className="tl-stat-num">
-                  <bdi dir="ltr">{fmtEur(rebarRow.cumActual)}</bdi>
-                </span>
-                <span className="tl-stat-sub">
-                  {isAr ? 'نفس الخصم. ترتفع تكلفة المقارنة من 2027.' : 'Same deduction. The comparison costs more from 2027.'}
-                </span>
-              </div>
-              <div className="tl-kpi-cell">
-                <span className="tl-stat-label">
-                  {isAr ? 'فرق التكلفة (2026 إلى 2034)' : '9-Year Difference (CN 7214)'}
-                </span>
-                <span className="tl-stat-num tl-stat-num--emerald">
-                  <bdi dir="ltr">{fmtEur(rebarRow.cashPreserved)}</bdi>
-                </span>
-                <span className="tl-stat-sub">
-                  <bdi dir="ltr">
-                    {isAr
-                      ? `منها ${fmtEur(rebarRow.markupCost)} تكلفة إضافة قانونية فقط`
-                      : `Includes ${fmtEur(rebarRow.markupCost)} from the default mark-up`}
-                  </bdi>
-                </span>
-              </div>
-            </div>
+            </section>
           )}
 
           <p className="tl-table-tip">{isAr ? 'مرّر الجدول أفقيًا لمقارنة التكاليف وفروقها خلال تسع سنوات.' : 'Scroll sideways for nine-year costs and differences.'}</p>
-          <div className="tl-table-wrap"
+          <div className="tl-table-wrap note-costs"
             tabIndex={0}
             role="region"
             aria-label={isAr ? 'جدول مقارنة أربعة قطاعات مصرية' : 'Four-sector Egypt CBAM comparison table'}
@@ -351,13 +336,13 @@ export default function DataNotePage() {
             <table className="tl-table">
               <thead>
                 <tr>
-                  <th>{isAr ? 'القطاع / الكود الجمركي' : 'Sector & CN Code'}</th>
+                  <th>{isAr ? 'المنتج والبند الجمركي' : 'Product and CN code'}</th>
                   <th>{isAr ? 'الجدول' : 'Table'}</th>
-                  <th>{isAr ? 'الحجم السنوي' : 'Annual Volume'}</th>
-                  <th>{isAr ? 'الأساس / المقارنة' : 'Base / comparison (tCO2e/t)'}</th>
-                  <th>{isAr ? 'تكلفة الافتراضي + الإضافة (9 سنوات)' : '9-Yr Default + Mark-Up'}</th>
-                  <th>{isAr ? 'تكلفة المقارنة (9 سنوات)' : '9-Yr Comparison'}</th>
-                  <th>{isAr ? 'فرق التكلفة' : 'Difference'}</th>
+                  <th>{isAr ? 'الكمية السنوية' : 'Annual volume'}</th>
+                  <th>{isAr ? 'كثافة الانبعاثات' : 'Intensity'} <bdi dir="ltr">(tCO₂e/t)</bdi></th>
+                  <th>{isAr ? 'تكلفة الافتراضي + الإضافة (9 سنوات)' : 'Nine-year default with mark-up'}</th>
+                  <th>{isAr ? 'تكلفة المقارنة (9 سنوات)' : 'Nine-year comparison'}</th>
+                  <th>{isAr ? 'الافتراضي ناقص المقارنة' : 'Default minus comparison'}</th>
                 </tr>
               </thead>
               <tbody>
@@ -379,8 +364,11 @@ export default function DataNotePage() {
                       </span>
                     </td>
                     <td className="mono"><bdi dir="ltr">{row.tonnes.toLocaleString('en-US')} t/yr</bdi></td>
-                    <td className="mono">
-                      <bdi dir="ltr">{row.code.code_digits === '72142000' ? '3.996 (2026), 0.725 (2027+)' : row.code.total.toFixed(3)} / {row.actualIntensity.toFixed(2)}</bdi>
+                    <td>
+                      {row.codeDigits === '72142000'
+                        ? <><bdi dir="ltr" className="mono">3.996 (2026)</bdi><br /><bdi dir="ltr" className="mono">0.725 (2027+)</bdi></>
+                        : <bdi dir="ltr" className="mono">{row.code.total.toFixed(3)}</bdi>}
+                      <div>{isAr ? 'المقارنة' : 'Comparison'} <bdi dir="ltr" className="mono">{row.actualIntensity.toFixed(2)}</bdi></div>
                     </td>
                     <td className="mono" style={{ fontWeight: 600 }}>
                       <bdi dir="ltr">{fmtEur(row.cumDefault)}</bdi>
@@ -388,8 +376,8 @@ export default function DataNotePage() {
                     <td className="mono">
                       <bdi dir="ltr">{fmtEur(row.cumActual)}</bdi>
                     </td>
-                    <td className="mono" style={{ fontWeight: 700, color: 'var(--emerald)' }}>
-                      <bdi dir="ltr">{fmtEur(row.cashPreserved)}</bdi>
+                    <td className="mono" style={{ fontWeight: 700 }}>
+                      <bdi dir="ltr">{fmtEur(row.difference)}</bdi>
                     </td>
                   </tr>
                 ))}
@@ -419,7 +407,7 @@ export default function DataNotePage() {
             <AstryxButton
               variant="secondary"
               href={localizeRoute(ROUTES.sectorGrid, lang)}
-              label={isAr ? 'استعراض 17 سلسلة للشبكة' : 'Inspect All 17 Grid Series'}
+              label={isAr ? 'استعراض 17 سلسلة للشبكة' : 'View 17 grid series'}
             />
           </div>
 
@@ -475,15 +463,20 @@ export default function DataNotePage() {
           <div className="tl-grid-2">
             <div className="tl-card">
               <div className="tl-section-head" style={{ marginBlockEnd: 'var(--space-3)' }}>
-                <h3>{isAr ? 'تحقّق من مثال حديد التسليح عبر الواجهة البرمجية' : 'Check the rebar example via the API'}</h3>
-                <button type="button" className="tl-tab" aria-live="polite" onClick={() => clipboard.copy(command)}>
+                <h2>{isAr ? 'تحقّق من تكلفة حديد التسليح' : 'Check the rebar calculation'}</h2>
+                <button type="button" className="tl-tab" disabled={!command} aria-live="polite" onClick={() => clipboard.copy(command)}>
                   {copiedApi ? <Check size={14} aria-hidden="true" /> : <Copy size={14} aria-hidden="true" />}
                   {copiedApi ? (isAr ? 'تم النسخ' : 'Copied') : (isAr ? 'نسخ الأمر' : 'Copy cURL')}
                 </button>
               </div>
+              <p className="note-order">
+                <bdi className="mono" dir="ltr">CN {rebarRow?.code.cn_code}</bdi>{' '}
+                {isAr ? <>{annualTonnes} طن سنوياً من 2026 إلى 2034 بسعر </> : <>{annualTonnes} tonnes a year from 2026 to 2034 at </>}
+                <bdi dir="ltr">€{etsEur}/tCO₂e</bdi>
+              </p>
               {clipboard.blocked(command) && <ManualCopy text={command} ar={isAr} />}
-              <pre tabIndex={0} className="tl-code-block" style={{ marginBlockEnd: 'var(--space-4)' }}>
-                {`curl -s "${sampleApiUrl}"`}
+              <pre tabIndex={0} className="tl-code-block" dir="ltr" style={{ marginBlockEnd: 'var(--space-4)' }}>
+                {command}
               </pre>
               <div className="tl-actions">
                 <a
@@ -492,23 +485,23 @@ export default function DataNotePage() {
                   rel="noopener noreferrer"
                   className="tl-btn tl-btn-secondary"
                 >
-                  {isAr ? 'فتح استجابة JSON مباشرة' : 'Open Live JSON Response'}
+                  {isAr ? 'افتح ملف JSON' : 'Open JSON'}
                   <ExternalLink size={14} aria-hidden="true" />
                 </a>
                 <a
-                  href={localizeRoute(ROUTES.docs, lang) + '#examples'}
+                  href={localizeRoute(ROUTES.docs, lang) + '?' + docsQuery + '#examples'}
                   className="tl-btn tl-btn-secondary"
                 >
-                  {isAr ? 'دليل Excel وPython وMCP' : 'Excel, Python & MCP Docs'}
+                  {isAr ? 'أمثلة برمجية' : 'API examples'}
                   <ArrowRight size={14} aria-hidden="true" />
                 </a>
               </div>
             </div>
 
             <div className="tl-card">
-              <h3 style={{ marginBlockEnd: 'var(--space-3)' }}>
+              <h2 style={{ marginBlockEnd: 'var(--space-3)' }}>
                 {isAr ? 'اختبر الحسابات في نظامك' : 'Test the calculation in your system'}
-              </h3>
+              </h2>
               <p className="tl-body-muted" style={{ fontSize: '0.9rem', marginBlockEnd: 'var(--space-4)' }}>
                 {isAr
                   ? 'استخدم مثال حديد التسليح لاختبار طلب واحد. إذا كنت تقارن منتجات متعددة، اذكر في طلب التجربة عدد البنود ودورية الحساب. الأرقام توضيحية ولا تحل محل التحقق المعتمد أو المشورة القانونية والضريبية والجمركية.'
@@ -523,7 +516,7 @@ export default function DataNotePage() {
                 <AstryxButton
                   variant="secondary"
                   href={localizeRoute(ROUTES.methodology, lang)}
-                  label={isAr ? 'سجل المنهجية وSHA-256' : 'Methodology & SHA-256'}
+                  label={isAr ? 'المنهجية وبصمات الملفات' : 'Methods and hashes'}
                 />
               </div>
             </div>

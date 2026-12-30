@@ -21,7 +21,14 @@ import {
   SECTOR_CONFIGS,
   computeCbamLiability,
 } from '../data/seoRoutes.js';
-import { downloadCsv } from '../utils/exportData.js';
+import { downloadCsv, downloadJson } from '../utils/exportData.js';
+
+// Keep grouped CN codes, years and regulation numbers in reading order in either language.
+function withReferences(text) {
+  return text.split(/(\b(?:CN )?\d{4}(?: \d{2}){0,3}(?:\/\d{4})?\b)/).map((part, i) =>
+    i % 2 ? <bdi key={i} dir="ltr">{part}</bdi> : part
+  );
+}
 
 const methods = {
   eehc_printed: ['EEHC', 'EEHC'],
@@ -152,10 +159,23 @@ export default function SectorSeoPage({ path }) {
     });
   }, [currentCode, year, tonnes, etsEur]);
 
+  const sourceCount = cfg.isGridPage ? 0 : DATASETS.cbam.codes.filter(c => c.sector === cfg.sectorFilter).length;
   const egyptSpecificCount = useMemo(
     () => sectorCodes.filter((c) => c.egypt_specific).length,
     [sectorCodes]
   );
+
+  function downloadDefaults() {
+    // Preserve the published grouping. Pricing rows can split a single register entry.
+    const { retrieved, ...base } = DATASETS.cbam;
+    const codes = base.codes.map(row => defaultForYear(row, year));
+    downloadJson(`cbam_egypt_${year}.json`, {
+      ...base, base_retrieved: retrieved, compliance_year: year,
+      egypt_steel_amendment: 'https://eur-lex.europa.eu/eli/reg_impl/2026/2865/oj/eng',
+      counts: { ...base.counts, egypt_specific_defaults: codes.filter(row => row.egypt_specific).length },
+      codes,
+    });
+  }
 
   const [codeSearch, setCodeSearch] = useState('');
   const [expanded, setExpanded] = useState(false);
@@ -218,7 +238,7 @@ export default function SectorSeoPage({ path }) {
 
   return (
     <>
-      <section className="tl-page-head tl-sector-head">
+      <section className={`tl-page-head tl-sector-head${cfg.isGridPage ? '' : ' tl-cbam-head'}`}>
         <div className="tl-container">
           <div style={{ marginBlockEnd: 'var(--space-4)' }}>
             <AstryxBreadcrumbs
@@ -236,10 +256,17 @@ export default function SectorSeoPage({ path }) {
               <p className="tl-editorial-lead">{isAr ? cfg.leadAr : cfg.leadEn}</p>
               <div className="tl-actions">
                 <AstryxButton variant="primary" href="#calculator" label={cfg.isGridPage ? (isAr ? 'قارن المعاملات' : 'Compare factors') : t.ctaCalc} />
-                <a className="tl-source-note" download
-                  href={cfg.isGridPage ? '/data/egypt_grid_factors.json' : '/data/cbam_egypt_2026.json'}>
-                  {t.ctaJson}
-                </a>
+                {cfg.isGridPage || year === 2026 ? (
+                  <a className="tl-source-note" download
+                    href={cfg.isGridPage ? '/data/egypt_grid_factors.json' : '/data/cbam_egypt_2026.json'}>
+                    {t.ctaJson}{!cfg.isGridPage && ' (2026)'}
+                  </a>
+                ) : (
+                  <button type="button" className="tl-source-note" onClick={downloadDefaults}
+                    style={{ background: 'transparent', border: 0, font: 'inherit', cursor: 'pointer' }}>
+                    {t.ctaJson} ({year})
+                  </button>
+                )}
               </div>
               <div className="tl-factor-links">
               <a className="tl-recurring" href={cfg.isGridPage ? '#grid-series' : '#sector-table'}>
@@ -356,47 +383,8 @@ export default function SectorSeoPage({ path }) {
       ) : (
         <section id="calculator" className="tl-section">
           <div className="tl-container">
-            <div className="tl-grid-4 tl-summary" style={{ marginBlockEnd: 'var(--space-6)' }}>
-              <div className="tl-stat-card">
-                <span className="tl-stat-label">{t.statCodes}</span>
-                <span className="tl-stat-num">
-                  <bdi dir="ltr">{DATASETS.cbam.codes.filter(c => c.sector === cfg.sectorFilter).length}</bdi>
-                </span>
-                <span className="tl-stat-sub">{t.statEgyptSpecific(egyptSpecificCount)} ({year})</span>
-              </div>
-              <div className="tl-stat-card">
-                <span className="tl-stat-label">{t.statSelected}</span>
-                <span className="tl-stat-num tl-stat-num--amber">
-                  <bdi dir="ltr">{currentCode.total} tCO2e/t</bdi>
-                </span>
-                <span className="tl-stat-sub">
-                  <bdi dir="ltr">CN {currentCode.cn_code}</bdi>
-                </span>
-              </div>
-              <div className="tl-stat-card">
-                <span className="tl-stat-label">{t.statEstCost(year)}</span>
-                <span className="tl-stat-num">
-                  <bdi dir="ltr">
-                    EUR {calc.liabilityEur.toLocaleString('en-GB', { maximumFractionDigits: 2 })}
-                  </bdi>
-                </span>
-                <span className="tl-stat-sub">
-                  {t.statEstSub(tonnes.toLocaleString('en-GB'), etsEur)}
-                </span>
-              </div>
-              <div className="tl-stat-card">
-                <span className="tl-stat-label">{t.statMarkup(year)}</span>
-                <span className="tl-stat-num tl-stat-num--emerald">
-                  <bdi dir="ltr">{Math.round(calc.markup * 100)}%</bdi>
-                </span>
-                <span className="tl-stat-sub">
-                  {isAr ? 'معامل التخصيص' : 'CBAM factor'} {Number((calc.cbamFactor * 100).toFixed(1))}%
-                </span>
-              </div>
-            </div>
-
-            <div className="tl-card" style={{ marginBlockEnd: 'var(--space-6)' }}>
-              <h2 style={{ marginBlockEnd: 'var(--space-4)' }}>{t.estimatorTitle}</h2>
+            <section className="tl-sector-calculator" aria-labelledby="estimate-title">
+              <h2 id="estimate-title">{t.estimatorTitle}</h2>
               <div className="tl-grid-4" style={{ marginBlockEnd: 'var(--space-6)' }}>
                 <div className="tl-field">
                   <label className="tl-label" htmlFor="sec-cn">
@@ -467,17 +455,31 @@ export default function SectorSeoPage({ path }) {
               <div className="tl-estimate" aria-live="polite" aria-atomic="true">
                 <div>
                   <strong>{t.statEstCost(year)}</strong>
+                  <div>
+                    {currentCode.code_digits === '72142000' && (isAr ? 'حديد التسليح ' : 'Rebar ')}
+                    <bdi dir="ltr">CN {currentCode.cn_code}</bdi>
+                  </div>
                   <div>{currentCode.egypt_specific
-                    ? (isAr ? 'القيمة الخاصة بمصر' : 'Egypt-specific default')
-                    : (isAr ? 'القيمة البديلة لغياب قيمة خاصة بمصر' : 'EU fallback because this code has no Egypt-specific default')}</div>
+                    ? (isAr ? 'معامل خاص بمصر' : 'Egypt-specific default')
+                    : (isAr ? 'معامل بديل لغياب معامل خاص بمصر' : 'EU fallback because this code has no Egypt-specific default')}</div>
                 </div>
                 <div>
-                  <strong className="mono"><bdi dir="ltr">€{calc.liabilityEur.toLocaleString('en-GB', { maximumFractionDigits: 2 })}</bdi></strong>
+                  <strong className="mono"><bdi dir="ltr">{calc.liabilityEur.toLocaleString('en-GB', { style: 'currency', currency: 'EUR' })}</bdi></strong>
+                  <div>{isAr ? <><bdi dir="ltr">{tonnes.toLocaleString('en-GB')}</bdi> طن بسعر <bdi dir="ltr">€{etsEur}/tCO₂e</bdi></>
+                    : t.statEstSub(tonnes.toLocaleString('en-GB'), etsEur)}</div>
                   <div><bdi dir="ltr">{calc.chargeableEmissions.toLocaleString('en-GB', { maximumFractionDigits: 2 })} tCO₂e × €{etsEur}/tCO₂e</bdi></div>
                 </div>
               </div>
+              <dl className="tl-shipment-rates">
+                <div><dt>{t.statSelected}</dt><dd><bdi dir="ltr">{currentCode.total} tCO₂e/t</bdi></dd></div>
+                <div><dt>{t.statMarkup(year)}</dt><dd><bdi dir="ltr">{Math.round(calc.markup * 100)}%</bdi></dd></div>
+                <div><dt>{isAr ? 'معامل التخصيص' : 'CBAM factor'}</dt>
+                  <dd><bdi dir="ltr">{Number((calc.cbamFactor * 100).toFixed(1))}%</bdi></dd>
+                </div>
+              </dl>
               <AllocationNote result={calc} isAr={isAr} />
               <CbamCostCurveChart
+                shipment
                 cnCode={currentCode.cn_code}
                 intensity={currentCode.total || 0}
                 tonnes={tonnes}
@@ -487,17 +489,17 @@ export default function SectorSeoPage({ path }) {
                 lang={lang}
                 onSelectYear={(nextYear) => setYear(nextYear)}
               />
-            </div>
+            </section>
 
             <div className="tl-section-head">
               <div>
                 <h2 id="sector-table">{t.tableTitle}</h2>
-                <p>{isAr ? 'قِيَم الانبعاثات بالطن المكافئ لكل طن قبل الزيادة. التكلفة لشحنة ثابتة من 10,000 طن بسعر مفترض' : 'Defaults are in tCO₂e per tonne before mark-up. Costs use a fixed 10,000-tonne shipment at an assumed'} <bdi dir="ltr">€{etsEur}/tCO₂e</bdi>.</p>
+                <p>{isAr ? <>المعاملات لعام {year} قبل الزيادة بوحدة <bdi dir="ltr">tCO₂e/t</bdi>. يعرض الجدول وملف CSV تكاليف 2026 و2030 لشحنة ثابتة قدرها 10,000 طن بسعر</> : <>Defaults for {year} are in tCO₂e/t before mark-up. The table and CSV compare 2026 and 2030 for a fixed 10,000 tonnes at</>} <bdi dir="ltr">€{etsEur}/tCO₂e</bdi>.</p>
               </div>
               <div className="tl-actions">
                 <button type="button" className="tl-btn tl-btn-ghost" onClick={handleExportCsv}>
                   <FileSpreadsheet size={16} aria-hidden="true" />
-                  <span>{isAr ? 'تصدير كل البنود CSV' : 'Export all entries as CSV'}</span>
+                  <span>{isAr ? 'كل البنود بصيغة CSV' : 'Export all rows (CSV)'}</span>
                 </button>
                 <a
                   className="tl-btn tl-btn-secondary"
@@ -508,10 +510,14 @@ export default function SectorSeoPage({ path }) {
               </div>
             </div>
 
+            <p className="tl-pricing-coverage">
+              {isAr ? <>بنود المصدر {sourceCount}، وأكواد التسعير {sectorCodes.length}، منها {egyptSpecificCount} بمعاملات خاصة بمصر في {year}.</>
+                : <>The source lists {sourceCount} entries. Of the {sectorCodes.length} pricing codes, {egyptSpecificCount} use Egyptian defaults in {year}.</>}
+            </p>
             {cfg.slug.includes('steel') && <p className="tl-detail-codes">
-              <a href="https://eur-lex.europa.eu/eli/reg_impl/2026/2865/oj/eng">{isAr ? "لائحة الاتحاد الأوروبي 2026/2865" : "EU 2026/2865"}</a>{isAr ? " من يناير 2027. " : " from January 2027. "}
-              {isAr ? 'تنقسم بعض البنود الأصلية إلى أكواد فرعية لاختلاف معيار التخصيص. لذلك يعرض الجدول ' : 'Some source entries split into more specific codes for the allocation benchmark. This gives '}
-              {sectorCodes.length}{isAr ? ' بندًا للتسعير.' : ' codes for pricing.'}
+              <a href="https://eur-lex.europa.eu/eli/reg_impl/2026/2865/oj/eng">{isAr ? 'لائحة الاتحاد الأوروبي 2026/2865' : 'EU 2026/2865'}</a>{' '}
+              {isAr ? <>تُطبّق من يناير 2027. تختلف معايير التخصيص بين البنود الفرعية. لحديد التسليح <bdi dir="ltr">CN 7214 20 00</bdi>، تغيّر المعيار وانتقل معامل الانبعاثات من بديل قدره 3.996 في 2026 إلى معامل مصري قدره <bdi dir="ltr">0.725 tCO₂e/t</bdi> في 2027.</>
+                : <>applies from January 2027. Different allocation benchmarks can split a source entry into several codes. For rebar (<bdi dir="ltr">CN 7214 20 00</bdi>), the benchmark changes and the 2026 fallback of 3.996 gives way to an Egyptian default of 0.725 tCO₂e/t in 2027.</>}
             </p>}
             <div className="tl-cn-filter">
               <label htmlFor="filter-cn">{isAr ? 'ابحث بالبند الجمركي' : 'Filter by customs code'}</label>
@@ -559,9 +565,7 @@ export default function SectorSeoPage({ path }) {
                               <bdi dir="ltr">{row.cn_code}</bdi>
                             </a>
                           </strong>
-                          <div style={{ fontSize: '0.75rem', color: 'var(--subtle)' }}>
-                            {row.category}
-                          </div>
+                          <div className="tl-code-category" dir="auto">{row.category}</div>
                         </td>
                         <td className="mono">
                           <strong>
@@ -613,7 +617,7 @@ export default function SectorSeoPage({ path }) {
 
       {!cfg.isGridPage && <section className="tl-section-tight">
         <div className="tl-container">
-          <DataAccess lang={lang} area={cfg.slug.replace('cbam-egypt-', '')} />
+          <DataAccess sectorPage lang={lang} area={cfg.slug.replace('cbam-egypt-', '')} />
         </div>
       </section>}
 
@@ -623,8 +627,8 @@ export default function SectorSeoPage({ path }) {
           <div style={{ display: 'grid', gap: 'var(--space-3)' }}>
             {activeFaqs.map((faq, idx) => (
               <details key={idx} className="tl-faq-item" open={idx === 0}>
-                <summary>{faq.q}</summary>
-                <p>{faq.a}</p>
+                <summary>{cfg.isGridPage ? faq.q : <span>{withReferences(faq.q)}</span>}</summary>
+                <p>{cfg.isGridPage ? faq.a : withReferences(faq.a)}</p>
               </details>
             ))}
           </div>

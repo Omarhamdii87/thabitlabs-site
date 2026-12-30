@@ -36,20 +36,27 @@ export default function SectorPreview({ isAr, code, tonnes, ets, year, changeYea
     code: code.code_digits, totalIntensity: code.total, sector: code.sector, year: y, tonnes, etsEur: ets,
   }).liabilityEur);
   const maximum = Math.max(...costs, 1);
+  const fee = n => n.toLocaleString('en-GB', { style: 'currency', currency: 'EUR' });
   return (
     <figure className="tl-preview">
-      <figcaption>{isAr ? 'تكلفة الشحنة حسب سنة الاستيراد' : 'Shipment cost by import year'}</figcaption>
-      <div className="tl-preview-code"><bdi dir="ltr">CN {code.cn_code}</bdi>
-        <bdi dir="ltr">{number(tonnes)} t · €{number(ets)}/tCO₂e</bdi></div>
+      <figcaption>{code.code_digits === '72142000'
+        ? (isAr ? 'تكلفة حديد التسليح حسب سنة الاستيراد' : 'Rebar cost by import year')
+        : (isAr ? 'تكلفة الشحنة حسب سنة الاستيراد' : 'Shipment cost by import year')}</figcaption>
+      <div className="tl-preview-code">
+        <bdi dir="ltr">CN {code.cn_code}</bdi>
+        <span>{isAr ? <><bdi dir="ltr">{number(tonnes)}</bdi> طن بسعر </> : <>{number(tonnes)} t at </>}
+          <bdi dir="ltr">€{number(ets)}/tCO₂e</bdi>
+        </span>
+      </div>
       <div className="tl-preview-amount" aria-live="polite" aria-atomic="true">
-        <strong className="mono"><bdi dir="ltr">€{number(costs[year - 2026])}</bdi></strong>
-        <span>{year}</span>
+        <strong className="mono"><bdi dir="ltr">{fee(costs[year - 2026])}</bdi></strong>
+        <span>{isAr ? 'عام' : 'Year'} {year}</span>
       </div>
       <div className="tl-year-bars" dir="ltr" role="group" aria-label={isAr ? 'اختر سنة الاستيراد' : 'Select import year'}>
         {years.map((y, i) => <button key={y} type="button" aria-pressed={y === year}
-          aria-label={`${y} · €${number(costs[i])}`} onClick={() => changeYear(y)}>
-          <i style={{ height: `${100 * costs[i] / maximum}%` }} />
-          <span>{String(y).slice(-2)}</span>
+          aria-label={`${y}, ${fee(costs[i])}`} onClick={() => changeYear(y)}>
+          <i style={{ '--cost-share': `${100 * costs[i] / maximum}%` }} />
+          <span><span className="tl-century">{String(y).slice(0, 2)}</span>{String(y).slice(-2)}</span>
         </button>)}
       </div>
       <small>{isAr ? 'اختر سنة من 2026 إلى 2034. السعر مفترض والتقدير قبل خصم أي سعر كربون مدفوع.' : 'Select a year from 2026 to 2034. Price assumed, before credit for carbon paid abroad.'}

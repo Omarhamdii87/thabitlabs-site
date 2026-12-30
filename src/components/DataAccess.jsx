@@ -23,7 +23,7 @@ export function enquiryUrl(lang, topic, area, anchor = 'enquiry-builder') {
   return localizeRoute(ROUTES.contact, lang) + '?' + query + '#' + anchor;
 }
 
-export default function DataAccess({ lang, area }) {
+export default function DataAccess({ lang, area, sectorPage = false }) {
   const ar = lang === 'ar';
   const t = (en, arabic) => ar ? arabic : en;
   const sectorPrompt = {
@@ -40,7 +40,7 @@ export default function DataAccess({ lang, area }) {
   return (
     <section className="tl-access" id="data-access" aria-labelledby="access-title">
       <div>
-        <div className="tl-access-label">{subjectLabel(area, ar)}</div>
+        {!sectorPage && <div className="tl-access-label">{subjectLabel(area, ar)}</div>}
         <h2 id="access-title">{grid
           ? t('Will you need this factor again?', 'هل تحتاج هذا المعامل في كل تقرير؟')
           : regs ? t('Following a specific regulation?', 'هل تتابع لائحة بعينها؟')
@@ -57,7 +57,7 @@ export default function DataAccess({ lang, area }) {
       <div className="tl-access-links">
         <a href={docs}>{t('Try the free API', 'جرّب الواجهة مجاناً')}</a>
         <a className="tl-btn tl-btn-primary" href={enquiryUrl(lang, 'pro', area)}>
-          {grid ? t('Ask about grid updates', 'استفسر عن تحديثات الشبكة') : regs ? t('Ask about monitoring', 'استفسر عن المتابعة') : t('Ask about bulk access', 'استفسر عن البيانات المجمّعة')}
+          {grid ? t('Ask about grid updates', 'استفسر عن تحديثات الشبكة') : regs ? t('Ask about monitoring', 'استفسر عن المتابعة') : t('Ask about bulk access', sectorPage ? 'استفسر عن حزم البيانات' : 'استفسر عن البيانات المجمّعة')}
         </a>
         <a href={enquiryUrl(lang, 'pro', area, 'licensing-tiers-heading')}>{t('Compare plans', 'قارن الباقات')}</a>
       </div>
