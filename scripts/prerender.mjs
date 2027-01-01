@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -58,20 +59,48 @@ const GRID_PATH = '/egypt-grid-emission-factor/';
 // same data, so their bilingual alternative stays accurate in either direction.
 const GRID_ALT = 'Egypt’s electricity emission factors / معاملات انبعاثات الكهرباء في مصر | EEHC 2024/25 · Fiscal year / عام مالي · Generation / التوليد · 380.86 g CO₂/kWh | Ember 2025 · Calendar year / سنة ميلادية · Lifecycle / دورة الحياة · 558.91 g CO₂e/kWh';
 
+// The current language changes the image in place. Each pair has one bilingual
+// alternative so both versions stay accurate after the switch.
+const previewCards = new Map([
+  ["/", ["home", "CBAM cost calculator · Start with a code and shipment size · Compare the default with your own emissions data. · حاسبة تكلفة الكربون · ابدأ بالبند الجمركي ووزن الشحنة · قارن المعامل الافتراضي ببيانات انبعاثاتك."]],
+  ["/about", ["about", "Which figure fits your report? · For Egyptian exporters and lenders · Check the source and scope of an emissions figure. · أي رقم للانبعاثات يناسب تقريرك؟ · للمصدّرين في مصر والجهات التي تموّلهم · راجع المصدر وما يشمله الرقم."]],
+  ["/brand", ["brand", "Thabit Labs logos · Choose a light or dark background · Download logo files and check colours and typefaces. · شعارات ثابت لابز · اختر خلفية فاتحة أو داكنة · حمّل ملفات الشعار وراجع الألوان والخطوط."]],
+  ["/cbam-egypt-aluminium/", ["aluminium", "Unwrought aluminium / الألمنيوم الخام | Egypt to the EU, CBAM cost estimate / تقدير تكلفة CBAM لصادرات مصر إلى الاتحاد الأوروبي | CN 7601 | Compare import years 2026 to 2034 / قارن سنوات الاستيراد من 2026 إلى 2034"]],
+  ["/cbam-egypt-cement/", ["cement", "Grey cement / الأسمنت الرمادي | Egypt to the EU, CBAM cost estimate / تقدير تكلفة CBAM لصادرات مصر إلى الاتحاد الأوروبي | CN 2523 29 00 | Compare import years 2026 to 2034 / قارن سنوات الاستيراد من 2026 إلى 2034"]],
+  ["/cbam-egypt-fertilisers/", ["fertilisers", "Urea fertiliser / سماد اليوريا | Egypt to the EU, CBAM cost estimate / تقدير تكلفة CBAM لصادرات مصر إلى الاتحاد الأوروبي | CN 3102 10 19 | Compare import years 2026 to 2034 / قارن سنوات الاستيراد من 2026 إلى 2034"]],
+  ["/cbam-egypt-steel/", ["steel", "Steel rebar / حديد التسليح | Egypt to the EU, CBAM cost estimate / تقدير تكلفة CBAM لصادرات مصر إلى الاتحاد الأوروبي | CN 7214 20 00 | Compare import years 2026 to 2034 / قارن سنوات الاستيراد من 2026 إلى 2034"]],
+  ["/contact", ["contact", "Data and API licensing · Compare licences · Ask about a specific dataset or API request. · تراخيص البيانات والواجهة البرمجية · قارن بين التراخيص · اسأل عن بيانات محددة أو طلب عبر الواجهة البرمجية."]],
+  ["/datasets", ["data", "Egypt’s open datasets · Three JSON downloads · Customs codes, grid factors and electricity regulations. · بيانات مصر المفتوحة · ثلاثة ملفات بصيغة JSON · البنود الجمركية ومعاملات الشبكة ولوائح الكهرباء."]],
+  ["/docs", ["api", "Thabit Labs API · Look up a customs code · Estimate CBAM costs or look up electricity data. · الواجهة البرمجية · جرّب البحث ببند جمركي · قدّر تكلفة الكربون أو ابحث في بيانات الكهرباء."]],
+  ["/methodology", ["method", "How we estimate CBAM costs · 10,000 tonnes of Egyptian rebar · Follow the calculation from emissions to cost. · كيف نقدّر تكلفة الكربون؟ · 10,000 طن من حديد التسليح المصري · تتبّع خطوات الحساب من الانبعاثات إلى التكلفة."]],
+  ["/notes/cbam-egypt-2026", ["exports", "Compare four CBAM estimates · Rebar, cement, aluminium and urea · Choose a carbon price and compare import years. · قارن تكلفة الكربون لأربعة منتجات · حديد التسليح والأسمنت والألمنيوم واليوريا · اختر سعر الكربون وقارن بين سنوات الاستيراد."]],
+  ["/privacy", ["privacy", "Privacy policy · Your data and your choices · Read about browser storage and optional analytics. · سياسة الخصوصية · بياناتك واختياراتك · تعرّف على التخزين في المتصفح والتحليلات الاختيارية."]],
+  ["/refund", ["refund", "Refunds and cancellations · Subscriptions and billing · Read the refund and cancellation policy. · سياسة الاسترداد والإلغاء · الاشتراكات والفواتير · راجع شروط استرداد المدفوعات وإلغاء الاشتراك."]],
+  ["/terms", ["terms", "Terms of service · Using the website and data · Terms for calculators, licences and API access. · شروط الخدمة · استخدام الموقع والبيانات · شروط الحاسبات والتراخيص والواجهة البرمجية."]],
+  [GRID_PATH, ['grid', GRID_ALT]],
+]);
+
+const largeImagePaths = new Set([
+  GRID_PATH, '/methodology', '/notes/cbam-egypt-2026',
+  '/cbam-egypt-steel/', '/cbam-egypt-cement/',
+  '/cbam-egypt-aluminium/', '/cbam-egypt-fertilisers/',
+]);
+
+function previewCard(route) {
+  return previewCards.get(route.enPath) || previewCards.get('/');
+}
+
+const imageVersions = new Map();
 function pickOgImage(route) {
-  const p = route.enPath;
-  if (p === '/brand') return `${SITE_URL}/og/brand.png?v=16`;
-  if (p === '/cbam-egypt-steel/') return `${SITE_URL}/og/steel.png?v=16`;
-  if (p === '/cbam-egypt-cement/') return `${SITE_URL}/og/cement.png?v=16`;
-  if (p === '/cbam-egypt-aluminium/') return `${SITE_URL}/og/aluminium.png?v=16`;
-  if (p === '/cbam-egypt-fertilisers/') return `${SITE_URL}/og/fertilisers.png?v=16`;
-  if (p === GRID_PATH) {
-    return route.lang === 'ar'
-      ? `${SITE_URL}/og/grid-ar.png?v=5e0dac41a0b7`
-      : `${SITE_URL}/og/grid.png?v=c4771397d035`;
+  const [stem] = previewCard(route);
+  const suffix = route.lang === 'ar' ? '-ar' : stem === 'home' ? '-en' : '';
+  const file = stem + suffix + '.png';
+  if (!imageVersions.has(file)) {
+    const png = readFileSync(resolve(publicDir, 'og', file));
+    const version = createHash('sha256').update(png).digest('hex').slice(0, 12);
+    imageVersions.set(file, version);
   }
-  if (route.lang === 'ar') return `${SITE_URL}/og/home-ar.png?v=16`;
-  return `${SITE_URL}/og/home-en.png?v=16`;
+  return SITE_URL + '/og/' + file + '?v=' + imageVersions.get(file);
 }
 
 const localePair = path => Object.fromEntries(SEO_ROUTES.filter(r => r.enPath === path).map(r => [r.lang, {
@@ -88,6 +117,10 @@ for (const route of SEO_ROUTES) {
   const ogLocale = route.lang === 'ar' ? 'ar_EG' : 'en_GB';
   const ogAltLocale = route.lang === 'ar' ? 'en_GB' : 'ar_EG';
   const ogImg = pickOgImage(route);
+  const [, imageAlt] = previewCard(route);
+  const previewHint = largeImagePaths.has(route.enPath)
+    ? '\n  <meta name="robots" content="max-image-preview:large">'
+    : '';
   const ldJson = JSON.stringify(route.jsonLd()).replace(/</g, '\\u003c');
 
   const html = `<!DOCTYPE html>
@@ -99,7 +132,7 @@ for (const route of SEO_ROUTES) {
   <meta name="theme-color" content="#05070A">
   ${FOUC_SCRIPT}
   <title>${escapeHtml(route.title)}</title>
-  <meta name="description" content="${escapeAttr(route.description)}">
+  <meta name="description" content="${escapeAttr(route.description)}">${previewHint}
   <link rel="manifest" href="/manifest.webmanifest">
   <link rel="canonical" href="${escapeAttr(canonical)}">
   <link rel="alternate" hreflang="en" href="${escapeAttr(enHref)}">
@@ -115,13 +148,13 @@ for (const route of SEO_ROUTES) {
   <meta property="og:url" content="${escapeAttr(canonical)}">
   <meta property="og:image" content="${ogImg}">
   <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">${route.enPath === GRID_PATH ? `
-  <meta property="og:image:alt" content="${escapeAttr(GRID_ALT)}">` : ''}
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="${escapeAttr(imageAlt)}">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escapeAttr(route.title)}">
   <meta name="twitter:description" content="${escapeAttr(route.description)}">
-  <meta name="twitter:image" content="${ogImg}">${route.enPath === GRID_PATH ? `
-  <meta name="twitter:image:alt" content="${escapeAttr(GRID_ALT)}">` : ''}
+  <meta name="twitter:image" content="${ogImg}">
+  <meta name="twitter:image:alt" content="${escapeAttr(imageAlt)}">
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=16">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=16">
   ${cssTags}
