@@ -68,10 +68,10 @@ const COPY = {
       'Google Analytics uses cookies to measure visits, data downloads and enquiry clicks. Cloudflare measures page performance without cookies.',
     cookieEssentialOnly: 'Essential Only',
     cookieSave: 'Save Preferences',
-    cookieBarTitle: 'Local storage notice',
-    cookieBarText:
-      'Essential storage saves your theme and language. Optional analytics remain off by default.',
-    cookieManage: 'Settings',
+    choiceTitle: 'Allow analytics?',
+    choiceText: 'Google Analytics cookies measure visits, downloads and enquiry clicks. Cloudflare measures page performance. You can use every tool without analytics and change your choice in Cookie Settings.',
+    decline: 'No thanks',
+    allow: 'Allow analytics',
     footerCookieManage: 'Cookie Settings',
     footerTagline:
       'Check a product’s CBAM cost or compare Egypt’s electricity emission factors against the source data.',
@@ -135,10 +135,10 @@ const COPY = {
       'تستخدم «إحصاءات Google» ملفات ارتباط لقياس الزيارات وتنزيل البيانات ونقرات الاستفسار. تقيس Cloudflare أداء الصفحة دون ملفات ارتباط.',
     cookieEssentialOnly: 'الأساسي فقط',
     cookieSave: 'حفظ التفضيلات',
-    cookieBarTitle: 'إشعار التخزين المحلي',
-    cookieBarText:
-      'يحفظ التخزين الأساسي اختيار اللغة والمظهر فقط. التحليلات الاختيارية متوقفة افتراضياً.',
-    cookieManage: 'الإعدادات',
+    choiceTitle: 'هل تسمح بالتحليلات؟',
+    choiceText: 'نستخدم ملفات ارتباط «إحصاءات Google» لقياس الزيارات والتنزيلات ونقرات الاستفسار. وتقيس Cloudflare أداء الصفحة. يمكنك استخدام جميع الأدوات دون التحليلات وتغيير اختيارك من إعدادات ملفات الارتباط.',
+    decline: 'لا، شكرًا',
+    allow: 'السماح بالتحليلات',
     footerCookieManage: 'إعدادات ملفات الارتباط',
     footerTagline:
       'احسب تكلفة CBAM لمنتجك أو قارن معاملات انبعاثات الكهرباء في مصر وراجع مصادرها.',
@@ -465,7 +465,6 @@ function CookieManager() {
     saveConsent,
     hydrated,
     cookiesOpen,
-    openCookies,
     closeCookies,
   } = useApp();
   const t = COPY[lang] || COPY.en;
@@ -475,32 +474,43 @@ function CookieManager() {
     setAnalytics(Boolean(consent.analytics));
   }, [consent.analytics, cookiesOpen]);
 
-  const showBanner = hydrated && !consent.saved && !cookiesOpen;
+  const prompt = useRef(null);
+  const quiet = hydrated && (navigator.globalPrivacyControl ||
+    navigator.doNotTrack === '1' || window.doNotTrack === '1');
+  const policy = hydrated && toEnglishPath(window.location.pathname).replace(/\/$/, '') === ROUTES.privacy;
+  const firstVisit = hydrated && !quiet && !policy && !consent.saved && !cookiesOpen;
+
+  useEffect(() => {
+    const node = prompt.current;
+    if (!firstVisit || !node) return;
+    if (node.showModal) node.showModal();
+    else node.open = true;
+    node.querySelector('button')?.focus({ preventScroll: true });
+    return () => { if (node.open) node.close?.(); };
+  }, [firstVisit]);
 
   return (
     <>
-      {showBanner && (
-        <aside className="cookie-banner tl-cookie-bar" aria-label={t.cookieTitle}>
-          <div className="tl-cookie-bar-head">
-            <ShieldCheck size={15} aria-hidden="true" />
-            <span className="tl-cookie-bar-title">{t.cookieBarTitle}</span>
+      {firstVisit && (
+        <dialog
+          ref={prompt}
+          className="tl-first-choice"
+          aria-labelledby="tl-first-title"
+          aria-describedby="tl-first-copy"
+          onKeyDown={event => event.stopPropagation()}
+          onCancel={event => {
+            event.preventDefault();
+            saveConsent({ analytics: false });
+          }}
+        >
+          <h2 id="tl-first-title"><ShieldCheck size={21} aria-hidden="true" />{t.choiceTitle}</h2>
+          <p id="tl-first-copy">{t.choiceText}</p>
+          <a href={localizeRoute(ROUTES.privacy, lang)}>{t.footerPrivacy}</a>
+          <div className="tl-first-actions">
+            <button type="button" onClick={() => saveConsent({ analytics: false })}>{t.decline}</button>
+            <button type="button" onClick={() => saveConsent({ analytics: true })}>{t.allow}</button>
           </div>
-          <p className="tl-cookie-bar-text">{t.cookieBarText}</p>
-          <div className="tl-cookie-bar-actions">
-            <AstryxButton
-              variant="ghost"
-              size="sm"
-              label={t.cookieManage}
-              onClick={openCookies}
-            />
-            <AstryxButton
-              variant="primary"
-              size="sm"
-              label={t.cookieEssentialOnly}
-              onClick={() => saveConsent({ analytics: false })}
-            />
-          </div>
-        </aside>
+        </dialog>
       )}
 
       {cookiesOpen && (
@@ -552,7 +562,8 @@ function CookieManager() {
                 </div>
                 <input
                   type="checkbox"
-                  checked={analytics}
+                  checked={!quiet && analytics}
+                  disabled={Boolean(quiet)}
                   onChange={(e) => setAnalytics(e.target.checked)}
                   aria-label={t.cookieAnalyticsTitle}
                 />
@@ -568,7 +579,7 @@ function CookieManager() {
               <AstryxButton
                 variant="primary"
                 label={t.cookieSave}
-                onClick={() => saveConsent({ analytics })}
+                onClick={() => saveConsent({ analytics: !quiet && analytics })}
               />
             </div>
           </div>
