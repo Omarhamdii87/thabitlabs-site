@@ -93,3 +93,18 @@ test('consent changes, tab synchronisation and a page restore keep one view per 
     ['granted','denied','granted']);
   assert.doesNotMatch(JSON.stringify(q), /omit|ignore/);
 });
+
+test('a failed storage write cannot leave tracking on after refusal', () => {
+  const f = fixture({ consent: true });
+  f.fire('thabit:consent', { detail: { localOnly: false } });
+  f.fire('pageshow', { persisted: true });
+  f.click('/private.csv');
+  assert.equal(f.window['ga-disable-G-93FNBVYNF1'], true);
+  assert.deepEqual(f.events().filter(a => a[0] === 'event').map(a => a[1]), ['page_view']);
+  const fresh = fixture({ consent: false });
+  fresh.fire('thabit:consent', { detail: { localOnly: true } });
+  fresh.fire('pageshow', { persisted: true });
+  assert.equal(fresh.events().filter(a => a[1] === 'page_view').length, 1);
+  fresh.fire('storage', { key: 'thabit_consent' });
+  assert.equal(fresh.window['ga-disable-G-93FNBVYNF1'], true);
+});

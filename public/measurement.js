@@ -96,14 +96,24 @@
       if (a.hash === '#enquiry-builder') measure('enquiry_start');
     }
   });
-  window.addEventListener('storage', e => { if (e.key === key || e.key === null) enable(read()); });
+  let localOnly = null;
+  window.addEventListener('storage', e => {
+    if (e.key === key || e.key === null) {
+      localOnly = null;
+      enable(read());
+    }
+  });
   window.addEventListener('pageshow', e => { if (e.persisted) enable(read()); });
   function read() {
+    if (typeof localOnly === 'boolean') return localOnly;
     try {
       const value = JSON.parse(localStorage.getItem(key));
       return value?.analytics === true && value?.version === 2;
     } catch { return false; }
   }
-  window.addEventListener('thabit:consent', () => enable(read()));
+  window.addEventListener('thabit:consent', e => {
+    localOnly = e?.detail?.localOnly;
+    enable(read());
+  });
   enable(read());
 })();

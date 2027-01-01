@@ -155,7 +155,7 @@ function readStoredConsent() {
     return {
       essential: true,
       analytics: parsed.version === 2 && parsed.analytics === true,
-      saved: parsed.version === 2 || parsed.analytics === false,
+      saved: parsed.analytics === false || (parsed.version === 2 && parsed.analytics === true),
       updatedAt: parsed.updatedAt || null,
     };
   } catch {
@@ -190,6 +190,18 @@ export function AppProvider({
     setConsentState(readStoredConsent());
     setHydrated(true);
   }, [resolvedInitialLang, initialTheme]);
+
+  // Another tab may have already recorded or withdrawn the decision.
+  useEffect(() => {
+    function onStorage(e) {
+      if (e.key === STORAGE_KEYS.consent || e.key === null) {
+        setConsentState(readStoredConsent());
+        setCookiesOpen(false);
+      }
+    }
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, []);
 
   // Sync HTML attributes for theme
   useEffect(() => {
@@ -291,6 +303,7 @@ export function AppProvider({
     setConsentState(record);
     setCookiesOpen(false);
     if (isBrowser()) {
+      let localOnly = null;
       try {
         window.localStorage.setItem(
           STORAGE_KEYS.consent,
@@ -301,16 +314,20 @@ export function AppProvider({
             updatedAt: record.updatedAt,
           })
         );
-        window.dispatchEvent(new Event("thabit:consent"));
       } catch {
-        // Ignore storage errors
+        // Honour this choice here even if the browser refuses persistent storage.
+        localOnly = record.analytics;
+        if (!localOnly) {
+          try { window.localStorage.removeItem(STORAGE_KEYS.consent); } catch {}
+        }
       }
+      window.dispatchEvent(new CustomEvent("thabit:consent", { detail: { localOnly } }));
     }
   }, []);
 
   // Cloudflare Web Analytics loads only after the visitor opts in to analytics.
   useEffect(() => {
-    if (!isBrowser() || !consent.analytics || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+    if (!isBrowser() || !consent.analytics || navigator.globalPrivacyControl || navigator.doNotTrack === '1' || window.doNotTrack === '1') return;
     if (document.querySelector('script[data-tl-beacon]')) return;
     const script = document.createElement('script');
     script.defer = true;
