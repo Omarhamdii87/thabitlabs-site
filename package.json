@@ -8,7 +8,7 @@
     "dev": "vite",
     "build": "vite build && vite build --ssr src/entry-server.jsx --outDir .ssr-dist && node scripts/prerender.mjs",
     "build:data": "python scripts/compile_datasets.py",
-    "test": "node --test tests/api.test.mjs"
+    "test": "node --test tests/api.test.mjs tests/measurement.test.mjs"
   },
   "dependencies": {
     "@astryxdesign/core": "^0.7.18",
