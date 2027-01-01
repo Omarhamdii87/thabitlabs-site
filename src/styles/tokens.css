@@ -1328,8 +1328,8 @@ html[dir="rtl"] {
   box-sizing: border-box;
   max-width: none;
   width: min(34rem, calc(100% - 2rem));
-  margin: auto auto max(1rem, env(safe-area-inset-bottom));
-  padding: clamp(1rem, 3vw, 1.5rem);
+  margin: auto auto max(var(--space-rem-4), env(safe-area-inset-bottom));
+  padding: clamp(var(--space-rem-4), 3vw, var(--space-rem-6));
   max-height: calc(100vh - 2rem);
   max-height: calc(100dvh - 2rem);
   overflow: auto;
