@@ -53,6 +53,11 @@ function escapeHtml(str) {
 // Theme FOUC guard only: URL path (/ar/ vs /) stays authoritative for lang/dir to prevent hydration mismatch
 const FOUC_SCRIPT = `<script>(function(){try{var t=localStorage.getItem('thabit_v9_theme')||localStorage.getItem('thabit_v5_scheme');if(t==='light'||t==='dark'){document.documentElement.setAttribute('data-theme',t);var m=document.querySelector('meta[name="color-scheme"]');if(m)m.setAttribute('content',t);}}catch(e){}})();</script>`;
 
+const GRID_PATH = '/egypt-grid-emission-factor/';
+// The language switch replaces the image URL in place. Both cards have the
+// same data, so their bilingual alternative stays accurate in either direction.
+const GRID_ALT = 'Egypt’s electricity emission factors / معاملات انبعاثات الكهرباء في مصر | EEHC 2024/25 · Fiscal year / عام مالي · Generation / التوليد · 380.86 g CO₂/kWh | Ember 2025 · Calendar year / سنة ميلادية · Lifecycle / دورة الحياة · 558.91 g CO₂e/kWh';
+
 function pickOgImage(route) {
   const p = route.enPath;
   if (p === '/brand') return `${SITE_URL}/og/brand.png?v=16`;
@@ -60,7 +65,11 @@ function pickOgImage(route) {
   if (p === '/cbam-egypt-cement/') return `${SITE_URL}/og/cement.png?v=16`;
   if (p === '/cbam-egypt-aluminium/') return `${SITE_URL}/og/aluminium.png?v=16`;
   if (p === '/cbam-egypt-fertilisers/') return `${SITE_URL}/og/fertilisers.png?v=16`;
-  if (p === '/egypt-grid-emission-factor/') return `${SITE_URL}/og/grid.png?v=16`;
+  if (p === GRID_PATH) {
+    return route.lang === 'ar'
+      ? `${SITE_URL}/og/grid-ar.png?v=5e0dac41a0b7`
+      : `${SITE_URL}/og/grid.png?v=c4771397d035`;
+  }
   if (route.lang === 'ar') return `${SITE_URL}/og/home-ar.png?v=16`;
   return `${SITE_URL}/og/home-en.png?v=16`;
 }
@@ -106,11 +115,13 @@ for (const route of SEO_ROUTES) {
   <meta property="og:url" content="${escapeAttr(canonical)}">
   <meta property="og:image" content="${ogImg}">
   <meta property="og:image:width" content="1200">
-  <meta property="og:image:height" content="630">
+  <meta property="og:image:height" content="630">${route.enPath === GRID_PATH ? `
+  <meta property="og:image:alt" content="${escapeAttr(GRID_ALT)}">` : ''}
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="${escapeAttr(route.title)}">
   <meta name="twitter:description" content="${escapeAttr(route.description)}">
-  <meta name="twitter:image" content="${ogImg}">
+  <meta name="twitter:image" content="${ogImg}">${route.enPath === GRID_PATH ? `
+  <meta name="twitter:image:alt" content="${escapeAttr(GRID_ALT)}">` : ''}
   <link rel="icon" type="image/svg+xml" href="/favicon.svg?v=16">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=16">
   ${cssTags}
