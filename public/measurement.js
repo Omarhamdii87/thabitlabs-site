@@ -28,6 +28,7 @@
     }, 0);
   }, true);
   let active = false;
+  let pageViewed = false;
   const tag = function () { window.dataLayer.push(arguments); };
   function measure(name, fields = {}) {
     if (!active || blocked()) return;
@@ -52,14 +53,24 @@
     active = true;
     window['ga-disable-' + id] = false;
     window.dataLayer = window.dataLayer || [];
+    // Resuming consent on this document is not another page load.
+    if (pageViewed) {
+      tag('consent','update',{analytics_storage:'granted'});
+      return;
+    }
     tag('consent','default',{analytics_storage:'granted',ad_storage:'denied',ad_user_data:'denied',ad_personalization:'denied'});
-    tag('js',new Date());
     const clean = location.origin + location.pathname;
     let from = '';
     try { from = new URL(document.referrer).origin; } catch {}
-    tag('config',id,{send_page_view:false,page_location:clean,page_referrer:from,
-      allow_google_signals:false,allow_ad_personalization_signals:false,cookie_expires:15552000});
+    // The Analytics destination also runs on container initialisation, before
+    // it reads the on-page config. Both stages need the same safe defaults.
+    const settings = {send_page_view:false,page_location:clean,page_referrer:from,
+      allow_google_signals:false,allow_ad_personalization_signals:false,cookie_expires:15552000};
+    tag('set',settings);
+    tag('js',new Date());
+    tag('config',id,settings);
     measure('page_view');
+    pageViewed = true;
     if (!document.getElementById('optional-ga4')) {
       const script = document.createElement('script');
       script.async = true;
@@ -67,7 +78,7 @@
       script.referrerPolicy = 'no-referrer';
       script.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
       document.head.appendChild(script);
-    } else tag('consent','update',{analytics_storage:'granted'});
+    }
   }
   document.addEventListener('click', e => {
     if (!active || e.defaultPrevented) return;
